@@ -1,0 +1,23 @@
+# Dependencies
+**/node_modules/
+node_modules/
+
+# Next.js & Build outputs
+**/.next/
+.next/
+out/
+build/
+
+# Local Environment Variables & Secrets (CRITICAL)
+**/.env
+**/.env*.local
+**/.env.local
+.env
+.env.local
+.env.production
+.env.development
+
+# Logs & Temporary
+*.log
+**/*.log
+.DS_Store
