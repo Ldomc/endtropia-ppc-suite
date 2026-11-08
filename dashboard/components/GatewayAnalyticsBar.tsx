@@ -13,8 +13,21 @@ interface GatewayAnalyticsBarProps {
 export function normalizeGatewayTitle(o: OrderAttribution): string {
   const raw = (o.payment_method || '').toLowerCase();
   const rawTitle = (o.payment_method_title || '').toLowerCase();
+  
+  if (raw === 'redsys' || rawTitle.includes('redsys') || rawTitle.includes('tarjeta') || rawTitle.includes('pago seguro')) {
+    return 'Tarjeta / Redsys';
+  }
   if (raw.includes('sequra') || rawTitle.includes('sequra') || rawTitle.includes('fraccionado')) {
     return 'Paga Fraccionado (seQura)';
+  }
+  if (raw.includes('bizum') || rawTitle.includes('bizum')) {
+    return 'Bizum';
+  }
+  if (raw.includes('cetelem') || rawTitle.includes('cetelem')) {
+    return 'Financiación con Cetelem';
+  }
+  if (raw.includes('paypal') || rawTitle.includes('paypal')) {
+    return 'PayPal';
   }
   return o.payment_method_title || o.payment_method || 'Sin método registrado';
 }
