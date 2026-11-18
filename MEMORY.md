@@ -25,6 +25,7 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
 - **Fase 2 — Centinela Antifraude y Rescate Comercial:** **Completada** (commit `23237ac`).
 - **Fase 3 — Onboarding Multitienda Rápido (< 2 Minutos) + Fase 3B (Super Admin, Invitaciones y `/signup` por variable):** **Completada** (commit `1be3b9f` + Fase 3B, 25/25 tests nativos).
 - **Elevación UI/UX (shadcn/ui + High-End Visual Design):** **Completada** (versión `0.5.0`, integración de `shadcn/ui`, Double-Bezel hardware architecture, navegación flotante tipo isla, selector de tiendas Radix, segmented control de periodos, 29/29 tests nativos pasando, cero archivos > 300 líneas).
+- **Separación de Espacios y Monitor de Webhooks:** **Completada** (versión `0.5.1`, división en Rendimiento `/` y Operaciones `/operations`, `WebhookHealthBadge` en tiempo real, registro de errores nativo WC en plugin, preservación de ruta en `StoreSwitcher`).
 - **Fase 4 — Catálogo de Productos (Edición y Sync WooCommerce):** Siguiente fase.
 - **Fase 5 — Sincronización con Marketplaces:** Pendiente.
 
@@ -69,6 +70,7 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
    - **CPC (`billingModel: "cpc"`):** **Idealo** (`0,31 €/clic`), facturado mensualmente en `channel_expenses` para calcular CPA First/Last-Touch, ROAS y MER.
    - **Comisión incluida en precio (`billingModel: "commission_in_price"`):** plataformas Mirakl (**PcComponentes**, **MediaMarkt**, etc.) y **KuantoKusta** incorporan su `%` en el precio de venta del canal (Fases 4–5) y **no** añaden gasto extra al cálculo de CPA.
    - **Tabla oficial KuantoKusta (desde 01/02/2025, `comisiones/tabela-comissoes-kuantokusta.pdf`):** mínimo `0,70 €`/producto (+ IVA sobre precio+portes), `+1%` BNPL (Floa/Klarna), Smartphones/Informática/Electrónica `7%` MKP / `4,5%` DUO, Consolas/Reacondicionados `9%` MKP / `5,5%` DUO, Accesorios Tech `11%` MKP / `6,5%` DUO, Otros `13%` MKP / `7,5%` DUO.
+10. **Arquitectura de Espacios (Rendimiento vs Operaciones, v0.5.1):** Separación en 2 vistas según intención de uso sin fragmentar en pestañas innecesarias: `/` para Dirección/Finanzas (KPIs, Pasarelas y Financiación directamente bajo KPIs, Atribución First/Last Touch y P&L Multicanal con aviso hacia Operaciones) y `/operations` para el equipo operativo (Centinela Radar, Rescate Comercial, Tabla de pedidos interactiva con 1-click WhatsApp y dossiers forenses). Incorporación de `WebhookHealthBadge` en navbar para confirmar visualmente el estado del flujo de pedidos.
 
 ---
 

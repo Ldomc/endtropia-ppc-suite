@@ -38,6 +38,11 @@ export interface StoreDashboardData {
   distinctPlatforms: string[];
   initialOrders: OrderRecord[];
   initialOrdersTotal: number;
+  latestOrder: {
+    wooOrderId: number;
+    status: string;
+    orderedAt: string;
+  } | null;
 }
 
 export async function getStoreMetricsData(
@@ -137,5 +142,13 @@ export async function getStoreMetricsData(
     distinctPlatforms: rawBundle?.distinctPlatforms ?? [],
     initialOrders,
     initialOrdersTotal: ordersRes.count ?? initialOrders.length,
+    latestOrder:
+      initialOrders.length > 0 && initialOrders[0]
+        ? {
+            wooOrderId: initialOrders[0].woo_order_id,
+            status: initialOrders[0].status,
+            orderedAt: initialOrders[0].ordered_at,
+          }
+        : null,
   };
 }

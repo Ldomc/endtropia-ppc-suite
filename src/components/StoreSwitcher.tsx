@@ -35,7 +35,12 @@ export function StoreSwitcher({ stores, activeSlug }: StoreSwitcherProps) {
     stores.find((s) => s.slug === activeSlug) ?? stores[0] ?? null;
 
   function handleSelect(slug: string) {
-    const targetPath = pathname === "/stores" ? "/stores" : "/";
+    const targetPath =
+      pathname === "/stores"
+        ? "/stores"
+        : pathname === "/operations"
+        ? "/operations"
+        : "/";
     router.push(`${targetPath}?store=${encodeURIComponent(slug)}`);
   }
 

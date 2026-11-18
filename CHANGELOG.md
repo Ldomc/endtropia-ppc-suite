@@ -2,6 +2,33 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.5.1] — Separación de Espacios (Rendimiento vs Operaciones) y Diagnóstico de Webhooks en Vivo
+
+### Añadido y Mejorado
+- **División en 2 Espacios de Trabajo Cohesivos (Rendimiento vs Operaciones):**
+  - **`/` (Rendimiento):** Diseñado para Dirección, Finanzas y Crecimiento. Agrupa en un solo flujo ejecutivo:
+    1. KPIs superiores (Facturación cobrada, Total pedidos, Cierre real, AOV, Fallidos, Rescate potencial).
+    2. Rendimiento de Pasarelas y Financiación inmediatamente debajo de los KPIs (aprobación %, capital no cobrado, comisiones) permitiendo diagnosticar al instante caídas en el cierre.
+    3. Atribución por Plataforma (First-Touch vs Last-Touch).
+    4. P&L Multicanal (CPA, ROAS, MER).
+    5. Banner puente contextual hacia Operaciones con métricas de capital en rescate y alertas antifraude.
+  - **`/operations` (Operaciones):** Diseñado para el equipo de Riesgos, Soporte y Ventas. Consola de acción en tiempo real:
+    1. Centinela Radar Antifraude (ataques multi-identidad por IP/teléfono, ráfagas bot y discrepancias DNI).
+    2. Rescate Comercial directo (clientes con rechazo bancario o financiación denegada listos para contacto).
+    3. Tabla de Pedidos interactiva vinculada al Radar: al hacer clic en cualquier tarjeta del radar, filtra la tabla en el acto mostrando teléfono, dirección, notas forenses y botón de WhatsApp en 1 clic.
+- **Badge de Diagnóstico de Webhooks en Vivo (`WebhookHealthBadge`):**
+  - Indicador visual tipo pulso en el navbar de `AppShell` que muestra el estado en tiempo real del flujo de pedidos de WooCommerce:
+    - `Webhooks en vivo` con pulso esmeralda si hubo pedidos recientes (<60 min).
+    - Tiempo transcurrido ("hace X min / X horas") del último pedido recibido.
+    - Detección de latencia o inactividad con sugerencia de comprobación.
+- **WooCommerce Connector Hardening (`endtropia-woo-connector.php`):**
+  - Añadido registro de errores nativo de WooCommerce (`wc_get_logger`) en el envío de webhooks asíncronos (`blocking => false`), facilitando la depuración directa desde *WooCommerce > Estado > Registros* en caso de fallos de red o configuración.
+- **Navegación Fluida:**
+  - `StoreSwitcher` preserva el contexto de la ruta actual (`/operations` o `/`) al alternar entre tiendas.
+- **Verificación Técnica:**
+  - 100% de los archivos de `src/` cumplen la regla de modularidad (estrictamente `<= 300` líneas).
+  - Verificación `npm run check` superada con `0` warnings de linter, `0` errores de tipos, `29/29` tests nativos pasando y build de producción de Next.js generado con éxito.
+
 ## [0.5.0] — Elevación de UI/UX (shadcn/ui + High-End Visual Design)
 
 ### Añadido y Mejorado

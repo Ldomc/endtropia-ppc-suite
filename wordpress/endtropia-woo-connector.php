@@ -173,7 +173,7 @@ class Endtropia_Hub_Connector {
             'Content-Type'     => 'application/json; charset=utf-8',
             'x-webhook-secret' => ET_WEBHOOK_SECRET,
         ];
-        wp_remote_post(ET_WEBHOOK_URL, [
+        $res = wp_remote_post(ET_WEBHOOK_URL, [
             'method'      => 'POST',
             'headers'     => $headers,
             'body'        => wp_json_encode($payload),
@@ -182,6 +182,12 @@ class Endtropia_Hub_Connector {
             'redirection' => 0,
             'sslverify'   => true,
         ]);
+        if (is_wp_error($res) && function_exists('wc_get_logger')) {
+            wc_get_logger()->error(
+                'Fallo enviando webhook a Endtropia Hub: ' . $res->get_error_message(),
+                ['source' => 'endtropia-connector']
+            );
+        }
     }
 
     public static function on_order_created($order) {

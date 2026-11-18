@@ -6,6 +6,7 @@ import {
   Settings2,
   ShieldCheck,
   User,
+  Zap,
 } from "lucide-react";
 import { signOutAction } from "@/app/actions/auth";
 import { StoreSwitcher } from "@/components/StoreSwitcher";
@@ -66,14 +67,21 @@ export function AppShell({
                 className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 transition-all hover:bg-slate-800/70 hover:text-white"
               >
                 <BarChart3 className="h-3.5 w-3.5 text-indigo-400" />
-                <span>KPIs & Radar</span>
+                <span>Rendimiento</span>
+              </Link>
+              <Link
+                href={`/operations${storeQuery}`}
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 transition-all hover:bg-slate-800/70 hover:text-white"
+              >
+                <Zap className="h-3.5 w-3.5 text-amber-400" />
+                <span>Operaciones</span>
               </Link>
               <Link
                 href={`/stores${storeQuery}`}
                 className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 transition-all hover:bg-slate-800/70 hover:text-white"
               >
                 <Settings2 className="h-3.5 w-3.5 text-slate-400" />
-                <span>Tiendas & Conexión</span>
+                <span>Tiendas</span>
               </Link>
               {user.isSuperAdmin ? (
                 <Link
