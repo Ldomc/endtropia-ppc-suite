@@ -36,8 +36,10 @@ export interface GatewayMetricRow {
   label: string;
   totalAttempts: number;
   paidOrders: number;
+  pendingOrders: number;
   failedOrders: number;
   approvalRatePct: number;
+  pendingRatePct: number;
   rejectionRatePct: number;
   paidRevenue: number;
   trappedRevenue: number;
@@ -175,8 +177,10 @@ export function computeGatewayMetrics(
         label: fallbackLabel,
         totalAttempts: 0,
         paidOrders: 0,
+        pendingOrders: 0,
         failedOrders: 0,
         approvalRatePct: 0,
+        pendingRatePct: 0,
         rejectionRatePct: 0,
         paidRevenue: 0,
         trappedRevenue: 0,
@@ -200,6 +204,8 @@ export function computeGatewayMetrics(
     } else if (FAILED_ORDER_STATUSES.has(status)) {
       row.failedOrders += 1;
       row.trappedRevenue += rev;
+    } else {
+      row.pendingOrders += 1;
     }
   }
 
@@ -207,6 +213,7 @@ export function computeGatewayMetrics(
     .map((row) => ({
       ...row,
       approvalRatePct: row.totalAttempts > 0 ? r1((row.paidOrders / row.totalAttempts) * 100) : 0,
+      pendingRatePct: row.totalAttempts > 0 ? r1((row.pendingOrders / row.totalAttempts) * 100) : 0,
       rejectionRatePct: row.totalAttempts > 0 ? r1((row.failedOrders / row.totalAttempts) * 100) : 0,
       paidRevenue: r2(row.paidRevenue),
       trappedRevenue: r2(row.trappedRevenue),

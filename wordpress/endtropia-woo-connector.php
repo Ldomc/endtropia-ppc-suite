@@ -78,11 +78,33 @@ class Endtropia_Hub_Connector {
 
         if ($utm_source !== '') {
             $lower = strtolower($utm_source);
+            $medium_lower = strtolower($utm_medium);
             foreach ($marketplaces as $k => $label) {
                 if (strpos($lower, $k) !== false) { $platform = $label; break; }
             }
+            if ($platform === '' && strpos($lower, 'google') !== false && (in_array($medium_lower, ['cpc', 'ppc', 'paid', 'paidsearch', 'shopping', 'pmax'], true) || !empty($_GET['gclid']) || !empty($_GET['gbraid']) || !empty($_GET['wbraid']))) {
+                $platform = 'Google Ads';
+            } elseif ($platform === '' && (in_array($lower, ['fb', 'ig', 'meta', 'facebook', 'instagram'], true) || strpos($lower, 'facebook') !== false || strpos($lower, 'instagram') !== false)) {
+                $platform = 'Meta Ads';
+            } elseif ($platform === '' && strpos($lower, 'tiktok') !== false) {
+                $platform = 'TikTok Ads';
+            } elseif ($platform === '' && (strpos($lower, 'bing') !== false || strpos($lower, 'microsoft') !== false)) {
+                $platform = 'Microsoft Ads';
+            }
             if ($platform === '') $platform = ucfirst($lower);
             $detail = $utm_campaign ? 'Campaña: ' . $utm_campaign : 'UTM: ' . $utm_source;
+        } elseif (!empty($_GET['gclid']) || !empty($_GET['gbraid']) || !empty($_GET['wbraid'])) {
+            $platform = 'Google Ads';
+            $detail = !empty($_GET['gclid']) ? 'Click ID: gclid' : 'Click ID: gbraid/wbraid';
+        } elseif (!empty($_GET['fbclid'])) {
+            $platform = 'Meta Ads';
+            $detail = 'Click ID: fbclid';
+        } elseif (!empty($_GET['ttclid'])) {
+            $platform = 'TikTok Ads';
+            $detail = 'Click ID: ttclid';
+        } elseif (!empty($_GET['msclkid'])) {
+            $platform = 'Microsoft Ads';
+            $detail = 'Click ID: msclkid';
         } elseif (!empty($_SERVER['HTTP_REFERER'])) {
             $host = strtolower(preg_replace('/^(www\.|m\.)/', '', (string) wp_parse_url(esc_url_raw($_SERVER['HTTP_REFERER']), PHP_URL_HOST)));
             foreach ($ai_engines as $domain => $label) {

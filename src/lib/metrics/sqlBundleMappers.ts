@@ -100,19 +100,24 @@ export function mapSqlGateways(rows: readonly RawSqlGatewayRow[]): GatewayMetric
       label,
       totalAttempts: 0,
       paidOrders: 0,
+      pendingOrders: 0,
       failedOrders: 0,
       approvalRatePct: 0,
+      pendingRatePct: 0,
       rejectionRatePct: 0,
       paidRevenue: 0,
       trappedRevenue: 0,
       estimatedFeesEur: 0,
     };
 
+    const totalAttempts = Number(r.totalAttempts) || 0;
     const paidOrders = Number(r.paidOrders) || 0;
+    const failedOrders = Number(r.failedOrders) || 0;
     const paidRevenue = Number(r.paidRevenue) || 0;
-    existing.totalAttempts += Number(r.totalAttempts) || 0;
+    existing.totalAttempts += totalAttempts;
     existing.paidOrders += paidOrders;
-    existing.failedOrders += Number(r.failedOrders) || 0;
+    existing.failedOrders += failedOrders;
+    existing.pendingOrders += Math.max(0, totalAttempts - paidOrders - failedOrders);
     existing.paidRevenue += paidRevenue;
     existing.trappedRevenue += Number(r.trappedRevenue) || 0;
 
@@ -138,6 +143,10 @@ export function mapSqlGateways(rows: readonly RawSqlGatewayRow[]): GatewayMetric
       approvalRatePct:
         row.totalAttempts > 0
           ? Number(((row.paidOrders / row.totalAttempts) * 100).toFixed(1))
+          : 0,
+      pendingRatePct:
+        row.totalAttempts > 0
+          ? Number(((row.pendingOrders / row.totalAttempts) * 100).toFixed(1))
           : 0,
       rejectionRatePct:
         row.totalAttempts > 0

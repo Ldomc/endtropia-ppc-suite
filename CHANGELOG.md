@@ -25,6 +25,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 - Alta directa con contraseña o **enlace de invitación** (`/invite/[token]` + `/api/invitations/accept`) directamente desde `/stores → Usuarios y Roles` y desde `/admin`.
 - Auto-registro `/signup` (`POST /api/auth/signup`) desactivado por defecto y activable por variable de entorno `ALLOW_PUBLIC_SIGNUP=true` (cubierto por 4 tests nativos en `src/lib/auth/invitations.test.ts`).
 - Detección dinámica `Secure` de cookies de sesión (`src/lib/auth/cookieSecurity.ts`): marca `Secure` automáticamente detrás de proxies HTTPS (Cloudflare Tunnel) y permite iniciar/mantener sesión también en acceso LAN HTTP directo (`http://192.168.1.40:39080`).
+- Conector WordPress (`wordpress/endtropia-woo-connector.php`): etiquetado first-party de tráfico pagado por click-ID y UTM (`Google Ads` vía `gclid`/`gbraid`/`wbraid`, `Meta Ads` vía `fbclid`, `TikTok Ads` vía `ttclid`, `Microsoft Ads` vía `msclkid`, sin ninguna API externa).
+- Analítica de Pasarelas de Pago (`GatewayAnalyticsSection.tsx`, `orderMetrics.ts`, `sqlBundleMappers.ts`): añadido el desglose completo por método de pago de **Aceptados % (n)**, **Pendientes % (n)** y **Cancel./Fallidos % (n)**.
 
 ## [0.3.0] — Fase 2: Centinela Antifraude y Rescate Comercial
 

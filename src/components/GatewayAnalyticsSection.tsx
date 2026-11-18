@@ -44,10 +44,13 @@ export function GatewayAnalyticsSection({ gateways }: GatewayAnalyticsSectionPro
                   Pasarela
                 </th>
                 <th scope="col" className="border-b border-slate-800 px-3 py-2.5 text-right">
-                  Aprobación
+                  Aceptados
                 </th>
                 <th scope="col" className="border-b border-slate-800 px-3 py-2.5 text-right">
-                  Rechazo
+                  Pendientes
+                </th>
+                <th scope="col" className="border-b border-slate-800 px-3 py-2.5 text-right">
+                  Cancel./Fallidos
                 </th>
                 <th scope="col" className="border-b border-slate-800 px-3 py-2.5 text-right">
                   Cobrado
@@ -70,10 +73,16 @@ export function GatewayAnalyticsSection({ gateways }: GatewayAnalyticsSectionPro
                     </span>
                   </th>
                   <td className="px-3 py-2.5 text-right font-mono tabular-nums text-emerald-300">
-                    {gw.approvalRatePct.toFixed(1)}%
+                    {gw.approvalRatePct.toFixed(1)}%{" "}
+                    <span className="text-[11px] text-slate-500">({gw.paidOrders})</span>
+                  </td>
+                  <td className="px-3 py-2.5 text-right font-mono tabular-nums text-sky-300">
+                    {gw.pendingRatePct.toFixed(1)}%{" "}
+                    <span className="text-[11px] text-slate-500">({gw.pendingOrders})</span>
                   </td>
                   <td className="px-3 py-2.5 text-right font-mono tabular-nums text-rose-300">
-                    {gw.rejectionRatePct.toFixed(1)}%
+                    {gw.rejectionRatePct.toFixed(1)}%{" "}
+                    <span className="text-[11px] text-slate-500">({gw.failedOrders})</span>
                   </td>
                   <td className="px-3 py-2.5 text-right font-mono tabular-nums text-slate-100">
                     {formatEur(gw.paidRevenue, true)}

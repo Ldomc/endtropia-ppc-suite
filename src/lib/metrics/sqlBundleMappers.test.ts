@@ -12,7 +12,7 @@ test("mapSqlGateways merges raw gateway variants and applies commission dictiona
     {
       paymentMethod: "bizumredsys",
       paymentMethodTitle: "Bizum",
-      totalAttempts: 4,
+      totalAttempts: 5,
       paidOrders: 3,
       failedOrders: 1,
       paidRevenue: 1000,
@@ -33,8 +33,10 @@ test("mapSqlGateways merges raw gateway variants and applies commission dictiona
   const stripe = rows.find((g) => g.key === "stripe");
 
   assert.ok(bizum);
-  assert.equal(bizum.approvalRatePct, 75);
-  assert.equal(bizum.rejectionRatePct, 25);
+  assert.equal(bizum.approvalRatePct, 60);
+  assert.equal(bizum.pendingOrders, 1);
+  assert.equal(bizum.pendingRatePct, 20);
+  assert.equal(bizum.rejectionRatePct, 20);
   assert.equal(bizum.estimatedFeesEur, 8);
 
   assert.ok(stripe);
