@@ -5,6 +5,7 @@ import { NewStoreDialog } from "@/components/NewStoreDialog";
 import { StoreGatewayCommissionsCard } from "@/components/StoreGatewayCommissionsCard";
 import { StoreIntegrationCard } from "@/components/StoreIntegrationCard";
 import { StoreMembersSection } from "@/components/StoreMembersSection";
+import { SyncOrdersButton } from "@/components/SyncOrdersButton";
 import { WebhookHealthBadge } from "@/components/WebhookHealthBadge";
 import { isPublicSignupEnabled } from "@/lib/auth/invitations";
 import { resolveSelectedStore } from "@/lib/auth/redirects";
@@ -66,10 +67,14 @@ export default async function StoresPage({ searchParams }: StoresPageProps) {
 
           <div className="flex flex-wrap items-center gap-3">
             {activeStore ? (
-              <WebhookHealthBadge
-                storeSlug={activeStore.slug}
-                latestOrder={latestOrder}
-              />
+              <>
+                <WebhookHealthBadge
+                  storeSlug={activeStore.slug}
+                  latestOrder={latestOrder}
+                  hideLink
+                />
+                {canEdit ? <SyncOrdersButton storeId={activeStore.id} /> : null}
+              </>
             ) : null}
             {canCreateStore ? <NewStoreDialog /> : null}
           </div>

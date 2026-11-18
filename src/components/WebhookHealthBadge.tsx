@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { formatTimeAgo } from "@/lib/format";
-import { Badge } from "@/components/ui/badge";
 
 interface WebhookHealthBadgeProps {
   storeSlug: string;
@@ -9,11 +8,13 @@ interface WebhookHealthBadgeProps {
     status: string;
     orderedAt: string;
   } | null;
+  hideLink?: boolean;
 }
 
 export function WebhookHealthBadge({
   storeSlug,
   latestOrder,
+  hideLink = false,
 }: WebhookHealthBadgeProps) {
   if (!latestOrder) {
     return (
@@ -23,9 +24,11 @@ export function WebhookHealthBadge({
       >
         <span className="h-2 w-2 rounded-full bg-slate-400 dark:bg-slate-500" />
         <span>Sin pedidos registrados</span>
-        <span className="text-[11px] text-indigo-500 dark:text-indigo-400 group-hover:underline">
-          Probar conexión →
-        </span>
+        {!hideLink ? (
+          <span className="text-[11px] text-indigo-500 dark:text-indigo-400 group-hover:underline">
+            Configurar →
+          </span>
+        ) : null}
       </Link>
     );
   }
@@ -53,28 +56,31 @@ export function WebhookHealthBadge({
       </span>
 
       <span className="text-foreground font-medium flex items-center gap-1.5">
-        <span>{isHealthy ? "Webhooks en vivo" : isStale ? "Webhooks pausados" : "Sin actividad reciente"}</span>
-        <span className="text-muted-foreground">·</span>
-        <span className="font-mono text-muted-foreground text-[11px]">
-          #{latestOrder.wooOrderId}
+        <span>
+          {isHealthy
+            ? "Webhooks activos"
+            : isStale
+            ? "Webhooks pausados"
+            : "Sin actividad reciente"}
         </span>
-        <Badge
-          variant="outline"
-          className="text-[9px] font-mono uppercase px-1 py-0 text-muted-foreground border-border"
-        >
-          {latestOrder.status}
-        </Badge>
+        <span className="text-muted-foreground">·</span>
         <span className="text-muted-foreground text-[11px]">
-          {formatTimeAgo(latestOrder.orderedAt)}
+          Último pedido{" "}
+          <strong className="font-mono text-foreground font-semibold">
+            #{latestOrder.wooOrderId}
+          </strong>{" "}
+          ({formatTimeAgo(latestOrder.orderedAt)})
         </span>
       </span>
 
-      <Link
-        href={`/stores?store=${encodeURIComponent(storeSlug)}`}
-        className="text-[11px] text-indigo-500 dark:text-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 hover:underline ml-1"
-      >
-        Verificar →
-      </Link>
+      {!hideLink ? (
+        <Link
+          href={`/stores?store=${encodeURIComponent(storeSlug)}#connection-settings`}
+          className="text-[11px] text-indigo-500 dark:text-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 hover:underline ml-1"
+        >
+          Ajustes →
+        </Link>
+      ) : null}
     </div>
   );
 }

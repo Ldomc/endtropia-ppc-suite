@@ -152,7 +152,10 @@ export function StoreIntegrationCard({
   }
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-border bg-card/60 p-5 shadow-sm dark:shadow-lg backdrop-blur-sm space-y-5">
+    <section
+      id="connection-settings"
+      className="relative overflow-hidden rounded-2xl border border-border bg-card/60 p-5 shadow-sm dark:shadow-lg backdrop-blur-sm space-y-5"
+    >
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
@@ -281,7 +284,7 @@ export function StoreIntegrationCard({
             className="gap-1.5 text-xs border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-200 hover:bg-emerald-500/20 hover:text-emerald-800 dark:hover:text-white"
           >
             <RefreshCw className={`h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400 ${busy === "sync" ? "animate-spin" : ""}`} />
-            <span>{busy === "sync" ? "Importando..." : "Backfill histórico"}</span>
+            <span>{busy === "sync" ? "Importando..." : "Importar histórico"}</span>
           </Button>
         </div>
       </div>
