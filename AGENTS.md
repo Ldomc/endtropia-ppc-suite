@@ -1,68 +1,73 @@
-# Reglas del Proyecto — Endtropia PPC Suite
+# AGENTS.md — Endtropia Hub
 
-Este archivo define las reglas obligatorias e inquebrantables para cualquier agente o desarrollador que trabaje en esta base de código.
+Instrucciones obligatorias para cualquier agente que trabaje en este repositorio.
 
----
+## 1. Orden Obligatorio al Iniciar Cualquier Sesión
 
-## 1. Principios de Ingeniería & Ponytail (/ponytail)
-- **Ley de la Máxima Simplicidad (Ponytail):** Elige siempre la solución más simple, corta y directa que funcione. La mejor línea de código es la que nunca se escribe.
-- **YAGNI Estricto:** Si una necesidad es especulativa o no tiene al menos 3 usos reales hoy, no se implementa ni se deja "andamio para más tarde".
-- **Borrado sobre adición:** Preferir eliminar código muerto o redundante antes que añadir capas. Código aburrido y robusto antes que código "inteligente" que nadie pueda depurar a las 3 AM.
-- **Plataforma y Estándar nativo primero:** Usa la librería estándar y las características nativas de la plataforma (HTML5, CSS, constraints de BBDD, SQL) antes de instalar dependencias externas.
-- **Corrección de Causa Raíz:** Nunca apliques parches o workarounds que oculten el síntoma. Rastrea todos los llamadores de la función y soluciona la causa raíz.
+Antes de escribir código, leer en este orden exacto:
+1. `AGENTS.md` (reglas de arquitectura, seguridad y flujo)
+2. `MEMORY.md` (estado actual, decisiones tomadas y preguntas abiertas)
+3. `CHANGELOG.md` (historial de cambios por fase)
+4. `graphify-out/GRAPH_REPORT.md` + consultar dependencias con `graphify query "<consulta>"`
+5. `DESARROLLO_POR_FASES.md` — **ejecutar SOLO la Fase N solicitada. Nunca avanzar a la Fase N+1.**
 
----
-
-## 2. Rendimiento Web & Vercel React Best Practices (/vercel-react-best-practices)
-- **Server Components por Defecto:** Todo ocurre en el servidor salvo que sea estrictamente interactivo.
-- **`"use client"` solo en las hojas:** Úsalo lo más abajo posible del árbol de componentes, exclusivamente para estado local (`useState`), eventos del DOM o APIs del navegador.
-- **Eliminación de Cascadas (*Waterfalls*):** Inicia promesas temprano y usa `Promise.all` para operaciones asíncronas independientes.
-- **Optimización del Bundle:** Importaciones directas. Prohibido usar *barrel files* (`index.ts` que reexportan decenas de módulos) que aumentan el tamaño del bundle.
-- **Modularidad Estricta (< 300 Líneas):** Ningún archivo de código puede superar las 300 líneas. Si se acerca a 250-280 líneas, debe modularizarse inmediatamente extrayendo:
-  - Custom Hooks (`dashboard/lib/useDashboardData.ts`)
-  - Clientes de API (`dashboard/lib/dashboard-api.ts`)
-  - Subcomponentes modulares (`components/OrdersTable.tsx`, `components/AssetsAndGoalsTab.tsx`, etc.).
-- **Minimizar Re-renders:** Derivar estado en render en vez de encadenar `useEffect`. Usar `startTransition` para actualizaciones no urgentes.
+Si algún requisito del documento es ambiguo, anotarlo en `MEMORY.md` (sección *Preguntas abiertas*) y preguntar al usuario; nunca inventar reglas de negocio.
 
 ---
 
-## 3. Seguridad & Auditoría Continua (/security-audit)
-- **TypeScript Estricto:** Cero `any`. Tipado riguroso en todo el proyecto.
-- **Validación con Zod en Fronteras:** Validar SIEMPRE en el servidor toda entrada externa (cuerpos de petición POST/PUT, parámetros URL, query params).
-- **Control de Acceso & Multi-Tenancy:** Toda consulta o mutación debe verificar y filtrar por `client_id` (UUID). El cliente web nunca puede saltarse los límites de su propio tenant.
-- **Gestión de Secretos:** Variables sensibles únicamente en `.env` (ignorado en `.gitignore`). Mantener `.env.example` actualizado. `SUPABASE_SERVICE_ROLE_KEY` jamás en cliente ni con prefijo `NEXT_PUBLIC_`.
-- **Evasión de Bloqueos Cloudflare:** Toda llamada saliente hacia webhooks de n8n o endpoints protegidos por WAF debe incluir obligatoriamente la cabecera:
-  `User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36`.
+## 2. Qué es Endtropia Hub
+
+Plataforma SaaS **multitienda** (actualmente 2 tiendas iniciales, diseñada para onboarding rápido de nuevas tiendas) sobre **Next.js App Router + InsForge**, enfocada en:
+- **KPIs de pedidos WooCommerce**, atribución y cierre por plataforma (First-Touch / Last-Touch), pasarelas de pago y registro de gasto por marketplace para calcular **CPA / ROAS / MER**.
+- **Centinela antifraude y rescate comercial** (clustering de identidad, Trust Score, CRM de recuperación).
+- **Gestión de catálogo de productos** (stock, descripción, estado, precio) y sincronización con **WooCommerce y marketplaces** (PcComponentes, MediaMarkt, Idealo, KuantoKusta, etc.).
+
+**Fuera de alcance permanente:** Cero Google Ads (ni API, ni GAQL, ni campañas, ni keywords, ni PMax). Cero Supabase.
 
 ---
 
-## 4. Protección Absoluta de WordPress & WooCommerce (Cero Overhead)
-- **Cero rotura de caché:** Prohibido forzar sesiones de WooCommerce en visitas anónimas o directas. Solo abrir sesión si `tiene_senales_tracking()` detecta `gclid`, `fbclid`, UTMs o referer externo.
-- **Filtro de Bots Activo:** Descartar de inmediato crawlers y spiders (`es_bot()`) antes de que toquen recursos de la base de datos.
-- **TTL de Sesión a 48h:** Expiración de sesiones de WooCommerce reducida de 10 días a 2 días para evitar inflar `wp_woocommerce_sessions`.
-- **Cero queries en bucle sobre catálogos:** Paginación obligatoria (máximo 250 elementos), batch SQL único para resolver URLs de imágenes y construcción directa de enlaces sin llamar a `get_permalink()`.
+## 3. Estándares de Ingeniería (Ponytail + Seguridad + Modularidad)
+
+- **Ponytail activo siempre:** YAGNI estricto, estándar/nativo antes que dependencias, una línea antes que cincuenta, cero parches para "que funcione". Cualquier simplificación deliberada con techo conocido lleva comentario `// ponytail: <techo y ruta de mejora>`.
+- **Límite modular:** **≤ 300 líneas por archivo** en `src/`. Si un módulo se acerca a 300 líneas, dividir por responsabilidad cohesiva (nunca por fragmentación artificial).
+- **TypeScript estricto:** `strict: true`, `noUncheckedIndexedAccess: true`, cero `any`.
+- **Tailwind CSS 3.4 bloqueado:** No actualizar a Tailwind v4.
+- **UI & Frontend moderno:** Consultar `modern-web-guidance` antes de construir patrones HTML/CSS/DOM, aplicar `/vercel-react-best-practices` (cero waterfalls, `Promise.all`, bundle ligero) y aprovechar `@astryxdesign/core` + `@astryxdesign/theme-neutral` (skill `astryx`) cuando aporte componentes accesibles listos sin inflar código.
+- **Validación en fronteras:** Todo input de Route Handler, Server Action o webhook validado con **Zod** (`z.coerce` donde PHP pueda enviar números como string).
+- **Tests mínimos obligatorios (Ponytail):** Toda lógica no trivial (métricas, CPA, antifraude, normalización, seguridad/redirects) deja un test nativo ejecutable con `node --test` (sin frameworks pesados).
 
 ---
 
-## 5. Leyes Operativas de Google Ads en Producción
-- **CERO Datos Mock o Simulados:** Toda métrica en pantalla debe provenir de Google Ads API v26 (vía n8n/GAQL) o de Supabase.
-- **Mutaciones Reales:** Las acciones del usuario (Pausar/Reanudar palabra, Escalar ganadora a Exacta, Bloquear negativa, Aprobar copy) deben disparar llamadas HTTP reales al Mutador Universal de n8n para ejecutar `campaignCriteria:mutate` o `adGroupCriteria:mutate` en Google Ads.
-- **Feedback Inmediato Human-in-the-Loop:** La interfaz debe mostrar estado de carga, actualización optimista y un banner flotante con el resultado devuelto por la API.
+## 4. InsForge, Multi-Tenant y RLS
+
+- **Infraestructura / BD:** Gestionar siempre con `npx -y @insforge/cli` (migraciones en `migrations/<timestamp>_<kebab-name>.sql` creadas con `db migrations new` y aplicadas con `db migrations up --all`; nunca `BEGIN`/`COMMIT` dentro de migraciones). Si está activo el MCP de InsForge, también puede usarse para inspección/docs.
+- **Runtime Next.js:**
+  - Auth SSR con `@insforge/sdk/ssr` (`createServerClient`, `createBrowserClient`, `createAuthActions`, `createRefreshAuthRouter`) y middleware con `@insforge/sdk/ssr/middleware` (`updateSession`).
+  - `insforge_refresh_token` siempre `httpOnly` en servidor.
+  - Operaciones privilegiadas (webhooks de ingesta, lectura de `store_integrations`) exclusivamente en servidor con `createAdminClient({ baseUrl, apiKey })` usando `INSFORGE_API_KEY` (jamás `NEXT_PUBLIC_`).
+- **RLS estricto en el 100% de las tablas `public`:**
+  - Revocar siempre los privilegios amplios por defecto (`REVOKE ALL ON public.<tabla> FROM anon, authenticated;`) antes de otorgar permisos mínimos (`GRANT`).
+  - Cero políticas `USING (true)` en tablas de negocio.
+  - Usar `public.has_store_role(store_id, ARRAY[...])` (`SECURITY DEFINER`, `SET search_path = pg_catalog, public, pg_temp`) para evitar recursión infinita.
+  - Proteger `store_id` como inmutable con trigger `BEFORE UPDATE`.
+  - Secretos de integración solo en `public.store_integrations` (sin acceso para `anon` ni `authenticated`).
+- **Cero secretos en el repositorio:** Nunca escribir claves reales (`uak_`, `ik_`, tokens, feed secrets) en código, migraciones ni `MEMORY.md`. Usar `.env.local` (ignorado en `.gitignore`) y documentar solo variables en `.env.example`.
 
 ---
 
-## 6. Base de Datos Supabase
-- Clientes con `@supabase/ssr`, definidos solo en `src/lib/supabase/{server,client}.ts`.
-- En servidor usa siempre `supabase.auth.getUser()`, nunca `getSession()`.
-- RLS activado en TODAS las tablas con políticas explícitas.
-- Cambios de esquema SOLO mediante migraciones documentadas en `supabase_schema.sql`.
+## 5. Reglas de WooCommerce (Zero-Overhead)
+
+- El snippet/plugin de WordPress jamás fuerza sesión WC a bots ni a tráfico sin señales de tracking; TTL máximo 48h.
+- Feeds paginados obligatorios (máx. 250 elementos/página) y webhooks no bloqueantes (`blocking => false`).
+- `conversion_update` nunca sobrescribe `first_platform`, `last_platform`, UTMs ni `lead_status` existentes.
 
 ---
 
-## 7. Flujo de Trabajo y Verificación Pre-Vuelo
-1. **Comprende primero, edita después:** Lee el código afectado y rastrea su flujo antes de modificar nada.
-2. **Propón el cambio mínimo necesario:** Aplica el peldaño más bajo de complejidad que resuelva la raíz del problema.
-3. **Verificación obligatoria:** Antes de dar cualquier tarea por concluida:
-   - `npm run lint` sin advertencias.
-   - `npm run build` con código de salida 0.
-4. **Documentación sincronizada:** Actualiza en el mismo cambio `CHANGELOG.md` y la arquitectura correspondiente.
+## 6. Cierre Obligatorio de Cada Fase
+
+Al finalizar la Fase N (antes de responder al usuario):
+1. Ejecutar `npm run check` (`typecheck` + `lint` + `test:core` + `build` con salida `0`).
+2. Ejecutar revisión `/ponytail-review` y verificar que ningún archivo en `src/` supera las 300 líneas.
+3. Actualizar el grafo `/graphify` (`graphify-out/GRAPH_REPORT.md` y `graphify-out/graph.json`).
+4. Actualizar `CHANGELOG.md` y `MEMORY.md`.
+5. Resumir qué se hizo, resultados de verificación y qué queda abierto. **Detenerse sin avanzar a la fase siguiente.**

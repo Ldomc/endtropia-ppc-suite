@@ -1,102 +1,73 @@
-# Memoria del Sistema y Guía de Operaciones
-**Endtropia PPC Suite — Autonomous Multi-Tenant Google Ads AI Agent & Closed-Loop Attribution**
+# MEMORY.md — Endtropia Hub
 
-Este archivo actúa como el registro permanente del proyecto para futuras iteraciones, nuevos agentes o desarrollo del frontend en Next.js.
-
----
-
-## 1. Mapa de Credenciales y Endpoints
-
-> **Nota:** Todos los secretos aquí referenciados deben gestionarse como variables de entorno o almacenarse exclusivamente en servicios protegidos (n8n / Supabase / wp-config.php).
-
-| Servicio | Identificador / Clave | Función |
-| :--- | :--- | :--- |
-| **Supabase URL** | `https://eibcyuhcugsxxmpcnxrf.supabase.co` | API REST y base de datos central |
-| **Supabase Service Key** | `sb_secret_jjP5sQw34Gc6K3FJjGEppg_XDU55oWL` | Conexión administrativa con n8n y scripts de backfill |
-| **Telegram Bot Token** | `9222380540:AAHfHauo_51CNbEwZtAW1ZvC_A4QW9ZhhJk` | Bot `@Gads_tracker_bot` |
-| **Telegram Chat ID** | `6018496106` | Canal de recepción de reportes y alertas |
-| **Google Ads MCC (Manager)** | `1460335029` | Cuenta administradora delegada (`login-customer-id`) |
-| **n8n Credential ID** | `QoMM9goRN96u9Kk1` | Conexión OAuth2 llamada `Google Ads direktorio` |
-| **n8n Webhook URL** | `https://test.drxo.es/webhook/148e2784-Traking-410e-Origen-602ba17c6fda` | Endpoint de ingesta de pedidos |
-| **WooCommerce Orders Feed** | `https://movilines.com/wp-json/endtropia/v1/orders-feed` | Endpoint paginado de ventas (lotes de 250) |
-| **WooCommerce Feed Secret** | `Rf3vi6iIpMxC2OQCdLrujxbRAYpixS` | Cabecera de autenticación `x-feed-secret` |
+Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas abiertas.
+**Regla de seguridad:** Este archivo nunca contiene secretos, contraseñas ni claves API.
 
 ---
 
-## 2. Inventario de Tiendas / Clientes
+## 1. Contexto de Infraestructura (InsForge)
 
-### Cliente 1: Movilines
-* **UUID en Supabase:** `e7bbf27b-f3f5-4c4d-b472-17f7f2d3223a`
-* **Slug:** `movilines`
-* **Google Customer ID:** `4884058808`
-* **Google Ads Conversion ID:** `AW-943886199`
-* **Conversion Label:** `f-tlCMKCj8cCEPeeisID`
-* **CPA Objetivo:** `10.00 €`
-* **ROAS Objetivo:** `4.00x`
-* **Plataforma:** WooCommerce
-* **Total Pedidos Históricos en Supabase:** `2.733 pedidos reales` (Backfill ejecutado con éxito).
-* **Distribución Real de Pasarelas:** Redsys, SeQura (Paga Fraccionado), Bizum, Tarjeta TPV y Cetelem.
+| Concepto | Valor |
+| :--- | :--- |
+| **Proyecto InsForge** | `Endtropia-Hub` (`9fae47ac-6857-4261-b53c-2e0c6b5d19d4`) |
+| **App Key / Región** | `6v8a37cs` / `eu-central` |
+| **Base URL** | `https://6v8a37cs.eu-central.insforge.app` |
+| **Comunicación IDE/CLI** | `@insforge/cli` vinculado + MCP Server instalado para Antigravity |
+| **Runtime App** | Next.js 15 (App Router, raíz del repo) + `@insforge/sdk/ssr` + Tailwind 3.4 |
+| **Auth InsForge** | Email + contraseña (`minLength: 6`, `verifyEmailMethod: code`). OAuth (Google/GitHub) disponible pero no expuesto en UI por YAGNI. |
 
 ---
 
-## 3. Consultas Clave de Google Ads API (GAQL)
+## 2. Estado de Fases
 
-### A. Rendimiento de Campañas (Últimos 7 días)
-```sql
-SELECT 
-  campaign.id, 
-  campaign.name, 
-  campaign.status, 
-  metrics.cost_micros, 
-  metrics.clicks, 
-  metrics.impressions, 
-  metrics.conversions, 
-  metrics.conversions_value 
-FROM campaign 
-WHERE campaign.status = 'ENABLED' 
-  AND segments.date DURING LAST_7_DAYS
-```
-
-### B. Cazador de Fugas de Dinero (`search_term_view`)
-```sql
-SELECT 
-  search_term_view.search_term, 
-  campaign.name, 
-  metrics.cost_micros, 
-  metrics.clicks, 
-  metrics.conversions 
-FROM search_term_view 
-WHERE segments.date DURING LAST_7_DAYS 
-  AND metrics.cost_micros > 2000000 
-ORDER BY metrics.cost_micros DESC 
-LIMIT 50
-```
-
-### C. Resolución Dinámica de Presupuestos (GAQL Discovery Engine)
-```sql
-SELECT 
-  campaign.id, 
-  campaign.name, 
-  campaign.campaign_budget 
-FROM campaign 
-WHERE campaign.id = 13880548551
-```
+- **Fase 0 — Cimientos, Limpieza, InsForge, Auth/RLS y Gobernanza:** **Completada** (`npm run check` OK, `/ponytail-review` aplicado, `/graphify` generado con 190 nodos / 320 aristas / 10 comunidades).
+- **Fase 1 — Métricas KPI de Pedidos WooCommerce, Plataformas, Pasarelas y CPA:** Siguiente fase.
+- **Fase 2 — Centinela Antifraude y Rescate Comercial:** Pendiente.
+- **Fase 3 — Onboarding Multitienda Rápido:** Pendiente.
+- **Fase 4 — Catálogo de Productos (Edición y Sync WooCommerce):** Pendiente.
+- **Fase 5 — Sincronización con Marketplaces:** Pendiente.
 
 ---
 
-## 4. Protocolo para Añadir una Nueva Tienda y Backfill Inicial
+## 3. Esquema Multi-Tenant Actual (`migrations/20261118130920_multitenant-core.sql`)
 
-Consulta la guía completa y detallada en [DEPLOY_AND_ONBOARDING.md](file:///c:/Users/LeoDo/Documents/antigravity/google%20ads%20n8n/DEPLOY_AND_ONBOARDING.md).
+| Tabla | Propósito | Acceso `anon` | Acceso `authenticated` (RLS) |
+| :--- | :--- | :---: | :--- |
+| `public.stores` | Tiendas/tenants (`slug`, `name`, `domain`, `currency`, `active`) | Ninguno | `SELECT` si miembro; `UPDATE` (campos seguros) si `owner`/`admin` |
+| `public.store_members` | Membresías y roles (`owner`, `admin`, `viewer`) | Ninguno | `SELECT` propio o si `owner`/`admin`; `INSERT`/`UPDATE(role)`/`DELETE` solo `owner` |
+| `public.store_integrations` | Secretos por tienda (`woo_base_url`, `woo_feed_secret`, `webhook_secret`, `telegram_chat_id`) | Ninguno | Ninguno (solo `project_admin` vía servidor `createAdminClient`) |
+| `public.orders` | Pedidos WooCommerce, atribución First/Last-Touch, pasarelas, identidad antifraude (`customer_city` incluido) y CRM | Ninguno | `SELECT` si miembro; `UPDATE(lead_status, crm_notes)` si `owner`/`admin` |
+| `public.channel_expenses` | Gasto mensual por marketplace/canal para CPA/ROAS/MER | Ninguno | `SELECT` si miembro; `INSERT`/`UPDATE`/`DELETE` si `owner`/`admin` |
 
-### Resumen Rápido:
-1. **Google Ads MCC Endtropia (`1460335029`):**
-   * Enviar solicitud de vinculación al ID de 10 dígitos del cliente. El cliente la acepta en *Acceso y Seguridad > Administradores*.
-2. **En el Dashboard de Endtropia (o Supabase):**
-   * Pestaña "Gestión Multi-Tienda" > Registrar cliente con su nombre, slug, Customer ID, CPA y ROAS objetivo.
-3. **En el WooCommerce del cliente (`wp-content/mu-plugins/` o WPCode):**
-   * Instalar `endtropia-pixel-manager.php` con sus IDs de píxel y conversión.
-   * Instalar `endtropia-traffic-tracker.php` (v2.7) definiendo `define('ET_CLIENT_SLUG', 'slug-cliente');`.
-   * Instalar `endtropia-catalog-feed.php` (v2.7) para verificación de stock y endpoint `/orders-feed`.
-4. **Hidratación Histórica:**
-   * Ejecutar `python scripts/import_woocommerce_history.py` para cargar el histórico completo de pedidos pasados con sus métodos de pago y atribución.
-5. **Listo.** n8n auditará la tienda automáticamente en cada ciclo diario y registrará sus ventas y conversiones en tiempo real.
+**Invariantes de seguridad aplicados:**
+- Función `public.has_store_role(p_store_id uuid, p_roles text[])` con `SECURITY DEFINER` y `SET search_path = pg_catalog, public, pg_temp`.
+- Trigger `public.prevent_store_id_change()` impide mover filas entre tenants en `store_members`, `orders` y `channel_expenses`.
+- Cero políticas `USING (true)`.
+
+---
+
+## 4. Decisiones Técnicas Cerradas
+
+1. **App Next.js en raíz (`src/`):** Se eliminó la subcarpeta anidada `dashboard/` para simplificar `npm run check`, imports y despliegue.
+2. **Ingesta WooCommerce en 2 etapas sin retrabajo:** Cada tienda instala un snippet ligero de WordPress que inicialmente envía a n8n (que reenvía a `POST /api/ingest/orders` con secreto por tienda y resolución por `client_slug`). Más adelante el snippet podrá apuntar directamente a `/api/ingest/orders` cambiando una sola URL.
+3. **Preservación de atribución en `conversion_update`:** Validado con payload real (`json webhook.txt`): en cambios de estado, PHP envía `revenue` como string (`"135"`) y omite `first_platform`/`last_platform`/UTMs. El endpoint de Fase 1 usará `z.coerce.number()` y merge parcial para nunca sobrescribir atribución ni `lead_status`.
+4. **Tests nativos sin frameworks pesados:** `npm run test:core` usa `node --test` nativo de Node 24 sobre TypeScript directo (Ponytail).
+5. **Estados de compra cobrada:** Confirmado por el usuario — `processing` y `completed` cuentan como venta cobrada/cerrada (el resto: `pending`, `on-hold`, `failed`, `cancelled`, `refunded` quedan fuera de facturación cobrada).
+6. **Remoto Git (`origin`):** Confirmado mantener el mismo remoto (`https://github.com/Ldomc/endtropia-ppc-suite.git`).
+7. **Stack UI & Guías activas:** `@astryxdesign/core` + `@astryxdesign/theme-neutral` (Meta Astryx sobre React 19), `GoogleChrome/modern-web-guidance` y `/vercel-react-best-practices`.
+8. **Reglas de Centinela Antifraude (Fase 2, aprobadas):** Conserva las 5 señales de matching y 4 reglas del radar de la app anterior más 2 mejoras obligatorias: (a) Multi-Identidad evalúa tanto **teléfono** como **IP pública**, y (b) ráfagas rápidas ($\min \Delta t < 60\text{s}$ en `>= 3` intentos) penalizan el Trust Score y elevan el riesgo aunque coincidan DNI y nombre. Especificación completa en `DESARROLLO_POR_FASES.md`.
+
+---
+
+## 5. Inventario de Tiendas Configuradas
+
+- Pendiente de dar de alta las 2 tiendas iniciales y sus usuarios en InsForge (ver *Preguntas abiertas*).
+
+---
+
+## 6. Preguntas Abiertas
+
+1. **Datos de las 2 tiendas iniciales:** Para cargar las 2 tiendas iniciales y probar Fase 1 con datos reales, necesitaremos sus `slug`, `name`, `domain`, URL del feed WooCommerce y el email de los usuarios iniciales que tendrán acceso (`owner`/`admin`/`viewer`).
+2. **Verificación de email en InsForge Auth:** InsForge tiene `Email Verification: Yes (code)` activo por defecto. Para cuentas creadas para clientes desde administración (o alta rápida), confirmar si mantendremos verificación por código o si desactivaremos/gestionaremos el alta de usuarios desde panel admin en Fase 3.
+3. **Diccionario global de comisiones por marketplace y pasarela:** Pendiente recibir las comisiones reales de cada marketplace/pasarela. En Fase 1 se propone diccionario global tipado en código (`src/lib/metrics/commissions.ts`) heredado por todas las tiendas, con override opcional por `store_id` en BD solo cuando una tienda tenga tarifa negociada distinta.
+4. **Advisor de InsForge (2 avisos estructurales esperados):** Confirmar si dejar visibles o suprimir `rls-no-policy` en `store_integrations` (bloqueo intencional a clientes) y `dangerous-function` en `has_store_role` (`SECURITY DEFINER` requerido para evitar recursión RLS).

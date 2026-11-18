@@ -1,0 +1,158 @@
+{
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\.eslintrc.json": {
+    "mtime": 1795007425.8801138,
+    "seen": 1795007937.9725976,
+    "ast_hash": "5cc89077d438e3d0d0a8308ab7e06a5a",
+    "semantic_hash": "5cc89077d438e3d0d0a8308ab7e06a5a"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\migrations\\20261118130920_multitenant-core.sql": {
+    "mtime": 1795007393.1432083,
+    "seen": 1795007937.9726071,
+    "ast_hash": "6984d89d56172e37f563429c64fb0602",
+    "semantic_hash": "6984d89d56172e37f563429c64fb0602"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\next.config.mjs": {
+    "mtime": 1795007425.8227074,
+    "seen": 1795007937.9726112,
+    "ast_hash": "eea14bc81632428dde7560b6ad8ead85",
+    "semantic_hash": "eea14bc81632428dde7560b6ad8ead85"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\package.json": {
+    "mtime": 1795007425.7835522,
+    "seen": 1795007937.972613,
+    "ast_hash": "0aadfde90d7aba500d1d02fb7da9e39a",
+    "semantic_hash": "0aadfde90d7aba500d1d02fb7da9e39a"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\postcss.config.mjs": {
+    "mtime": 1795007425.8542545,
+    "seen": 1795007937.972615,
+    "ast_hash": "7a356afb68a432f40a24727f52dc6c09",
+    "semantic_hash": "7a356afb68a432f40a24727f52dc6c09"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\src\\app\\actions\\auth.ts": {
+    "mtime": 1795007548.623644,
+    "seen": 1795007937.9726162,
+    "ast_hash": "09ceac6b2554e6177e8ba51321ce082b",
+    "semantic_hash": "09ceac6b2554e6177e8ba51321ce082b"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\src\\app\\api\\auth\\refresh\\route.ts": {
+    "mtime": 1795007510.7349107,
+    "seen": 1795007937.972618,
+    "ast_hash": "1f919fd84cd5a657aa97bbc7ca9f8b85",
+    "semantic_hash": "1f919fd84cd5a657aa97bbc7ca9f8b85"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\src\\app\\layout.tsx": {
+    "mtime": 1795007548.6985166,
+    "seen": 1795007937.9726193,
+    "ast_hash": "8c3cb90337930bc74a73d0125f412a86",
+    "semantic_hash": "8c3cb90337930bc74a73d0125f412a86"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\src\\app\\login\\page.tsx": {
+    "mtime": 1795007548.7608044,
+    "seen": 1795007937.9726207,
+    "ast_hash": "f1c863f8b6aaf63c4ee52cea02933596",
+    "semantic_hash": "f1c863f8b6aaf63c4ee52cea02933596"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\src\\app\\page.tsx": {
+    "mtime": 1795007548.8642607,
+    "seen": 1795007937.9726222,
+    "ast_hash": "6c22f6a0ea4b03d43d1bac23359a4690",
+    "semantic_hash": "6c22f6a0ea4b03d43d1bac23359a4690"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\src\\components\\AppShell.tsx": {
+    "mtime": 1795007548.8314223,
+    "seen": 1795007937.9726236,
+    "ast_hash": "8efd0fd1a5cb1776cb90b1d557c2c355",
+    "semantic_hash": "8efd0fd1a5cb1776cb90b1d557c2c355"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\src\\components\\LoginForm.tsx": {
+    "mtime": 1795007548.7309668,
+    "seen": 1795007937.9726255,
+    "ast_hash": "3212883602ac431749a32ca5e11c1878",
+    "semantic_hash": "3212883602ac431749a32ca5e11c1878"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\src\\components\\StoreSwitcher.tsx": {
+    "mtime": 1795007548.7934442,
+    "seen": 1795007937.9726267,
+    "ast_hash": "d6dc5c11f71eb5de30fc3cafd190990e",
+    "semantic_hash": "d6dc5c11f71eb5de30fc3cafd190990e"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\src\\lib\\auth\\redirects.test.ts": {
+    "mtime": 1795007510.4314723,
+    "seen": 1795007937.972628,
+    "ast_hash": "ba8a7ff010fd933a66e95d4d881648d3",
+    "semantic_hash": "ba8a7ff010fd933a66e95d4d881648d3"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\src\\lib\\auth\\redirects.ts": {
+    "mtime": 1795007510.311508,
+    "seen": 1795007937.9726295,
+    "ast_hash": "9c15cb6ad5c6c446c7ca80d23966a454",
+    "semantic_hash": "9c15cb6ad5c6c446c7ca80d23966a454"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\src\\lib\\insforge\\server.ts": {
+    "mtime": 1795007741.933627,
+    "seen": 1795007937.972631,
+    "ast_hash": "c5e120278ad86f4544dde55916d96e6e",
+    "semantic_hash": "c5e120278ad86f4544dde55916d96e6e"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\src\\lib\\stores\\getAccessibleStores.ts": {
+    "mtime": 1795007548.6433656,
+    "seen": 1795007937.9726326,
+    "ast_hash": "fb3f4054b74f18a2e81a2cf49cab5546",
+    "semantic_hash": "fb3f4054b74f18a2e81a2cf49cab5546"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\src\\middleware.ts": {
+    "mtime": 1795007510.5495117,
+    "seen": 1795007937.9726338,
+    "ast_hash": "2e81ec5b4cc7e9d646650d7a22a1b28c",
+    "semantic_hash": "2e81ec5b4cc7e9d646650d7a22a1b28c"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\src\\types\\domain.ts": {
+    "mtime": 1795007741.95692,
+    "seen": 1795007937.9726355,
+    "ast_hash": "9c3b2103dc724894cc5ad6363b3c615e",
+    "semantic_hash": "9c3b2103dc724894cc5ad6363b3c615e"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\tailwind.config.ts": {
+    "mtime": 1795007425.838488,
+    "seen": 1795007937.972637,
+    "ast_hash": "997646e5a4e663eabab1c5dd2a294e35",
+    "semantic_hash": "997646e5a4e663eabab1c5dd2a294e35"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\tsconfig.json": {
+    "mtime": 1795007555.75413,
+    "seen": 1795007937.9726381,
+    "ast_hash": "0d729559bdb89d841b4232f9d339ed73",
+    "semantic_hash": "0d729559bdb89d841b4232f9d339ed73"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\AGENTS.md": {
+    "mtime": 1795007566.1639986,
+    "seen": 1795007937.9726396,
+    "ast_hash": "014dfa1fa2ed8d08f3692e27b6269ca5",
+    "semantic_hash": "014dfa1fa2ed8d08f3692e27b6269ca5"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\CHANGELOG.md": {
+    "mtime": 1795007566.3763843,
+    "seen": 1795007937.9726415,
+    "ast_hash": "aca4b9bc60f0d53c499047ad29dd24a0",
+    "semantic_hash": "aca4b9bc60f0d53c499047ad29dd24a0"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\DESARROLLO_POR_FASES.md": {
+    "mtime": 1795007488.9972897,
+    "seen": 1795007937.9726431,
+    "ast_hash": "a808141e0cd7c644ac6063fb8e03609f",
+    "semantic_hash": "a808141e0cd7c644ac6063fb8e03609f"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\MEMORY.md": {
+    "mtime": 1795007566.6008444,
+    "seen": 1795007937.9726446,
+    "ast_hash": "abf952fd9f384e10dadcbbe525a2c339",
+    "semantic_hash": "abf952fd9f384e10dadcbbe525a2c339"
+  },
+  "C:\\Users\\LeoDo\\Documents\\antigravity\\1.Proyectos\\06-Apps\\endtropia-hub\\README.md": {
+    "mtime": 1795007567.1155295,
+    "seen": 1795007937.9726462,
+    "ast_hash": "3c1eddb6fb3c4f148b4be1ac933b8ef2",
+    "semantic_hash": "3c1eddb6fb3c4f148b4be1ac933b8ef2"
+  }
+}

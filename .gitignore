@@ -1,23 +1,27 @@
 # Dependencies
-**/node_modules/
 node_modules/
 
 # Next.js & Build outputs
-**/.next/
 .next/
 out/
 build/
+next-env.d.ts
+*.tsbuildinfo
 
 # Local Environment Variables & Secrets (CRITICAL)
-**/.env
-**/.env*.local
-**/.env.local
 .env
 .env.local
+.env.*.local
 .env.production
 .env.development
 
-# Logs & Temporary
+# InsForge local project link (contains API key)
+.insforge/
+
+# Graphify temp sidecars (keep GRAPH_REPORT.md & graph.json)
+graphify-out/.graphify_*
+graphify-out/cache/
+
+# Logs & OS
 *.log
-**/*.log
 .DS_Store
