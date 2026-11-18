@@ -61,8 +61,8 @@ export function StoreIntegrationCard({
 
   if (!canEdit) {
     return (
-      <section className="rounded-2xl border border-slate-800/80 bg-slate-900/40 p-5 text-xs text-slate-400">
-        Solo el rol <strong className="text-slate-200">owner</strong> puede configurar la conexión
+      <section className="rounded-2xl border border-border bg-card/40 p-5 text-xs text-muted-foreground">
+        Solo el rol <strong className="text-foreground">owner</strong> puede configurar la conexión
         WooCommerce y descargar el plugin con secretos.
       </section>
     );
@@ -152,21 +152,21 @@ export function StoreIntegrationCard({
   }
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/40 p-5 shadow-lg backdrop-blur-sm space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/70 pb-4">
+    <section className="relative overflow-hidden rounded-2xl border border-border bg-card/60 p-5 shadow-sm dark:shadow-lg backdrop-blur-sm space-y-5">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
             <Plug className="h-4 w-4" />
           </span>
           <div>
-            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
               <span>Conexión WooCommerce & Plugin Preconfigurado</span>
-              <Badge variant="outline" className="font-mono text-[10px] text-slate-400">
+              <Badge variant="outline" className="font-mono text-[10px] text-muted-foreground">
                 {storeSlug}
               </Badge>
             </h2>
-            <p className="text-xs text-slate-400">
-              Webhook: <code className="text-slate-300 font-mono text-[11px]">{info?.webhook_url ?? "/api/ingest/orders"}</code>
+            <p className="text-xs text-muted-foreground">
+              Webhook: <code className="text-foreground font-mono text-[11px]">{info?.webhook_url ?? "/api/ingest/orders"}</code>
             </p>
           </div>
         </div>
@@ -182,7 +182,7 @@ export function StoreIntegrationCard({
 
       <div className="grid gap-4 md:grid-cols-3">
         <div>
-          <label htmlFor="woo-url" className="mb-1.5 block text-xs font-medium text-slate-400">
+          <label htmlFor="woo-url" className="mb-1.5 block text-xs font-medium text-muted-foreground">
             URL base WooCommerce
           </label>
           <Input
@@ -196,7 +196,7 @@ export function StoreIntegrationCard({
         </div>
 
         <div>
-          <label htmlFor="feed-secret" className="mb-1.5 block text-xs font-medium text-slate-400">
+          <label htmlFor="feed-secret" className="mb-1.5 block text-xs font-medium text-muted-foreground">
             Nuevo Feed Secret ({info?.feed_secret_preview ?? "auto-generado"})
           </label>
           <Input
@@ -211,7 +211,7 @@ export function StoreIntegrationCard({
         </div>
 
         <div>
-          <label htmlFor="tg-chat" className="mb-1.5 block text-xs font-medium text-slate-400">
+          <label htmlFor="tg-chat" className="mb-1.5 block text-xs font-medium text-muted-foreground">
             Telegram Chat ID (opcional)
           </label>
           <Input
@@ -225,7 +225,7 @@ export function StoreIntegrationCard({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/70 pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4">
         <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
@@ -244,9 +244,9 @@ export function StoreIntegrationCard({
             size="sm"
             disabled={busy !== null}
             onClick={() => saveIntegration(true)}
-            className="gap-1.5 text-xs border-slate-700/80 hover:bg-slate-800"
+            className="gap-1.5 text-xs"
           >
-            <KeyRound className="h-3.5 w-3.5 text-slate-400" />
+            <KeyRound className="h-3.5 w-3.5 text-muted-foreground" />
             <span>Rotar webhook secret ({info?.webhook_secret_preview ?? "—"})</span>
           </Button>
         </div>
@@ -258,9 +258,9 @@ export function StoreIntegrationCard({
             size="sm"
             disabled={busy !== null}
             onClick={testConnection}
-            className="gap-1.5 text-xs border-sky-500/40 bg-sky-500/10 text-sky-200 hover:bg-sky-500/20 hover:text-white"
+            className="gap-1.5 text-xs border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-200 hover:bg-sky-500/20 hover:text-sky-800 dark:hover:text-white"
           >
-            <CheckCircle2 className="h-3.5 w-3.5 text-sky-400" />
+            <CheckCircle2 className="h-3.5 w-3.5 text-sky-500 dark:text-sky-400" />
             <span>{busy === "test" ? "Probando..." : "Probar conexión"}</span>
           </Button>
 
@@ -269,7 +269,7 @@ export function StoreIntegrationCard({
             aria-label="Sincronizar pedidos desde fecha"
             value={createdAfter}
             onChange={(e) => setCreatedAfter(e.target.value)}
-            className="rounded-lg border border-slate-700/80 bg-slate-900/80 px-2.5 py-1 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+            className="rounded-lg border border-input bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
           />
 
           <Button
@@ -278,17 +278,17 @@ export function StoreIntegrationCard({
             size="sm"
             disabled={busy !== null}
             onClick={runBackfill}
-            className="gap-1.5 text-xs border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20 hover:text-white"
+            className="gap-1.5 text-xs border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-200 hover:bg-emerald-500/20 hover:text-emerald-800 dark:hover:text-white"
           >
-            <RefreshCw className={`h-3.5 w-3.5 text-emerald-400 ${busy === "sync" ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400 ${busy === "sync" ? "animate-spin" : ""}`} />
             <span>{busy === "sync" ? "Importando..." : "Backfill histórico"}</span>
           </Button>
         </div>
       </div>
 
       {statusMsg ? (
-        <div role="status" className="rounded-xl border border-slate-800 bg-slate-950/80 px-4 py-2.5 text-xs text-slate-200 flex items-center gap-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
+        <div role="status" className="rounded-xl border border-border bg-card px-4 py-2.5 text-xs text-foreground flex items-center gap-2">
+          <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
           <span>{statusMsg}</span>
         </div>
       ) : null}

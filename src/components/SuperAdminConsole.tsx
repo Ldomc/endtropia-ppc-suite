@@ -128,17 +128,17 @@ export function SuperAdminConsole({ adminEmail }: { adminEmail: string }) {
     <div className="space-y-6">
       <section className="relative overflow-hidden rounded-2xl border border-amber-500/30 bg-slate-900/40 p-5 shadow-xl backdrop-blur-sm space-y-4">
         <header className="flex items-center gap-2.5 border-b border-amber-500/20 pb-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500 dark:text-amber-400 border border-amber-500/20">
             <UserPlus className="h-4 w-4" />
           </span>
           <div>
-            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
               <span>Alta en 1 Clic: Usuario + Tienda</span>
               <Badge variant="warning" className="text-[10px] uppercase font-mono">
                 Super Admin
               </Badge>
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-muted-foreground">
               Aprovisionamiento instantáneo sin ejecutar scripts SQL ni tocar consola externa
             </p>
           </div>
@@ -146,14 +146,14 @@ export function SuperAdminConsole({ adminEmail }: { adminEmail: string }) {
 
         <form onSubmit={handleProvision} className="grid gap-3.5 md:grid-cols-3">
           <div>
-            <label htmlFor="adm-store" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <label htmlFor="adm-store" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Tienda destino
             </label>
             <select
               id="adm-store"
               value={storeId}
               onChange={(e) => setStoreId(e.target.value)}
-              className="h-9 w-full rounded-lg border border-slate-700/80 bg-slate-950/80 px-3 py-1 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+              className="h-9 w-full rounded-lg border border-input bg-background px-3 py-1 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/50"
             >
               <option value="__new__">+ Crear nueva tienda...</option>
               {stores.map((s) => (
@@ -167,7 +167,7 @@ export function SuperAdminConsole({ adminEmail }: { adminEmail: string }) {
           {storeId === "__new__" ? (
             <>
               <div>
-                <label htmlFor="adm-new-name" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <label htmlFor="adm-new-name" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Nombre nueva tienda
                 </label>
                 <Input
@@ -181,7 +181,7 @@ export function SuperAdminConsole({ adminEmail }: { adminEmail: string }) {
                 />
               </div>
               <div>
-                <label htmlFor="adm-new-url" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <label htmlFor="adm-new-url" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   URL WooCommerce (opcional)
                 </label>
                 <Input
@@ -197,7 +197,7 @@ export function SuperAdminConsole({ adminEmail }: { adminEmail: string }) {
           ) : null}
 
           <div>
-            <label htmlFor="adm-email" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <label htmlFor="adm-email" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Email del usuario
             </label>
             <Input
@@ -212,7 +212,7 @@ export function SuperAdminConsole({ adminEmail }: { adminEmail: string }) {
           </div>
 
           <div>
-            <label htmlFor="adm-mode" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <label htmlFor="adm-mode" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Modo de alta / Rol
             </label>
             <div className="flex gap-2">
@@ -220,7 +220,7 @@ export function SuperAdminConsole({ adminEmail }: { adminEmail: string }) {
                 id="adm-mode"
                 value={mode}
                 onChange={(e) => setMode(e.target.value as "direct" | "invite")}
-                className="h-9 flex-1 rounded-lg border border-slate-700/80 bg-slate-950/80 px-2.5 py-1 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                className="h-9 flex-1 rounded-lg border border-input bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/50"
               >
                 <option value="direct">Contraseña directa</option>
                 <option value="invite">Enlace invitación</option>
@@ -229,7 +229,7 @@ export function SuperAdminConsole({ adminEmail }: { adminEmail: string }) {
                 aria-label="Rol"
                 value={role}
                 onChange={(e) => setRole(e.target.value as StoreRole)}
-                className="h-9 rounded-lg border border-slate-700/80 bg-slate-950/80 px-2.5 py-1 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                className="h-9 rounded-lg border border-input bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/50"
               >
                 <option value="owner">owner</option>
                 <option value="admin">admin</option>
@@ -240,7 +240,7 @@ export function SuperAdminConsole({ adminEmail }: { adminEmail: string }) {
 
           {mode === "direct" ? (
             <div>
-              <label htmlFor="adm-pw" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <label htmlFor="adm-pw" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Contraseña inicial (solo si es nuevo)
               </label>
               <Input

@@ -126,25 +126,25 @@ export function ExpenseDialog({ storeId, storeName }: ExpenseDialogProps) {
         ref={dialogRef}
         aria-labelledby={titleId}
         {...({ closedby: "any" } as Record<string, string>)}
-        className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/95 p-6 text-slate-100 shadow-2xl backdrop-blur-md"
+        className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl backdrop-blur-md"
       >
-        <header className="mb-4 flex items-center justify-between gap-4 border-b border-slate-800/80 pb-3">
+        <header className="mb-4 flex items-center justify-between gap-4 border-b border-border/80 pb-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
               <Calculator className="h-4 w-4" />
             </span>
             <div>
-              <h3 id={titleId} className="text-base font-semibold text-white">
+              <h3 id={titleId} className="text-base font-semibold text-foreground">
                 Gasto Mensual de Canal
               </h3>
-              <p className="text-xs text-slate-400">Tienda: {storeName}</p>
+              <p className="text-xs text-muted-foreground">Tienda: {storeName}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={closeModal}
             aria-label="Cerrar ventana"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
+            className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
@@ -154,7 +154,7 @@ export function ExpenseDialog({ storeId, storeName }: ExpenseDialogProps) {
           <div>
             <label
               htmlFor="exp-channel"
-              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted-foreground"
             >
               Canal / Marketplace
             </label>
@@ -217,7 +217,7 @@ export function ExpenseDialog({ storeId, storeName }: ExpenseDialogProps) {
             <div>
               <label
                 htmlFor="exp-cost"
-                className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted-foreground"
               >
                 Importe neto (€)
               </label>
@@ -236,7 +236,7 @@ export function ExpenseDialog({ storeId, storeName }: ExpenseDialogProps) {
             <div>
               <label
                 htmlFor="exp-invoice"
-                className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted-foreground"
               >
                 Nº Factura (opcional)
               </label>
@@ -254,7 +254,7 @@ export function ExpenseDialog({ storeId, storeName }: ExpenseDialogProps) {
           <div>
             <label
               htmlFor="exp-notes"
-              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted-foreground"
             >
               Notas (opcional)
             </label>

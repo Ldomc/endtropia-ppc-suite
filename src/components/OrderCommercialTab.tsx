@@ -69,16 +69,16 @@ export function OrderCommercialTab({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4 text-xs space-y-2">
+      <div className="rounded-xl border border-border bg-card p-4 text-xs space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-semibold text-white">
+          <span className="font-semibold text-foreground">
             {order.customer_name || "Cliente sin nombre"}
           </span>
-          <span className="font-mono font-semibold text-emerald-300">
+          <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-300">
             {formatEur(order.revenue)}
           </span>
         </div>
-        <div className="grid gap-1 text-slate-400 sm:grid-cols-2">
+        <div className="grid gap-1 text-muted-foreground sm:grid-cols-2">
           <span>Email: {order.customer_email || "—"}</span>
           <span>Teléfono: {order.customer_phone || "—"}</span>
           <span>Ciudad: {order.customer_city || "—"}</span>
@@ -91,7 +91,7 @@ export function OrderCommercialTab({
               href={waUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500 shadow-sm"
             >
               <MessageCircle className="h-3.5 w-3.5" />
               WhatsApp 1 clic
@@ -100,7 +100,7 @@ export function OrderCommercialTab({
           {telUrl ? (
             <a
               href={telUrl}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
             >
               <Phone className="h-3.5 w-3.5" />
               Llamar
@@ -111,7 +111,7 @@ export function OrderCommercialTab({
 
       <form onSubmit={handleSave} className="space-y-3">
         <div>
-          <label htmlFor="crm-status" className="mb-1 block text-xs text-slate-400">
+          <label htmlFor="crm-status" className="mb-1 block text-xs text-muted-foreground">
             Estado de Rescate Comercial
           </label>
           <select
@@ -119,7 +119,7 @@ export function OrderCommercialTab({
             value={leadStatus}
             disabled={!canEdit}
             onChange={(e) => setLeadStatus(e.target.value as LeadStatus)}
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none disabled:opacity-60"
+            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground focus:border-indigo-500 focus:outline-none disabled:opacity-60"
           >
             {LEAD_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -130,7 +130,7 @@ export function OrderCommercialTab({
         </div>
 
         <div>
-          <label htmlFor="crm-notes" className="mb-1 block text-xs text-slate-400">
+          <label htmlFor="crm-notes" className="mb-1 block text-xs text-muted-foreground">
             Bitácora comercial
           </label>
           <textarea
@@ -140,19 +140,19 @@ export function OrderCommercialTab({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Ej. Llamado al cliente, problema de límite en tarjeta; enviado enlace de pago Bizum..."
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none disabled:opacity-60"
+            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-indigo-500 focus:outline-none disabled:opacity-60"
           />
         </div>
 
         <div className="flex items-center justify-between gap-3">
-          <span role="status" className="text-xs text-slate-400">
+          <span role="status" className="text-xs text-muted-foreground">
             {feedback ?? (!canEdit ? "Solo owner/admin puede editar el CRM." : "")}
           </span>
           {canEdit ? (
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-400 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-500 shadow-sm disabled:opacity-60"
             >
               <Save className="h-3.5 w-3.5" />
               {saving ? "Guardando..." : "Guardar seguimiento"}

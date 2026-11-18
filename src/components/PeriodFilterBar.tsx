@@ -66,7 +66,7 @@ export function PeriodFilterBar({
       {/* Segmented control bar */}
       <nav
         aria-label="Filtro de periodo"
-        className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-800/80 bg-slate-900/60 p-1 backdrop-blur-sm"
+        className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-card/60 p-1 backdrop-blur-sm"
       >
         {PERIOD_OPTIONS.map((option) => {
           const isActive = option.key === activePeriod;
@@ -77,7 +77,7 @@ export function PeriodFilterBar({
               className={`relative inline-flex items-center justify-center rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200 ${
                 isActive
                   ? "bg-indigo-600 text-white shadow-sm shadow-indigo-600/30"
-                  : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
               {option.label}
@@ -101,10 +101,10 @@ export function PeriodFilterBar({
             size="sm"
             onClick={handleSync}
             disabled={syncing}
-            className="gap-2 text-xs border-slate-700/80 hover:border-indigo-500/50 hover:bg-slate-800"
+            className="gap-2 text-xs border-border hover:border-indigo-500/50 hover:bg-muted"
           >
             <RefreshCw
-              className={`h-3.5 w-3.5 text-indigo-400 ${
+              className={`h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400 ${
                 syncing ? "animate-spin" : ""
               }`}
             />

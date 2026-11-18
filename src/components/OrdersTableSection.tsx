@@ -103,23 +103,23 @@ export function OrdersTableSection({
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/40 p-5 shadow-lg backdrop-blur-sm space-y-4">
-      <header className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between border-b border-slate-800/70 pb-4">
+    <section className="relative overflow-hidden rounded-2xl border border-border bg-card/60 p-5 shadow-sm dark:shadow-lg backdrop-blur-sm space-y-4">
+      <header className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between border-b border-border/70 pb-4">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
             <ShoppingBag className="h-4 w-4" />
           </span>
           <div>
             <h2
               id="orders-table-heading"
-              className="text-sm font-semibold text-white flex items-center gap-2"
+              className="text-sm font-semibold text-foreground flex items-center gap-2"
             >
               <span>Registro de Pedidos WooCommerce</span>
               <Badge variant="secondary" className="font-mono text-[10px]">
                 {total}
               </Badge>
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-muted-foreground">
               Auditoría unificada de compras, estado de cobro y pasarelas de pago
             </p>
           </div>
@@ -149,7 +149,7 @@ export function OrdersTableSection({
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
             <input
               type="search"
               aria-label="Buscar pedido, cliente o ciudad"
@@ -159,7 +159,7 @@ export function OrdersTableSection({
                 setPage(1);
               }}
               placeholder="Nº pedido, cliente, ciudad..."
-              className="h-9 rounded-lg border border-slate-700/80 bg-slate-950/80 py-1.5 pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 w-48 sm:w-56"
+              className="h-9 rounded-lg border border-input bg-background py-1.5 pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 w-48 sm:w-56"
             />
           </div>
 
@@ -170,7 +170,7 @@ export function OrdersTableSection({
               setStatusFilter(e.target.value as StatusFilter);
               setPage(1);
             }}
-            className="h-9 rounded-lg border border-slate-700/80 bg-slate-950/80 px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+            className="h-9 rounded-lg border border-input bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
           >
             <option value="all">Todos los estados</option>
             <option value="paid">Cobrados (processing/completed)</option>
@@ -185,7 +185,7 @@ export function OrdersTableSection({
               setPlatformFilter(e.target.value);
               setPage(1);
             }}
-            className="h-9 rounded-lg border border-slate-700/80 bg-slate-950/80 px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+            className="h-9 rounded-lg border border-input bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
           >
             <option value="all">Todas las plataformas</option>
             {platforms.map((p) => (
@@ -198,7 +198,7 @@ export function OrdersTableSection({
       </header>
 
       {orders.length === 0 ? (
-        <p className="py-12 text-center text-xs text-slate-500">
+        <p className="py-12 text-center text-xs text-muted-foreground">
           No hay pedidos que coincidan con los filtros actuales.
         </p>
       ) : (
@@ -206,25 +206,25 @@ export function OrdersTableSection({
           tabIndex={0}
           role="region"
           aria-labelledby="orders-table-heading"
-          className="table-scroll max-h-[520px] rounded-lg border border-slate-800/80 bg-slate-950/60"
+          className="table-scroll max-h-[520px] rounded-lg border border-border bg-card"
         >
           <table className="w-full border-separate border-spacing-0 text-left text-xs">
             <caption className="sr-only">
               Listado paginado de pedidos WooCommerce con acceso a auditoría forense y rescate comercial
             </caption>
-            <thead className="sticky top-0 z-10 bg-slate-900/90 backdrop-blur-sm text-[11px] uppercase tracking-wider text-slate-400">
+            <thead className="sticky top-0 z-10 bg-muted/90 backdrop-blur-sm text-[11px] uppercase tracking-wider text-muted-foreground">
               <tr>
-                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5">Pedido</th>
-                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5">Fecha</th>
-                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5">Estado</th>
-                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5">Cliente / Ciudad</th>
-                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5">First → Last</th>
-                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5">Pasarela</th>
-                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5 text-right">Importe</th>
-                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5 text-right">Forense</th>
+                <th scope="col" className="border-b border-border px-3.5 py-2.5">Pedido</th>
+                <th scope="col" className="border-b border-border px-3.5 py-2.5">Fecha</th>
+                <th scope="col" className="border-b border-border px-3.5 py-2.5">Estado</th>
+                <th scope="col" className="border-b border-border px-3.5 py-2.5">Cliente / Ciudad</th>
+                <th scope="col" className="border-b border-border px-3.5 py-2.5">First → Last</th>
+                <th scope="col" className="border-b border-border px-3.5 py-2.5">Pasarela</th>
+                <th scope="col" className="border-b border-border px-3.5 py-2.5 text-right">Importe</th>
+                <th scope="col" className="border-b border-border px-3.5 py-2.5 text-right">Forense</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-border/60">
               {orders.map((order) => (
                 <OrdersTableRow
                   key={order.id}
@@ -238,9 +238,9 @@ export function OrdersTableSection({
       )}
 
       {totalPages > 1 ? (
-        <div className="flex items-center justify-between border-t border-slate-800/70 pt-3 text-xs text-slate-400">
+        <div className="flex items-center justify-between border-t border-border/70 pt-3 text-xs text-muted-foreground">
           <span className="font-mono text-[11px]">
-            Página <strong className="text-slate-200">{page}</strong> de {totalPages}
+            Página <strong className="text-foreground">{page}</strong> de {totalPages}
           </span>
           <div className="flex gap-2">
             <Button

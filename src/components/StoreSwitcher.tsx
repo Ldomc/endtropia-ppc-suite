@@ -24,8 +24,8 @@ export function StoreSwitcher({ stores, activeSlug }: StoreSwitcherProps) {
 
   if (stores.length === 0) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800/80 bg-slate-900/60 px-2.5 py-1 text-xs text-slate-400">
-        <StoreIcon className="h-3.5 w-3.5 text-slate-500" />
+      <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/60 px-2.5 py-1 text-xs text-muted-foreground">
+        <StoreIcon className="h-3.5 w-3.5 text-muted-foreground" />
         Sin tiendas asignadas
       </span>
     );
@@ -50,12 +50,12 @@ export function StoreSwitcher({ stores, activeSlug }: StoreSwitcherProps) {
         <button
           type="button"
           aria-label="Cambiar tienda activa"
-          className="group inline-flex items-center gap-2 rounded-lg border border-slate-800/80 bg-slate-900/70 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition-all hover:border-slate-700 hover:bg-slate-800/80 hover:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+          className="group inline-flex items-center gap-2 rounded-lg border border-border bg-card/80 px-2.5 py-1.5 text-xs font-medium text-foreground transition-all hover:border-border hover:bg-muted focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
         >
-          <span className="flex h-5 w-5 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-400 group-hover:bg-indigo-500/20">
+          <span className="flex h-5 w-5 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 group-hover:bg-indigo-500/20">
             <StoreIcon className="h-3 w-3" />
           </span>
-          <span className="font-semibold text-slate-100 max-w-[140px] truncate">
+          <span className="font-semibold text-foreground max-w-[140px] truncate">
             {currentStore?.name ?? "Seleccionar tienda"}
           </span>
           {currentStore ? (
@@ -72,7 +72,7 @@ export function StoreSwitcher({ stores, activeSlug }: StoreSwitcherProps) {
               {currentStore.role}
             </Badge>
           ) : null}
-          <ChevronsUpDown className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-200 ml-0.5" />
+          <ChevronsUpDown className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground ml-0.5" />
         </button>
       </DropdownMenuTrigger>
 
@@ -88,18 +88,18 @@ export function StoreSwitcher({ stores, activeSlug }: StoreSwitcherProps) {
               className="flex items-center justify-between py-2 cursor-pointer"
             >
               <div className="flex items-center gap-2 truncate">
-                <StoreIcon className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                <StoreIcon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                 <span className="truncate font-medium">{store.name}</span>
               </div>
               <div className="flex items-center gap-1.5 shrink-0 ml-2">
                 <Badge
                   variant="outline"
-                  className="px-1 py-0 text-[9px] uppercase font-mono text-slate-400"
+                  className="px-1 py-0 text-[9px] uppercase font-mono text-muted-foreground"
                 >
                   {store.role}
                 </Badge>
                 {isSelected ? (
-                  <Check className="h-3.5 w-3.5 text-indigo-400" />
+                  <Check className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
                 ) : null}
               </div>
             </DropdownMenuItem>
@@ -108,7 +108,7 @@ export function StoreSwitcher({ stores, activeSlug }: StoreSwitcherProps) {
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={() => router.push("/stores")}
-          className="flex items-center gap-2 py-1.5 text-indigo-400 hover:text-indigo-300 cursor-pointer"
+          className="flex items-center gap-2 py-1.5 text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 cursor-pointer"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>Configurar tiendas...</span>

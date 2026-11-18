@@ -17,11 +17,11 @@ export default async function AdminPage() {
   return (
     <AppShell user={user} stores={stores} activeStore={stores[0] ?? null}>
       <div className="space-y-6">
-        <header className="border-b border-slate-800/80 pb-5">
-          <p className="text-xs font-medium uppercase tracking-wider text-amber-400">
+        <header className="border-b border-border/80 pb-5">
+          <p className="text-xs font-medium uppercase tracking-wider text-amber-600 dark:text-amber-400">
             Super Admin · Plataforma SaaS Multitienda
           </p>
-          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-white">
+          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-foreground">
             Gestión Global de Tiendas y Usuarios
           </h1>
         </header>

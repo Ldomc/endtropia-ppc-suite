@@ -41,20 +41,20 @@ export function MultichannelPnLSection({
   }
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/40 p-5 shadow-lg backdrop-blur-sm space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/70 pb-4">
+    <section className="relative overflow-hidden rounded-2xl border border-border bg-card/60 p-5 shadow-sm dark:shadow-lg backdrop-blur-sm space-y-5">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
             <Calculator className="h-4 w-4" />
           </span>
           <div>
-            <h2 id="pnl-multichannel-heading" className="text-sm font-semibold text-white flex items-center gap-2">
+            <h2 id="pnl-multichannel-heading" className="text-sm font-semibold text-foreground flex items-center gap-2">
               <span>P&L Multicanal & Gasto por Marketplace</span>
-              <Badge variant="outline" className="text-[10px] font-mono text-emerald-400 border-emerald-500/30">
+              <Badge variant="outline" className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
                 CPA & ROAS
               </Badge>
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-muted-foreground">
               Rentabilidad por canal de venta cruzando atribución First/Last Touch con inversión
             </p>
           </div>
@@ -64,39 +64,39 @@ export function MultichannelPnLSection({
 
       {/* 3 Metrics Cards */}
       <div className="grid gap-3.5 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-800/80 bg-slate-950/70 p-4 transition-all hover:border-slate-700/80">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+        <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-border">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
             Inversión Registrada
           </p>
-          <p className="mt-2 font-mono text-xl font-bold tabular-nums text-white">
+          <p className="mt-2 font-mono text-xl font-bold tabular-nums text-foreground">
             {formatEur(pnl.totalSpendEur)}
           </p>
-          <p className="mt-1 text-[11px] text-slate-500">Marketplaces y plataformas</p>
+          <p className="mt-1 text-[11px] text-muted-foreground">Marketplaces y plataformas</p>
         </div>
 
-        <div className="rounded-xl border border-slate-800/80 bg-slate-950/70 p-4 transition-all hover:border-slate-700/80">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+        <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-border">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
             MER Global (Facturación / Inversión)
           </p>
-          <p className="mt-2 font-mono text-xl font-bold tabular-nums text-emerald-400">
+          <p className="mt-2 font-mono text-xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
             {pnl.mer !== null ? `${pnl.mer.toFixed(2)}x` : "—"}
           </p>
-          <p className="mt-1 text-[11px] text-slate-500">Marketing Efficiency Ratio</p>
+          <p className="mt-1 text-[11px] text-muted-foreground">Marketing Efficiency Ratio</p>
         </div>
 
-        <div className="rounded-xl border border-slate-800/80 bg-slate-950/70 p-4 transition-all hover:border-slate-700/80">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+        <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-border">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
             CPA Blended
           </p>
-          <p className="mt-2 font-mono text-xl font-bold tabular-nums text-indigo-400">
+          <p className="mt-2 font-mono text-xl font-bold tabular-nums text-indigo-600 dark:text-indigo-400">
             {pnl.blendedCpa !== null ? formatEur(pnl.blendedCpa) : "—"}
           </p>
-          <p className="mt-1 text-[11px] text-slate-500">Coste medio por compra</p>
+          <p className="mt-1 text-[11px] text-muted-foreground">Coste medio por compra</p>
         </div>
       </div>
 
       {pnl.rows.length === 0 ? (
-        <p className="py-8 text-center text-xs text-slate-500">
+        <p className="py-8 text-center text-xs text-muted-foreground">
           Registra gastos de marketplaces o ingesta pedidos para ver CPA y ROAS por canal.
         </p>
       ) : (
@@ -104,59 +104,59 @@ export function MultichannelPnLSection({
           tabIndex={0}
           role="region"
           aria-labelledby="pnl-multichannel-heading"
-          className="table-scroll max-h-[360px] rounded-lg border border-slate-800/80 bg-slate-950/60"
+          className="table-scroll max-h-[360px] rounded-lg border border-border bg-card"
         >
           <table className="w-full border-separate border-spacing-0 text-left text-xs">
             <caption className="sr-only">
               Rentabilidad por canal con gasto, CPA First-Touch, CPA Last-Touch y ROAS
             </caption>
-            <thead className="sticky top-0 z-10 bg-slate-900/90 backdrop-blur-sm text-[11px] uppercase tracking-wider text-slate-400">
+            <thead className="sticky top-0 z-10 bg-muted/90 backdrop-blur-sm text-[11px] uppercase tracking-wider text-muted-foreground">
               <tr>
-                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5">
+                <th scope="col" className="border-b border-border px-3.5 py-2.5">
                   Canal
                 </th>
-                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5 text-right">
+                <th scope="col" className="border-b border-border px-3.5 py-2.5 text-right">
                   Gasto
                 </th>
-                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5 text-right">
+                <th scope="col" className="border-b border-border px-3.5 py-2.5 text-right">
                   Pedidos F / L
                 </th>
-                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5 text-right">
+                <th scope="col" className="border-b border-border px-3.5 py-2.5 text-right">
                   Ingresos First
                 </th>
-                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5 text-right">
+                <th scope="col" className="border-b border-border px-3.5 py-2.5 text-right">
                   CPA First
                 </th>
-                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5 text-right">
+                <th scope="col" className="border-b border-border px-3.5 py-2.5 text-right">
                   CPA Last
                 </th>
-                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5 text-right">
+                <th scope="col" className="border-b border-border px-3.5 py-2.5 text-right">
                   ROAS First
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-border/60">
               {pnl.rows.map((row) => (
-                <tr key={row.slug} className="transition-colors hover:bg-slate-800/40">
-                  <th scope="row" className="whitespace-nowrap px-3.5 py-3 font-semibold text-slate-100">
+                <tr key={row.slug} className="transition-colors hover:bg-muted/40">
+                  <th scope="row" className="whitespace-nowrap px-3.5 py-3 font-semibold text-foreground">
                     {row.channelName}
                   </th>
-                  <td className="px-3.5 py-3 text-right font-mono tabular-nums text-amber-300 font-medium">
+                  <td className="px-3.5 py-3 text-right font-mono tabular-nums text-amber-600 dark:text-amber-300 font-medium">
                     {row.spendEur > 0 ? formatEur(row.spendEur) : "—"}
                   </td>
-                  <td className="px-3.5 py-3 text-right font-mono tabular-nums text-slate-300">
+                  <td className="px-3.5 py-3 text-right font-mono tabular-nums text-muted-foreground">
                     {row.firstTouchOrders} / {row.lastTouchOrders}
                   </td>
-                  <td className="px-3.5 py-3 text-right font-mono tabular-nums text-emerald-400 font-medium">
+                  <td className="px-3.5 py-3 text-right font-mono tabular-nums text-emerald-600 dark:text-emerald-400 font-medium">
                     {formatEur(row.firstTouchRevenue, true)}
                   </td>
-                  <td className="px-3.5 py-3 text-right font-mono tabular-nums text-slate-200">
+                  <td className="px-3.5 py-3 text-right font-mono tabular-nums text-foreground">
                     {row.cpaFirstTouch !== null ? formatEur(row.cpaFirstTouch) : "—"}
                   </td>
-                  <td className="px-3.5 py-3 text-right font-mono tabular-nums text-slate-300">
+                  <td className="px-3.5 py-3 text-right font-mono tabular-nums text-muted-foreground">
                     {row.cpaLastTouch !== null ? formatEur(row.cpaLastTouch) : "—"}
                   </td>
-                  <td className="px-3.5 py-3 text-right font-mono tabular-nums text-indigo-400 font-semibold">
+                  <td className="px-3.5 py-3 text-right font-mono tabular-nums text-indigo-600 dark:text-indigo-400 font-semibold">
                     {row.roasFirstTouch !== null ? `${row.roasFirstTouch.toFixed(2)}x` : "—"}
                   </td>
                 </tr>
@@ -167,29 +167,29 @@ export function MultichannelPnLSection({
       )}
 
       {expenses.length > 0 ? (
-        <div className="border-t border-slate-800/70 pt-4">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <div className="border-t border-border/70 pt-4">
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Facturas del periodo ({expenses.length})
           </h3>
           <ul className="space-y-1.5">
             {expenses.map((exp) => (
               <li
                 key={exp.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-slate-950/70 px-3.5 py-2 text-xs transition-colors hover:border-slate-700"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/80 bg-card px-3.5 py-2 text-xs transition-colors hover:border-border"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold text-slate-100">{exp.channel_name}</span>
-                  <span className="font-mono text-slate-400 text-[11px]">
+                  <span className="font-semibold text-foreground">{exp.channel_name}</span>
+                  <span className="font-mono text-muted-foreground text-[11px]">
                     {String(exp.period_month).padStart(2, "0")}/{exp.period_year}
                   </span>
                   {exp.invoice_number ? (
-                    <Badge variant="outline" className="font-mono text-[10px] text-slate-400">
+                    <Badge variant="outline" className="font-mono text-[10px] text-muted-foreground">
                       {exp.invoice_number}
                     </Badge>
                   ) : null}
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="font-mono font-semibold tabular-nums text-amber-300">
+                  <span className="font-mono font-semibold tabular-nums text-amber-600 dark:text-amber-300">
                     {formatEur(exp.cost_eur)}
                   </span>
                   {canEdit ? (
@@ -198,7 +198,7 @@ export function MultichannelPnLSection({
                       onClick={() => handleDelete(exp.id)}
                       disabled={deletingId === exp.id}
                       aria-label={`Eliminar gasto de ${exp.channel_name}`}
-                      className="rounded p-1 text-slate-500 hover:bg-rose-500/10 hover:text-rose-300 disabled:opacity-50 transition-colors"
+                      className="rounded p-1 text-muted-foreground hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-300 disabled:opacity-50 transition-colors"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

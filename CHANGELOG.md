@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.5.2] — Soporte Dual de Tema (Light & Dark Theme con shadcn/ui y next-themes)
+
+### Añadido y Mejorado
+- **Integración Nativa de Temas Claro y Oscuro:**
+  - Instalado `next-themes` y creado componente `ThemeProvider` (`src/components/theme-provider.tsx`) con soporte para persistencia en `localStorage`, detección de preferencia del sistema y prevención de saltos de hidratación (`suppressHydrationWarning`).
+  - Creado componente `ThemeToggle` (`src/components/ThemeToggle.tsx`) con menú desplegable accesible (Claro, Oscuro, Sistema) e iconos reactivos Sol/Luna en la cabecera global de `AppShell`.
+- **Paleta de Tokens Semánticos (`src/app/globals.css`):**
+  - `:root` (Light Mode): fondo limpio slate-50 (`#f8fafc`), tarjetas blancas puras (`#ffffff`), bordes de baja saturación (`#e2e8f0`), y textos en alto contraste (`#0f172a` y `#64748b`).
+  - `.dark` (Dark Mode): preservado íntegro el diseño Obsidian Dark (`#0b0d12`) con tarjetas oscuras (`#10141d`), glows ambientales y bordes profundos (`#1e293b`).
+- **Refactorización Integral a Tokens Semánticos:**
+  - Actualizadas todas las primitivas UI de `src/components/ui/` (`Card`, `Badge`, `Button`, `Input`, `Dialog`, `DropdownMenu`, `Table`, `Tabs`, `Select`, `Separator`, `Tooltip`) para usar tokens universales (`bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, etc.).
+  - Adaptadas todas las secciones principales (`KpiSummaryCards`, `PlatformAttributionTable`, `GatewayAnalyticsSection`, `MultichannelPnLSection`, `FraudRadarSection`, `OrdersTableSection`, `OrdersTableRow`, `PeriodFilterBar`, `WebhookHealthBadge`, `StoreSwitcher`, `NewStoreDialog`, `ExpenseDialog`, `StoreIntegrationCard`, `StoreMembersSection`, `SuperAdminConsole`, `AdminDirectorySection`, páginas de login, signup e invitación) asegurando legibilidad óptima y contrastes nítidos en ambos temas.
+- **Verificación Técnica:**
+  - Cero archivos en `src/` superan el límite de 300 líneas (archivo mayor: 289 líneas).
+  - Verificación `npm run check` completada con éxito (0 avisos de linter, 0 errores de TypeScript, 29/29 tests unitarios pasando y compilación de producción de Next.js sin errores).
+
 ## [0.5.1] — Separación de Espacios (Rendimiento vs Operaciones) y Diagnóstico de Webhooks en Vivo
 
 ### Añadido y Mejorado

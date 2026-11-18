@@ -134,11 +134,11 @@ export function OrderForensicDialog({
       aria-labelledby={titleId}
       onClose={onClose}
       {...({ closedby: "any" } as Record<string, string>)}
-      className="w-full max-w-2xl rounded-2xl border border-slate-800 bg-slate-900/95 p-6 text-slate-100 shadow-2xl backdrop-blur-md"
+      className="w-full max-w-2xl rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl backdrop-blur-md"
     >
-      <header className="mb-4 flex items-center justify-between gap-4 border-b border-slate-800/80 pb-3">
+      <header className="mb-4 flex items-center justify-between gap-4 border-b border-border/80 pb-3">
         <div>
-          <h3 id={titleId} className="text-base font-semibold text-white flex items-center gap-2">
+          <h3 id={titleId} className="text-base font-semibold text-foreground flex items-center gap-2">
             <span>
               {data
                 ? `Expediente Pedido #${data.order.woo_order_id}`
@@ -150,7 +150,7 @@ export function OrderForensicDialog({
               </Badge>
             ) : null}
           </h3>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-muted-foreground">
             {storeName} · Auditoría de identidad histórica, Trust Score y CRM comercial
           </p>
         </div>
@@ -158,7 +158,7 @@ export function OrderForensicDialog({
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label="Cerrar expediente"
-          className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
+          className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
         >
           <X className="h-4 w-4" />
         </button>
@@ -169,7 +169,7 @@ export function OrderForensicDialog({
         role="tablist"
         aria-label="Vistas del expediente"
         onKeyDown={handleTabKeyDown}
-        className="mb-4 flex gap-4 border-b border-slate-800"
+        className="mb-4 flex gap-4 border-b border-border"
       >
         <button
           ref={(el) => {
@@ -181,9 +181,9 @@ export function OrderForensicDialog({
           aria-selected={activeTab === "commercial"}
           tabIndex={activeTab === "commercial" ? 0 : -1}
           onClick={() => setActiveTab("commercial")}
-          className="inline-flex items-center gap-1.5 px-1 pb-2.5 text-xs text-slate-300 transition hover:text-white aria-selected:text-white"
+          className="inline-flex items-center gap-1.5 px-1 pb-2.5 text-xs text-muted-foreground transition hover:text-foreground aria-selected:text-foreground"
         >
-          <Phone className="h-3.5 w-3.5 text-amber-400" />
+          <Phone className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
           <span>Rescate Comercial</span>
         </button>
         <button
@@ -196,9 +196,9 @@ export function OrderForensicDialog({
           aria-selected={activeTab === "security"}
           tabIndex={activeTab === "security" ? 0 : -1}
           onClick={() => setActiveTab("security")}
-          className="inline-flex items-center gap-1.5 px-1 pb-2.5 text-xs text-slate-300 transition hover:text-white aria-selected:text-white"
+          className="inline-flex items-center gap-1.5 px-1 pb-2.5 text-xs text-muted-foreground transition hover:text-foreground aria-selected:text-foreground"
         >
-          <ShieldAlert className="h-3.5 w-3.5 text-rose-400" />
+          <ShieldAlert className="h-3.5 w-3.5 text-rose-500 dark:text-rose-400" />
           <span>Seguridad Forense</span>
           {data ? (
             <Badge

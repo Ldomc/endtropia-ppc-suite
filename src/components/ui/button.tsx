@@ -9,17 +9,17 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-indigo-600 text-white shadow-sm hover:bg-indigo-500 shadow-indigo-500/20 hover:shadow-indigo-500/30",
+          "bg-indigo-600 text-white shadow-sm hover:bg-indigo-500 shadow-indigo-600/20 hover:shadow-indigo-600/30",
         destructive:
           "bg-rose-600 text-white shadow-sm hover:bg-rose-500 shadow-rose-600/20",
         outline:
-          "border border-slate-700/80 bg-slate-900/60 hover:bg-slate-800 text-slate-200 hover:text-white shadow-sm",
+          "border border-border bg-background hover:bg-muted text-foreground shadow-sm",
         secondary:
-          "bg-slate-800/80 text-slate-200 hover:bg-slate-700 hover:text-white border border-slate-700/40",
+          "bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border/40",
         ghost:
-          "text-slate-300 hover:bg-slate-800/60 hover:text-white",
+          "text-muted-foreground hover:bg-muted hover:text-foreground",
         link:
-          "text-indigo-400 underline-offset-4 hover:underline p-0 h-auto font-normal",
+          "text-primary underline-offset-4 hover:underline p-0 h-auto font-normal",
         emerald:
           "bg-emerald-600 text-white shadow-sm hover:bg-emerald-500 shadow-emerald-600/20",
       },

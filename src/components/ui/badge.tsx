@@ -10,16 +10,16 @@ const badgeVariants = cva(
         default:
           "border-transparent bg-indigo-600 text-white shadow hover:bg-indigo-500",
         secondary:
-          "border-slate-700/60 bg-slate-800/80 text-slate-300 hover:bg-slate-700",
+          "border-border bg-secondary text-secondary-foreground hover:bg-secondary/80",
         destructive:
-          "border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20",
-        outline: "text-slate-300 border-slate-700",
+          "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20",
+        outline: "text-foreground border-border",
         success:
-          "border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20",
+          "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20",
         warning:
-          "border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20",
+          "border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20",
         info:
-          "border-cyan-500/30 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20",
+          "border-cyan-500/30 bg-cyan-500/10 text-cyan-800 dark:text-cyan-300 hover:bg-cyan-500/20",
       },
     },
     defaultVariants: {

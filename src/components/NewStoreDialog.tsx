@@ -114,18 +114,18 @@ export function NewStoreDialog() {
         ref={dialogRef}
         aria-labelledby={titleId}
         {...({ closedby: "any" } as Record<string, string>)}
-        className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/95 p-6 text-slate-100 shadow-2xl backdrop-blur-md"
+        className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl backdrop-blur-md"
       >
-        <header className="mb-4 flex items-center justify-between gap-4 border-b border-slate-800/80 pb-3">
+        <header className="mb-4 flex items-center justify-between gap-4 border-b border-border/80 pb-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
               <Store className="h-4 w-4" />
             </span>
             <div>
-              <h3 id={titleId} className="text-base font-semibold text-white">
+              <h3 id={titleId} className="text-base font-semibold text-foreground">
                 Alta Rápida de Tienda
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-muted-foreground">
                 Secretos únicos, rol owner y plugin WooCommerce listo en &lt; 2 min
               </p>
             </div>
@@ -134,7 +134,7 @@ export function NewStoreDialog() {
             type="button"
             onClick={() => dialogRef.current?.close()}
             aria-label="Cerrar ventana"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
+            className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
@@ -144,7 +144,7 @@ export function NewStoreDialog() {
           <div>
             <label
               htmlFor="store-name"
-              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted-foreground"
             >
               Nombre comercial
             </label>
@@ -207,7 +207,7 @@ export function NewStoreDialog() {
           <div>
             <label
               htmlFor="store-url"
-              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted-foreground"
             >
               URL de WooCommerce (opcional)
             </label>
@@ -224,7 +224,7 @@ export function NewStoreDialog() {
           <div>
             <label
               htmlFor="store-tg"
-              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted-foreground"
             >
               Telegram Chat ID para alertas (opcional)
             </label>
@@ -239,12 +239,12 @@ export function NewStoreDialog() {
           </div>
 
           {error ? (
-            <p role="alert" className="text-xs text-rose-300 font-medium">
+            <p role="alert" className="text-xs text-rose-500 dark:text-rose-300 font-medium">
               {error}
             </p>
           ) : null}
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-slate-800/80">
+          <div className="flex justify-end gap-2 pt-3 border-t border-border/80">
             <Button
               type="button"
               variant="outline"

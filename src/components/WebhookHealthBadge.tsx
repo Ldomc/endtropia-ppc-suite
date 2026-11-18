@@ -19,11 +19,11 @@ export function WebhookHealthBadge({
     return (
       <Link
         href={`/stores?store=${encodeURIComponent(storeSlug)}`}
-        className="group inline-flex items-center gap-2 rounded-xl border border-slate-800/80 bg-slate-900/50 px-3 py-1.5 text-xs text-slate-400 hover:border-slate-700 hover:text-slate-200 transition-colors"
+        className="group inline-flex items-center gap-2 rounded-xl border border-border bg-card/50 px-3 py-1.5 text-xs text-muted-foreground hover:border-border hover:text-foreground transition-colors"
       >
-        <span className="h-2 w-2 rounded-full bg-slate-500" />
+        <span className="h-2 w-2 rounded-full bg-slate-400 dark:bg-slate-500" />
         <span>Sin pedidos registrados</span>
-        <span className="text-[11px] text-indigo-400 group-hover:underline">
+        <span className="text-[11px] text-indigo-500 dark:text-indigo-400 group-hover:underline">
           Probar conexión →
         </span>
       </Link>
@@ -36,7 +36,7 @@ export function WebhookHealthBadge({
   const isStale = ageHours >= 24 && ageHours < 72;
 
   return (
-    <div className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-slate-800/80 bg-slate-900/60 px-3 py-1.5 text-xs backdrop-blur-sm">
+    <div className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card/60 px-3 py-1.5 text-xs backdrop-blur-sm">
       <span className="relative flex h-2 w-2">
         {isHealthy ? (
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
@@ -52,26 +52,26 @@ export function WebhookHealthBadge({
         />
       </span>
 
-      <span className="text-slate-300 font-medium flex items-center gap-1.5">
+      <span className="text-foreground font-medium flex items-center gap-1.5">
         <span>{isHealthy ? "Webhooks en vivo" : isStale ? "Webhooks pausados" : "Sin actividad reciente"}</span>
-        <span className="text-slate-500">·</span>
-        <span className="font-mono text-slate-400 text-[11px]">
+        <span className="text-muted-foreground">·</span>
+        <span className="font-mono text-muted-foreground text-[11px]">
           #{latestOrder.wooOrderId}
         </span>
         <Badge
           variant="outline"
-          className="text-[9px] font-mono uppercase px-1 py-0 text-slate-400 border-slate-700"
+          className="text-[9px] font-mono uppercase px-1 py-0 text-muted-foreground border-border"
         >
           {latestOrder.status}
         </Badge>
-        <span className="text-slate-400 text-[11px]">
+        <span className="text-muted-foreground text-[11px]">
           {formatTimeAgo(latestOrder.orderedAt)}
         </span>
       </span>
 
       <Link
         href={`/stores?store=${encodeURIComponent(storeSlug)}`}
-        className="text-[11px] text-indigo-400 hover:text-indigo-300 hover:underline ml-1"
+        className="text-[11px] text-indigo-500 dark:text-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 hover:underline ml-1"
       >
         Verificar →
       </Link>

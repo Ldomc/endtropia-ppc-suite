@@ -30,11 +30,11 @@ export default async function OperationsPage({
   if (!activeStore) {
     return (
       <AppShell user={user} stores={stores} activeStore={null}>
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/50 p-8 text-center">
-          <h1 className="text-lg font-semibold text-white">Sin tiendas asignadas</h1>
-          <p className="mt-2 text-xs text-slate-400">
+        <section className="rounded-2xl border border-border bg-card/50 p-8 text-center">
+          <h1 className="text-lg font-semibold text-foreground">Sin tiendas asignadas</h1>
+          <p className="mt-2 text-xs text-muted-foreground">
             Tu cuenta ({user.email}) no tiene acceso asignado en{" "}
-            <code className="text-slate-200">store_members</code>.
+            <code className="text-foreground">store_members</code>.
           </p>
         </section>
       </AppShell>
@@ -47,15 +47,15 @@ export default async function OperationsPage({
   return (
     <AppShell user={user} stores={stores} activeStore={activeStore}>
       <div className="space-y-6">
-        <header className="space-y-4 border-b border-slate-800/80 pb-5">
+        <header className="space-y-4 border-b border-border/80 pb-5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-amber-400">
+              <p className="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
                 Consola de Operaciones & Seguridad
               </p>
-              <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+              <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
                 <span>Centinela & Rescate Comercial</span>
-                <span className="text-sm font-normal text-slate-400">
+                <span className="text-sm font-normal text-muted-foreground">
                   · {activeStore.name}
                 </span>
               </h1>
