@@ -45,6 +45,7 @@ export const incomingOrderSchema = z.object({
   customer_city: boundedString(120),
   customer_postcode: boundedString(24),
   customer_ip: boundedString(64),
+  custom_fields: z.record(z.unknown()).optional().default({}),
   date_created: boundedString(64),
   ordered_at: boundedString(64),
 });
@@ -83,6 +84,7 @@ export interface PersistedOrderRow {
   customer_city: string | null;
   customer_postcode: string | null;
   customer_ip: string | null;
+  custom_fields?: Record<string, unknown>;
   ordered_at: string;
 }
 
@@ -186,6 +188,7 @@ export function buildOrderUpsertRow(
     customer_city: incoming.customer_city ?? existing?.customer_city ?? null,
     customer_postcode: incoming.customer_postcode ?? existing?.customer_postcode ?? null,
     customer_ip: incoming.customer_ip ?? existing?.customer_ip ?? null,
+    custom_fields: incoming.custom_fields ?? existing?.custom_fields ?? {},
     ordered_at: existing?.ordered_at ?? incomingOrderedAt ?? new Date().toISOString(),
   };
 }

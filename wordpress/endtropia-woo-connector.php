@@ -197,10 +197,12 @@ class Endtropia_Hub_Connector {
         $last  = ($session ? $session->get('et_last_platform') : '') ?: $first;
         $first_at = $session ? (string) $session->get('et_first_touch_at') : '';
         $days = $first_at ? round(max(0, time() - strtotime($first_at)) / DAY_IN_SECONDS, 1) : 0;
+        $device = ($session ? (string) $session->get('et_device_type') : '') ?: (preg_match('/Mobile|iPhone|Android/i', $_SERVER['HTTP_USER_AGENT'] ?? '') ? 'mobile' : 'desktop');
 
         $order->update_meta_data('_et_first_platform', sanitize_text_field($first));
         $order->update_meta_data('_et_last_platform', sanitize_text_field($last));
         $order->update_meta_data('_et_days_to_purchase', $days);
+        $order->update_meta_data('_et_device_type', sanitize_text_field($device));
         $order->save();
 
         self::post_webhook([
@@ -216,7 +218,7 @@ class Endtropia_Hub_Connector {
             'last_platform'        => $last,
             'last_detail'          => $session ? (string) $session->get('et_last_detail') : '',
             'landing_page'         => $session ? (string) $session->get('et_landing_page') : '',
-            'device_type'          => $session ? (string) $session->get('et_device_type') : '',
+            'device_type'          => $device,
             'utm_source'           => $session ? (string) $session->get('et_utm_source') : '',
             'utm_medium'           => $session ? (string) $session->get('et_utm_medium') : '',
             'utm_campaign'         => $session ? (string) $session->get('et_utm_campaign') : '',
@@ -297,6 +299,7 @@ class Endtropia_Hub_Connector {
         foreach (($res->orders ?? []) as $order) {
             if (!($order instanceof WC_Order)) continue;
             $first = $order->get_meta('_et_first_platform') ?: ($order->get_meta('_ot_first_platform') ?: 'Directo');
+            $device = $order->get_meta('_et_device_type') ?: ($order->get_meta('_ot_device_type') ?: '');
             $data[] = [
                 'order_id'             => $order->get_id(),
                 'status'               => $order->get_status(),
@@ -306,6 +309,7 @@ class Endtropia_Hub_Connector {
                 'first_platform'       => $first,
                 'last_platform'        => $order->get_meta('_et_last_platform') ?: $first,
                 'days_to_purchase'     => (float) ($order->get_meta('_et_days_to_purchase') ?: 0),
+                'device_type'          => $device,
                 'payment_method'       => $order->get_payment_method() ?: '',
                 'payment_method_title' => $order->get_payment_method_title() ?: '',
                 'customer_name'        => trim($order->get_billing_first_name() . ' ' . $order->get_billing_last_name()),

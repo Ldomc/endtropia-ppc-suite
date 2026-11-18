@@ -23,6 +23,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
     - Ámbar (70% Rescate Comercial / 60% Fricción bancaria / 75% Fallido)
     - Rojo (15% Multi-Identidad crítica / 35% Ráfaga de bots)
   - Añadidas columnas `customer_dni` y `customer_ip` a `ORDER_LIST_COLUMNS`.
+- **Tipo de Dispositivo y Metadatos JSONB en Pedidos:**
+  - Migración SQL `20261118215619_add-order-custom-fields.sql`: añadida columna `custom_fields jsonb NOT NULL DEFAULT '{}'::jsonb` con índice GIN (`jsonb_path_ops`) en `public.orders`, permitiendo absorber campos personalizados y datos de plugins de checkout de cada tienda sin alterar el esquema relacional.
+  - Actualizado el conector WooCommerce (`wordpress/endtropia-woo-connector.php`) para guardar `_et_device_type` en el metadato del pedido y exponerlo en el endpoint `/orders-feed` para sincronización histórica.
+  - Actualizado `src/lib/ingest/ordersIngest.ts` y sus tipos (`OrderRecord`, `PersistedOrderRow`) con tests unitarios verificando la persistencia de `device_type` y `custom_fields`.
 - **Limpieza de Marca en Navbar:**
   - Retirada la pastilla estática de versión `Endtropia Hub v3.0` de `src/components/AppShell.tsx`, dando acabado 100% profesional y limpio al navbar de marca blanca.
 - **Verificación Técnica:**

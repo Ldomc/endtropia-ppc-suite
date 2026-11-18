@@ -108,10 +108,10 @@
     "semantic_hash": "93ea0d590d86a688f22180e361cbef15"
   },
   "src/types/domain.ts": {
-    "mtime": 1795038301.349525,
-    "seen": 1795038406.3315182,
-    "ast_hash": "600f7c278470b06b24949c0c568fad1e",
-    "semantic_hash": "600f7c278470b06b24949c0c568fad1e"
+    "mtime": 1795039007.0172613,
+    "seen": 1795039221.052549,
+    "ast_hash": "9ee88919d05968a50798e4bb72141f13",
+    "semantic_hash": "9ee88919d05968a50798e4bb72141f13"
   },
   "tailwind.config.ts": {
     "mtime": 1795025685.5215926,
@@ -222,16 +222,16 @@
     "semantic_hash": "675fe9fd176056b31feed696a280f60f"
   },
   "src/lib/ingest/ordersIngest.test.ts": {
-    "mtime": 1795009899.0880675,
-    "seen": 1795010268.9419906,
-    "ast_hash": "2ba60b1d2245baba39e05955a22d7fd5",
-    "semantic_hash": "2ba60b1d2245baba39e05955a22d7fd5"
+    "mtime": 1795039095.371884,
+    "seen": 1795039221.0449486,
+    "ast_hash": "3c75f608e248dbc543c7699cf19a4b65",
+    "semantic_hash": "3c75f608e248dbc543c7699cf19a4b65"
   },
   "src/lib/ingest/ordersIngest.ts": {
-    "mtime": 1795020186.640224,
-    "seen": 1795031653.6767304,
-    "ast_hash": "414f03182a516e61cd6d0d95248367d8",
-    "semantic_hash": "414f03182a516e61cd6d0d95248367d8"
+    "mtime": 1795039058.5191026,
+    "seen": 1795039221.0449536,
+    "ast_hash": "577c9f3c2f13e4b64b1ca4319fe58f95",
+    "semantic_hash": "577c9f3c2f13e4b64b1ca4319fe58f95"
   },
   "src/lib/ingest/upsertOrders.ts": {
     "mtime": 1795020186.8374496,
@@ -270,10 +270,10 @@
     "semantic_hash": "0f588d9f7de5d09dede8573f06b865be"
   },
   "wordpress/endtropia-woo-connector.php": {
-    "mtime": 1795027967.3429444,
-    "seen": 1795038406.3316524,
-    "ast_hash": "985514492183c422ce63e72408480183",
-    "semantic_hash": "985514492183c422ce63e72408480183"
+    "mtime": 1795039040.6623209,
+    "seen": 1795039221.0532324,
+    "ast_hash": "e49f6da052cfe5d96e99c3c80910e939",
+    "semantic_hash": "e49f6da052cfe5d96e99c3c80910e939"
   },
   "comisiones/tabela-comissoes-kuantokusta.pdf": {
     "mtime": 1795009977.5568547,
@@ -736,5 +736,11 @@
     "seen": 1795038406.3298163,
     "ast_hash": "f893e0c90e87fca95d06121b31f66238",
     "semantic_hash": "f893e0c90e87fca95d06121b31f66238"
+  },
+  "migrations/20261118215619_add-order-custom-fields.sql": {
+    "mtime": 1795038992.6276162,
+    "seen": 1795039221.0100508,
+    "ast_hash": "181d4860fcf471405f824e5261debc6b",
+    "semantic_hash": "181d4860fcf471405f824e5261debc6b"
   }
 }

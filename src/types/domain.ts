@@ -68,6 +68,7 @@ export interface OrderRecord {
   customer_ip?: string | null;
   lead_status: LeadStatus;
   crm_notes?: string | null;
+  custom_fields?: Record<string, unknown>;
   ordered_at: string;
 }
 

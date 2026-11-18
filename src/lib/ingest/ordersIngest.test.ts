@@ -69,3 +69,25 @@ test("buildOrderUpsertRow preserves attribution on conversion_update", () => {
   assert.equal(updated.customer_city, "Madrid");
   assert.equal(updated.payment_method_title, "Bizum");
 });
+
+test("buildOrderUpsertRow persists device_type and custom_fields", () => {
+  const row = buildOrderUpsertRow(
+    "store-movilines",
+    incomingOrderSchema.parse({
+      event: "conversion_insert",
+      client_slug: "movilines",
+      order_id: 84100,
+      estado: "completed",
+      revenue: 299,
+      device_type: "mobile",
+      custom_fields: { delivery_slot: "morning", company_vat: "B12345678" },
+    }),
+    null
+  );
+
+  assert.equal(row.device_type, "mobile");
+  assert.deepEqual(row.custom_fields, {
+    delivery_slot: "morning",
+    company_vat: "B12345678",
+  });
+});
