@@ -24,6 +24,7 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
 - **Fase 1 — Métricas KPI de Pedidos WooCommerce, Plataformas, Pasarelas y CPA (+ Paso 1B Escalabilidad SaaS):** **Completada** (commit `066dc46`).
 - **Fase 2 — Centinela Antifraude y Rescate Comercial:** **Completada** (commit `23237ac`).
 - **Fase 3 — Onboarding Multitienda Rápido (< 2 Minutos) + Fase 3B (Super Admin, Invitaciones y `/signup` por variable):** **Completada** (commit `1be3b9f` + Fase 3B, 25/25 tests nativos).
+- **Elevación UI/UX (shadcn/ui + High-End Visual Design):** **Completada** (versión `0.5.0`, integración de `shadcn/ui`, Double-Bezel hardware architecture, navegación flotante tipo isla, selector de tiendas Radix, segmented control de periodos, 29/29 tests nativos pasando, cero archivos > 300 líneas).
 - **Fase 4 — Catálogo de Productos (Edición y Sync WooCommerce):** Siguiente fase.
 - **Fase 5 — Sincronización con Marketplaces:** Pendiente.
 

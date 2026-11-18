@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Copy, Link2, Trash2, UserPlus, Users } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import type { StoreRole } from "@/types/domain";
 
 interface MemberItem {
@@ -24,7 +27,10 @@ interface StoreMembersSectionProps {
   isOwner: boolean;
 }
 
-export function StoreMembersSection({ storeId, isOwner }: StoreMembersSectionProps) {
+export function StoreMembersSection({
+  storeId,
+  isOwner,
+}: StoreMembersSectionProps) {
   const [members, setMembers] = useState<MemberItem[]>([]);
   const [invites, setInvites] = useState<PendingInvite[]>([]);
   const [email, setEmail] = useState("");
@@ -36,12 +42,17 @@ export function StoreMembersSection({ storeId, isOwner }: StoreMembersSectionPro
   const loadMembers = useCallback(async () => {
     const res = await fetch(`/api/stores/${storeId}/members`);
     if (!res.ok) return;
-    const json = (await res.json()) as { members: MemberItem[]; pendingInvitations?: PendingInvite[] };
+    const json = (await res.json()) as {
+      members: MemberItem[];
+      pendingInvitations?: PendingInvite[];
+    };
     setMembers(json.members ?? []);
     setInvites(json.pendingInvitations ?? []);
   }, [storeId]);
 
-  useEffect(() => { void loadMembers(); }, [loadMembers]);
+  useEffect(() => {
+    void loadMembers();
+  }, [loadMembers]);
 
   async function handleInvite(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,7 +65,10 @@ export function StoreMembersSection({ storeId, isOwner }: StoreMembersSectionPro
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, role }),
       });
-      const json = (await res.json()) as { inviteUrl?: string; error?: string };
+      const json = (await res.json()) as {
+        inviteUrl?: string;
+        error?: string;
+      };
       if (!res.ok) {
         setFeedback(json.error ?? "No se pudo generar la invitación.");
         return;
@@ -62,7 +76,9 @@ export function StoreMembersSection({ storeId, isOwner }: StoreMembersSectionPro
       setEmail("");
       if (json.inviteUrl) {
         setLastInviteUrl(json.inviteUrl);
-        setFeedback("Invitación generada (válida 7 días). Copia y envía el enlace al usuario.");
+        setFeedback(
+          "Invitación generada (válida 7 días). Copia y envía el enlace al usuario."
+        );
       }
       await loadMembers();
     } finally {
@@ -87,7 +103,10 @@ export function StoreMembersSection({ storeId, isOwner }: StoreMembersSectionPro
 
   async function handleRemove(memberId: string) {
     setFeedback(null);
-    const res = await fetch(`/api/stores/${storeId}/members?member_id=${encodeURIComponent(memberId)}`, { method: "DELETE" });
+    const res = await fetch(
+      `/api/stores/${storeId}/members?member_id=${encodeURIComponent(memberId)}`,
+      { method: "DELETE" }
+    );
     if (!res.ok) {
       const json = (await res.json()) as { error?: string };
       setFeedback(json.error ?? "No se pudo eliminar el miembro.");
@@ -97,94 +116,117 @@ export function StoreMembersSection({ storeId, isOwner }: StoreMembersSectionPro
   }
 
   async function handleRevokeInvite(invitationId: string) {
-    await fetch(`/api/stores/${storeId}/members?invitation_id=${encodeURIComponent(invitationId)}`, { method: "DELETE" });
+    await fetch(
+      `/api/stores/${storeId}/members?invitation_id=${encodeURIComponent(
+        invitationId
+      )}`,
+      { method: "DELETE" }
+    );
     await loadMembers();
   }
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/50 p-5 space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Users className="h-4 w-4 text-sky-400" />
-          <h2 className="text-sm font-semibold text-white">
-            Usuarios y Roles con Acceso RLS ({members.length})
-          </h2>
+    <section className="relative overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/40 p-5 shadow-lg backdrop-blur-sm space-y-4">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/70 pb-4">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/10 text-sky-400 border border-sky-500/20">
+            <Users className="h-4 w-4" />
+          </span>
+          <div>
+            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+              <span>Usuarios y Roles con Acceso RLS</span>
+              <Badge variant="secondary" className="font-mono text-[10px]">
+                {members.length}
+              </Badge>
+            </h2>
+            <p className="text-xs text-slate-400">
+              {isOwner
+                ? "Gestión de permisos multi-tenant por enlace de invitación seguro (7 días)"
+                : "Solo lectura de miembros asignados"}
+            </p>
+          </div>
         </div>
-        <span className="text-xs text-slate-400">
-          {isOwner ? "Invitaciones por enlace seguro (owner)" : "Solo lectura"}
-        </span>
       </header>
 
       {isOwner ? (
         <form onSubmit={handleInvite} className="flex flex-col gap-2 sm:flex-row">
-          <input
+          <Input
             type="email"
             required
             aria-label="Email del usuario a invitar"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="cliente@tienda.com"
-            className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
+            placeholder="colaborador@tienda.com"
+            className="flex-1 text-xs"
           />
           <select
             aria-label="Rol del usuario"
             value={role}
             onChange={(e) => setRole(e.target.value as StoreRole)}
-            className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-200"
+            className="h-9 rounded-lg border border-slate-700/80 bg-slate-950/80 px-3 py-1 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
           >
             <option value="viewer">viewer (solo lectura)</option>
             <option value="admin">admin (gestión y CRM)</option>
             <option value="owner">owner (control total)</option>
           </select>
-          <button
+          <Button
             type="submit"
             disabled={busy}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-500 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-400 disabled:opacity-60"
+            size="sm"
+            className="gap-1.5 text-xs whitespace-nowrap"
           >
             <UserPlus className="h-3.5 w-3.5" />
-            Generar invitación
-          </button>
+            <span>Generar invitación</span>
+          </Button>
         </form>
       ) : null}
 
       {lastInviteUrl ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
-          <span className="inline-flex items-center gap-1.5 truncate">
-            <Link2 className="h-3.5 w-3.5 shrink-0" />
-            <code className="truncate font-mono text-[11px]">{lastInviteUrl}</code>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-200">
+          <span className="inline-flex items-center gap-2 truncate max-w-full">
+            <Link2 className="h-4 w-4 shrink-0 text-emerald-400" />
+            <code className="truncate font-mono text-[11px] text-emerald-300">
+              {lastInviteUrl}
+            </code>
           </span>
-          <button
+          <Button
             type="button"
+            variant="emerald"
+            size="sm"
             onClick={() => void navigator.clipboard.writeText(lastInviteUrl)}
-            className="inline-flex shrink-0 items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-emerald-500"
+            className="h-7 gap-1 text-[11px]"
           >
             <Copy className="h-3 w-3" />
-            Copiar enlace
-          </button>
+            <span>Copiar enlace</span>
+          </Button>
         </div>
       ) : null}
 
       {feedback ? (
-        <p role="status" className="text-xs text-slate-300">
+        <p role="status" className="text-xs text-slate-300 font-medium">
           {feedback}
         </p>
       ) : null}
 
-      <ul className="divide-y divide-slate-800/80 rounded-lg border border-slate-800/80 bg-slate-950/60">
+      <ul className="divide-y divide-slate-800/60 rounded-xl border border-slate-800/80 bg-slate-950/60">
         {members.map((m) => (
           <li
             key={m.id}
-            className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 text-xs"
+            className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 text-xs transition-colors hover:bg-slate-900/40"
           >
-            <span className="font-mono text-slate-200">{m.email || m.user_id}</span>
+            <span className="font-mono text-slate-200 font-medium">
+              {m.email || m.user_id}
+            </span>
             <div className="flex items-center gap-2">
               {isOwner ? (
                 <>
                   <select
                     aria-label={`Rol de ${m.email}`}
                     value={m.role}
-                    onChange={(e) => handleRoleChange(m.id, e.target.value as StoreRole)}
-                    className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-slate-200"
+                    onChange={(e) =>
+                      handleRoleChange(m.id, e.target.value as StoreRole)
+                    }
+                    className="h-7 rounded border border-slate-700/80 bg-slate-900 px-2 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   >
                     <option value="viewer">viewer</option>
                     <option value="admin">admin</option>
@@ -194,15 +236,15 @@ export function StoreMembersSection({ storeId, isOwner }: StoreMembersSectionPro
                     type="button"
                     onClick={() => handleRemove(m.id)}
                     aria-label={`Quitar acceso a ${m.email}`}
-                    className="rounded p-1 text-slate-500 hover:bg-rose-500/10 hover:text-rose-300"
+                    className="rounded p-1 text-slate-500 hover:bg-rose-500/10 hover:text-rose-400 transition-colors"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </>
               ) : (
-                <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-slate-300">
+                <Badge variant="outline" className="font-mono text-[10px] uppercase">
                   {m.role}
-                </span>
+                </Badge>
               )}
             </div>
           </li>
@@ -210,24 +252,26 @@ export function StoreMembersSection({ storeId, isOwner }: StoreMembersSectionPro
       </ul>
 
       {isOwner && invites.length > 0 ? (
-        <div className="space-y-1.5 pt-1">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+        <div className="space-y-1.5 pt-2">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Invitaciones pendientes ({invites.length})
           </p>
-          <ul className="divide-y divide-slate-800/70 rounded-lg border border-slate-800/70 bg-slate-950/40">
+          <ul className="divide-y divide-slate-800/60 rounded-xl border border-slate-800/70 bg-slate-950/40">
             {invites.map((inv) => (
               <li
                 key={inv.id}
-                className="flex items-center justify-between gap-2 px-3 py-2 text-xs text-slate-300"
+                className="flex items-center justify-between gap-2 px-3.5 py-2 text-xs text-slate-300"
               >
-                <span className="font-mono">{inv.email}</span>
+                <span className="font-mono text-slate-400">{inv.email}</span>
                 <div className="flex items-center gap-2">
-                  <span className="rounded bg-slate-800 px-2 py-0.5 text-[11px]">{inv.role}</span>
+                  <Badge variant="secondary" className="text-[10px]">
+                    {inv.role}
+                  </Badge>
                   <button
                     type="button"
                     onClick={() => handleRevokeInvite(inv.id)}
                     aria-label={`Revocar invitación de ${inv.email}`}
-                    className="rounded p-1 text-slate-500 hover:text-rose-300"
+                    className="rounded p-1 text-slate-500 hover:text-rose-400 transition-colors"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

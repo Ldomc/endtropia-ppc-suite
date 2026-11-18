@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Search, Shield, ShoppingBag, X } from "lucide-react";
-import { formatDateTime, formatEur } from "@/lib/format";
-import { FAILED_ORDER_STATUSES, PAID_ORDER_STATUSES } from "@/lib/metrics/commissions";
+import { Search, ShoppingBag, X } from "lucide-react";
+import { OrdersTableRow } from "@/components/OrdersTableRow";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import type { OrderRecord, PeriodKey } from "@/types/domain";
 
 interface OrdersTableSectionProps {
@@ -19,17 +20,6 @@ interface OrdersTableSectionProps {
 
 type StatusFilter = "all" | "paid" | "failed" | "pending";
 const PAGE_SIZE = 25;
-
-function statusBadgeClass(status: string): string {
-  const s = status.toLowerCase();
-  if (PAID_ORDER_STATUSES.has(s)) {
-    return "border-emerald-500/30 bg-emerald-500/10 text-emerald-300";
-  }
-  if (FAILED_ORDER_STATUSES.has(s)) {
-    return "border-rose-500/30 bg-rose-500/10 text-rose-300";
-  }
-  return "border-amber-500/30 bg-amber-500/10 text-amber-300";
-}
 
 export function OrdersTableSection({
   storeId,
@@ -91,7 +81,10 @@ export function OrdersTableSection({
           signal: controller.signal,
         });
         if (!res.ok) return;
-        const json = (await res.json()) as { orders: OrderRecord[]; total: number };
+        const json = (await res.json()) as {
+          orders: OrderRecord[];
+          total: number;
+        };
         setOrders(json.orders);
         setTotal(json.total);
       } catch (err) {
@@ -110,32 +103,53 @@ export function OrdersTableSection({
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/50 p-5 space-y-4">
-      <header className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
-          <ShoppingBag className="h-4 w-4 text-indigo-400" />
-          <h2 id="orders-table-heading" className="text-sm font-semibold text-white">
-            Registro de Pedidos WooCommerce ({total})
-          </h2>
-          {loading ? <span className="text-xs text-slate-400">Cargando...</span> : null}
+    <section className="relative overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/40 p-5 shadow-lg backdrop-blur-sm space-y-4">
+      <header className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between border-b border-slate-800/70 pb-4">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+            <ShoppingBag className="h-4 w-4" />
+          </span>
+          <div>
+            <h2
+              id="orders-table-heading"
+              className="text-sm font-semibold text-white flex items-center gap-2"
+            >
+              <span>Registro de Pedidos WooCommerce</span>
+              <Badge variant="secondary" className="font-mono text-[10px]">
+                {total}
+              </Badge>
+            </h2>
+            <p className="text-xs text-slate-400">
+              Auditoría unificada de compras, estado de cobro y pasarelas de pago
+            </p>
+          </div>
+          {loading ? (
+            <Badge variant="outline" className="text-[10px] animate-pulse">
+              Actualizando...
+            </Badge>
+          ) : null}
+
           {incidentFilter ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-rose-500/10 px-2.5 py-0.5 text-[11px] text-rose-200">
-              {incidentFilter.label}
+            <Badge
+              variant="destructive"
+              className="gap-1.5 py-1 text-xs"
+            >
+              <span>{incidentFilter.label}</span>
               <button
                 type="button"
                 onClick={onClearIncidentFilter}
                 aria-label="Quitar filtro de alerta"
-                className="rounded-full p-0.5 hover:bg-rose-500/20"
+                className="rounded-full hover:bg-rose-500/20 p-0.5"
               >
                 <X className="h-3 w-3" />
               </button>
-            </span>
+            </Badge>
           ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
             <input
               type="search"
               aria-label="Buscar pedido, cliente o ciudad"
@@ -145,7 +159,7 @@ export function OrdersTableSection({
                 setPage(1);
               }}
               placeholder="Nº pedido, cliente, ciudad..."
-              className="rounded-lg border border-slate-800 bg-slate-950 py-1.5 pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none"
+              className="h-9 rounded-lg border border-slate-700/80 bg-slate-950/80 py-1.5 pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 w-48 sm:w-56"
             />
           </div>
 
@@ -156,7 +170,7 @@ export function OrdersTableSection({
               setStatusFilter(e.target.value as StatusFilter);
               setPage(1);
             }}
-            className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none"
+            className="h-9 rounded-lg border border-slate-700/80 bg-slate-950/80 px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
           >
             <option value="all">Todos los estados</option>
             <option value="paid">Cobrados (processing/completed)</option>
@@ -171,7 +185,7 @@ export function OrdersTableSection({
               setPlatformFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none"
+            className="h-9 rounded-lg border border-slate-700/80 bg-slate-950/80 px-2.5 py-1.5 text-xs text-slate-200 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
           >
             <option value="all">Todas las plataformas</option>
             {platforms.map((p) => (
@@ -184,7 +198,7 @@ export function OrdersTableSection({
       </header>
 
       {orders.length === 0 ? (
-        <p className="py-8 text-center text-xs text-slate-500">
+        <p className="py-12 text-center text-xs text-slate-500">
           No hay pedidos que coincidan con los filtros actuales.
         </p>
       ) : (
@@ -192,71 +206,31 @@ export function OrdersTableSection({
           tabIndex={0}
           role="region"
           aria-labelledby="orders-table-heading"
-          className="table-scroll max-h-[520px]"
+          className="table-scroll max-h-[520px] rounded-lg border border-slate-800/80 bg-slate-950/60"
         >
           <table className="w-full border-separate border-spacing-0 text-left text-xs">
             <caption className="sr-only">
               Listado paginado de pedidos WooCommerce con acceso a auditoría forense y rescate comercial
             </caption>
-            <thead className="sticky top-0 z-10 bg-slate-950 text-[11px] uppercase tracking-wider text-slate-400">
+            <thead className="sticky top-0 z-10 bg-slate-900/90 backdrop-blur-sm text-[11px] uppercase tracking-wider text-slate-400">
               <tr>
-                <th scope="col" className="border-b border-slate-800 px-3 py-2.5">Pedido</th>
-                <th scope="col" className="border-b border-slate-800 px-3 py-2.5">Fecha</th>
-                <th scope="col" className="border-b border-slate-800 px-3 py-2.5">Estado</th>
-                <th scope="col" className="border-b border-slate-800 px-3 py-2.5">Cliente / Ciudad</th>
-                <th scope="col" className="border-b border-slate-800 px-3 py-2.5">First → Last</th>
-                <th scope="col" className="border-b border-slate-800 px-3 py-2.5">Pasarela</th>
-                <th scope="col" className="border-b border-slate-800 px-3 py-2.5 text-right">Importe</th>
-                <th scope="col" className="border-b border-slate-800 px-3 py-2.5 text-right">Forense</th>
+                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5">Pedido</th>
+                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5">Fecha</th>
+                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5">Estado</th>
+                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5">Cliente / Ciudad</th>
+                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5">First → Last</th>
+                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5">Pasarela</th>
+                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5 text-right">Importe</th>
+                <th scope="col" className="border-b border-slate-800 px-3.5 py-2.5 text-right">Forense</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-slate-800/60">
               {orders.map((order) => (
-                <tr key={order.id} className="hover:bg-slate-800/30">
-                  <th scope="row" className="whitespace-nowrap px-3 py-2.5 font-mono font-medium text-white">
-                    #{order.woo_order_id}
-                  </th>
-                  <td className="whitespace-nowrap px-3 py-2.5 text-slate-400">
-                    {formatDateTime(order.ordered_at)}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-2.5">
-                    <span
-                      className={`inline-block rounded-full border px-2 py-0.5 text-[11px] font-medium ${statusBadgeClass(order.status)}`}
-                    >
-                      {order.status}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2.5">
-                    <div className="max-w-[180px] truncate text-slate-200">
-                      {order.customer_name || order.customer_email || "Invitado"}
-                    </div>
-                    {order.customer_city ? (
-                      <div className="text-[11px] text-slate-500">{order.customer_city}</div>
-                    ) : null}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-2.5 text-slate-300">
-                    <span>{order.first_platform}</span>
-                    {order.last_platform && order.last_platform !== order.first_platform ? (
-                      <span className="text-slate-500"> → {order.last_platform}</span>
-                    ) : null}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-2.5 text-slate-400">
-                    {order.payment_method_title || order.payment_method || "—"}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-2.5 text-right font-mono font-medium tabular-nums text-white">
-                    {formatEur(order.revenue)}
-                  </td>
-                  <td className="whitespace-nowrap px-3 py-2.5 text-right">
-                    <button
-                      type="button"
-                      onClick={() => onOpenForensic?.(order.id)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-slate-200 hover:border-indigo-500 hover:text-white"
-                    >
-                      <Shield className="h-3 w-3 text-indigo-400" />
-                      Auditar
-                    </button>
-                  </td>
-                </tr>
+                <OrdersTableRow
+                  key={order.id}
+                  order={order}
+                  onOpenForensic={onOpenForensic}
+                />
               ))}
             </tbody>
           </table>
@@ -264,25 +238,31 @@ export function OrdersTableSection({
       )}
 
       {totalPages > 1 ? (
-        <div className="flex items-center justify-between border-t border-slate-800/80 pt-3 text-xs text-slate-400">
-          <span>Página {page} de {totalPages}</span>
+        <div className="flex items-center justify-between border-t border-slate-800/70 pt-3 text-xs text-slate-400">
+          <span className="font-mono text-[11px]">
+            Página <strong className="text-slate-200">{page}</strong> de {totalPages}
+          </span>
           <div className="flex gap-2">
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               disabled={page <= 1 || loading}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="rounded-lg border border-slate-800 px-2.5 py-1 text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+              className="text-xs h-8 px-3"
             >
               Anterior
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               disabled={page >= totalPages || loading}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="rounded-lg border border-slate-800 px-2.5 py-1 text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+              className="text-xs h-8 px-3"
             >
               Siguiente
-            </button>
+            </Button>
           </div>
         </div>
       ) : null}

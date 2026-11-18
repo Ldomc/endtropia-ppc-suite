@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Phone, ShieldAlert, X } from "lucide-react";
 import { OrderCommercialTab } from "@/components/OrderCommercialTab";
 import { OrderSecurityTab } from "@/components/OrderSecurityTab";
+import { Badge } from "@/components/ui/badge";
 import type { IdentityCoherenceAudit } from "@/lib/fraud/fraudAuditor";
 import type { LinkedOrder } from "@/lib/fraud/identityMatching";
 import type { LeadStatus, OrderRecord } from "@/types/domain";
@@ -21,7 +22,11 @@ interface OrderForensicDialogProps {
   storeName: string;
   canEdit: boolean;
   onClose: () => void;
-  onCrmUpdated: (orderId: number, status: LeadStatus, notes: string | null) => void;
+  onCrmUpdated: (
+    orderId: number,
+    status: LeadStatus,
+    notes: string | null
+  ) => void;
 }
 
 type TabId = "commercial" | "security";
@@ -56,7 +61,12 @@ export function OrderForensicDialog({
     let pressedOutside = false;
     const isOutside = (e: PointerEvent) => {
       const r = dialog.getBoundingClientRect();
-      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      return (
+        e.clientX < r.left ||
+        e.clientX > r.right ||
+        e.clientY < r.top ||
+        e.clientY > r.bottom
+      );
     };
     const onDown = (e: PointerEvent) => {
       pressedOutside = isOutside(e);
@@ -88,9 +98,12 @@ export function OrderForensicDialog({
     setLoading(true);
 
     const controller = new AbortController();
-    fetch(`/api/orders/${orderId}/forensics?store_id=${encodeURIComponent(storeId)}`, {
-      signal: controller.signal,
-    })
+    fetch(
+      `/api/orders/${orderId}/forensics?store_id=${encodeURIComponent(storeId)}`,
+      {
+        signal: controller.signal,
+      }
+    )
       .then(async (res) => {
         const json = (await res.json()) as ForensicPayload & { error?: string };
         if (!res.ok) throw new Error(json.error ?? "Error cargando expediente.");
@@ -121,22 +134,31 @@ export function OrderForensicDialog({
       aria-labelledby={titleId}
       onClose={onClose}
       {...({ closedby: "any" } as Record<string, string>)}
-      className="w-full max-w-2xl rounded-2xl border border-slate-800 bg-slate-900 p-6 text-slate-100 shadow-2xl"
+      className="w-full max-w-2xl rounded-2xl border border-slate-800 bg-slate-900/95 p-6 text-slate-100 shadow-2xl backdrop-blur-md"
     >
-      <header className="mb-4 flex items-center justify-between gap-4">
+      <header className="mb-4 flex items-center justify-between gap-4 border-b border-slate-800/80 pb-3">
         <div>
-          <h3 id={titleId} className="text-base font-semibold text-white">
-            {data ? `Expediente Pedido #${data.order.woo_order_id}` : "Expediente Forense & Rescate"}
+          <h3 id={titleId} className="text-base font-semibold text-white flex items-center gap-2">
+            <span>
+              {data
+                ? `Expediente Pedido #${data.order.woo_order_id}`
+                : "Expediente Forense & Rescate"}
+            </span>
+            {data ? (
+              <Badge variant="outline" className="font-mono text-[10px]">
+                {data.order.first_platform}
+              </Badge>
+            ) : null}
           </h3>
           <p className="text-xs text-slate-400">
-            {storeName} · Auditoría de identidad histórica y CRM comercial
+            {storeName} · Auditoría de identidad histórica, Trust Score y CRM comercial
           </p>
         </div>
         <button
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label="Cerrar expediente"
-          className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+          className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
         >
           <X className="h-4 w-4" />
         </button>
@@ -162,7 +184,7 @@ export function OrderForensicDialog({
           className="inline-flex items-center gap-1.5 px-1 pb-2.5 text-xs text-slate-300 transition hover:text-white aria-selected:text-white"
         >
           <Phone className="h-3.5 w-3.5 text-amber-400" />
-          Rescate Comercial
+          <span>Rescate Comercial</span>
         </button>
         <button
           ref={(el) => {
@@ -177,21 +199,24 @@ export function OrderForensicDialog({
           className="inline-flex items-center gap-1.5 px-1 pb-2.5 text-xs text-slate-300 transition hover:text-white aria-selected:text-white"
         >
           <ShieldAlert className="h-3.5 w-3.5 text-rose-400" />
-          Seguridad Forense
+          <span>Seguridad Forense</span>
           {data ? (
-            <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px]">
+            <Badge
+              variant={data.audit.trustScore >= 70 ? "success" : "destructive"}
+              className="px-1.5 py-0 font-mono text-[9px]"
+            >
               {data.audit.trustScore}%
-            </span>
+            </Badge>
           ) : null}
         </button>
       </div>
 
       {loading ? (
-        <p className="py-10 text-center text-xs text-slate-400">
-          Auditando historial de identidad...
+        <p className="py-12 text-center text-xs text-slate-400 animate-pulse">
+          Auditando historial de identidad y clustering multi-vector...
         </p>
       ) : error ? (
-        <p role="alert" className="py-8 text-center text-xs text-rose-300">
+        <p role="alert" className="py-8 text-center text-xs text-rose-300 font-medium">
           {error}
         </p>
       ) : data ? (
@@ -209,7 +234,14 @@ export function OrderForensicDialog({
                 onSaved={(status, notes) => {
                   setData((prev) =>
                     prev
-                      ? { ...prev, order: { ...prev.order, lead_status: status, crm_notes: notes } }
+                      ? {
+                          ...prev,
+                          order: {
+                            ...prev.order,
+                            lead_status: status,
+                            crm_notes: notes,
+                          },
+                        }
                       : null
                   );
                   onCrmUpdated(data.order.id, status, notes);

@@ -2,7 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, X } from "lucide-react";
+import { Calculator, Plus, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 interface ExpenseDialogProps {
   storeId: string;
@@ -109,52 +111,61 @@ export function ExpenseDialog({ storeId, storeName }: ExpenseDialogProps) {
 
   return (
     <>
-      <button
+      <Button
         type="button"
+        size="sm"
         onClick={openModal}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-indigo-400"
+        className="gap-1.5 shadow-sm"
       >
-        <Plus className="h-3.5 w-3.5" />
-        Registrar gasto
-      </button>
+        <Plus className="h-4 w-4" />
+        <span>Registrar gasto</span>
+      </Button>
 
       {/* modern-web-guidance: native modal <dialog>, no role="dialog" or aria-modal */}
       <dialog
         ref={dialogRef}
         aria-labelledby={titleId}
         {...({ closedby: "any" } as Record<string, string>)}
-        className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 text-slate-100 shadow-2xl"
+        className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/95 p-6 text-slate-100 shadow-2xl backdrop-blur-md"
       >
-        <header className="mb-4 flex items-center justify-between gap-4">
-          <div>
-            <h3 id={titleId} className="text-base font-semibold text-white">
-              Gasto mensual de canal
-            </h3>
-            <p className="text-xs text-slate-400">Tienda: {storeName}</p>
+        <header className="mb-4 flex items-center justify-between gap-4 border-b border-slate-800/80 pb-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <Calculator className="h-4 w-4" />
+            </span>
+            <div>
+              <h3 id={titleId} className="text-base font-semibold text-white">
+                Gasto Mensual de Canal
+              </h3>
+              <p className="text-xs text-slate-400">Tienda: {storeName}</p>
+            </div>
           </div>
           <button
             type="button"
             onClick={closeModal}
             aria-label="Cerrar ventana"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
         </header>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
-            <label htmlFor="exp-channel" className="mb-1 block text-xs text-slate-400">
+            <label
+              htmlFor="exp-channel"
+              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+            >
               Canal / Marketplace
             </label>
-            <input
+            <Input
               id="exp-channel"
               list="channel-presets"
               value={channelName}
               onChange={(e) => setChannelName(e.target.value)}
               required
               autoFocus
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+              className="text-xs"
             />
             <datalist id="channel-presets">
               {PRESET_CHANNELS.map((c) => (
@@ -165,10 +176,13 @@ export function ExpenseDialog({ storeId, storeName }: ExpenseDialogProps) {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="exp-month" className="mb-1 block text-xs text-slate-400">
+              <label
+                htmlFor="exp-month"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+              >
                 Mes (1-12)
               </label>
-              <input
+              <Input
                 id="exp-month"
                 type="number"
                 min={1}
@@ -176,14 +190,17 @@ export function ExpenseDialog({ storeId, storeName }: ExpenseDialogProps) {
                 value={periodMonth}
                 onChange={(e) => setPeriodMonth(e.target.value)}
                 required
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="text-xs font-mono"
               />
             </div>
             <div>
-              <label htmlFor="exp-year" className="mb-1 block text-xs text-slate-400">
+              <label
+                htmlFor="exp-year"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+              >
                 Año
               </label>
-              <input
+              <Input
                 id="exp-year"
                 type="number"
                 min={2020}
@@ -191,17 +208,20 @@ export function ExpenseDialog({ storeId, storeName }: ExpenseDialogProps) {
                 value={periodYear}
                 onChange={(e) => setPeriodYear(e.target.value)}
                 required
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="text-xs font-mono"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="exp-cost" className="mb-1 block text-xs text-slate-400">
+              <label
+                htmlFor="exp-cost"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+              >
                 Importe neto (€)
               </label>
-              <input
+              <Input
                 id="exp-cost"
                 type="number"
                 step="0.01"
@@ -210,59 +230,62 @@ export function ExpenseDialog({ storeId, storeName }: ExpenseDialogProps) {
                 onChange={(e) => setCostEur(e.target.value)}
                 required
                 placeholder="450.00"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="text-xs font-mono"
               />
             </div>
             <div>
-              <label htmlFor="exp-invoice" className="mb-1 block text-xs text-slate-400">
+              <label
+                htmlFor="exp-invoice"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+              >
                 Nº Factura (opcional)
               </label>
-              <input
+              <Input
                 id="exp-invoice"
                 type="text"
                 value={invoiceNumber}
                 onChange={(e) => setInvoiceNumber(e.target.value)}
                 placeholder="INV-2026-11"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                className="text-xs font-mono"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="exp-notes" className="mb-1 block text-xs text-slate-400">
+            <label
+              htmlFor="exp-notes"
+              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+            >
               Notas (opcional)
             </label>
-            <input
+            <Input
               id="exp-notes"
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Ej. CPC mensual Idealo"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+              className="text-xs"
             />
           </div>
 
           {error ? (
-            <p role="alert" className="text-xs text-rose-300">
+            <p role="alert" className="text-xs text-rose-300 font-medium">
               {error}
             </p>
           ) : null}
 
-          <div className="flex justify-end gap-2 pt-2">
-            <button
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-800/80">
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={closeModal}
-              className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800"
             >
               Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="rounded-lg bg-indigo-500 px-4 py-2 text-xs font-medium text-white hover:bg-indigo-400 disabled:opacity-60"
-            >
+            </Button>
+            <Button type="submit" size="sm" disabled={saving}>
               {saving ? "Guardando..." : "Guardar gasto"}
-            </button>
+            </Button>
           </div>
         </form>
       </dialog>

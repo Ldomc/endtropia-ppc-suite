@@ -3,7 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { RefreshCw } from "lucide-react";
+import { Check, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import type { PeriodKey } from "@/types/domain";
 
 interface PeriodFilterBarProps {
@@ -14,13 +16,13 @@ interface PeriodFilterBarProps {
 }
 
 const PERIOD_OPTIONS: Array<{ key: PeriodKey; label: string }> = [
-  { key: "7d", label: "7d" },
-  { key: "30d", label: "30d" },
-  { key: "90d", label: "90d" },
+  { key: "7d", label: "7 días" },
+  { key: "30d", label: "30 días" },
+  { key: "90d", label: "90 días" },
   { key: "this_month", label: "Este mes" },
   { key: "last_month", label: "Mes ant." },
   { key: "this_year", label: "Este año" },
-  { key: "all", label: "Todo" },
+  { key: "all", label: "Histórico" },
 ];
 
 export function PeriodFilterBar({
@@ -61,17 +63,21 @@ export function PeriodFilterBar({
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <nav aria-label="Filtro de periodo" className="flex flex-wrap items-center gap-1.5">
+      {/* Segmented control bar */}
+      <nav
+        aria-label="Filtro de periodo"
+        className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-800/80 bg-slate-900/60 p-1 backdrop-blur-sm"
+      >
         {PERIOD_OPTIONS.map((option) => {
           const isActive = option.key === activePeriod;
           return (
             <Link
               key={option.key}
               href={`/?store=${encodeURIComponent(storeSlug)}&period=${option.key}`}
-              className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+              className={`relative inline-flex items-center justify-center rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200 ${
                 isActive
-                  ? "border-indigo-500/60 bg-indigo-500/15 text-indigo-200"
-                  : "border-slate-800 bg-slate-900/60 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                  ? "bg-indigo-600 text-white shadow-sm shadow-indigo-600/30"
+                  : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
               }`}
             >
               {option.label}
@@ -82,21 +88,28 @@ export function PeriodFilterBar({
 
       <div className="flex items-center gap-3">
         {feedback ? (
-          <span role="status" className="text-xs text-slate-300">
-            {feedback}
-          </span>
+          <Badge variant="info" className="gap-1 px-2.5 py-1 text-xs">
+            <Check className="h-3 w-3" />
+            <span>{feedback}</span>
+          </Badge>
         ) : null}
 
         {canSync ? (
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={handleSync}
             disabled={syncing}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-indigo-500/60 hover:text-white disabled:opacity-60"
+            className="gap-2 text-xs border-slate-700/80 hover:border-indigo-500/50 hover:bg-slate-800"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
-            {syncing ? "Sincronizando..." : "Sync WooCommerce"}
-          </button>
+            <RefreshCw
+              className={`h-3.5 w-3.5 text-indigo-400 ${
+                syncing ? "animate-spin" : ""
+              }`}
+            />
+            <span>{syncing ? "Sincronizando..." : "Sync WooCommerce"}</span>
+          </Button>
         ) : null}
       </div>
     </div>

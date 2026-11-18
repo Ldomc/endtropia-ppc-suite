@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 export function PublicSignupForm() {
   const router = useRouter();
@@ -35,27 +37,27 @@ export function PublicSignupForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3.5">
+    <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label htmlFor="su-store" className="mb-1 block text-xs text-slate-400">
+        <label htmlFor="su-store" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
           Nombre de tu tienda
         </label>
-        <input
+        <Input
           id="su-store"
           type="text"
           required
           value={storeName}
           onChange={(e) => setStoreName(e.target.value)}
           placeholder="Ej. MiTienda Online"
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+          className="text-sm"
         />
       </div>
 
       <div>
-        <label htmlFor="su-email" className="mb-1 block text-xs text-slate-400">
+        <label htmlFor="su-email" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
           Correo electrónico
         </label>
-        <input
+        <Input
           id="su-email"
           type="email"
           required
@@ -63,15 +65,15 @@ export function PublicSignupForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="tu@tienda.com"
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+          className="text-sm"
         />
       </div>
 
       <div>
-        <label htmlFor="su-pass" className="mb-1 block text-xs text-slate-400">
+        <label htmlFor="su-pass" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
           Contraseña (mínimo 8 caracteres)
         </label>
-        <input
+        <Input
           id="su-pass"
           type="password"
           required
@@ -79,23 +81,23 @@ export function PublicSignupForm() {
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+          className="text-sm font-mono"
         />
       </div>
 
       {error ? (
-        <p role="alert" className="text-xs text-rose-300">
+        <p role="alert" className="text-xs text-rose-300 font-medium">
           {error}
         </p>
       ) : null}
 
-      <button
+      <Button
         type="submit"
         disabled={saving}
-        className="w-full rounded-lg bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-400 disabled:opacity-60"
+        className="w-full h-10 text-sm font-medium shadow-md shadow-indigo-600/25"
       >
         {saving ? "Creando espacio..." : "Crear cuenta y tienda"}
-      </button>
+      </Button>
     </form>
   );
 }

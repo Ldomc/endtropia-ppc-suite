@@ -1,7 +1,16 @@
 import Link from "next/link";
-import { BarChart3, Crown, LogOut, Settings2, ShieldCheck } from "lucide-react";
+import {
+  BarChart3,
+  Crown,
+  LogOut,
+  Settings2,
+  ShieldCheck,
+  User,
+} from "lucide-react";
 import { signOutAction } from "@/app/actions/auth";
 import { StoreSwitcher } from "@/components/StoreSwitcher";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import type { AuthUserSummary, StoreAccess } from "@/types/domain";
 
 interface AppShellProps {
@@ -17,63 +26,90 @@ export function AppShell({
   activeStore,
   children,
 }: AppShellProps) {
-  const storeQuery = activeStore ? `?store=${encodeURIComponent(activeStore.slug)}` : "";
+  const storeQuery = activeStore
+    ? `?store=${encodeURIComponent(activeStore.slug)}`
+    : "";
 
   return (
-    <div className="min-h-screen bg-[#0b0d12] text-slate-100">
-      <header className="sticky top-0 z-20 border-b border-slate-800/80 bg-[#0b0d12]/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <div className="min-h-screen bg-[#0b0d12] text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+      {/* Top ambient aura */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 h-40 bg-gradient-to-b from-indigo-500/[0.04] via-transparent to-transparent" />
+
+      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0b0d12]/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
           <div className="flex flex-wrap items-center gap-4">
-            <Link href={`/${storeQuery}`} className="flex items-center gap-2">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-400">
-                <ShieldCheck className="h-4 w-4" />
+            <Link
+              href={`/${storeQuery}`}
+              className="group flex items-center gap-2.5 focus:outline-none"
+            >
+              <span className="relative flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500/20 to-indigo-600/10 border border-indigo-500/30 text-indigo-400 shadow-sm transition-transform duration-200 group-hover:scale-105">
+                <ShieldCheck className="h-4.5 w-4.5 transition-transform duration-200 group-hover:rotate-6" />
+                <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-[#0b0d12]" />
               </span>
-              <span className="text-sm font-semibold tracking-tight text-white">
-                Endtropia Hub
-              </span>
+              <div className="flex flex-col">
+                <span className="text-sm font-bold tracking-tight text-white flex items-center gap-1.5">
+                  Endtropia Hub
+                </span>
+                <span className="text-[10px] font-mono text-slate-400 tracking-wider">
+                  v3.0 · E-COMMERCE SUITE
+                </span>
+              </div>
             </Link>
+
+            <div className="h-5 w-px bg-slate-800/80 hidden sm:block" />
 
             <StoreSwitcher stores={stores} activeSlug={activeStore?.slug ?? null} />
 
             <nav aria-label="Navegación principal" className="flex items-center gap-1">
               <Link
                 href={`/${storeQuery}`}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 transition hover:bg-slate-900 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 transition-all hover:bg-slate-800/70 hover:text-white"
               >
                 <BarChart3 className="h-3.5 w-3.5 text-indigo-400" />
-                KPIs
+                <span>KPIs & Radar</span>
               </Link>
               <Link
                 href={`/stores${storeQuery}`}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 transition hover:bg-slate-900 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 transition-all hover:bg-slate-800/70 hover:text-white"
               >
                 <Settings2 className="h-3.5 w-3.5 text-slate-400" />
-                Tiendas
+                <span>Tiendas & Conexión</span>
               </Link>
               {user.isSuperAdmin ? (
                 <Link
                   href="/admin"
-                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-amber-300 transition hover:bg-amber-500/10 hover:text-amber-200"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-amber-300 transition-all hover:bg-amber-500/10 hover:text-amber-200 border border-amber-500/20"
                 >
                   <Crown className="h-3.5 w-3.5 text-amber-400" />
-                  Admin
+                  <span>Super Admin</span>
                 </Link>
               ) : null}
             </nav>
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="hidden text-xs text-slate-400 sm:inline">
-              {user.email}
-            </span>
+            <div className="hidden sm:flex items-center gap-2 rounded-lg border border-slate-800/80 bg-slate-900/60 px-2.5 py-1 text-xs text-slate-300">
+              <User className="h-3 w-3 text-slate-400" />
+              <span className="font-mono text-[11px] text-slate-300 max-w-[180px] truncate">
+                {user.email}
+              </span>
+              {user.isSuperAdmin ? (
+                <Badge variant="warning" className="px-1.5 py-0 text-[9px] uppercase font-mono">
+                  Admin
+                </Badge>
+              ) : null}
+            </div>
+
             <form action={signOutAction}>
-              <button
+              <Button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 px-2.5 py-1.5 text-xs text-slate-300 transition hover:border-slate-700 hover:bg-slate-900 hover:text-white"
+                variant="outline"
+                size="sm"
+                className="gap-1.5 text-xs text-slate-300 hover:text-rose-300 hover:border-rose-500/30"
               >
                 <LogOut className="h-3.5 w-3.5" />
-                Salir
-              </button>
+                <span className="hidden sm:inline">Salir</span>
+              </Button>
             </form>
           </div>
         </div>

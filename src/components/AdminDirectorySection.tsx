@@ -1,6 +1,8 @@
 "use client";
 
 import { Crown, Search, Store, Trash2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import type { StoreRole } from "@/types/domain";
 
 export interface AdminStoreRow {
@@ -46,72 +48,89 @@ export function AdminDirectorySection({
   return (
     <div className="space-y-6">
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
         <input
           type="search"
           aria-label="Buscar tiendas o usuarios"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
           placeholder="Buscar por tienda, dominio o correo electrónico..."
-          className="w-full rounded-xl border border-slate-800 bg-slate-900/70 py-2 pl-9 pr-3 text-xs text-white focus:border-indigo-500 focus:outline-none"
+          className="w-full h-10 rounded-xl border border-slate-800/80 bg-slate-900/60 py-2 pl-9 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
         />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 space-y-3">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <Store className="h-4 w-4 text-indigo-400" />
-            Tiendas ({stores.length})
-          </div>
-          <ul className="divide-y divide-slate-800/80 text-xs">
+        {/* Stores list */}
+        <section className="relative overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/40 p-5 shadow-lg backdrop-blur-sm space-y-3">
+          <header className="flex items-center justify-between border-b border-slate-800/70 pb-3">
+            <div className="flex items-center gap-2 text-sm font-semibold text-white">
+              <Store className="h-4 w-4 text-indigo-400" />
+              <span>Tiendas Registradas</span>
+            </div>
+            <Badge variant="secondary" className="font-mono text-[10px]">
+              {stores.length}
+            </Badge>
+          </header>
+          <ul className="divide-y divide-slate-800/60 text-xs">
             {stores.map((s) => (
-              <li key={s.id} className="flex items-center justify-between gap-2 py-2.5">
+              <li key={s.id} className="flex items-center justify-between gap-2 py-3 transition-colors hover:bg-slate-950/40 px-2 rounded-lg">
                 <div>
-                  <p className="font-medium text-white">{s.name}</p>
+                  <p className="font-semibold text-white">{s.name}</p>
                   <p className="font-mono text-[11px] text-slate-400">
-                    {s.slug} · {s.members_count} usuarios
+                    {s.slug} · <span className="text-slate-300">{s.members_count} miembros</span>
                   </p>
                 </div>
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => onAssignSelfOwner(s.id)}
-                  className="rounded-lg border border-slate-700 px-2.5 py-1 text-[11px] text-slate-300 hover:bg-slate-800"
+                  className="h-7 text-[11px] border-slate-700/80 hover:bg-slate-800"
                 >
                   Entrar como owner
-                </button>
+                </Button>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 space-y-3">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <Crown className="h-4 w-4 text-amber-400" />
-            Usuarios ({users.length})
-          </div>
-          <ul className="divide-y divide-slate-800/80 text-xs">
+        {/* Users list */}
+        <section className="relative overflow-hidden rounded-2xl border border-slate-800/80 bg-slate-900/40 p-5 shadow-lg backdrop-blur-sm space-y-3">
+          <header className="flex items-center justify-between border-b border-slate-800/70 pb-3">
+            <div className="flex items-center gap-2 text-sm font-semibold text-white">
+              <Crown className="h-4 w-4 text-amber-400" />
+              <span>Directorio de Usuarios</span>
+            </div>
+            <Badge variant="secondary" className="font-mono text-[10px]">
+              {users.length}
+            </Badge>
+          </header>
+          <ul className="divide-y divide-slate-800/60 text-xs">
             {users.map((u) => (
-              <li key={u.id} className="space-y-1.5 py-2.5">
+              <li key={u.id} className="space-y-2 py-3 px-2 rounded-lg hover:bg-slate-950/40 transition-colors">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-slate-200">{u.email}</span>
+                  <span className="font-mono text-slate-200 font-medium">{u.email}</span>
                   {u.is_super_admin ? (
-                    <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] font-medium text-amber-300">
+                    <Badge variant="warning" className="px-1.5 py-0 text-[9px] uppercase font-mono">
                       SUPER ADMIN
-                    </span>
+                    </Badge>
                   ) : null}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {(u.memberships ?? []).map((m) => (
                     <span
                       key={m.member_id}
-                      className="inline-flex items-center gap-1 rounded-md border border-slate-800 bg-slate-950 px-2 py-0.5 text-[11px] text-slate-300"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1 text-[11px] text-slate-300"
                     >
-                      {m.store_name} ({m.role})
+                      <span>{m.store_name}</span>
+                      <Badge variant="outline" className="px-1 py-0 text-[9px] uppercase font-mono">
+                        {m.role}
+                      </Badge>
                       <button
                         type="button"
                         onClick={() => onRevokeMembership(m.member_id)}
                         aria-label={`Quitar ${m.store_name} a ${u.email}`}
-                        className="text-slate-500 hover:text-rose-400"
+                        className="text-slate-500 hover:text-rose-400 ml-0.5 transition-colors"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>

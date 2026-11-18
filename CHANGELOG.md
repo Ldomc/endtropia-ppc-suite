@@ -2,6 +2,27 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.5.0] — Elevación de UI/UX (shadcn/ui + High-End Visual Design)
+
+### Añadido y Mejorado
+- **Integración de `shadcn/ui` sobre Tailwind CSS 3.4.17:**
+  - Configurado `components.json` con soporte RSC, alias `@/components/ui`, y tokens HSL adaptados a Obsidian Dark (`#0b0d12`).
+  - Instaladas dependencias compatibles con React 19: `clsx`, `tailwind-merge`, `class-variance-authority`, `tailwindcss-animate` y primitivas Radix UI (`@radix-ui/react-slot`, `@radix-ui/react-dialog`, `@radix-ui/react-dropdown-menu`, `@radix-ui/react-tabs`, `@radix-ui/react-tooltip`, `@radix-ui/react-select`, `@radix-ui/react-separator`).
+  - Colección de primitivas base en `src/components/ui/`: `Button` (variantes `default`, `outline`, `secondary`, `destructive`, `emerald`, `ghost`), `Card` (arquitectura Double-Bezel), `Badge` (`default`, `secondary`, `destructive`, `success`, `warning`, `info`), `Input`, `Dialog`, `DropdownMenu`, `Tabs`, `Table`, `Tooltip`, `Select`, `Separator`.
+- **Arquitectura Double-Bezel y Micro-Aesthetics:**
+  - `KpiSummaryCards`: implementado contenedor shell con hairline `border-slate-800/80` y glow ambiental difuso (esmeralda, índigo, sky, ámbar), combinado con core interior en alto contraste y tipografía mono tabular (`tabular-nums`).
+  - `AppShell`: navegación flotante tipo isla con backdrop blur (`#0b0d12/85`), badge de estado en vivo y selector de tienda contextual.
+  - `StoreSwitcher`: reemplazado el `<select>` nativo por un `DropdownMenu` interactivo de Radix con badges de rol (`owner` en verde, `admin` en azul, `member` en gris) y check de tienda activa.
+  - `PeriodFilterBar`: segmented control estilo pill con indicador activo destacado y feedback con badges.
+  - `PlatformAttributionTable` & `GatewayAnalyticsSection`: contenedores dobles con cabeceras `sticky` con blur, badges semánticos de aprobación/pendiente/fallido y métricas mono alineadas.
+  - `FraudRadarSection`: rediseño SOC/Ciberseguridad con badges de alerta parpadeante, filtros interactivos en 1 clic y botón de rescate comercial directo.
+  - `OrdersTableSection`: modularizado extrayendo `OrdersTableRow` para mantener `<= 260` líneas, con buscador con focus ring y badges de estado unificados.
+  - `StoreIntegrationCard`: añadido `autoComplete="new-password"` en el campo de `woo_feed_secret` para neutralizar el autocompletado involuntario de contraseñas del navegador.
+  - Formularios de autenticación (`/login`, `/signup`, `/invite/[token]`): rediseñados con efecto Double-Bezel y auras de luz ambiente.
+- **Calidad de Código y Verificación:**
+  - Cumplimiento de regla de modularidad: 100% de los archivos en `src/` se mantienen estrictamente `<= 300` líneas (máximo 289 líneas).
+  - Verificación `npm run check` completada con éxito (typecheck, lint, 29/29 tests pasando y compilación de producción de Next.js sin errores).
+
 ## [0.4.1] — Endurecimiento de Seguridad (Remediación Auditoría Run 1: SEC-02 a SEC-13)
 
 ### Seguridad y Correcciones

@@ -1,8 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
-import { Lock, Mail } from "lucide-react";
+import { Lock, Mail, ShieldAlert } from "lucide-react";
 import { signInAction, type AuthFormState } from "@/app/actions/auth";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 interface LoginFormProps {
   nextPath: string;
@@ -11,7 +13,10 @@ interface LoginFormProps {
 const initialState: AuthFormState = { error: null };
 
 export function LoginForm({ nextPath }: LoginFormProps) {
-  const [state, formAction, isPending] = useActionState(signInAction, initialState);
+  const [state, formAction, isPending] = useActionState(
+    signInAction,
+    initialState
+  );
 
   return (
     <form action={formAction} className="space-y-4">
@@ -20,20 +25,20 @@ export function LoginForm({ nextPath }: LoginFormProps) {
       <div>
         <label
           htmlFor="email"
-          className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400"
+          className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400"
         >
           Correo electrónico
         </label>
         <div className="relative">
           <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-          <input
+          <Input
             id="email"
             name="email"
             type="email"
             autoComplete="email"
             required
             placeholder="usuario@tienda.com"
-            className="w-full rounded-lg border border-slate-800 bg-slate-950 py-2.5 pl-10 pr-3 text-sm text-slate-100 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="pl-9 text-sm"
           />
         </div>
       </div>
@@ -41,13 +46,13 @@ export function LoginForm({ nextPath }: LoginFormProps) {
       <div>
         <label
           htmlFor="password"
-          className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-slate-400"
+          className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400"
         >
           Contraseña
         </label>
         <div className="relative">
           <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-          <input
+          <Input
             id="password"
             name="password"
             type="password"
@@ -55,27 +60,28 @@ export function LoginForm({ nextPath }: LoginFormProps) {
             required
             minLength={6}
             placeholder="••••••••"
-            className="w-full rounded-lg border border-slate-800 bg-slate-950 py-2.5 pl-10 pr-3 text-sm text-slate-100 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            className="pl-9 text-sm font-mono"
           />
         </div>
       </div>
 
       {state.error ? (
-        <p
+        <div
           role="alert"
-          className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+          className="flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300"
         >
-          {state.error}
-        </p>
+          <ShieldAlert className="h-4 w-4 shrink-0 text-rose-400" />
+          <span>{state.error}</span>
+        </div>
       ) : null}
 
-      <button
+      <Button
         type="submit"
         disabled={isPending}
-        className="w-full rounded-lg bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full h-10 text-sm font-medium shadow-md shadow-indigo-600/25"
       >
-        {isPending ? "Verificando acceso..." : "Entrar al panel"}
-      </button>
+        {isPending ? "Verificando credenciales..." : "Entrar al panel"}
+      </Button>
     </form>
   );
 }

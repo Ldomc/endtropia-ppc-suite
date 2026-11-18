@@ -2,7 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, X } from "lucide-react";
+import { Plus, Store, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { slugifyStoreName } from "@/lib/stores/pluginGenerator";
 
 export function NewStoreDialog() {
@@ -27,7 +29,12 @@ export function NewStoreDialog() {
     let pressedOutside = false;
     const isOutside = (e: PointerEvent) => {
       const r = dialog.getBoundingClientRect();
-      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      return (
+        e.clientX < r.left ||
+        e.clientX > r.right ||
+        e.clientY < r.top ||
+        e.clientY > r.bottom
+      );
     };
     const onDown = (e: PointerEvent) => {
       pressedOutside = isOutside(e);
@@ -64,7 +71,10 @@ export function NewStoreDialog() {
           telegram_chat_id: telegramChatId.trim() || null,
         }),
       });
-      const json = (await res.json()) as { store?: { slug: string }; error?: string };
+      const json = (await res.json()) as {
+        store?: { slug: string };
+        error?: string;
+      };
       if (!res.ok || !json.store) {
         setError(json.error ?? "No se pudo crear la tienda.");
         return;
@@ -76,7 +86,9 @@ export function NewStoreDialog() {
       setWooBaseUrl("");
       setTelegramChatId("");
       dialogRef.current?.close();
-      router.push(`/stores?store=${encodeURIComponent(json.store.slug)}&created=1`);
+      router.push(
+        `/stores?store=${encodeURIComponent(json.store.slug)}&created=1`
+      );
       router.refresh();
     } catch {
       setError("Error de red al crear la tienda.");
@@ -87,47 +99,56 @@ export function NewStoreDialog() {
 
   return (
     <>
-      <button
+      <Button
         type="button"
+        size="sm"
         onClick={openModal}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-500 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-indigo-400"
+        className="gap-1.5 shadow-md shadow-indigo-600/25"
       >
-        <Plus className="h-3.5 w-3.5" />
-        Nueva tienda
-      </button>
+        <Plus className="h-4 w-4" />
+        <span>Nueva tienda</span>
+      </Button>
 
       {/* modern-web-guidance (dialog): native modal, no role="dialog" or aria-modal */}
       <dialog
         ref={dialogRef}
         aria-labelledby={titleId}
         {...({ closedby: "any" } as Record<string, string>)}
-        className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 text-slate-100 shadow-2xl"
+        className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900/95 p-6 text-slate-100 shadow-2xl backdrop-blur-md"
       >
-        <header className="mb-4 flex items-center justify-between gap-4">
-          <div>
-            <h3 id={titleId} className="text-base font-semibold text-white">
-              Alta rápida de tienda
-            </h3>
-            <p className="text-xs text-slate-400">
-              Genera secretos únicos, rol owner y plugin WordPress listo en &lt; 2 min.
-            </p>
+        <header className="mb-4 flex items-center justify-between gap-4 border-b border-slate-800/80 pb-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+              <Store className="h-4 w-4" />
+            </span>
+            <div>
+              <h3 id={titleId} className="text-base font-semibold text-white">
+                Alta Rápida de Tienda
+              </h3>
+              <p className="text-xs text-slate-400">
+                Secretos únicos, rol owner y plugin WooCommerce listo en &lt; 2 min
+              </p>
+            </div>
           </div>
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
             aria-label="Cerrar ventana"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
         </header>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
-            <label htmlFor="store-name" className="mb-1 block text-xs text-slate-400">
+            <label
+              htmlFor="store-name"
+              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+            >
               Nombre comercial
             </label>
-            <input
+            <Input
               id="store-name"
               type="text"
               required
@@ -138,16 +159,19 @@ export function NewStoreDialog() {
                 if (!slugTouched) setSlug(slugifyStoreName(e.target.value));
               }}
               placeholder="Ej. TechShop España"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+              className="text-xs"
             />
           </div>
 
           <div className="grid grid-cols-3 gap-3">
             <div className="col-span-2">
-              <label htmlFor="store-slug" className="mb-1 block text-xs text-slate-400">
+              <label
+                htmlFor="store-slug"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+              >
                 Slug (identificador)
               </label>
-              <input
+              <Input
                 id="store-slug"
                 type="text"
                 required
@@ -157,18 +181,21 @@ export function NewStoreDialog() {
                   setSlug(e.target.value);
                 }}
                 placeholder="techshop-espana"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-white focus:border-indigo-500 focus:outline-none"
+                className="text-xs font-mono"
               />
             </div>
             <div>
-              <label htmlFor="store-currency" className="mb-1 block text-xs text-slate-400">
+              <label
+                htmlFor="store-currency"
+                className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+              >
                 Moneda
               </label>
               <select
                 id="store-currency"
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                className="h-9 w-full rounded-lg border border-slate-700/80 bg-slate-950/80 px-2.5 py-1 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
               >
                 <option value="EUR">EUR</option>
                 <option value="USD">USD</option>
@@ -178,54 +205,57 @@ export function NewStoreDialog() {
           </div>
 
           <div>
-            <label htmlFor="store-url" className="mb-1 block text-xs text-slate-400">
+            <label
+              htmlFor="store-url"
+              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+            >
               URL de WooCommerce (opcional)
             </label>
-            <input
+            <Input
               id="store-url"
               type="url"
               value={wooBaseUrl}
               onChange={(e) => setWooBaseUrl(e.target.value)}
               placeholder="https://mitienda.com"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
+              className="text-xs font-mono"
             />
           </div>
 
           <div>
-            <label htmlFor="store-tg" className="mb-1 block text-xs text-slate-400">
-              Telegram Chat ID para rescate (opcional)
+            <label
+              htmlFor="store-tg"
+              className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+            >
+              Telegram Chat ID para alertas (opcional)
             </label>
-            <input
+            <Input
               id="store-tg"
               type="text"
               value={telegramChatId}
               onChange={(e) => setTelegramChatId(e.target.value)}
               placeholder="-1001234567890"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-white focus:border-indigo-500 focus:outline-none"
+              className="text-xs font-mono"
             />
           </div>
 
           {error ? (
-            <p role="alert" className="text-xs text-rose-300">
+            <p role="alert" className="text-xs text-rose-300 font-medium">
               {error}
             </p>
           ) : null}
 
-          <div className="flex justify-end gap-2 pt-2">
-            <button
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-800/80">
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => dialogRef.current?.close()}
-              className="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800"
             >
               Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="rounded-lg bg-indigo-500 px-4 py-2 text-xs font-medium text-white hover:bg-indigo-400 disabled:opacity-60"
-            >
+            </Button>
+            <Button type="submit" size="sm" disabled={saving}>
               {saving ? "Creando..." : "Crear tienda"}
-            </button>
+            </Button>
           </div>
         </form>
       </dialog>
