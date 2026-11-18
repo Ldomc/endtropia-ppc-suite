@@ -20,10 +20,10 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
 
 ## 2. Estado de Fases
 
-- **Fase 0 — Cimientos, Limpieza, InsForge, Auth/RLS y Gobernanza:** **Completada** (commit `0a021a4`, tag `legacy-gads-final` creado).
-- **Fase 1 — Métricas KPI de Pedidos WooCommerce, Plataformas, Pasarelas y CPA:** **Completada** (`npm run check` OK, 10/10 tests nativos, `/ponytail-review` aplicado, `/graphify` actualizado).
-- **Fase 2 — Centinela Antifraude y Rescate Comercial:** Siguiente fase.
-- **Fase 3 — Onboarding Multitienda Rápido:** Pendiente.
+- **Fase 0 — Cimientos, Limpieza, InsForge, Auth/RLS y Gobernanza:** **Completada** (commit `0a021a4`, tag `legacy-gads-final`).
+- **Fase 1 — Métricas KPI de Pedidos WooCommerce, Plataformas, Pasarelas y CPA (+ Paso 1B Escalabilidad SaaS):** **Completada** (commit `066dc46`).
+- **Fase 2 — Centinela Antifraude y Rescate Comercial:** **Completada** (`npm run check` OK, 18/18 tests nativos, `/ponytail-review` limpio, `/graphify` actualizado).
+- **Fase 3 — Onboarding Multitienda Rápido:** Siguiente fase.
 - **Fase 4 — Catálogo de Productos (Edición y Sync WooCommerce):** Pendiente.
 - **Fase 5 — Sincronización con Marketplaces:** Pendiente.
 

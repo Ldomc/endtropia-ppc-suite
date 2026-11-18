@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
+import { FraudAndOrdersWorkspace } from "@/components/FraudAndOrdersWorkspace";
 import { GatewayAnalyticsSection } from "@/components/GatewayAnalyticsSection";
 import { KpiSummaryCards } from "@/components/KpiSummaryCards";
 import { MultichannelPnLSection } from "@/components/MultichannelPnLSection";
-import { OrdersTableSection } from "@/components/OrdersTableSection";
 import { PeriodFilterBar } from "@/components/PeriodFilterBar";
 import { PlatformAttributionTable } from "@/components/PlatformAttributionTable";
 import { resolveSelectedStore } from "@/lib/auth/redirects";
@@ -80,9 +80,12 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           expenses={data.expenses}
         />
 
-        <OrdersTableSection
+        <FraudAndOrdersWorkspace
           storeId={activeStore.id}
+          storeName={activeStore.name}
           period={activePeriod}
+          canEdit={canEdit}
+          fraudRadar={data.fraudRadar}
           initialOrders={data.initialOrders}
           initialTotal={data.initialOrdersTotal}
           platforms={data.distinctPlatforms}

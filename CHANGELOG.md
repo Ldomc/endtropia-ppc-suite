@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.3.0] — Fase 2: Centinela Antifraude y Rescate Comercial
+
+### Añadido
+- Motor puro de resolución de identidad (`src/lib/fraud/identityMatching.ts`) con normalización (teléfono 9 dígitos, DNI, email, nombre NFD), filtro anti-falsos positivos (`areNamesSubstantiallyDifferent`) y 5 señales deterministas de clustering.
+- Radar global antifraude (`src/lib/fraud/fraudRadar.ts`) con las 4 reglas calibradas incluyendo la mejora aprobada de **multi-identidad por teléfono e IP pública**.
+- Auditoría forense de 7 vectores y Trust Score (`src/lib/fraud/fraudAuditor.ts`) incluyendo la mejora aprobada de **penalización por ráfagas rápidas `< 60s` en `>= 3` intentos** (`MEDIUM`, score `55`), cubierta por 5 tests nativos en `src/lib/fraud/fraudAuditor.test.ts`.
+- Endpoints seguros bajo RLS: `GET /api/orders/[id]/forensics` (búsqueda histórica indexada por IP/email/teléfono/DNI en todo el historial de la tienda), `PATCH /api/orders/[id]/crm` (restringido por RLS y column-grants a `owner`/`admin`) y filtro `order_ids` en `GET /api/orders`.
+- Alerta opcional no bloqueante por tienda en Telegram (`src/lib/notifications/telegramRescue.ts`) activable con `telegram_chat_id` en `store_integrations` + `TELEGRAM_BOT_TOKEN`.
+- Interfaz modular Centinela Antifraude & Rescate Comercial: `FraudRadarSection`, `FraudAndOrdersWorkspace`, `OrderForensicDialog` (`<dialog>` nativo + `tablist` accesible con teclado), `OrderCommercialTab` (WhatsApp 1 clic, llamada, estado CRM y bitácora) y `OrderSecurityTab` (matriz 7 vectores + historial vinculado).
+
 ## [0.2.0] — Fase 1: Métricas KPI WooCommerce, Plataformas, Pasarelas y CPA/Marketplaces
 
 ### Añadido

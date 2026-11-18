@@ -50,35 +50,20 @@ Contrato de ejecución por fases. **Regla estricta:** en cada ciclo se ejecuta *
 
 ---
 
-## Fase 2 — Centinela Antifraude y Rescate Comercial `[SIGUIENTE]`
+## Fase 2 — Centinela Antifraude y Rescate Comercial `[COMPLETADA]`
 
 **Objetivo:** Detectar fraude automatizado (card testing / multi-identidad) sin falsos positivos y dar al equipo comercial un flujo rápido de recuperación de pedidos caídos.
 
 ### Entregables
-- **Motor puro de matching y normalización (`src/lib/fraud/identityMatching.ts` + tests `node --test`):**
-  - Normalización: teléfono (solo dígitos, últimos 9), DNI/NIE/NIF (mayúsculas sin espacios/guiones, válido `>= 6` chars), email (minúsculas + `trim`), nombre (Unicode NFD sin diacríticos).
-  - Filtro anti-falsos positivos (`areNamesSubstantiallyDifferent`): mismo DNI (`>= 6` chars) o `>= 2` palabras en común no se consideran titulares distintos.
-  - 5 señales deterministas de clustering: misma IP pública (excluyendo `127.0.0.1` / `::1`), mismo email, mismo teléfono (`>= 8` dígitos), mismo DNI (`>= 6` chars) y mismo nombre completo (`> 6` chars con espacio).
-- **Motor del Radar Global y Auditoría de 7 Vectores (`src/lib/fraud/fraudAuditor.ts` + tests `node --test`):**
-  - **4 reglas de radar:**
-    1. *Rescate Comercial:* cluster con `>= 2` pedidos `failed`/`cancelled` y 0 compras cobradas (`processing`/`completed`), sin filtro de importe.
-    2. *Ataque Bot / Card Testing (`BOT_ATTACK`):* misma IP pública con `>= 4` fallos (`failed`/`cancelled`).
-    3. *Fricción Crítica (`FRICTION`):* mismo email con `>= 3` fallos y 0 compras cobradas.
-    4. *Multi-Identidad Crítica (`IDENTITY_MISMATCH` — mejorada):* **mismo teléfono (`>= 8` dígitos) O misma IP pública** con `> 1` DNI distinto o nombres sustancialmente diferentes (prioridad máxima en alertas).
-  - **7 vectores forenses:** DNI, Titular, Teléfono, Email, Dirección, IP y Cadencia Temporal ($\Delta t$).
-  - **Trust Score (0–100) y nivel de riesgo (`LOW`/`MEDIUM`/`HIGH`):**
-    - Pedido único → `100` (`LOW`).
-    - Multi-DNI o conflicto real de nombres → `15` (`HIGH`, retener envío y verificar).
-    - Identidad coherente (1 DNI, sin conflicto de nombres, `<= 1` email) → `100` (`LOW`, fricción bancaria), **con mejora de cadencia:** si existe ráfaga rápida ($\min \Delta t < 60\text{s}$ en `>= 3` intentos), penaliza el Trust Score y eleva al menos a `MEDIUM` (revisión por posible script/card testing).
-    - Múltiples direcciones físicas → `60` (`MEDIUM`, confirmar dirección).
-    - Resto → `85` (`LOW`).
-- **UI de Centinela Antifraude:** radar interactivo (tasa de rechazo, capital no cobrado, rescate comercial, ráfagas & fraude IP), clusters colapsables en la tabla de pedidos y modal forense con 2 pestañas (Seguridad vs Rescate Comercial).
-- **Pipeline CRM comercial (`PATCH /api/orders/[id]/crm`):** estados `pending`/`contacted`/`recovered`/`discarded`, bitácora de notas persistida en `orders` y botones 1-clic de WhatsApp (`wa.me`) y llamada (`tel:`).
-- **Opcional por tienda:** notificación Telegram para pedidos caídos configurada en `store_integrations`.
+- [x] **Motor puro de matching y normalización (`src/lib/fraud/identityMatching.ts` + tests `node --test`):** normalización teléfono/DNI/email/nombre NFD, filtro anti-falsos positivos y 5 señales deterministas de clustering.
+- [x] **Motor del Radar Global y Auditoría de 7 Vectores (`src/lib/fraud/fraudRadar.ts`, `src/lib/fraud/fraudAuditor.ts` + tests `node --test`):** 4 reglas de radar (incluyendo multi-identidad por **teléfono e IP pública**), 7 vectores forenses y Trust Score con penalización de ráfaga rápida (`< 60s` en `>= 3` intentos).
+- [x] **UI de Centinela Antifraude:** radar interactivo (`FraudRadarSection`), filtrado directo en la tabla de pedidos (`order_ids`) y modal forense nativo (`OrderForensicDialog`) con 2 pestañas accesibles (`OrderCommercialTab` y `OrderSecurityTab`).
+- [x] **Pipeline CRM comercial (`PATCH /api/orders/[id]/crm` + `GET /api/orders/[id]/forensics`):** estados `pending`/`contacted`/`recovered`/`discarded`, bitácora persistida bajo RLS y botones 1-clic de WhatsApp (`wa.me`) y llamada (`tel:`).
+- [x] **Opcional por tienda:** notificación Telegram (`src/lib/notifications/telegramRescue.ts`) activable desde `store_integrations.telegram_chat_id` + `TELEGRAM_BOT_TOKEN`.
 
 ---
 
-## Fase 3 — Onboarding Multitienda Rápido (< 2 Minutos)
+## Fase 3 — Onboarding Multitienda Rápido (< 2 Minutos) `[SIGUIENTE]`
 
 **Objetivo:** Incorporar nuevas tiendas WooCommerce y gestionar accesos de clientes desde la app sin tocar SQL manualmente.
 

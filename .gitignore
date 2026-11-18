@@ -22,6 +22,10 @@ next-env.d.ts
 graphify-out/.graphify_*
 graphify-out/cache/
 
+# Local PII exports & legacy artifacts (never commit)
+comisiones/*.csv
+google ads agent.json
+
 # Logs & OS
 *.log
 .DS_Store

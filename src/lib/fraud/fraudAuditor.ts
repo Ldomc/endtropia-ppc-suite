@@ -1,0 +1,201 @@
+import {
+  areNamesSubstantiallyDifferent,
+  isPublicIp,
+  normalizeDni,
+  normalizeEmail,
+  normalizePhone,
+  type FraudOrderInput,
+} from "./identityMatching.ts";
+
+export interface IdentityVectorMatch {
+  status: "match" | "mismatch" | "none";
+  label: string;
+  detail: string;
+}
+
+export interface IdentityCoherenceAudit {
+  trustScore: number;
+  riskLevel: "LOW" | "MEDIUM" | "HIGH";
+  diagnosisTitle: string;
+  diagnosisText: string;
+  vectors: {
+    dni: IdentityVectorMatch;
+    name: IdentityVectorMatch;
+    phone: IdentityVectorMatch;
+    email: IdentityVectorMatch;
+    address: IdentityVectorMatch;
+    ip: IdentityVectorMatch;
+    cadence: IdentityVectorMatch;
+  };
+  distinctDnis: string[];
+  distinctNames: string[];
+  distinctIps: string[];
+  totalClusterOrders: number;
+  isRapidBurst: boolean;
+}
+
+export function auditIdentityCoherence(
+  order: FraudOrderInput,
+  relatedOrders: readonly FraudOrderInput[]
+): IdentityCoherenceAudit {
+  const cluster = [order, ...relatedOrders];
+  const totalClusterOrders = cluster.length;
+
+  const distinctDnis = Array.from(
+    new Set(cluster.map((o) => normalizeDni(o.customer_dni)).filter((d) => d.length >= 6))
+  );
+  const distinctPhones = Array.from(
+    new Set(cluster.map((o) => normalizePhone(o.customer_phone)).filter((p) => p.length >= 8))
+  );
+  const distinctEmails = Array.from(
+    new Set(cluster.map((o) => normalizeEmail(o.customer_email)).filter(Boolean))
+  );
+  const distinctIps = Array.from(
+    new Set(cluster.map((o) => isPublicIp(o.customer_ip)).filter((x): x is string => Boolean(x)))
+  );
+  const rawNames = Array.from(
+    new Set(cluster.map((o) => (o.customer_name ?? "").trim()).filter(Boolean))
+  );
+  const distinctAddresses = Array.from(
+    new Set(cluster.map((o) => (o.customer_address ?? "").trim().toLowerCase()).filter(Boolean))
+  );
+
+  let hasNameConflict = false;
+  let conflictPair: [string, string] | null = null;
+  for (let i = 0; i < rawNames.length && !hasNameConflict; i++) {
+    for (let j = i + 1; j < rawNames.length; j++) {
+      if (areNamesSubstantiallyDifferent(rawNames[i], rawNames[j], distinctDnis[0], distinctDnis[1])) {
+        hasNameConflict = true;
+        conflictPair = [rawNames[i] ?? "", rawNames[j] ?? ""];
+        break;
+      }
+    }
+  }
+
+  let minSec: number | null = null;
+  let avgMin: number | null = null;
+  let spanHours = 0;
+  if (cluster.length > 1) {
+    const times = cluster
+      .map((o) => Date.parse(o.ordered_at))
+      .filter((t) => !Number.isNaN(t))
+      .sort((a, b) => a - b);
+    if (times.length > 1) {
+      const diffs: number[] = [];
+      for (let i = 1; i < times.length; i++) {
+        diffs.push(Math.max(0, Math.round(((times[i] ?? 0) - (times[i - 1] ?? 0)) / 1000)));
+      }
+      minSec = Math.min(...diffs);
+      avgMin = Math.round(diffs.reduce((a, b) => a + b, 0) / diffs.length / 60);
+      spanHours = Number((((times[times.length - 1] ?? 0) - (times[0] ?? 0)) / 3_600_000).toFixed(1));
+    }
+  }
+
+  // Approved improvement: rapid burst (<60s across >=3 attempts) triggers cadence risk penalty.
+  const isRapidBurst = minSec !== null && minSec < 60 && totalClusterOrders >= 3;
+
+  const vectors = {
+    dni:
+      distinctDnis.length === 1
+        ? { status: "match" as const, label: "DNI Idéntico", detail: distinctDnis[0] ?? "" }
+        : distinctDnis.length > 1
+          ? { status: "mismatch" as const, label: `${distinctDnis.length} DNIs Distintos`, detail: distinctDnis.join(", ") }
+          : { status: "none" as const, label: "DNI No Indicado", detail: "Sin DNI registrado" },
+    name:
+      hasNameConflict && conflictPair
+        ? { status: "mismatch" as const, label: `${rawNames.length} Titulares Distintos`, detail: `${conflictPair[0]} vs ${conflictPair[1]}` }
+        : rawNames.length > 0
+          ? { status: "match" as const, label: rawNames.length > 1 ? "Mismo Titular (variación menor)" : "Mismo Titular", detail: rawNames[0] ?? "" }
+          : { status: "none" as const, label: "Sin Nombre", detail: "Anónimo" },
+    phone:
+      distinctPhones.length === 1
+        ? { status: "match" as const, label: "Mismo Teléfono", detail: distinctPhones[0] ?? "" }
+        : distinctPhones.length > 1
+          ? { status: "mismatch" as const, label: `${distinctPhones.length} Teléfonos`, detail: distinctPhones.join(", ") }
+          : { status: "none" as const, label: "Sin Teléfono", detail: "—" },
+    email:
+      distinctEmails.length === 1
+        ? { status: "match" as const, label: "Mismo Email", detail: distinctEmails[0] ?? "" }
+        : distinctEmails.length > 1
+          ? { status: "mismatch" as const, label: `${distinctEmails.length} Emails`, detail: distinctEmails.join(", ") }
+          : { status: "none" as const, label: "Sin Email", detail: "—" },
+    address:
+      distinctAddresses.length === 1
+        ? { status: "match" as const, label: "Misma Dirección", detail: (distinctAddresses[0] ?? "").slice(0, 32) }
+        : distinctAddresses.length > 1
+          ? { status: "mismatch" as const, label: `${distinctAddresses.length} Direcciones`, detail: "Múltiples destinos" }
+          : { status: "none" as const, label: "Sin Dirección", detail: "—" },
+    ip:
+      distinctIps.length === 1
+        ? { status: "match" as const, label: "Misma IP", detail: distinctIps[0] ?? "" }
+        : distinctIps.length > 1
+          ? { status: "match" as const, label: `${distinctIps.length} IPs (red dinámica)`, detail: `${distinctIps.length} conexiones` }
+          : { status: "none" as const, label: "Sin IP", detail: "—" },
+    cadence:
+      totalClusterOrders === 1
+        ? { status: "match" as const, label: "Intento Único", detail: "Sin reintentos" }
+        : minSec !== null && minSec < 60
+          ? { status: "mismatch" as const, label: "Ráfaga Rápida (<1m)", detail: `Mín. ${minSec}s (media ${avgMin ?? 0}m en ${spanHours}h)` }
+          : { status: "match" as const, label: `Cadencia Manual (~${avgMin ?? 0}m)`, detail: `Media ${avgMin ?? 0}m (${spanHours}h totales)` },
+  };
+
+  const base = { vectors, distinctDnis, distinctNames: rawNames, distinctIps, totalClusterOrders, isRapidBurst };
+
+  if (totalClusterOrders === 1) {
+    return {
+      ...base,
+      trustScore: 100,
+      riskLevel: "LOW",
+      diagnosisTitle: "Pedido Único Conforme",
+      diagnosisText: "No existen otros intentos registrados para este comprador o IP en la tienda.",
+    };
+  }
+
+  if (distinctDnis.length > 1 || hasNameConflict) {
+    return {
+      ...base,
+      trustScore: 15,
+      riskLevel: "HIGH",
+      diagnosisTitle: "Alerta Crítica: Multi-Identidad / Card-Testing",
+      diagnosisText: `Mismo teléfono o IP operado por ${distinctDnis.length > 1 ? `${distinctDnis.length} DNIs distintos` : "titulares diferentes"}. Retener envío y exigir verificación documental.`,
+    };
+  }
+
+  if (isRapidBurst) {
+    return {
+      ...base,
+      trustScore: 55,
+      riskLevel: "MEDIUM",
+      diagnosisTitle: "Revisión Manual: Ráfaga Rápida (<60s)",
+      diagnosisText: `Se detectaron ${totalClusterOrders} intentos con intervalo mínimo de ${minSec}s. Aunque la identidad coincide, revisar posible script o prueba de tarjetas antes de enviar.`,
+    };
+  }
+
+  if (distinctDnis.length === 1 && distinctEmails.length <= 1) {
+    return {
+      ...base,
+      trustScore: 100,
+      riskLevel: "LOW",
+      diagnosisTitle: "Identidad Verificada (Fricción Bancaria)",
+      diagnosisText: "Todos los intentos comparten el mismo DNI, titular y email con cadencia humana. Candidato limpio a rescate comercial.",
+    };
+  }
+
+  if (distinctAddresses.length > 1) {
+    return {
+      ...base,
+      trustScore: 60,
+      riskLevel: "MEDIUM",
+      diagnosisTitle: "Revisión Manual: Cambio de Dirección",
+      diagnosisText: "Mismo comprador con entregas solicitadas en distintas direcciones físicas. Confirmar dirección antes de expedir.",
+    };
+  }
+
+  return {
+    ...base,
+    trustScore: 85,
+    riskLevel: "LOW",
+    diagnosisTitle: "Coherencia de Datos Aceptable",
+    diagnosisText: "Los identificadores no muestran señales de suplantación ni discrepancias críticas.",
+  };
+}

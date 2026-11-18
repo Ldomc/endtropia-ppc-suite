@@ -31,3 +31,15 @@ dialog::backdrop {
   max-inline-size: 100%;
   container-type: inline-size;
 }
+
+/* modern-web-guidance (tabs): underline via border on ::after tied to aria-selected (WCAG 1.4.1, zero layout shift) */
+[role="tab"] {
+  position: relative;
+}
+
+[role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2px solid #818cf8;
+}

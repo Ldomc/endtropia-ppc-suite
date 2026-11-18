@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createInsForgeAdminClient } from "@/lib/insforge/server";
 import { incomingOrderSchema, type IncomingOrderInput } from "@/lib/ingest/ordersIngest";
 import { upsertIncomingOrders } from "@/lib/ingest/upsertOrders";
+import { sendOptionalTelegramRescueAlert } from "@/lib/notifications/telegramRescue";
 
 function extractSecret(request: NextRequest): string | null {
   const header = request.headers.get("x-webhook-secret")?.trim();
@@ -81,7 +82,7 @@ export async function POST(request: NextRequest) {
   const admin = createInsForgeAdminClient();
   const { data: storeRow, error: storeError } = await admin.database
     .from("stores")
-    .select("id, slug, active")
+    .select("id, slug, name, active")
     .eq("slug", slugs[0])
     .maybeSingle();
 
@@ -91,7 +92,7 @@ export async function POST(request: NextRequest) {
 
   const { data: integration } = await admin.database
     .from("store_integrations")
-    .select("webhook_secret")
+    .select("webhook_secret, telegram_chat_id")
     .eq("store_id", storeRow.id)
     .maybeSingle();
 
@@ -102,6 +103,19 @@ export async function POST(request: NextRequest) {
   const result = await upsertIncomingOrders(storeRow.id, parsedOrders);
   if (result.error) {
     return NextResponse.json({ error: result.error }, { status: 500 });
+  }
+
+  // Optional per-store rescue Telegram alert (only if store configured telegram_chat_id + bot token)
+  if (integration.telegram_chat_id && parsedOrders.length <= 5) {
+    await Promise.all(
+      parsedOrders.map((order) =>
+        sendOptionalTelegramRescueAlert({
+          storeName: storeRow.name,
+          telegramChatId: integration.telegram_chat_id,
+          order,
+        })
+      )
+    );
   }
 
   return NextResponse.json({

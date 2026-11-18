@@ -1,3 +1,5 @@
+import { analyzeStoreFraudRadar, type FraudRadarSummary } from "@/lib/fraud/fraudRadar";
+import type { FraudOrderInput } from "@/lib/fraud/identityMatching";
 import { createInsForgeServerClient } from "@/lib/insforge/server";
 import type {
   GatewayMetricRow,
@@ -23,11 +25,15 @@ export const ORDER_LIST_COLUMNS =
 const EXPENSE_COLUMNS =
   "id,store_id,channel_slug,channel_name,period_year,period_month,cost_eur,invoice_number,notes";
 
+const RADAR_COLUMNS =
+  "id,woo_order_id,revenue,currency,status,customer_name,customer_email,customer_phone,customer_dni,customer_ip,ordered_at";
+
 export interface StoreDashboardData {
   kpi: OrdersKpiSummary;
   attribution: PlatformAttributionRow[];
   gateways: GatewayMetricRow[];
   pnl: MultichannelPnLSummary;
+  fraudRadar: FraudRadarSummary;
   expenses: ChannelExpense[];
   distinctPlatforms: string[];
   initialOrders: OrderRecord[];
@@ -50,10 +56,24 @@ export async function getStoreMetricsData(
     .order("ordered_at", { ascending: false })
     .range(0, ORDERS_PAGE_SIZE - 1);
 
-  if (startIso) ordersQuery = ordersQuery.gte("ordered_at", startIso);
-  if (endIso) ordersQuery = ordersQuery.lt("ordered_at", endIso);
+  // ponytail: scans up to 2500 compact identity rows for period radar; move to background fraud rollup job when a single store exceeds 2500 orders/period.
+  let radarQuery = insforge.database
+    .from("orders")
+    .select(RADAR_COLUMNS)
+    .eq("store_id", storeId)
+    .order("ordered_at", { ascending: false })
+    .limit(2500);
 
-  const [bundleRes, ordersRes, expensesRes] = await Promise.all([
+  if (startIso) {
+    ordersQuery = ordersQuery.gte("ordered_at", startIso);
+    radarQuery = radarQuery.gte("ordered_at", startIso);
+  }
+  if (endIso) {
+    ordersQuery = ordersQuery.lt("ordered_at", endIso);
+    radarQuery = radarQuery.lt("ordered_at", endIso);
+  }
+
+  const [bundleRes, ordersRes, expensesRes, radarRes] = await Promise.all([
     insforge.database.rpc("get_store_kpi_bundle", {
       p_store_id: storeId,
       p_start: startIso,
@@ -67,6 +87,7 @@ export async function getStoreMetricsData(
       .order("period_year", { ascending: false })
       .order("period_month", { ascending: false })
       .limit(500),
+    radarQuery,
   ]);
 
   const rawBundle = (bundleRes.data ?? null) as RawSqlKpiBundle | null;
@@ -101,11 +122,17 @@ export async function getStoreMetricsData(
     })
   );
 
+  const radarOrders = ((radarRes.data ?? []) as unknown as FraudOrderInput[]).map(
+    (row) => ({ ...row, revenue: Number(row.revenue) || 0 })
+  );
+  const fraudRadar = analyzeStoreFraudRadar(radarOrders);
+
   return {
     kpi,
     attribution,
     gateways,
     pnl,
+    fraudRadar,
     expenses: periodExpenses,
     distinctPlatforms: rawBundle?.distinctPlatforms ?? [],
     initialOrders,

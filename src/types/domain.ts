@@ -52,8 +52,13 @@ export interface OrderRecord {
   customer_name: string | null;
   customer_email: string | null;
   customer_phone: string | null;
+  customer_dni?: string | null;
+  customer_address?: string | null;
   customer_city: string | null;
+  customer_postcode?: string | null;
+  customer_ip?: string | null;
   lead_status: LeadStatus;
+  crm_notes?: string | null;
   ordered_at: string;
 }
 

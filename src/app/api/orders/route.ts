@@ -14,6 +14,7 @@ const ordersQuerySchema = z.object({
   status: z.enum(["all", "paid", "failed", "pending"]).default("all"),
   platform: z.string().trim().max(120).optional(),
   q: z.string().trim().max(120).optional(),
+  order_ids: z.string().trim().max(2000).optional(),
   page: z.coerce.number().int().min(1).default(1),
   page_size: z.coerce.number().int().min(1).max(50).default(ORDERS_PAGE_SIZE),
 });
@@ -26,6 +27,7 @@ export async function GET(request: NextRequest) {
     status: sp.get("status") ?? "all",
     platform: sp.get("platform") ?? undefined,
     q: sp.get("q") ?? undefined,
+    order_ids: sp.get("order_ids") ?? undefined,
     page: sp.get("page") ?? 1,
     page_size: sp.get("page_size") ?? ORDERS_PAGE_SIZE,
   });
@@ -40,7 +42,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
 
-  const { store_id, status, platform, q, page, page_size } = parsed.data;
+  const { store_id, status, platform, q, order_ids, page, page_size } = parsed.data;
   const period = parsePeriodKey(parsed.data.period);
   const { start, end } = getPeriodBounds(period);
 
@@ -54,8 +56,19 @@ export async function GET(request: NextRequest) {
     .order("ordered_at", { ascending: false })
     .range(from, to);
 
-  if (start) query = query.gte("ordered_at", start.toISOString());
-  if (end) query = query.lt("ordered_at", end.toISOString());
+  if (order_ids) {
+    const ids = order_ids
+      .split(",")
+      .map((s) => Number(s.trim()))
+      .filter((n) => Number.isInteger(n) && n > 0)
+      .slice(0, 200);
+    if (ids.length > 0) {
+      query = query.in("woo_order_id", ids);
+    }
+  } else {
+    if (start) query = query.gte("ordered_at", start.toISOString());
+    if (end) query = query.lt("ordered_at", end.toISOString());
+  }
 
   if (status === "paid") {
     query = query.in("status", ["processing", "completed"]);
