@@ -20,16 +20,16 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
 
 ## 2. Estado de Fases
 
-- **Fase 0 — Cimientos, Limpieza, InsForge, Auth/RLS y Gobernanza:** **Completada** (`npm run check` OK, `/ponytail-review` aplicado, `/graphify` generado con 190 nodos / 320 aristas / 10 comunidades).
-- **Fase 1 — Métricas KPI de Pedidos WooCommerce, Plataformas, Pasarelas y CPA:** Siguiente fase.
-- **Fase 2 — Centinela Antifraude y Rescate Comercial:** Pendiente.
+- **Fase 0 — Cimientos, Limpieza, InsForge, Auth/RLS y Gobernanza:** **Completada** (commit `0a021a4`, tag `legacy-gads-final` creado).
+- **Fase 1 — Métricas KPI de Pedidos WooCommerce, Plataformas, Pasarelas y CPA:** **Completada** (`npm run check` OK, 10/10 tests nativos, `/ponytail-review` aplicado, `/graphify` actualizado).
+- **Fase 2 — Centinela Antifraude y Rescate Comercial:** Siguiente fase.
 - **Fase 3 — Onboarding Multitienda Rápido:** Pendiente.
 - **Fase 4 — Catálogo de Productos (Edición y Sync WooCommerce):** Pendiente.
 - **Fase 5 — Sincronización con Marketplaces:** Pendiente.
 
 ---
 
-## 3. Esquema Multi-Tenant Actual (`migrations/20261118130920_multitenant-core.sql`)
+## 3. Esquema Multi-Tenant Actual (`migrations/20261118130920_multitenant-core.sql` + `20261118141322_scalability-rpcs.sql`)
 
 | Tabla | Propósito | Acceso `anon` | Acceso `authenticated` (RLS) |
 | :--- | :--- | :---: | :--- |
@@ -39,10 +39,14 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
 | `public.orders` | Pedidos WooCommerce, atribución First/Last-Touch, pasarelas, identidad antifraude (`customer_city` incluido) y CRM | Ninguno | `SELECT` si miembro; `UPDATE(lead_status, crm_notes)` si `owner`/`admin` |
 | `public.channel_expenses` | Gasto mensual por marketplace/canal para CPA/ROAS/MER | Ninguno | `SELECT` si miembro; `INSERT`/`UPDATE`/`DELETE` si `owner`/`admin` |
 
-**Invariantes de seguridad aplicados:**
+- **Invariantes de seguridad aplicados:**
 - Función `public.has_store_role(p_store_id uuid, p_roles text[])` con `SECURITY DEFINER` y `SET search_path = pg_catalog, public, pg_temp`.
 - Trigger `public.prevent_store_id_change()` impide mover filas entre tenants en `store_members`, `orders` y `channel_expenses`.
 - Cero políticas `USING (true)`.
+- **Escalabilidad SaaS (miles de tiendas):**
+  - `public.upsert_orders_batch(uuid, jsonb)` (solo `project_admin`): upsert atómico en 1 roundtrip con preservación de atribución en `conversion_update`.
+  - `public.get_store_kpi_bundle(uuid, timestamptz, timestamptz)` (`SECURITY INVOKER` bajo RLS): agregaciones SQL en Postgres (~2 KB), sin límite de 5.000 pedidos.
+  - `GET /api/orders`: paginación y filtrado real en servidor (25 filas/página).
 
 ---
 
@@ -56,18 +60,27 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
 6. **Remoto Git (`origin`):** Confirmado mantener el mismo remoto (`https://github.com/Ldomc/endtropia-ppc-suite.git`).
 7. **Stack UI & Guías activas:** `@astryxdesign/core` + `@astryxdesign/theme-neutral` (Meta Astryx sobre React 19), `GoogleChrome/modern-web-guidance` y `/vercel-react-best-practices`.
 8. **Reglas de Centinela Antifraude (Fase 2, aprobadas):** Conserva las 5 señales de matching y 4 reglas del radar de la app anterior más 2 mejoras obligatorias: (a) Multi-Identidad evalúa tanto **teléfono** como **IP pública**, y (b) ráfagas rápidas ($\min \Delta t < 60\text{s}$ en `>= 3` intentos) penalizan el Trust Score y elevan el riesgo aunque coincidan DNI y nombre. Especificación completa en `DESARROLLO_POR_FASES.md`.
+9. **Modelo de costes por canal (`src/lib/metrics/commissions.ts`):**
+   - **CPC (`billingModel: "cpc"`):** **Idealo** (`0,31 €/clic`), facturado mensualmente en `channel_expenses` para calcular CPA First/Last-Touch, ROAS y MER.
+   - **Comisión incluida en precio (`billingModel: "commission_in_price"`):** plataformas Mirakl (**PcComponentes**, **MediaMarkt**, etc.) y **KuantoKusta** incorporan su `%` en el precio de venta del canal (Fases 4–5) y **no** añaden gasto extra al cálculo de CPA.
+   - **Tabla oficial KuantoKusta (desde 01/02/2025, `comisiones/tabela-comissoes-kuantokusta.pdf`):** mínimo `0,70 €`/producto (+ IVA sobre precio+portes), `+1%` BNPL (Floa/Klarna), Smartphones/Informática/Electrónica `7%` MKP / `4,5%` DUO, Consolas/Reacondicionados `9%` MKP / `5,5%` DUO, Accesorios Tech `11%` MKP / `6,5%` DUO, Otros `13%` MKP / `7,5%` DUO.
 
 ---
 
 ## 5. Inventario de Tiendas Configuradas
 
-- Pendiente de dar de alta las 2 tiendas iniciales y sus usuarios en InsForge (ver *Preguntas abiertas*).
+| Tienda | Slug | UUID (InsForge) | Moneda | Integración |
+| :--- | :--- | :--- | :---: | :--- |
+| **Movilines** | `movilines` | `098a2cf4-ca73-4bc1-b25d-71b62b9ecf66` | `EUR` | `webhook_secret` generado; falta `woo_base_url` y `woo_feed_secret` |
+| **Zomvy** | `zomvy` | `cf2feb09-b136-47c9-b753-3f07325766ed` | `EUR` | `webhook_secret` generado; falta `woo_base_url` y `woo_feed_secret` |
+
+*Pendiente asignar usuarios reales en `store_members` (`owner`/`admin`/`viewer`) cuando se creen sus cuentas en InsForge Auth.*
 
 ---
 
 ## 6. Preguntas Abiertas
 
-1. **Datos de las 2 tiendas iniciales:** Para cargar las 2 tiendas iniciales y probar Fase 1 con datos reales, necesitaremos sus `slug`, `name`, `domain`, URL del feed WooCommerce y el email de los usuarios iniciales que tendrán acceso (`owner`/`admin`/`viewer`).
-2. **Verificación de email en InsForge Auth:** InsForge tiene `Email Verification: Yes (code)` activo por defecto. Para cuentas creadas para clientes desde administración (o alta rápida), confirmar si mantendremos verificación por código o si desactivaremos/gestionaremos el alta de usuarios desde panel admin en Fase 3.
-3. **Diccionario global de comisiones por marketplace y pasarela:** Pendiente recibir las comisiones reales de cada marketplace/pasarela. En Fase 1 se propone diccionario global tipado en código (`src/lib/metrics/commissions.ts`) heredado por todas las tiendas, con override opcional por `store_id` en BD solo cuando una tienda tenga tarifa negociada distinta.
-4. **Advisor de InsForge (2 avisos estructurales esperados):** Confirmar si dejar visibles o suprimir `rls-no-policy` en `store_integrations` (bloqueo intencional a clientes) y `dangerous-function` en `has_store_role` (`SECURITY DEFINER` requerido para evitar recursión RLS).
+1. **Acceso de usuarios y credenciales de feeds para Movilines y Zomvy:** Necesitamos los emails de los usuarios iniciales para vincularlos a `store_members` y las URLs/secretos de feed WooCommerce (`woo_base_url`, `woo_feed_secret`) si se desea usar el botón de backfill `Sync WooCommerce`.
+2. **Comisiones Mirakl para pricing en Fase 5:** Idealo (`0,31 €/clic`) y KuantoKusta (`tabela-comissoes-kuantokusta.pdf`) ya están cargados en `src/lib/metrics/commissions.ts`. Quedan pendientes los `%` por categoría de PcComponentes y MediaMarkt para el calculador de precio por canal en Fase 5.
+3. **Verificación de email en InsForge Auth:** Confirmar si mantener `Email Verification: Yes (code)` para cuentas creadas a clientes o gestionarlo desde panel admin en Fase 3.
+4. **Advisor de InsForge (2 avisos estructurales esperados):** Confirmar si dejar visibles o suprimir `rls-no-policy` en `store_integrations` y `dangerous-function` en `has_store_role`.

@@ -2,6 +2,21 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.2.0] — Fase 1: Métricas KPI WooCommerce, Plataformas, Pasarelas y CPA/Marketplaces
+
+### Añadido
+- Alta en InsForge de las 2 tiendas iniciales (**Movilines** y **Zomvy**) con registros `store_integrations` protegidos en servidor.
+- Migración de escalabilidad `migrations/20261118141322_scalability-rpcs.sql` pensada para miles de tiendas:
+  - `public.upsert_orders_batch(store_id, orders jsonb)`: ingesta atómica en 1 sola operación SQL (`ON CONFLICT DO UPDATE` preservando atribución y `lead_status` en `conversion_update`, sin race conditions).
+  - `public.get_store_kpi_bundle(store_id, start, end)` (`SECURITY INVOKER` bajo RLS): agregaciones KPI, atribución First/Last-Touch y pasarelas calculadas en Postgres (~2 KB por consulta, sin límite de filas).
+- Endpoint paginado en servidor `GET /api/orders` (25 pedidos/página, filtros SQL por periodo, estado, plataforma y búsqueda).
+- Ingesta multitienda `POST /api/ingest/orders` (Zod con coerción `z.coerce.number()` para `revenue`/`order_id`, autenticación `x-webhook-secret` en tiempo constante y resolución por `client_slug`).
+- Sincronizador/backfill paginado `POST /api/stores/[id]/sync-orders` (≤250/página, restringido a `owner`/`admin`).
+- CRUD autenticado por RLS `/api/expenses` (`GET`/`POST`/`DELETE`) para gastos mensuales por marketplace/canal.
+- Plantilla WordPress limpia [wordpress/endtropia-woo-connector.php](wordpress/endtropia-woo-connector.php) (cero Google Ads, cero secretos hardcodeados, protección bots/caché y TTL 48h).
+- Motor puro de métricas y diccionario global de comisiones (`src/lib/metrics/commissions.ts`, `periods.ts`, `orderMetrics.ts`) + `src/lib/ingest/ordersIngest.ts`, con 10 tests nativos `node --test`.
+- Dashboard completo de Fase 1: filtro de periodos + sync, tarjetas KPI ejecutivas, tabla First-Touch vs Last-Touch y ventas asistidas, analítica de pasarelas, P&L multicanal (MER, CPA First/Last, ROAS) con modal `<dialog>` nativo de gastos y tabla filtrable/paginada de pedidos.
+
 ## [0.1.0] — Fase 0: Reinicio Limpio, InsForge Multi-Tenant, RLS y Gobernanza
 
 ### Eliminado

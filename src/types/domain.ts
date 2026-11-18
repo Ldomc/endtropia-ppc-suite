@@ -1,5 +1,16 @@
 export type StoreRole = "owner" | "admin" | "viewer";
 
+export type LeadStatus = "pending" | "contacted" | "recovered" | "discarded";
+
+export type PeriodKey =
+  | "7d"
+  | "30d"
+  | "90d"
+  | "this_month"
+  | "last_month"
+  | "this_year"
+  | "all";
+
 export interface Store {
   id: string;
   slug: string;
@@ -19,4 +30,41 @@ export interface AuthUserSummary {
   id: string;
   email: string;
   name: string | null;
+}
+
+export interface OrderRecord {
+  id: number;
+  store_id: string;
+  woo_order_id: number;
+  revenue: number;
+  currency: string;
+  status: string;
+  first_platform: string;
+  first_detail: string | null;
+  last_platform: string;
+  last_detail: string | null;
+  device_type: string | null;
+  utm_source: string | null;
+  utm_campaign: string | null;
+  days_to_purchase: number;
+  payment_method: string | null;
+  payment_method_title: string | null;
+  customer_name: string | null;
+  customer_email: string | null;
+  customer_phone: string | null;
+  customer_city: string | null;
+  lead_status: LeadStatus;
+  ordered_at: string;
+}
+
+export interface ChannelExpense {
+  id: string;
+  store_id: string;
+  channel_slug: string;
+  channel_name: string;
+  period_year: number;
+  period_month: number;
+  cost_eur: number;
+  invoice_number: string | null;
+  notes: string | null;
 }

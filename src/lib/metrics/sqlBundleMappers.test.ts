@@ -1,0 +1,92 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import type { ChannelExpense } from "../../types/domain.ts";
+import {
+  computePnLFromAggregates,
+  mapSqlGateways,
+  mapSqlPlatforms,
+} from "./sqlBundleMappers.ts";
+
+test("mapSqlGateways merges raw gateway variants and applies commission dictionary", () => {
+  const rows = mapSqlGateways([
+    {
+      paymentMethod: "bizumredsys",
+      paymentMethodTitle: "Bizum",
+      totalAttempts: 4,
+      paidOrders: 3,
+      failedOrders: 1,
+      paidRevenue: 1000,
+      trappedRevenue: 300,
+    },
+    {
+      paymentMethod: "stripe",
+      paymentMethodTitle: "Stripe",
+      totalAttempts: 2,
+      paidOrders: 2,
+      failedOrders: 0,
+      paidRevenue: 200,
+      trappedRevenue: 0,
+    },
+  ]);
+
+  const bizum = rows.find((g) => g.key === "bizum");
+  const stripe = rows.find((g) => g.key === "stripe");
+
+  assert.ok(bizum);
+  assert.equal(bizum.approvalRatePct, 75);
+  assert.equal(bizum.rejectionRatePct, 25);
+  assert.equal(bizum.estimatedFeesEur, 8);
+
+  assert.ok(stripe);
+  // 200 * 1.5% + 2 * 0.25 EUR = 3.50 EUR
+  assert.equal(stripe.estimatedFeesEur, 3.5);
+});
+
+test("computePnLFromAggregates computes MER, CPA First/Last and ROAS from SQL aggregates", () => {
+  const platforms = mapSqlPlatforms([
+    {
+      platform: "Idealo",
+      firstTouchOrders: 4,
+      firstTouchRevenue: 2000,
+      lastTouchOrders: 2,
+      lastTouchRevenue: 1000,
+      assistedOrders: 2,
+    },
+  ]);
+
+  const expenses: ChannelExpense[] = [
+    {
+      id: "e1",
+      store_id: "s1",
+      channel_slug: "idealo",
+      channel_name: "Idealo",
+      period_year: 2026,
+      period_month: 11,
+      cost_eur: 200,
+      invoice_number: null,
+      notes: null,
+    },
+  ];
+
+  const pnl = computePnLFromAggregates(
+    {
+      totalOrders: 6,
+      paidOrders: 4,
+      failedOrders: 2,
+      pendingOrders: 0,
+      paidRevenue: 2000,
+      failedRevenue: 500,
+      aov: 500,
+      closeRatePct: 66.7,
+      avgDaysToPurchase: 1.5,
+    },
+    platforms,
+    expenses
+  );
+
+  assert.equal(pnl.mer, 10);
+  assert.equal(pnl.blendedCpa, 50);
+  assert.equal(pnl.rows[0]?.cpaFirstTouch, 50);
+  assert.equal(pnl.rows[0]?.cpaLastTouch, 100);
+  assert.equal(pnl.rows[0]?.roasFirstTouch, 10);
+});
