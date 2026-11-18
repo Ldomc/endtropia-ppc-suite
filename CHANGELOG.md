@@ -10,6 +10,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
   - Componente de navegación dinámica `NavTabs` con resaltado activo según la ruta actual (*Rendimiento*, *Operaciones*, *Ajustes*, *Super Admin*).
 - **Limpieza de Cabeceras y Viewport Primario:**
   - Eliminado el encabezado redundante `RENDIMIENTO & FINANZAS / Movilines` en `src/app/page.tsx` y la cabecera en `src/app/operations/page.tsx`.
+  - Eliminado el titular y párrafo redundante de Centinela en `FraudRadarSection` ("Centinela Antifraude & Rescate Comercial LIVE RADAR..."), situando las 4 tarjetas de métricas operativas directamente arriba.
+  - Sección "Incidentes Auditados" convertida en desplegable interactivo (*Ver incidentes / Ocultar*), colapsada por defecto para dar acceso inmediato a la tabla de pedidos.
   - Reubicado el badge de diagnóstico en vivo `WebhookHealthBadge` a la pestaña **Ajustes** (`/stores`), colocándolo junto a la configuración técnica, prueba de conexión y claves de WooCommerce.
   - Eliminado el banner de rescate comercial de `src/app/page.tsx`, reservándolo exclusivamente para la consola operativa de `/operations`.
   - Con esta reorganización, el selector de periodo y los 4 KPIs superiores (`KpiSummaryCards`) entran en el primer viewport visual sin necesidad de hacer scroll.
