@@ -1,10 +1,25 @@
+const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
+const INTERNAL_ORIGIN = "https://internal.invalid";
+
 export function sanitizeNextPath(input: string | null | undefined): string {
   if (!input) return "/";
   const trimmed = input.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\")) {
+  if (
+    !trimmed.startsWith("/") ||
+    trimmed.startsWith("//") ||
+    trimmed.includes("\\") ||
+    CONTROL_CHARS.test(trimmed)
+  ) {
     return "/";
   }
-  return trimmed;
+
+  try {
+    const parsed = new URL(trimmed, INTERNAL_ORIGIN);
+    if (parsed.origin !== INTERNAL_ORIGIN) return "/";
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return "/";
+  }
 }
 
 export function resolveSelectedStore<T extends { slug: string }>(

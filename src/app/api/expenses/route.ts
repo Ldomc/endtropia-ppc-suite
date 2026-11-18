@@ -1,15 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { assertSameOriginMutation } from "@/lib/auth/requestGuards";
 import { createInsForgeServerClient } from "@/lib/insforge/server";
 import { normalizeChannelSlug } from "@/lib/metrics/commissions";
 
 const expenseUpsertSchema = z.object({
   store_id: z.string().uuid(),
   channel_name: z.string().trim().min(1, "Nombre de canal obligatorio").max(80),
-  channel_slug: z.string().trim().optional(),
-  period_year: z.coerce.number().int().min(2020).max(2100),
+  channel_slug: z.string().trim().max(80).optional(),
+  period_year: z.coerce.number().int().min(2020).max(2050),
   period_month: z.coerce.number().int().min(1).max(12),
-  cost_eur: z.coerce.number().min(0, "El importe no puede ser negativo"),
+  cost_eur: z.coerce
+    .number()
+    .min(0, "El importe no puede ser negativo")
+    .max(99_999_999.99, "Importe fuera de rango"),
   invoice_number: z.string().trim().max(80).optional().nullable(),
   notes: z.string().trim().max(300).optional().nullable(),
 });
@@ -40,13 +44,19 @@ export async function GET(request: NextRequest) {
     .limit(500);
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 403 });
+    console.error("[expenses] GET error:", error.message);
+    return NextResponse.json({ error: "No se pudieron consultar los gastos." }, { status: 403 });
   }
 
   return NextResponse.json({ expenses: data ?? [] });
 }
 
 export async function POST(request: NextRequest) {
+  const csrf = assertSameOriginMutation(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: csrf.status });
+  }
+
   const body = await request.json().catch(() => null);
   const parsed = expenseUpsertSchema.safeParse(body);
   if (!parsed.success) {
@@ -81,13 +91,19 @@ export async function POST(request: NextRequest) {
     .single();
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 403 });
+    console.error("[expenses] POST error:", error.message);
+    return NextResponse.json({ error: "Sin permisos o error al guardar el gasto." }, { status: 403 });
   }
 
   return NextResponse.json({ expense: data }, { status: 201 });
 }
 
 export async function DELETE(request: NextRequest) {
+  const csrf = assertSameOriginMutation(request, false);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: csrf.status });
+  }
+
   const parsed = deleteQuerySchema.safeParse({
     id: request.nextUrl.searchParams.get("id"),
     store_id: request.nextUrl.searchParams.get("store_id"),
@@ -109,7 +125,8 @@ export async function DELETE(request: NextRequest) {
     .eq("store_id", parsed.data.store_id);
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 403 });
+    console.error("[expenses] DELETE error:", error.message);
+    return NextResponse.json({ error: "Sin permisos o error al eliminar el gasto." }, { status: 403 });
   }
 
   return NextResponse.json({ ok: true });

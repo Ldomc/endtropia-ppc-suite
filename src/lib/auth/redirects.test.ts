@@ -8,10 +8,12 @@ test("sanitizeNextPath allows clean internal paths", () => {
   assert.equal(sanitizeNextPath("  /orders "), "/orders");
 });
 
-test("sanitizeNextPath blocks external and protocol-relative redirects", () => {
+test("sanitizeNextPath blocks external, protocol-relative and control-char redirects", () => {
   assert.equal(sanitizeNextPath("https://evil.example"), "/");
   assert.equal(sanitizeNextPath("//evil.example/steal"), "/");
   assert.equal(sanitizeNextPath("/\\evil.example"), "/");
+  assert.equal(sanitizeNextPath("/\t/evil.example"), "/");
+  assert.equal(sanitizeNextPath("/\r\n/evil.example"), "/");
   assert.equal(sanitizeNextPath("javascript:alert(1)"), "/");
   assert.equal(sanitizeNextPath(null), "/");
 });

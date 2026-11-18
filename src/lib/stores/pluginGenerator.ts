@@ -43,7 +43,7 @@ export function buildConfiguredWooPlugin(
   const marker = "if (!defined('ABSPATH')) {\n    exit;\n}";
   const normalized = templatePhp.replace(/\r\n/g, "\n");
   if (normalized.includes(marker)) {
-    return normalized.replace(marker, `${marker}\n\n${configBlock}`);
+    return normalized.replace(marker, () => `${marker}\n\n${configBlock}`);
   }
   return `<?php\n${configBlock}\n?>\n${normalized}`;
 }

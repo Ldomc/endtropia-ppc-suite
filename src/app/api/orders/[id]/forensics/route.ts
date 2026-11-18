@@ -19,10 +19,6 @@ interface RouteContext {
   params: Promise<{ id: string }>;
 }
 
-function escapePostgrest(value: string): string {
-  return value.replace(/[,()"]/g, "").trim();
-}
-
 export async function GET(request: NextRequest, context: RouteContext) {
   const { id } = await context.params;
   const orderRowId = Number(id);
@@ -46,7 +42,8 @@ export async function GET(request: NextRequest, context: RouteContext) {
     .maybeSingle();
 
   if (targetError) {
-    return NextResponse.json({ error: targetError.message }, { status: 403 });
+    console.error("[forensics] target lookup error:", targetError.message);
+    return NextResponse.json({ error: "Access denied or lookup failed." }, { status: 403 });
   }
   if (!targetRaw) {
     return NextResponse.json({ error: "Order not found." }, { status: 404 });
@@ -58,41 +55,46 @@ export async function GET(request: NextRequest, context: RouteContext) {
     days_to_purchase: Number((targetRaw as unknown as OrderRecord).days_to_purchase) || 0,
   };
 
-  // Indexed lookup across the store's entire history using partial indexes on IP/email/phone/DNI.
-  const filters: string[] = [];
   const ip = isPublicIp(target.customer_ip);
   const email = normalizeEmail(target.customer_email);
   const phone = normalizePhone(target.customer_phone);
   const dni = normalizeDni(target.customer_dni);
 
-  if (ip) filters.push(`customer_ip.eq.${escapePostgrest(ip)}`);
-  if (email) filters.push(`customer_email.eq.${escapePostgrest(email)}`);
-  if (phone.length >= 8) filters.push(`customer_phone.ilike.%${escapePostgrest(phone)}`);
-  if (dni.length >= 6) filters.push(`customer_dni.ilike.${escapePostgrest(dni)}`);
-
   let candidates: OrderRecord[] = [];
-  if (filters.length > 0) {
-    const { data: relatedRaw } = await insforge.database
-      .from("orders")
-      .select(FORENSIC_COLUMNS)
-      .eq("store_id", storeId as string)
-      .neq("id", target.id)
-      .or(filters.join(","))
-      .order("ordered_at", { ascending: false })
-      .limit(100);
+  if (ip || email || phone.length >= 9 || dni.length >= 6) {
+    const { data: relatedRaw, error: relatedError } = await insforge.database.rpc(
+      "find_order_forensic_candidates",
+      {
+        p_store_id: storeId as string,
+        p_ip: ip ?? null,
+        p_email: email || null,
+        p_phone_suffix: phone.length >= 9 ? phone.slice(-9) : null,
+        p_dni_clean: dni.length >= 6 ? dni : null,
+      }
+    );
 
-    candidates = ((relatedRaw ?? []) as unknown as OrderRecord[]).map((row) => ({
-      ...row,
-      revenue: Number(row.revenue) || 0,
-      days_to_purchase: Number(row.days_to_purchase) || 0,
-    }));
+    // Fail closed on DB error instead of silently returning Trust Score 100 / LOW
+    if (relatedError) {
+      console.error("[forensics] candidate rpc error:", relatedError.message);
+      return NextResponse.json(
+        { error: "No se pudo completar la auditoría forense." },
+        { status: 500 }
+      );
+    }
+
+    candidates = ((relatedRaw ?? []) as unknown as OrderRecord[])
+      .filter((row) => row.id !== target.id)
+      .map((row) => ({
+        ...row,
+        revenue: Number(row.revenue) || 0,
+        days_to_purchase: Number(row.days_to_purchase) || 0,
+      }));
   }
 
   const relatedOrders = findRelatedCustomerOrders(target, candidates);
   const audit = auditIdentityCoherence(target, relatedOrders);
-  const succeededOrder = relatedOrders.find((r) =>
-    PAID_ORDER_STATUSES.has(r.status.toLowerCase())
-  ) ?? null;
+  const succeededOrder =
+    relatedOrders.find((r) => PAID_ORDER_STATUSES.has(r.status.toLowerCase())) ?? null;
 
   return NextResponse.json({
     order: target,

@@ -39,7 +39,7 @@ export function normalizePhone(phone?: string | null): string {
 
 export function normalizeDni(dni?: string | null): string {
   if (!dni) return "";
-  return dni.trim().toUpperCase().replace(/[\s.-]/g, "");
+  return dni.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
 
 export function normalizeEmail(email?: string | null): string {
@@ -56,9 +56,13 @@ export function normalizeName(name?: string | null): string {
     .trim();
 }
 
+const NON_PUBLIC_IP_RX =
+  /^(127\.|10\.|0\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|::1$|::$|fe[89ab][0-9a-f]:|fc|fd|::ffff:(127\.|10\.|192\.168\.|0\.|7f00:))/i;
+
 export function isPublicIp(ip?: string | null): string | null {
-  const clean = (ip ?? "").trim();
-  if (!clean || clean === "127.0.0.1" || clean === "::1") return null;
+  const clean = (ip ?? "").trim().toLowerCase();
+  if (!clean || clean.length > 45 || NON_PUBLIC_IP_RX.test(clean)) return null;
+  if (!/^[0-9a-f.:]+$/.test(clean)) return null;
   return clean;
 }
 
@@ -76,8 +80,8 @@ export function areNamesSubstantiallyDifferent(
   const cleanDniB = normalizeDni(dniB);
   if (cleanDniA.length >= 6 && cleanDniA === cleanDniB) return false;
 
-  const wordsA = normA.split(/\s+/).filter((w) => w.length > 1);
-  const wordsB = normB.split(/\s+/).filter((w) => w.length > 1);
+  const wordsA = Array.from(new Set(normA.split(/\s+/).filter((w) => w.length > 1)));
+  const wordsB = Array.from(new Set(normB.split(/\s+/).filter((w) => w.length > 1)));
   const common = wordsA.filter((w) => wordsB.includes(w));
 
   if (common.length >= 2) return false;

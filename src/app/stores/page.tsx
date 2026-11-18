@@ -4,6 +4,7 @@ import { AppShell } from "@/components/AppShell";
 import { NewStoreDialog } from "@/components/NewStoreDialog";
 import { StoreIntegrationCard } from "@/components/StoreIntegrationCard";
 import { StoreMembersSection } from "@/components/StoreMembersSection";
+import { isPublicSignupEnabled } from "@/lib/auth/invitations";
 import { resolveSelectedStore } from "@/lib/auth/redirects";
 import { getSessionContext } from "@/lib/stores/getAccessibleStores";
 
@@ -22,8 +23,9 @@ export default async function StoresPage({ searchParams }: StoresPageProps) {
   }
 
   const activeStore = resolveSelectedStore(stores, params.store);
-  const canEdit = activeStore?.role === "owner" || activeStore?.role === "admin";
   const isOwner = activeStore?.role === "owner";
+  const canCreateStore =
+    Boolean(user.isSuperAdmin) || isPublicSignupEnabled(process.env.ALLOW_PUBLIC_SIGNUP);
 
   return (
     <AppShell user={user} stores={stores} activeStore={activeStore}>
@@ -37,7 +39,7 @@ export default async function StoresPage({ searchParams }: StoresPageProps) {
               {activeStore ? activeStore.name : "Gestión de Tiendas"}
             </h1>
           </div>
-          <NewStoreDialog />
+          {canCreateStore ? <NewStoreDialog /> : null}
         </header>
 
         {params.created === "1" && activeStore ? (
@@ -55,7 +57,7 @@ export default async function StoresPage({ searchParams }: StoresPageProps) {
             <StoreIntegrationCard
               storeId={activeStore.id}
               storeSlug={activeStore.slug}
-              canEdit={canEdit}
+              canEdit={isOwner}
             />
             <StoreMembersSection storeId={activeStore.id} isOwner={isOwner} />
           </>

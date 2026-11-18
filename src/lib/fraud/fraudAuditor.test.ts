@@ -104,3 +104,45 @@ test("auditIdentityCoherence flags multi-DNI as HIGH risk with score 15", () => 
   assert.equal(audit.riskLevel, "HIGH");
   assert.equal(audit.trustScore, 15);
 });
+
+test("analyzeStoreFraudRadar catches name mismatch even when only one order has a DNI (SEC-07)", () => {
+  const orders: FraudOrderInput[] = [
+    makeFraudOrder({
+      id: 1,
+      woo_order_id: 301,
+      customer_ip: "91.50.60.71",
+      customer_phone: "600333333",
+      customer_dni: "11111111A",
+      customer_name: "Ana Torres",
+    }),
+    makeFraudOrder({
+      id: 2,
+      woo_order_id: 302,
+      customer_ip: "91.50.60.71",
+      customer_phone: "600333333",
+      customer_dni: null,
+      customer_name: "Roberto Márquez",
+    }),
+  ];
+
+  const radar = analyzeStoreFraudRadar(orders);
+  assert.ok(radar.recentAlerts.some((a) => a.type === "IDENTITY_MISMATCH"));
+});
+
+test("auditIdentityCoherence flags multiple shipping addresses even when DNI matches (SEC-07)", () => {
+  const o1 = makeFraudOrder({
+    id: 1,
+    woo_order_id: 401,
+    customer_address: "Calle Mayor 10",
+    ordered_at: "2026-11-18T10:00:00.000Z",
+  });
+  const o2 = makeFraudOrder({
+    id: 2,
+    woo_order_id: 402,
+    customer_address: "Avenida Diagonal 500",
+    ordered_at: "2026-11-18T10:20:00.000Z",
+  });
+  const audit = auditIdentityCoherence(o1, [o2]);
+  assert.equal(audit.riskLevel, "MEDIUM");
+  assert.equal(audit.trustScore, 60);
+});

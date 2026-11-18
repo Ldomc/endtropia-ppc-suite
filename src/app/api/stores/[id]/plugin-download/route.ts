@@ -1,7 +1,7 @@
-import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse, type NextRequest } from "next/server";
+import { getTrustedAppOrigin } from "@/lib/auth/requestGuards";
 import { createInsForgeAdminClient } from "@/lib/insforge/server";
 import { buildConfiguredWooPlugin } from "@/lib/stores/pluginGenerator";
 import { requireStoreRole } from "@/lib/stores/storeAuth";
@@ -12,7 +12,8 @@ interface RouteContext {
 
 export async function GET(request: NextRequest, context: RouteContext) {
   const { id: storeId } = await context.params;
-  const auth = await requireStoreRole(storeId, ["owner", "admin"]);
+  // Restricted strictly to store owners so admins cannot extract raw webhook/feed secrets
+  const auth = await requireStoreRole(storeId, ["owner"]);
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
@@ -34,13 +35,11 @@ export async function GET(request: NextRequest, context: RouteContext) {
     );
   }
 
-  let feedSecret = intRes.data.woo_feed_secret;
-  if (!feedSecret) {
-    feedSecret = randomBytes(16).toString("hex");
-    await admin.database
-      .from("store_integrations")
-      .update({ woo_feed_secret: feedSecret })
-      .eq("store_id", storeId);
+  if (!intRes.data.woo_feed_secret) {
+    return NextResponse.json(
+      { error: "Guarda primero la configuración de integración para generar el Feed Secret." },
+      { status: 422 }
+    );
   }
 
   const templatePath = path.join(
@@ -49,15 +48,13 @@ export async function GET(request: NextRequest, context: RouteContext) {
     "endtropia-woo-connector.php"
   );
   const templatePhp = await readFile(templatePath, "utf8");
-  const appOrigin =
-    process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, "") ||
-    request.nextUrl.origin;
+  const appOrigin = getTrustedAppOrigin(request);
 
   const phpContent = buildConfiguredWooPlugin(templatePhp, {
     storeSlug: storeRes.data.slug,
     webhookUrl: `${appOrigin}/api/ingest/orders`,
     webhookSecret: intRes.data.webhook_secret,
-    feedSecret,
+    feedSecret: intRes.data.woo_feed_secret,
   });
 
   return new NextResponse(phpContent, {
@@ -66,6 +63,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
       "Content-Type": "text/x-php; charset=utf-8",
       "Content-Disposition": `attachment; filename="endtropia-woo-${storeRes.data.slug}.php"`,
       "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }

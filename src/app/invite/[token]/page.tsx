@@ -2,7 +2,12 @@ import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { AcceptInviteForm } from "@/components/AcceptInviteForm";
 import { hashInvitationToken } from "@/lib/auth/invitations";
-import { createInsForgeAdminClient } from "@/lib/insforge/server";
+import {
+  createInsForgeAdminClient,
+  createInsForgeServerClient,
+} from "@/lib/insforge/server";
+
+export const dynamic = "force-dynamic";
 
 interface InvitePageProps {
   params: Promise<{ token: string }>;
@@ -25,13 +30,22 @@ export default async function InvitePage({ params }: InvitePageProps) {
     new Date(invite?.expires_at ?? 0).getTime() > Date.now();
 
   let storeName = "tu tienda";
-  if (isValid && invite?.store_id) {
-    const { data: store } = await admin.database
-      .from("stores")
-      .select("name")
-      .eq("id", invite.store_id)
-      .maybeSingle();
-    if (store?.name) storeName = store.name;
+  let existingAccount = false;
+  let loggedInAsInvited = false;
+
+  if (isValid && invite) {
+    const [storeRes, existingRes, serverClient] = await Promise.all([
+      admin.database.from("stores").select("name").eq("id", invite.store_id).maybeSingle(),
+      admin.database.rpc("resolve_user_id_by_email", { p_email: invite.email }),
+      createInsForgeServerClient(),
+    ]);
+    if (storeRes.data?.name) storeName = storeRes.data.name;
+    existingAccount = Boolean(existingRes.data);
+    if (existingAccount) {
+      const { data: sessionData } = await serverClient.auth.getCurrentUser();
+      loggedInAsInvited =
+        sessionData?.user?.email?.trim().toLowerCase() === invite.email.trim().toLowerCase();
+    }
   }
 
   return (
@@ -53,6 +67,8 @@ export default async function InvitePage({ params }: InvitePageProps) {
             email={invite.email}
             storeName={storeName}
             role={invite.role}
+            existingAccount={existingAccount}
+            loggedInAsInvited={loggedInAsInvited}
           />
         ) : (
           <div className="space-y-4 text-xs text-slate-400">

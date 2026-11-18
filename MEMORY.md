@@ -47,10 +47,10 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
   - `public.upsert_orders_batch(uuid, jsonb)` (solo `project_admin`): upsert atómico en 1 roundtrip con preservación de atribución en `conversion_update`.
   - `public.get_store_kpi_bundle(uuid, timestamptz, timestamptz)` (`SECURITY INVOKER` bajo RLS): agregaciones SQL en Postgres (~2 KB), sin límite de 5.000 pedidos.
   - `GET /api/orders`: paginación y filtrado real en servidor (25 filas/página).
-- **Onboarding Multitienda y Super Admin (Fase 3 + 3B, `20261118143750_onboarding-rpcs.sql` + `20261118153624_super-admin-and-invitations.sql`, solo `project_admin`):**
-  - `public.platform_admins` (`direktorio.es@gmail.com` promovido como Super Admin verificado) y `public.store_invitations` (tokens SHA-256 con caducidad de 7 días).
-  - `public.create_store_with_owner(...)`, `verify_user_email_by_id`, `admin_list_stores`, `admin_list_users`, `get_store_members_with_email` y `resolve_user_id_by_email`.
-  - Auto-registro `/signup` desactivado por defecto (`ALLOW_PUBLIC_SIGNUP=false`).
+- **Onboarding Multitienda y Super Admin (Fase 3 + 3B + Hardening Seguridad, `20261118143750_onboarding-rpcs.sql` + `20261118153624_super-admin-and-invitations.sql` + `20261118163539_security-hardening.sql`):**
+  - `public.platform_admins` (cuenta Super Admin verificada en InsForge Auth) y `public.store_invitations` (tokens SHA-256 con caducidad de 7 días y reclamación atómica `claim_store_invitation`).
+  - Trigger `prevent_last_owner_removal` en `store_members`, revocado `UPDATE (active)` en `stores` para `authenticated`, RPC parametrizado `find_order_forensic_candidates` bajo RLS y `upsert_orders_batch` endurecido contra regresión de estado/atribución.
+  - Auto-registro `/signup` desactivado por defecto (`ALLOW_PUBLIC_SIGNUP=false`) y `POST /api/stores` restringido a Super Admin cuando está desactivado.
 
 ---
 

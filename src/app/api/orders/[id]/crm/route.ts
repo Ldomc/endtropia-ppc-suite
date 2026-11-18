@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { assertSameOriginMutation } from "@/lib/auth/requestGuards";
 import { createInsForgeServerClient } from "@/lib/insforge/server";
 
 const crmUpdateSchema = z.object({
@@ -13,6 +14,11 @@ interface RouteContext {
 }
 
 export async function PATCH(request: NextRequest, context: RouteContext) {
+  const csrf = assertSameOriginMutation(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: csrf.status });
+  }
+
   const { id } = await context.params;
   const orderRowId = Number(id);
   if (!Number.isInteger(orderRowId) || orderRowId <= 0) {
@@ -34,20 +40,25 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   }
 
+  const updatePayload: { lead_status: string; crm_notes?: string | null } = {
+    lead_status: parsed.data.lead_status,
+  };
+  if (parsed.data.crm_notes !== undefined) {
+    updatePayload.crm_notes = parsed.data.crm_notes;
+  }
+
   // RLS + column grants enforce owner/admin role and restrict updates strictly to lead_status and crm_notes.
   const { data, error } = await insforge.database
     .from("orders")
-    .update({
-      lead_status: parsed.data.lead_status,
-      crm_notes: parsed.data.crm_notes ?? null,
-    })
+    .update(updatePayload)
     .eq("id", orderRowId)
     .eq("store_id", parsed.data.store_id)
     .select("id, woo_order_id, lead_status, crm_notes")
     .maybeSingle();
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 403 });
+    console.error("[orders/crm] PATCH error:", error.message);
+    return NextResponse.json({ error: "No tienes permisos para editar el CRM." }, { status: 403 });
   }
   if (!data) {
     return NextResponse.json({ error: "Order not found or not editable." }, { status: 404 });

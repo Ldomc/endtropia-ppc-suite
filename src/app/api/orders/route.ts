@@ -83,8 +83,8 @@ export async function GET(request: NextRequest) {
   }
 
   if (q) {
-    const safe = q.replace(/[,()%]/g, "").trim();
-    if (/^\d+$/.test(safe)) {
+    const safe = q.replace(/[,()%"*_\\]/g, "").trim();
+    if (/^\d{1,9}$/.test(safe)) {
       query = query.eq("woo_order_id", Number(safe));
     } else if (safe) {
       query = query.or(
@@ -95,7 +95,8 @@ export async function GET(request: NextRequest) {
 
   const { data, count, error } = await query;
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 403 });
+    console.error("[api/orders] query error:", error.message);
+    return NextResponse.json({ error: "No se pudieron consultar los pedidos." }, { status: 403 });
   }
 
   const orders = ((data ?? []) as unknown as OrderRecord[]).map((row) => ({

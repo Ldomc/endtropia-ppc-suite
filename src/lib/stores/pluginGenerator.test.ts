@@ -33,11 +33,29 @@ test("buildConfiguredWooPlugin injects all 4 constants after ABSPATH guard", () 
   assert.match(out, /define\('ET_FEED_SECRET', 'feed_1234567890abcdef'\)/);
 });
 
-test("validateExternalStoreUrl blocks SSRF private/loopback targets and allows public HTTPS", () => {
+test("buildConfiguredWooPlugin does not expand JS replace $ patterns in secrets", () => {
+  const tpl = "<?php\n// header 'quote'\nif (!defined('ABSPATH')) {\n    exit;\n}\necho 'ok';\n";
+  const out = buildConfiguredWooPlugin(tpl, {
+    storeSlug: "zomvy",
+    webhookUrl: "https://hub.endtropia.com/api/ingest/orders",
+    webhookSecret: "sec_$$_1234567890",
+    feedSecret: "feed_$&_$`_$$_123456",
+  });
+  assert.ok(out.includes("define('ET_FEED_SECRET', 'feed_$&_$`_$$_123456');"));
+  assert.ok(out.includes("define('ET_WEBHOOK_SECRET', 'sec_$$_1234567890');"));
+});
+
+test("validateExternalStoreUrl blocks SSRF private/loopback/IPv6-mapped/Docker targets", () => {
   assert.equal(validateExternalStoreUrl("https://movilines.com").ok, true);
   assert.equal(validateExternalStoreUrl("http://127.0.0.1:8080").ok, false);
   assert.equal(validateExternalStoreUrl("http://169.254.169.254/latest/meta-data").ok, false);
   assert.equal(validateExternalStoreUrl("http://10.0.0.5").ok, false);
   assert.equal(validateExternalStoreUrl("http://localhost:3000").ok, false);
+  assert.equal(validateExternalStoreUrl("http://[::ffff:127.0.0.1]/").ok, false);
+  assert.equal(validateExternalStoreUrl("http://[::ffff:169.254.169.254]/").ok, false);
+  assert.equal(validateExternalStoreUrl("http://[::]/").ok, false);
+  assert.equal(validateExternalStoreUrl("http://portainer:9000").ok, false);
+  assert.equal(validateExternalStoreUrl("http://100.64.0.1").ok, false);
+  assert.equal(validateExternalStoreUrl("https://user:pass@movilines.com").ok, false);
   assert.equal(validateExternalStoreUrl("ftp://movilines.com").ok, false);
 });

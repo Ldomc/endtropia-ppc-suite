@@ -32,7 +32,8 @@ RUN addgroup --system --gid 1001 nodejs \
 
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-COPY --from=builder --chown=nextjs:nodejs /app/wordpress ./wordpress
+COPY --from=builder --chown=root:root /app/wordpress ./wordpress
+RUN chmod -R a-w /app/wordpress
 
 USER nextjs
 EXPOSE 3000

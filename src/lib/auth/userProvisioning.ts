@@ -10,6 +10,7 @@ export type ProvisionUserResult =
 export async function provisionOrResolveUser(params: {
   email: string;
   password?: string;
+  autoVerifyEmail?: boolean;
 }): Promise<ProvisionUserResult> {
   const email = params.email.trim().toLowerCase();
   const admin = createInsForgeAdminClient();
@@ -39,7 +40,7 @@ export async function provisionOrResolveUser(params: {
   const authClient = createClient({ baseUrl, anonKey });
   const signUpRes = await authClient.auth.signUp({ email, password: params.password });
   if (signUpRes.error) {
-    return { ok: false, status: 400, error: signUpRes.error.message };
+    return { ok: false, status: 400, error: "No se pudo registrar la cuenta de usuario." };
   }
 
   let newUserId = signUpRes.data?.user?.id ?? null;
@@ -51,10 +52,12 @@ export async function provisionOrResolveUser(params: {
   }
 
   if (!newUserId) {
-    return { ok: false, status: 500, error: "Usuario registrado pero no localizado en auth.users." };
+    return { ok: false, status: 500, error: "No se pudo localizar el usuario registrado." };
   }
 
-  await admin.database.rpc("verify_user_email_by_id", { p_user_id: newUserId });
+  if (params.autoVerifyEmail) {
+    await admin.database.rpc("verify_user_email_by_id", { p_user_id: newUserId });
+  }
   return { ok: true, userId: newUserId, created: true };
 }
 
@@ -66,13 +69,22 @@ export async function createStoreInvitationRecord(params: {
   appOrigin: string;
 }): Promise<{ ok: true; inviteUrl: string; expiresAt: string } | { ok: false; error: string }> {
   const admin = createInsForgeAdminClient();
+  const normalizedEmail = params.email.trim().toLowerCase();
   const { token, tokenHash } = generateInvitationToken();
   const expiresAt = new Date(Date.now() + 7 * 86_400_000).toISOString();
+
+  // Revoke any older unaccepted invitations for the same store + email before issuing a fresh one
+  await admin.database
+    .from("store_invitations")
+    .delete()
+    .eq("store_id", params.storeId)
+    .ilike("email", normalizedEmail)
+    .is("accepted_at", null);
 
   const { error } = await admin.database.from("store_invitations").insert([
     {
       store_id: params.storeId,
-      email: params.email.trim().toLowerCase(),
+      email: normalizedEmail,
       role: params.role,
       token_hash: tokenHash,
       invited_by: params.invitedBy,
@@ -81,7 +93,7 @@ export async function createStoreInvitationRecord(params: {
   ]);
 
   if (error) {
-    return { ok: false, error: error.message };
+    return { ok: false, error: "No se pudo crear la invitación." };
   }
 
   return {

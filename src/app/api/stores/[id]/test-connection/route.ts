@@ -1,15 +1,21 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { assertSameOriginMutation } from "@/lib/auth/requestGuards";
 import { createInsForgeAdminClient } from "@/lib/insforge/server";
 import { requireStoreRole } from "@/lib/stores/storeAuth";
-import { validateExternalStoreUrl } from "@/lib/stores/urlSafety";
+import { assertSafeExternalUrl } from "@/lib/stores/urlSafety";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
 }
 
-export async function POST(_request: NextRequest, context: RouteContext) {
+export async function POST(request: NextRequest, context: RouteContext) {
+  const csrf = assertSameOriginMutation(request, false);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: csrf.status });
+  }
+
   const { id: storeId } = await context.params;
-  const auth = await requireStoreRole(storeId, ["owner", "admin"]);
+  const auth = await requireStoreRole(storeId, ["owner"]);
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
@@ -28,7 +34,7 @@ export async function POST(_request: NextRequest, context: RouteContext) {
     );
   }
 
-  const urlCheck = validateExternalStoreUrl(integration.woo_base_url);
+  const urlCheck = await assertSafeExternalUrl(integration.woo_base_url);
   if (!urlCheck.ok) {
     return NextResponse.json({ error: urlCheck.error }, { status: 400 });
   }
@@ -45,6 +51,7 @@ export async function POST(_request: NextRequest, context: RouteContext) {
         Accept: "application/json",
       },
       cache: "no-store",
+      redirect: "error",
       signal: AbortSignal.timeout(8000),
     });
 
@@ -73,7 +80,7 @@ export async function POST(_request: NextRequest, context: RouteContext) {
     return NextResponse.json(
       {
         ok: false,
-        error: "No se pudo conectar con WooCommerce (timeout o DNS inaccesible).",
+        error: "No se pudo conectar con WooCommerce (timeout, redirección rechazada o DNS inaccesible).",
       },
       { status: 502 }
     );

@@ -52,9 +52,8 @@ export function StoreIntegrationCard({
   if (!canEdit) {
     return (
       <section className="rounded-xl border border-slate-800 bg-slate-900/50 p-5 text-xs text-slate-400">
-        Solo los roles <strong className="text-slate-200">owner</strong> o{" "}
-        <strong className="text-slate-200">admin</strong> pueden configurar la conexión
-        WooCommerce y descargar el plugin.
+        Solo el rol <strong className="text-slate-200">owner</strong> puede configurar la conexión
+        WooCommerce y descargar el plugin con secretos.
       </section>
     );
   }

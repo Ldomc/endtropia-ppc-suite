@@ -2,6 +2,30 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.4.1] — Endurecimiento de Seguridad (Remediación Auditoría Run 1: SEC-02 a SEC-13)
+
+### Seguridad y Correcciones
+- **Migración SQL `migrations/20261118163539_security-hardening.sql`:**
+  - Revocado `UPDATE (active)` en `public.stores` para `authenticated` (SEC-05).
+  - Trigger atómico `prevent_last_owner_removal` en `public.store_members` + RPC atómico `claim_store_invitation` (SEC-06).
+  - RPC parametrizado bajo RLS `find_order_forensic_candidates` sustituyendo `.or(...ilike...)` con fail-closed en `/api/orders/[id]/forensics` (SEC-08).
+  - `upsert_orders_batch` endurecido contra regresión de estado en webhooks asíncronos, preservación de `revenue` si se omite en `conversion_update` y protección de atribución real frente a `'Directo'` en `backfill` (SEC-13).
+- **Control de acceso y onboarding (SEC-02, SEC-04, SEC-09):**
+  - `POST /api/stores` restringido a Super Admin cuando `ALLOW_PUBLIC_SIGNUP=false`.
+  - `POST /api/stores/[id]/members` limitado a invitaciones por enlace seguro (eliminado pre-registro directo no-admin y oráculo de enumeración); `GET` restringido a fila propia para `viewer`.
+  - `POST /api/invitations/accept` exige sesión del usuario si el email ya existe, reclama atómicamente el token y nunca degrada un rol superior existente.
+  - `GET /plugin-download`, `GET/PATCH /integration` y `POST /test-connection` restringidos estrictamente a `owner`, sin mutaciones BD en `GET` y rotación automática de `woo_feed_secret` si cambia `woo_base_url`.
+- **Anti-SSRF, CSRF, Redirecciones y Plantilla PHP (SEC-03, SEC-10, SEC-11, SEC-12):**
+  - `src/lib/stores/urlSafety.ts`: resolución DNS (`dns.lookup`) + bloqueo de IPv4-mapped IPv6, `0/8`, `100.64/10`, `::`, hostnames Docker sin punto y `redirect: "error"` en `fetch()`.
+  - `src/lib/auth/requestGuards.ts`: validación `Origin` / `Sec-Fetch-Site` / `Content-Type: application/json` en mutaciones API.
+  - `src/lib/auth/redirects.ts`: bloqueo de caracteres de control (`%09`) + validación `new URL`.
+  - `src/lib/stores/pluginGenerator.ts`: replacer callback `() => ...` eliminando expansión de patrones `$` (`$&`, `` $` ``, `$$`).
+- **Motor Antifraude, Telegram, Ingesta y Despliegue (SEC-07, SEC-13 + Hardening):**
+  - Corregido `fraudRadar.ts` (comparación DNI por pedido en vez de `dnis[0], dnis[0]`), deduplicación de palabras y validación de direcciones/teléfonos antes de `Trust 100%` en `fraudAuditor.ts`.
+  - `telegramRescue.ts` migrado a `parse_mode: "HTML"` escapado + botón `inline_keyboard` + timeout 5s.
+  - `/api/ingest/orders` devuelve `401` uniforme (sin enumeración de slugs), límite 512 KB, comparación SHA-256 en tiempo constante y límites `.max()` en Zod.
+  - Cabeceras HTTP de seguridad en `next.config.mjs`, `httpOnly: true` en ambas cookies de sesión, `@insforge/sdk` fijado en `1.5.2`, `/app/wordpress` solo lectura en `Dockerfile` y `Cache-Control: no-store, private` en `/orders-feed` de WordPress.
+
 ## [0.4.0] — Fase 3: Onboarding Multitienda Rápido (< 2 Minutos)
 
 ### Añadido

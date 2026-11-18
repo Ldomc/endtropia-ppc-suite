@@ -62,11 +62,14 @@ export function auditIdentityCoherence(
 
   let hasNameConflict = false;
   let conflictPair: [string, string] | null = null;
-  for (let i = 0; i < rawNames.length && !hasNameConflict; i++) {
-    for (let j = i + 1; j < rawNames.length; j++) {
-      if (areNamesSubstantiallyDifferent(rawNames[i], rawNames[j], distinctDnis[0], distinctDnis[1])) {
+  const namedOrders = cluster.filter((o) => Boolean((o.customer_name ?? "").trim()));
+  for (let i = 0; i < namedOrders.length && !hasNameConflict; i++) {
+    for (let j = i + 1; j < namedOrders.length; j++) {
+      const a = namedOrders[i]!;
+      const b = namedOrders[j]!;
+      if (areNamesSubstantiallyDifferent(a.customer_name, b.customer_name, a.customer_dni, b.customer_dni)) {
         hasNameConflict = true;
-        conflictPair = [rawNames[i] ?? "", rawNames[j] ?? ""];
+        conflictPair = [(a.customer_name ?? "").trim(), (b.customer_name ?? "").trim()];
         break;
       }
     }
@@ -171,16 +174,6 @@ export function auditIdentityCoherence(
     };
   }
 
-  if (distinctDnis.length === 1 && distinctEmails.length <= 1) {
-    return {
-      ...base,
-      trustScore: 100,
-      riskLevel: "LOW",
-      diagnosisTitle: "Identidad Verificada (Fricción Bancaria)",
-      diagnosisText: "Todos los intentos comparten el mismo DNI, titular y email con cadencia humana. Candidato limpio a rescate comercial.",
-    };
-  }
-
   if (distinctAddresses.length > 1) {
     return {
       ...base,
@@ -188,6 +181,26 @@ export function auditIdentityCoherence(
       riskLevel: "MEDIUM",
       diagnosisTitle: "Revisión Manual: Cambio de Dirección",
       diagnosisText: "Mismo comprador con entregas solicitadas en distintas direcciones físicas. Confirmar dirección antes de expedir.",
+    };
+  }
+
+  if (distinctPhones.length > 1) {
+    return {
+      ...base,
+      trustScore: 65,
+      riskLevel: "MEDIUM",
+      diagnosisTitle: "Revisión Manual: Múltiples Teléfonos",
+      diagnosisText: "Mismo comprador utilizando distintos números de teléfono en sus intentos. Verificar identidad antes de expedir.",
+    };
+  }
+
+  if (distinctDnis.length === 1 && distinctEmails.length <= 1) {
+    return {
+      ...base,
+      trustScore: 100,
+      riskLevel: "LOW",
+      diagnosisTitle: "Identidad Verificada (Fricción Bancaria)",
+      diagnosisText: "Todos los intentos comparten el mismo DNI, titular, dirección y email con cadencia humana. Candidato limpio a rescate comercial.",
     };
   }
 

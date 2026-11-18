@@ -44,13 +44,14 @@ function hasIdentityConflict(
     return { conflict: true, label: `${dnis.length} DNIs distintos` };
   }
 
-  const rawNames = Array.from(
-    new Set(list.map((o) => (o.customer_name ?? "").trim()).filter(Boolean))
-  );
-  for (let i = 0; i < rawNames.length; i++) {
-    for (let j = i + 1; j < rawNames.length; j++) {
-      if (areNamesSubstantiallyDifferent(rawNames[i], rawNames[j], dnis[0], dnis[0])) {
-        return { conflict: true, label: `${rawNames.length} titulares distintos` };
+  const namedOrders = list.filter((o) => Boolean((o.customer_name ?? "").trim()));
+  const distinctNames = new Set(namedOrders.map((o) => (o.customer_name ?? "").trim()));
+  for (let i = 0; i < namedOrders.length; i++) {
+    for (let j = i + 1; j < namedOrders.length; j++) {
+      const a = namedOrders[i]!;
+      const b = namedOrders[j]!;
+      if (areNamesSubstantiallyDifferent(a.customer_name, b.customer_name, a.customer_dni, b.customer_dni)) {
+        return { conflict: true, label: `${distinctNames.size} titulares distintos` };
       }
     }
   }

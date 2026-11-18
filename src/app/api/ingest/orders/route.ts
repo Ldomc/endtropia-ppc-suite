@@ -1,9 +1,12 @@
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { createInsForgeAdminClient } from "@/lib/insforge/server";
 import { incomingOrderSchema, type IncomingOrderInput } from "@/lib/ingest/ordersIngest";
 import { upsertIncomingOrders } from "@/lib/ingest/upsertOrders";
 import { sendOptionalTelegramRescueAlert } from "@/lib/notifications/telegramRescue";
+
+const MAX_BODY_BYTES = 512 * 1024;
+const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function extractSecret(request: NextRequest): string | null {
   const header = request.headers.get("x-webhook-secret")?.trim();
@@ -16,10 +19,9 @@ function extractSecret(request: NextRequest): string | null {
 }
 
 function safeEqual(a: string, b: string): boolean {
-  const bufA = Buffer.from(a, "utf8");
-  const bufB = Buffer.from(b, "utf8");
-  if (bufA.length !== bufB.length) return false;
-  return timingSafeEqual(bufA, bufB);
+  const hashA = createHash("sha256").update(a, "utf8").digest();
+  const hashB = createHash("sha256").update(b, "utf8").digest();
+  return timingSafeEqual(hashA, hashB);
 }
 
 function normalizeBodyItems(raw: unknown): unknown[] {
@@ -33,12 +35,17 @@ function normalizeBodyItems(raw: unknown): unknown[] {
 export async function POST(request: NextRequest) {
   const providedSecret = extractSecret(request);
   if (!providedSecret) {
-    return NextResponse.json({ error: "Missing webhook secret." }, { status: 401 });
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  }
+
+  const rawText = await request.text().catch(() => null);
+  if (!rawText || Buffer.byteLength(rawText, "utf8") > MAX_BODY_BYTES) {
+    return NextResponse.json({ error: "Invalid or oversized payload." }, { status: 400 });
   }
 
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(rawText);
   } catch {
     return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
   }
@@ -49,6 +56,55 @@ export async function POST(request: NextRequest) {
       { error: "Payload must include between 1 and 250 orders." },
       { status: 400 }
     );
+  }
+
+  // Extract slug cleanly before running full Zod schema on 250 orders
+  const headerSlug = request.headers.get("x-store-slug")?.trim().toLowerCase() ?? "";
+  const resolvedSlugs: string[] = [];
+  for (const item of rawItems) {
+    const itemSlug =
+      item && typeof item === "object" && "client_slug" in item && typeof item.client_slug === "string"
+        ? item.client_slug.trim().toLowerCase()
+        : headerSlug;
+    if (!itemSlug || !SLUG_REGEX.test(itemSlug)) {
+      return NextResponse.json(
+        { error: "All orders in a request must target a single valid client_slug." },
+        { status: 400 }
+      );
+    }
+    resolvedSlugs.push(itemSlug);
+  }
+
+  const uniqueSlugs = Array.from(new Set(resolvedSlugs));
+  if (uniqueSlugs.length !== 1 || !uniqueSlugs[0]) {
+    return NextResponse.json(
+      { error: "All orders in a request must target a single valid client_slug." },
+      { status: 400 }
+    );
+  }
+
+  const admin = createInsForgeAdminClient();
+  const { data: storeRow } = await admin.database
+    .from("stores")
+    .select("id, slug, name, active")
+    .eq("slug", uniqueSlugs[0])
+    .maybeSingle();
+
+  const { data: integration } = storeRow?.active
+    ? await admin.database
+        .from("store_integrations")
+        .select("webhook_secret, telegram_chat_id")
+        .eq("store_id", storeRow.id)
+        .maybeSingle()
+    : { data: null };
+
+  // Uniform 401 prevents active store slug enumeration
+  if (
+    !storeRow?.active ||
+    !integration?.webhook_secret ||
+    !safeEqual(providedSecret, integration.webhook_secret)
+  ) {
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
   const parsedOrders: IncomingOrderInput[] = [];
@@ -63,49 +119,12 @@ export async function POST(request: NextRequest) {
     parsedOrders.push(parsed.data);
   }
 
-  const headerSlug = request.headers.get("x-store-slug")?.trim().toLowerCase();
-  const slugs = Array.from(
-    new Set(
-      parsedOrders
-        .map((o) => o.client_slug?.toLowerCase() ?? headerSlug)
-        .filter((s): s is string => Boolean(s))
-    )
-  );
-
-  if (slugs.length !== 1 || !slugs[0]) {
-    return NextResponse.json(
-      { error: "All orders in a request must target a single valid client_slug." },
-      { status: 400 }
-    );
-  }
-
-  const admin = createInsForgeAdminClient();
-  const { data: storeRow, error: storeError } = await admin.database
-    .from("stores")
-    .select("id, slug, name, active")
-    .eq("slug", slugs[0])
-    .maybeSingle();
-
-  if (storeError || !storeRow || !storeRow.active) {
-    return NextResponse.json({ error: "Store not found or inactive." }, { status: 404 });
-  }
-
-  const { data: integration } = await admin.database
-    .from("store_integrations")
-    .select("webhook_secret, telegram_chat_id")
-    .eq("store_id", storeRow.id)
-    .maybeSingle();
-
-  if (!integration?.webhook_secret || !safeEqual(providedSecret, integration.webhook_secret)) {
-    return NextResponse.json({ error: "Unauthorized webhook secret." }, { status: 401 });
-  }
-
   const result = await upsertIncomingOrders(storeRow.id, parsedOrders);
   if (result.error) {
-    return NextResponse.json({ error: result.error }, { status: 500 });
+    console.error("[ingest/orders] upsert error:", result.error);
+    return NextResponse.json({ error: "Failed to persist orders." }, { status: 500 });
   }
 
-  // Optional per-store rescue Telegram alert (only if store configured telegram_chat_id + bot token)
   if (integration.telegram_chat_id && parsedOrders.length <= 5) {
     await Promise.all(
       parsedOrders.map((order) =>

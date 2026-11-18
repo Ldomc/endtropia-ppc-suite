@@ -17,10 +17,8 @@ export async function GET(request: NextRequest) {
   ]);
 
   if (storesRes.error || usersRes.error) {
-    return NextResponse.json(
-      { error: storesRes.error?.message ?? usersRes.error?.message ?? "Query failed." },
-      { status: 500 }
-    );
+    console.error("[admin/overview] error:", storesRes.error?.message ?? usersRes.error?.message);
+    return NextResponse.json({ error: "No se pudo cargar el panel global." }, { status: 500 });
   }
 
   return NextResponse.json({

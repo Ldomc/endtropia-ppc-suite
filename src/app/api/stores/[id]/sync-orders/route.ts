@@ -1,10 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { assertSameOriginMutation } from "@/lib/auth/requestGuards";
 import { createInsForgeAdminClient } from "@/lib/insforge/server";
 import { incomingOrderSchema, type IncomingOrderInput } from "@/lib/ingest/ordersIngest";
 import { upsertIncomingOrders } from "@/lib/ingest/upsertOrders";
 import { requireStoreRole } from "@/lib/stores/storeAuth";
-import { validateExternalStoreUrl } from "@/lib/stores/urlSafety";
+import { assertSafeExternalUrl } from "@/lib/stores/urlSafety";
+
+const MAX_FEED_BYTES = 2 * 1024 * 1024;
 
 const syncBodySchema = z.object({
   createdAfter: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
@@ -16,6 +19,11 @@ interface RouteContext {
 }
 
 export async function POST(request: NextRequest, context: RouteContext) {
+  const csrf = assertSameOriginMutation(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: csrf.status });
+  }
+
   const { id: storeId } = await context.params;
   const auth = await requireStoreRole(storeId, ["owner", "admin"]);
   if (!auth.ok) {
@@ -42,7 +50,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     );
   }
 
-  const urlCheck = validateExternalStoreUrl(integration.woo_base_url);
+  const urlCheck = await assertSafeExternalUrl(integration.woo_base_url);
   if (!urlCheck.ok) {
     return NextResponse.json({ error: urlCheck.error }, { status: 400 });
   }
@@ -59,14 +67,23 @@ export async function POST(request: NextRequest, context: RouteContext) {
       feedUrl.searchParams.set("created_after", parsedBody.data.createdAfter);
     }
 
-    const res = await fetch(feedUrl.toString(), {
-      headers: {
-        "x-feed-secret": integration.woo_feed_secret,
-        Accept: "application/json",
-      },
-      cache: "no-store",
-      signal: AbortSignal.timeout(15000),
-    });
+    let res: Response;
+    try {
+      res = await fetch(feedUrl.toString(), {
+        headers: {
+          "x-feed-secret": integration.woo_feed_secret,
+          Accept: "application/json",
+        },
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(15000),
+      });
+    } catch {
+      return NextResponse.json(
+        { error: "Error de red o redirección bloqueada consultando WooCommerce." },
+        { status: 502 }
+      );
+    }
 
     if (!res.ok) {
       return NextResponse.json(
@@ -75,12 +92,26 @@ export async function POST(request: NextRequest, context: RouteContext) {
       );
     }
 
+    const rawText = await res.text().catch(() => "");
+    if (!rawText || Buffer.byteLength(rawText, "utf8") > MAX_FEED_BYTES) {
+      return NextResponse.json(
+        { error: "Respuesta del feed de WooCommerce inválida o demasiado grande." },
+        { status: 502 }
+      );
+    }
+
+    let json: unknown;
+    try {
+      json = JSON.parse(rawText);
+    } catch {
+      return NextResponse.json({ error: "Respuesta JSON inválida de WooCommerce." }, { status: 502 });
+    }
+
     totalPages = Math.max(1, Number(res.headers.get("X-WP-TotalPages") ?? "1") || 1);
-    const json: unknown = await res.json();
     if (!Array.isArray(json) || json.length === 0) break;
 
     const validOrders: IncomingOrderInput[] = [];
-    for (const item of json) {
+    for (const item of json.slice(0, 250)) {
       const parsed = incomingOrderSchema.safeParse({
         ...(typeof item === "object" && item !== null ? item : {}),
         event: "backfill",
@@ -90,7 +121,8 @@ export async function POST(request: NextRequest, context: RouteContext) {
 
     const result = await upsertIncomingOrders(storeId, validOrders);
     if (result.error) {
-      return NextResponse.json({ error: result.error }, { status: 500 });
+      console.error("[sync-orders] upsert error:", result.error);
+      return NextResponse.json({ error: "Error guardando pedidos sincronizados." }, { status: 500 });
     }
 
     totalProcessed += result.processed;

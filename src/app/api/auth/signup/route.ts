@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { isPublicSignupEnabled } from "@/lib/auth/invitations";
+import { assertSameOriginMutation } from "@/lib/auth/requestGuards";
 import { provisionOrResolveUser } from "@/lib/auth/userProvisioning";
 import { createInsForgeAdminClient } from "@/lib/insforge/server";
 import { slugifyStoreName } from "@/lib/stores/pluginGenerator";
@@ -13,6 +14,11 @@ const signupSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  const csrf = assertSameOriginMutation(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: csrf.status });
+  }
+
   if (!isPublicSignupEnabled(process.env.ALLOW_PUBLIC_SIGNUP)) {
     return NextResponse.json(
       { error: "El registro público está desactivado. Solicita una invitación al administrador." },
@@ -45,9 +51,11 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // Self-service signup requires genuine email verification (never auto-verify unowned emails)
   const created = await provisionOrResolveUser({
     email: parsed.data.email,
     password: parsed.data.password,
+    autoVerifyEmail: false,
   });
   if (!created.ok) {
     return NextResponse.json({ error: created.error }, { status: created.status });
@@ -55,18 +63,19 @@ export async function POST(request: NextRequest) {
 
   const { error: storeError } = await admin.database.rpc("create_store_with_owner", {
     p_owner_user_id: created.userId,
-    p_slug: `${slug}-${randomBytes(2).toString("hex")}`,
+    p_slug: `${slug}-${randomBytes(3).toString("hex")}`,
     p_name: parsed.data.store_name,
     p_domain: null,
     p_currency: "EUR",
     p_woo_base_url: null,
-    p_woo_feed_secret: randomBytes(16).toString("hex"),
+    p_woo_feed_secret: randomBytes(24).toString("hex"),
     p_webhook_secret: randomBytes(24).toString("hex"),
     p_telegram_chat_id: null,
   });
 
   if (storeError) {
-    return NextResponse.json({ error: storeError.message }, { status: 500 });
+    console.error("[auth/signup] store create error:", storeError.message);
+    return NextResponse.json({ error: "No se pudo completar el alta de tienda." }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true, email: parsed.data.email }, { status: 201 });

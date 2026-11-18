@@ -168,17 +168,19 @@ class Endtropia_Hub_Connector {
     }
 
     private static function post_webhook($payload) {
-        if (!defined('ET_WEBHOOK_URL') || empty(ET_WEBHOOK_URL)) return;
-        $headers = ['Content-Type' => 'application/json; charset=utf-8'];
-        if (defined('ET_WEBHOOK_SECRET') && !empty(ET_WEBHOOK_SECRET)) {
-            $headers['x-webhook-secret'] = ET_WEBHOOK_SECRET;
-        }
+        if (!defined('ET_WEBHOOK_URL') || empty(ET_WEBHOOK_URL) || !defined('ET_WEBHOOK_SECRET') || empty(ET_WEBHOOK_SECRET)) return;
+        $headers = [
+            'Content-Type'     => 'application/json; charset=utf-8',
+            'x-webhook-secret' => ET_WEBHOOK_SECRET,
+        ];
         wp_remote_post(ET_WEBHOOK_URL, [
-            'method'   => 'POST',
-            'headers'  => $headers,
-            'body'     => wp_json_encode($payload),
-            'blocking' => false,
-            'timeout'  => 5,
+            'method'      => 'POST',
+            'headers'     => $headers,
+            'body'        => wp_json_encode($payload),
+            'blocking'    => false,
+            'timeout'     => 5,
+            'redirection' => 0,
+            'sslverify'   => true,
         ]);
     }
 
@@ -278,7 +280,10 @@ class Endtropia_Hub_Connector {
         $page  = max(1, (int) ($request->get_param('page') ?: 1));
         $args  = ['limit' => $limit, 'page' => $page, 'status' => 'any', 'orderby' => 'date_created', 'order' => 'DESC', 'paginate' => true];
         if ($after = $request->get_param('created_after')) {
-            $args['date_created'] = '>=' . sanitize_text_field((string) $after);
+            $clean_after = sanitize_text_field((string) $after);
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $clean_after)) {
+                $args['date_created'] = '>=' . $clean_after;
+            }
         }
 
         $res  = wc_get_orders($args);
@@ -308,6 +313,7 @@ class Endtropia_Hub_Connector {
             ];
         }
         $response = rest_ensure_response($data);
+        $response->header('Cache-Control', 'no-store, private');
         $response->header('X-WP-Total', (string) ($res->total ?? 0));
         $response->header('X-WP-TotalPages', (string) ($res->max_num_pages ?? 1));
         return $response;

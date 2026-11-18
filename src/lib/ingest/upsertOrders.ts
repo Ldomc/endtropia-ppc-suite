@@ -19,7 +19,7 @@ export async function upsertIncomingOrders(
     event: item.event ?? "conversion_insert",
     woo_order_id: item.order_id,
     woo_customer_id: item.user_id ?? item.customer_id ?? null,
-    revenue: Number(item.revenue.toFixed(2)),
+    revenue: item.revenue !== undefined ? Number(item.revenue.toFixed(2)) : null,
     currency: item.moneda ?? item.currency ?? null,
     status: item.estado ?? item.status ?? null,
     first_platform: item.first_platform ?? null,
