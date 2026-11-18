@@ -26,7 +26,7 @@ export async function getSessionContext(): Promise<SessionContext> {
     name: rawUser.profile?.name ?? null,
   };
 
-  const [storesRes, membersRes] = await Promise.all([
+  const [storesRes, membersRes, adminRes] = await Promise.all([
     insforge.database
       .from("stores")
       .select("id, slug, name, domain, currency, platform, active, created_at")
@@ -38,7 +38,14 @@ export async function getSessionContext(): Promise<SessionContext> {
       .select("store_id, role")
       .eq("user_id", user.id)
       .limit(100),
+    insforge.database
+      .from("platform_admins")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle(),
   ]);
+
+  user.isSuperAdmin = Boolean(adminRes.data?.user_id);
 
   if (storesRes.error || membersRes.error) {
     return { user, stores: [] };

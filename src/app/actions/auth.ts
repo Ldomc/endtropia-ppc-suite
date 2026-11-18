@@ -1,9 +1,10 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createAuthActions } from "@insforge/sdk/ssr";
 import { z } from "zod";
+import { getAuthCookieOptions } from "@/lib/auth/cookieSecurity";
 import { sanitizeNextPath } from "@/lib/auth/redirects";
 
 const signInSchema = z.object({
@@ -30,7 +31,11 @@ export async function signInAction(
     return { error: parsed.error.issues[0]?.message ?? "Credenciales inválidas." };
   }
 
-  const auth = createAuthActions({ cookies: await cookies() });
+  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
+  const auth = createAuthActions({
+    cookies: cookieStore,
+    options: getAuthCookieOptions(reqHeaders),
+  });
   const { data, error } = await auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
@@ -46,7 +51,11 @@ export async function signInAction(
 }
 
 export async function signOutAction(): Promise<void> {
-  const auth = createAuthActions({ cookies: await cookies() });
+  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
+  const auth = createAuthActions({
+    cookies: cookieStore,
+    options: getAuthCookieOptions(reqHeaders),
+  });
   await auth.signOut();
   redirect("/login");
 }

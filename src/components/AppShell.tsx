@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BarChart3, LogOut, Settings2, ShieldCheck } from "lucide-react";
+import { BarChart3, Crown, LogOut, Settings2, ShieldCheck } from "lucide-react";
 import { signOutAction } from "@/app/actions/auth";
 import { StoreSwitcher } from "@/components/StoreSwitcher";
 import type { AuthUserSummary, StoreAccess } from "@/types/domain";
@@ -50,6 +50,15 @@ export function AppShell({
                 <Settings2 className="h-3.5 w-3.5 text-slate-400" />
                 Tiendas
               </Link>
+              {user.isSuperAdmin ? (
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-amber-300 transition hover:bg-amber-500/10 hover:text-amber-200"
+                >
+                  <Crown className="h-3.5 w-3.5 text-amber-400" />
+                  Admin
+                </Link>
+              ) : null}
             </nav>
           </div>
 

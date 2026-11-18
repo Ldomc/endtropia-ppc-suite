@@ -30,6 +30,7 @@ export interface AuthUserSummary {
   id: string;
   email: string;
   name: string | null;
+  isSuperAdmin?: boolean;
 }
 
 export interface OrderRecord {

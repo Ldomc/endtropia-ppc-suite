@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { LoginForm } from "@/components/LoginForm";
+import { isPublicSignupEnabled } from "@/lib/auth/invitations";
 import { sanitizeNextPath } from "@/lib/auth/redirects";
 import { getSessionContext } from "@/lib/stores/getAccessibleStores";
 
@@ -33,6 +35,15 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </header>
 
         <LoginForm nextPath={nextPath} />
+
+        {isPublicSignupEnabled(process.env.ALLOW_PUBLIC_SIGNUP) ? (
+          <p className="mt-4 text-center text-xs text-slate-400">
+            ¿Eres nuevo?{" "}
+            <Link href="/signup" className="text-indigo-400 hover:underline">
+              Crear cuenta y tienda
+            </Link>
+          </p>
+        ) : null}
       </section>
     </main>
   );

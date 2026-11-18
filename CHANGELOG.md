@@ -19,6 +19,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 - Interfaz `/stores` (`src/app/stores/page.tsx`) y componentes `NewStoreDialog` (`<dialog>` nativo), `StoreIntegrationCard`, `StoreMembersSection`, más navegación `KPIs` / `Tiendas` en `AppShell` y preservación de ruta en `StoreSwitcher`.
 - Empaquetado Docker/Portainer listo para producción (`Dockerfile` multi-stage standalone copiando `wordpress/`, `.dockerignore` y `docker-compose.yml` mapeado a `${APP_PORT:-39080}:3000`).
 
+### Añadido (Fase 3B — Super Admin, Invitaciones y Registro Controlado)
+- Migración SQL `migrations/20261118153624_super-admin-and-invitations.sql`: `public.platform_admins`, `public.store_invitations` (tokens hasheados SHA-256, caducidad 7 días, `store_id` inmutable) y RPCs `verify_user_email_by_id`, `admin_list_stores` y `admin_list_users`.
+- Panel **Super Admin** (`/admin`, `SuperAdminConsole` + `AdminDirectorySection` + `/api/admin/overview` + `/api/admin/provision`) visible solo a `platform_admins`: permite crear tienda + usuario verificado + asignación de rol en 1 clic y buscar entre miles de tiendas y usuarios sin tocar SQL ni InsForge.
+- Alta directa con contraseña o **enlace de invitación** (`/invite/[token]` + `/api/invitations/accept`) directamente desde `/stores → Usuarios y Roles` y desde `/admin`.
+- Auto-registro `/signup` (`POST /api/auth/signup`) desactivado por defecto y activable por variable de entorno `ALLOW_PUBLIC_SIGNUP=true` (cubierto por 4 tests nativos en `src/lib/auth/invitations.test.ts`).
+- Detección dinámica `Secure` de cookies de sesión (`src/lib/auth/cookieSecurity.ts`): marca `Secure` automáticamente detrás de proxies HTTPS (Cloudflare Tunnel) y permite iniciar/mantener sesión también en acceso LAN HTTP directo (`http://192.168.1.40:39080`).
+
 ## [0.3.0] — Fase 2: Centinela Antifraude y Rescate Comercial
 
 ### Añadido
