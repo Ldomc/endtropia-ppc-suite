@@ -99,28 +99,16 @@ export function SuperAdminConsole({ adminEmail }: { adminEmail: string }) {
     const res = await fetch("/api/admin/provision", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        store_id: targetStoreId,
-        email: adminEmail,
-        role: "owner",
-        mode: "direct",
-      }),
+      body: JSON.stringify({ store_id: targetStoreId, email: adminEmail, role: "owner", mode: "direct" }),
     });
     if (res.ok) {
-      setFeedback(
-        "Te has asignado como owner de esa tienda. Recarga para verla en el selector."
-      );
+      setFeedback("Te has asignado como owner de esa tienda. Recarga para verla en el selector.");
       await loadOverview(query);
     }
   }
 
   async function revokeMembership(memberId: string) {
-    const res = await fetch(
-      `/api/admin/provision?member_id=${encodeURIComponent(memberId)}`,
-      {
-        method: "DELETE",
-      }
-    );
+    const res = await fetch(`/api/admin/provision?member_id=${encodeURIComponent(memberId)}`, { method: "DELETE" });
     if (res.ok) await loadOverview(query);
   }
 

@@ -1,14 +1,17 @@
-import { CreditCard, DollarSign } from "lucide-react";
+import Link from "next/link";
+import { CreditCard, DollarSign, Sliders } from "lucide-react";
 import { formatEur } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import type { GatewayMetricRow } from "@/lib/metrics/orderMetrics";
 
 interface GatewayAnalyticsSectionProps {
   gateways: GatewayMetricRow[];
+  storeSlug?: string;
 }
 
 export function GatewayAnalyticsSection({
   gateways,
+  storeSlug,
 }: GatewayAnalyticsSectionProps) {
   const totalEstimatedFees = gateways.reduce(
     (sum, g) => sum + g.estimatedFeesEur,
@@ -34,7 +37,7 @@ export function GatewayAnalyticsSection({
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge
             variant="outline"
             className="gap-1 font-mono text-xs tabular-nums text-foreground border-border"
@@ -42,6 +45,16 @@ export function GatewayAnalyticsSection({
             <DollarSign className="h-3 w-3 text-amber-500" />
             <span>Comisiones est.: {formatEur(totalEstimatedFees)}</span>
           </Badge>
+          {storeSlug ? (
+            <Link
+              href={`/stores?store=${encodeURIComponent(storeSlug)}`}
+              className="inline-flex items-center gap-1 rounded-md border border-border/80 bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+              title="Configurar porcentajes acordados por pasarela"
+            >
+              <Sliders className="h-3 w-3 text-indigo-500" />
+              <span>Ajustar tasas</span>
+            </Link>
+          ) : null}
         </div>
       </header>
 

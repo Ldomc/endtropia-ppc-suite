@@ -78,7 +78,7 @@ export async function getStoreMetricsData(
     radarQuery = radarQuery.lt("ordered_at", endIso);
   }
 
-  const [bundleRes, ordersRes, expensesRes, radarRes] = await Promise.all([
+  const [bundleRes, ordersRes, expensesRes, radarRes, storeRes] = await Promise.all([
     insforge.database.rpc("get_store_kpi_bundle", {
       p_store_id: storeId,
       p_start: startIso,
@@ -93,6 +93,11 @@ export async function getStoreMetricsData(
       .order("period_month", { ascending: false })
       .limit(500),
     radarQuery,
+    insforge.database
+      .from("stores")
+      .select("custom_commissions")
+      .eq("id", storeId)
+      .maybeSingle(),
   ]);
 
   const rawBundle = (bundleRes.data ?? null) as RawSqlKpiBundle | null;
@@ -110,8 +115,12 @@ export async function getStoreMetricsData(
       }
     : EMPTY_KPI_SUMMARY;
 
+  const customCommissions = (storeRes.data?.custom_commissions ?? undefined) as
+    | Record<string, { label?: string; percentRate: number; fixedFeeEur: number }>
+    | undefined;
+
   const attribution = mapSqlPlatforms(rawBundle?.platforms ?? []);
-  const gateways = mapSqlGateways(rawBundle?.gateways ?? []);
+  const gateways = mapSqlGateways(rawBundle?.gateways ?? [], customCommissions);
 
   const allExpenses = ((expensesRes.data ?? []) as unknown as ChannelExpense[]).map(
     (row) => ({ ...row, cost_eur: Number(row.cost_eur) || 0 })

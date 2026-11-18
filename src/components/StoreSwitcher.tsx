@@ -24,9 +24,9 @@ export function StoreSwitcher({ stores, activeSlug }: StoreSwitcherProps) {
 
   if (stores.length === 0) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/60 px-2.5 py-1 text-xs text-muted-foreground">
-        <StoreIcon className="h-3.5 w-3.5 text-muted-foreground" />
-        Sin tiendas asignadas
+      <span className="inline-flex items-center gap-2 rounded-xl border border-border bg-muted/60 px-3 py-1.5 text-xs text-muted-foreground">
+        <StoreIcon className="h-4 w-4 text-muted-foreground" />
+        <span>Sin tiendas asignadas</span>
       </span>
     );
   }
@@ -50,14 +50,22 @@ export function StoreSwitcher({ stores, activeSlug }: StoreSwitcherProps) {
         <button
           type="button"
           aria-label="Cambiar tienda activa"
-          className="group inline-flex items-center gap-2 rounded-lg border border-border bg-card/80 px-2.5 py-1.5 text-xs font-medium text-foreground transition-all hover:border-border hover:bg-muted focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+          className="group inline-flex items-center gap-2.5 rounded-xl border border-border/80 bg-card/90 px-3 py-1.5 text-xs font-medium text-foreground transition-all hover:border-indigo-500/40 hover:bg-muted/80 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 shadow-xs"
         >
-          <span className="flex h-5 w-5 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 group-hover:bg-indigo-500/20">
-            <StoreIcon className="h-3 w-3" />
+          <span className="relative flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500/20 to-indigo-600/10 border border-indigo-500/30 text-indigo-600 dark:text-indigo-400">
+            <StoreIcon className="h-3.5 w-3.5 transition-transform duration-150 group-hover:scale-110" />
+            <span className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-emerald-500 ring-1 ring-background" />
           </span>
-          <span className="font-semibold text-foreground max-w-[140px] truncate">
-            {currentStore?.name ?? "Seleccionar tienda"}
-          </span>
+
+          <div className="flex flex-col text-left">
+            <span className="text-xs sm:text-sm font-bold tracking-tight text-foreground max-w-[150px] sm:max-w-[180px] truncate leading-tight">
+              {currentStore?.name ?? "Seleccionar tienda"}
+            </span>
+            <span className="text-[10px] font-mono text-muted-foreground/80 leading-none">
+              {currentStore?.domain ? currentStore.domain : "Tienda activa"}
+            </span>
+          </div>
+
           {currentStore ? (
             <Badge
               variant={
@@ -67,17 +75,20 @@ export function StoreSwitcher({ stores, activeSlug }: StoreSwitcherProps) {
                   ? "info"
                   : "secondary"
               }
-              className="px-1.5 py-0 text-[10px] uppercase font-mono tracking-tight"
+              className="px-1.5 py-0 text-[9px] uppercase font-mono tracking-tight hidden sm:inline-flex"
             >
               {currentStore.role}
             </Badge>
           ) : null}
-          <ChevronsUpDown className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground ml-0.5" />
+
+          <ChevronsUpDown className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground ml-0.5 shrink-0" />
         </button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="start" className="w-56">
-        <DropdownMenuLabel>Tus Tiendas ({stores.length})</DropdownMenuLabel>
+      <DropdownMenuContent align="start" className="w-60">
+        <DropdownMenuLabel className="text-xs text-muted-foreground">
+          Tus Tiendas ({stores.length})
+        </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {stores.map((store) => {
           const isSelected = store.slug === currentStore?.slug;
@@ -89,7 +100,7 @@ export function StoreSwitcher({ stores, activeSlug }: StoreSwitcherProps) {
             >
               <div className="flex items-center gap-2 truncate">
                 <StoreIcon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                <span className="truncate font-medium">{store.name}</span>
+                <span className="truncate font-medium text-xs">{store.name}</span>
               </div>
               <div className="flex items-center gap-1.5 shrink-0 ml-2">
                 <Badge
@@ -108,10 +119,10 @@ export function StoreSwitcher({ stores, activeSlug }: StoreSwitcherProps) {
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={() => router.push("/stores")}
-          className="flex items-center gap-2 py-1.5 text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 cursor-pointer"
+          className="flex items-center gap-2 py-1.5 text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 cursor-pointer text-xs"
         >
           <Plus className="h-3.5 w-3.5" />
-          <span>Configurar tiendas...</span>
+          <span>Gestionar tiendas...</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -95,6 +95,19 @@ export function MultichannelPnLSection({
         </div>
       </div>
 
+      {pnl.totalSpendEur === 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/40 p-3.5 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold text-xs">
+              i
+            </span>
+            <p>
+              <strong className="text-foreground">Sin gastos registrados para este periodo.</strong> Registra la inversión mensual de Idealo, CPC o campañas de cada plataforma con el botón <strong>+ Registrar gasto</strong> para calcular CPA First/Last y ROAS.
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       {pnl.rows.length === 0 ? (
         <p className="py-8 text-center text-xs text-muted-foreground">
           Registra gastos de marketplaces o ingesta pedidos para ver CPA y ROAS por canal.

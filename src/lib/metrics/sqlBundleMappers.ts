@@ -87,13 +87,19 @@ export function mapSqlPlatforms(rows: readonly RawSqlPlatformRow[]): PlatformAtt
     .sort((a, b) => b.firstTouchRevenue - a.firstTouchRevenue);
 }
 
-export function mapSqlGateways(rows: readonly RawSqlGatewayRow[]): GatewayMetricRow[] {
+export function mapSqlGateways(
+  rows: readonly RawSqlGatewayRow[],
+  customCommissions?: Record<string, { label?: string; percentRate: number; fixedFeeEur: number }>
+): GatewayMetricRow[] {
   const byKey = new Map<string, GatewayMetricRow>();
 
   for (const r of rows) {
     const key = resolveGatewayKey(r.paymentMethod, r.paymentMethodTitle);
+    const customRule = customCommissions?.[key];
+    const defaultRule = DEFAULT_GATEWAY_COMMISSIONS[key];
     const label =
-      DEFAULT_GATEWAY_COMMISSIONS[key]?.label ??
+      customRule?.label ||
+      defaultRule?.label ||
       (r.paymentMethodTitle || r.paymentMethod || "Sin pasarela");
     const existing = byKey.get(key) ?? {
       key,
@@ -121,8 +127,8 @@ export function mapSqlGateways(rows: readonly RawSqlGatewayRow[]): GatewayMetric
     existing.paidRevenue += paidRevenue;
     existing.trappedRevenue += Number(r.trappedRevenue) || 0;
 
-    // Include fixed fee per paid order + percentage fee on paid revenue.
-    const rule = DEFAULT_GATEWAY_COMMISSIONS[key];
+    // Use custom store commission if defined, otherwise default benchmark
+    const rule = customRule ?? defaultRule;
     if (rule && paidRevenue > 0) {
       existing.estimatedFeesEur +=
         paidRevenue * rule.percentRate + paidOrders * rule.fixedFeeEur;

@@ -11,6 +11,12 @@ export type PeriodKey =
   | "this_year"
   | "all";
 
+export interface CustomGatewayFee {
+  label?: string;
+  percentRate: number;
+  fixedFeeEur: number;
+}
+
 export interface Store {
   id: string;
   slug: string;
@@ -19,6 +25,7 @@ export interface Store {
   currency: string;
   platform: string;
   active: boolean;
+  custom_commissions?: Record<string, CustomGatewayFee>;
   created_at: string;
 }
 

@@ -29,7 +29,7 @@ export async function getSessionContext(): Promise<SessionContext> {
   const [storesRes, membersRes, adminRes] = await Promise.all([
     insforge.database
       .from("stores")
-      .select("id, slug, name, domain, currency, platform, active, created_at")
+      .select("id, slug, name, domain, currency, platform, active, custom_commissions, created_at")
       .eq("active", true)
       .order("name", { ascending: true })
       .limit(100),

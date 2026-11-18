@@ -44,6 +44,35 @@ test("mapSqlGateways merges raw gateway variants and applies commission dictiona
   assert.equal(stripe.estimatedFeesEur, 3.5);
 });
 
+test("mapSqlGateways applies custom commission override when provided", () => {
+  const rows = mapSqlGateways(
+    [
+      {
+        paymentMethod: "redsys",
+        paymentMethodTitle: "Redsys",
+        totalAttempts: 10,
+        paidOrders: 10,
+        failedOrders: 0,
+        paidRevenue: 10000,
+        trappedRevenue: 0,
+      },
+    ],
+    {
+      redsys: {
+        label: "Redsys Negociado",
+        percentRate: 0.0035,
+        fixedFeeEur: 0.1,
+      },
+    }
+  );
+
+  const redsys = rows.find((g) => g.key === "redsys");
+  assert.ok(redsys);
+  assert.equal(redsys.label, "Redsys Negociado");
+  // 10000 * 0.35% + 10 * 0.10 EUR = 35 + 1 = 36 EUR
+  assert.equal(redsys.estimatedFeesEur, 36);
+});
+
 test("computePnLFromAggregates computes MER, CPA First/Last and ROAS from SQL aggregates", () => {
   const platforms = mapSqlPlatforms([
     {

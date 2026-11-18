@@ -13,6 +13,7 @@ interface PeriodFilterBarProps {
   storeSlug: string;
   activePeriod: PeriodKey;
   canSync: boolean;
+  basePath?: string;
 }
 
 const PERIOD_OPTIONS: Array<{ key: PeriodKey; label: string }> = [
@@ -30,6 +31,7 @@ export function PeriodFilterBar({
   storeSlug,
   activePeriod,
   canSync,
+  basePath = "/",
 }: PeriodFilterBarProps) {
   const router = useRouter();
   const [syncing, setSyncing] = useState(false);
@@ -62,21 +64,21 @@ export function PeriodFilterBar({
   }
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
       {/* Segmented control bar */}
       <nav
         aria-label="Filtro de periodo"
-        className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-card/60 p-1 backdrop-blur-sm"
+        className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-card/70 p-1 shadow-xs backdrop-blur-sm"
       >
         {PERIOD_OPTIONS.map((option) => {
           const isActive = option.key === activePeriod;
           return (
             <Link
               key={option.key}
-              href={`/?store=${encodeURIComponent(storeSlug)}&period=${option.key}`}
-              className={`relative inline-flex items-center justify-center rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200 ${
+              href={`${basePath}?store=${encodeURIComponent(storeSlug)}&period=${option.key}`}
+              className={`relative inline-flex items-center justify-center rounded-lg px-3 py-1 text-xs font-medium transition-all duration-150 ${
                 isActive
-                  ? "bg-indigo-600 text-white shadow-sm shadow-indigo-600/30"
+                  ? "bg-indigo-600 text-white shadow-xs font-semibold"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted"
               }`}
             >
@@ -86,7 +88,7 @@ export function PeriodFilterBar({
         })}
       </nav>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         {feedback ? (
           <Badge variant="info" className="gap-1 px-2.5 py-1 text-xs">
             <Check className="h-3 w-3" />
@@ -101,10 +103,10 @@ export function PeriodFilterBar({
             size="sm"
             onClick={handleSync}
             disabled={syncing}
-            className="gap-2 text-xs border-border hover:border-indigo-500/50 hover:bg-muted"
+            className="h-8 gap-1.5 text-xs border-border bg-card hover:border-indigo-500/50 hover:bg-muted"
           >
             <RefreshCw
-              className={`h-3.5 w-3.5 text-indigo-500 dark:text-indigo-400 ${
+              className={`h-3 w-3 text-indigo-500 dark:text-indigo-400 ${
                 syncing ? "animate-spin" : ""
               }`}
             />

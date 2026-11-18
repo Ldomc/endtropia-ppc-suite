@@ -2,10 +2,13 @@ import { redirect } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { NewStoreDialog } from "@/components/NewStoreDialog";
+import { StoreGatewayCommissionsCard } from "@/components/StoreGatewayCommissionsCard";
 import { StoreIntegrationCard } from "@/components/StoreIntegrationCard";
 import { StoreMembersSection } from "@/components/StoreMembersSection";
+import { WebhookHealthBadge } from "@/components/WebhookHealthBadge";
 import { isPublicSignupEnabled } from "@/lib/auth/invitations";
 import { resolveSelectedStore } from "@/lib/auth/redirects";
+import { createInsForgeServerClient } from "@/lib/insforge/server";
 import { getSessionContext } from "@/lib/stores/getAccessibleStores";
 
 interface StoresPageProps {
@@ -24,8 +27,29 @@ export default async function StoresPage({ searchParams }: StoresPageProps) {
 
   const activeStore = resolveSelectedStore(stores, params.store);
   const isOwner = activeStore?.role === "owner";
+  const canEdit = isOwner || activeStore?.role === "admin";
   const canCreateStore =
     Boolean(user.isSuperAdmin) || isPublicSignupEnabled(process.env.ALLOW_PUBLIC_SIGNUP);
+
+  let latestOrder: { wooOrderId: number; status: string; orderedAt: string } | null = null;
+  if (activeStore) {
+    const insforge = await createInsForgeServerClient();
+    const { data: latestRow } = await insforge.database
+      .from("orders")
+      .select("woo_order_id, status, ordered_at")
+      .eq("store_id", activeStore.id)
+      .order("ordered_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (latestRow) {
+      latestOrder = {
+        wooOrderId: Number(latestRow.woo_order_id),
+        status: String(latestRow.status),
+        orderedAt: String(latestRow.ordered_at),
+      };
+    }
+  }
 
   return (
     <AppShell user={user} stores={stores} activeStore={activeStore}>
@@ -33,13 +57,22 @@ export default async function StoresPage({ searchParams }: StoresPageProps) {
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border/80 pb-5">
           <div>
             <p className="text-xs font-medium uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              Onboarding Multitienda & Accesos RLS
+              Ajustes de Tienda & Configuración
             </p>
             <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-foreground">
               {activeStore ? activeStore.name : "Gestión de Tiendas"}
             </h1>
           </div>
-          {canCreateStore ? <NewStoreDialog /> : null}
+
+          <div className="flex flex-wrap items-center gap-3">
+            {activeStore ? (
+              <WebhookHealthBadge
+                storeSlug={activeStore.slug}
+                latestOrder={latestOrder}
+              />
+            ) : null}
+            {canCreateStore ? <NewStoreDialog /> : null}
+          </div>
         </header>
 
         {params.created === "1" && activeStore ? (
@@ -53,14 +86,21 @@ export default async function StoresPage({ searchParams }: StoresPageProps) {
         ) : null}
 
         {activeStore ? (
-          <>
+          <div className="space-y-6">
             <StoreIntegrationCard
               storeId={activeStore.id}
               storeSlug={activeStore.slug}
               canEdit={isOwner}
             />
+
+            <StoreGatewayCommissionsCard
+              storeId={activeStore.id}
+              canEdit={canEdit}
+              initialCommissions={activeStore.custom_commissions ?? {}}
+            />
+
             <StoreMembersSection storeId={activeStore.id} isOwner={isOwner} />
-          </>
+          </div>
         ) : (
           <section className="rounded-2xl border border-border bg-card/50 p-8 text-center">
             <h2 className="text-base font-semibold text-foreground">

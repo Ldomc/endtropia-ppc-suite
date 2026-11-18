@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { FraudAndOrdersWorkspace } from "@/components/FraudAndOrdersWorkspace";
 import { PeriodFilterBar } from "@/components/PeriodFilterBar";
-import { WebhookHealthBadge } from "@/components/WebhookHealthBadge";
 import { resolveSelectedStore } from "@/lib/auth/redirects";
 import { parsePeriodKey } from "@/lib/metrics/periods";
 import { getSessionContext } from "@/lib/stores/getAccessibleStores";
@@ -46,36 +45,17 @@ export default async function OperationsPage({
 
   return (
     <AppShell user={user} stores={stores} activeStore={activeStore}>
-      <div className="space-y-6">
-        <header className="space-y-4 border-b border-border/80 pb-5">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                Consola de Operaciones & Seguridad
-              </p>
-              <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-                <span>Centinela & Rescate Comercial</span>
-                <span className="text-sm font-normal text-muted-foreground">
-                  · {activeStore.name}
-                </span>
-              </h1>
-            </div>
+      <div className="space-y-5">
+        {/* Top Period Filter & Sync Bar (Preserves /operations path) */}
+        <PeriodFilterBar
+          storeId={activeStore.id}
+          storeSlug={activeStore.slug}
+          activePeriod={activePeriod}
+          canSync={canEdit}
+          basePath="/operations"
+        />
 
-            <WebhookHealthBadge
-              storeSlug={activeStore.slug}
-              latestOrder={data.latestOrder}
-            />
-          </div>
-
-          <PeriodFilterBar
-            storeId={activeStore.id}
-            storeSlug={activeStore.slug}
-            activePeriod={activePeriod}
-            canSync={canEdit}
-          />
-        </header>
-
-        {/* Unified Operations Workspace: Fraud Radar + Interactive Orders Table + Forensic Dialog */}
+        {/* Unified Operations Workspace: Centinela Antifraude + Rescate Comercial + Tabla de Pedidos */}
         <FraudAndOrdersWorkspace
           storeId={activeStore.id}
           storeName={activeStore.name}

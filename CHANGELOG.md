@@ -2,6 +2,31 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.5.3] — Marca Blanca en Navbar, Limpieza Visual de Cabeceras y Gestión CRUD de Comisiones de Pasarela
+
+### Añadido y Mejorado
+- **Navbar Marca Blanca & Protagonismo de Tienda:**
+  - El selector de tienda (`StoreSwitcher`) ahora es el héroe principal en la esquina superior izquierda del navbar (`AppShell`), mostrando isotipo de tienda, nombre, dominio y badge de rol RLS, eliminando el titular rígido "Endtropia Hub v3.0" que ahora pasa a ser un sutil identificador discreto.
+  - Componente de navegación dinámica `NavTabs` con resaltado activo según la ruta actual (*Rendimiento*, *Operaciones*, *Ajustes*, *Super Admin*).
+- **Limpieza de Cabeceras y Viewport Primario:**
+  - Eliminado el encabezado redundante `RENDIMIENTO & FINANZAS / Movilines` en `src/app/page.tsx` y la cabecera en `src/app/operations/page.tsx`.
+  - Reubicado el badge de diagnóstico en vivo `WebhookHealthBadge` a la pestaña **Ajustes** (`/stores`), colocándolo junto a la configuración técnica, prueba de conexión y claves de WooCommerce.
+  - Eliminado el banner de rescate comercial de `src/app/page.tsx`, reservándolo exclusivamente para la consola operativa de `/operations`.
+  - Con esta reorganización, el selector de periodo y los 4 KPIs superiores (`KpiSummaryCards`) entran en el primer viewport visual sin necesidad de hacer scroll.
+- **Filtro de Periodos Compacto y Preservación de Rutas (`PeriodFilterBar`):**
+  - Diseño más compacto, limpio y estilizado con controles tipo pastilla.
+  - Soporte de `basePath` para mantener al usuario en su vista activa (`/operations` o `/`) al cambiar entre 7d, 30d, 90d, Este mes, Mes ant., Este año o Histórico.
+- **Gestión CRUD de Comisiones de Pasarela Negociadas (`/stores`):**
+  - Migración SQL `20261118193320_custom-gateway-commissions.sql`: añadida columna `custom_commissions jsonb NOT NULL DEFAULT '{}'::jsonb` en la tabla `public.stores`, con permisos `GRANT UPDATE` para roles `owner` y `admin`.
+  - Ruta API segura `src/app/api/stores/[id]/commissions/route.ts` con validación Zod, verificación de origen y comprobación de rol.
+  - Componentes modulares `StoreGatewayCommissionsCard` y `CommissionEditDialog` (ambos estrictamente ≤ 300 líneas) para listar, añadir, editar y restablecer comisiones bancarias/TPV (porcentaje variable % y tarifa fija por pedido en €).
+  - Cálculo dinámico en `mapSqlGateways` y `getStoreMetricsData`, reemplazando los valores genéricos por defecto por las tasas exactas de cada comercio. Añadido enlace directo "Ajustar tasas" en `GatewayAnalyticsSection`.
+- **Clarificación de P&L Multicanal (Gasto Mensual):**
+  - Añadido bloque de ayuda cuando no hay gasto registrado (`totalSpendEur === 0`), aclarando que los costes se introducen a nivel mensual (año/mes) y que pulsar "+ Registrar gasto" desbloquea el cálculo automático de CPA First/Last, ROAS y MER.
+- **Verificación Técnica:**
+  - 100% de los archivos en `src/` cumplen el estándar modular (≤ 300 líneas por archivo, el mayor tiene 297 líneas).
+  - 30/30 tests unitarios nativos pasando (`node --test`), 0 errores de TypeScript, 0 avisos de ESLint y build de producción de Next.js (17 rutas) sin fallos.
+
 ## [0.5.2] — Soporte Dual de Tema (Light & Dark Theme con shadcn/ui y next-themes)
 
 ### Añadido y Mejorado
