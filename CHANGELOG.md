@@ -2,6 +2,36 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.5.5] — Islas de Analítica Avanzada: Comparativa vs Periodo Anterior (MoM/YoY), Mapa de Calor de Horarios, Distribución por Ciudad y Métricas por Dispositivo
+
+### Añadido y Mejorado
+- **Comparativa Porcentual vs. Periodo Anterior en KPIs (`KpiSummaryCards`):**
+  - Implementado helper `getPreviousPeriodBounds` en `src/lib/metrics/periods.ts` y cálculo matemático exacto `computePeriodComparison` en `src/lib/metrics/advancedAnalytics.ts`.
+  - En las 4 tarjetas KPI de cabecera (`KpiSummaryCards.tsx`), se muestran insignias inteligentes con la variación respecto al periodo previo:
+    - Facturación Cobrada: `%` de crecimiento (verde si sube, rojo si baja) y variación de pedidos.
+    - Tasa de Cierre Real: diferencia en puntos porcentuales (`+X.X pp` / `-X.X pp`).
+    - Ticket Medio (AOV): variación porcentual del ticket.
+  - Consulta SQL agregada en paralelo con zero-overhead en `src/lib/stores/getStoreMetricsData.ts`.
+- **Mapa de Calor de Concentración de Pedidos (Día × Hora, `OrdersHeatmapSection`):**
+  - Matriz interactiva de 7 días (Lunes a Domingo) × 24 horas (00:00 a 23:00h) con sombreado de intensidad visual proporcional (de 0% a 100%) según densidad de compras cobradas.
+  - Cálculo reactivo del pico horario más rentable del periodo (día + hora con mayor volumen y facturación).
+  - Inspección al vuelo con hover en cada celda mostrando pedidos cobrados, facturación e intentos totales.
+- **Distribución Geográfica por Ciudad (`CityDistributionSection`):**
+  - Ranking de ciudades compradoras (`customer_city`) ordenadas por volumen de facturación cobrada.
+  - Tarjetas Bento con barras de progreso de cuota de mercado (`sharePct`), número de pedidos cobrados vs intentos, y ticket medio (AOV) por ciudad.
+- **Analítica de Comportamiento por Tipo de Dispositivo (`DeviceAnalyticsSection`):**
+  - Desglose y segmentación de compras entre Móvil / Smartphone (`mobile`), Ordenador de Escritorio (`desktop`), Tablet y otros.
+  - Indicador de canal dominante, cuota de facturación sobre el total, tasa de cierre por dispositivo y ticket medio por pantalla.
+- **Contenedor Segmentado sin Scroll Infinito (`AdvancedInsightsSection`):**
+  - Nuevo componente `src/components/AdvancedInsightsSection.tsx` integrado en el dashboard de rendimiento (`src/app/page.tsx`).
+  - Control por pestañas pastilla (`[Mapa de calor]`, `[Ciudades]`, `[Dispositivos]`) para alternar las perspectivas de analítica con 1 solo clic y mantener la interfaz limpia y ejecutiva.
+- **RPC Agregada en Base de Datos InsForge:**
+  - Migración SQL `migrations/20261118221735_store-advanced-insights.sql`: función `public.get_store_advanced_insights(p_store_id uuid, p_start timestamptz, p_end timestamptz)` bajo RLS (`has_store_role`), agrupando heatmap, top ciudades y tipos de dispositivo en un solo roundtrip JSON (<2 KB).
+- **Verificación Técnica:**
+  - 42/42 tests unitarios nativos pasando (`node --test`), incluyendo suite `advancedAnalytics.test.ts`.
+  - 100% de los archivos en `src/` estrictamente ≤ 300 líneas (todos los componentes entre 94 y 277 líneas).
+  - Verificación `npm run check` limpia (typecheck 0 errores, ESLint 0 advertencias, 42 tests, build de producción 17/17 páginas estáticas y dinámicas).
+
 ## [0.5.4] — Bento Cards de Pasarelas, Detección Dinámica de Métodos de Pago, Selector de Fechas Avanzado y Trust Score en Operaciones
 
 ### Añadido y Mejorado

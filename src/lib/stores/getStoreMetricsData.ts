@@ -1,13 +1,22 @@
 import { analyzeStoreFraudRadar, type FraudRadarSummary } from "@/lib/fraud/fraudRadar";
 import type { FraudOrderInput } from "@/lib/fraud/identityMatching";
 import { createInsForgeServerClient } from "@/lib/insforge/server";
+import {
+  computePeriodComparison,
+  normalizeCities,
+  normalizeDevices,
+} from "@/lib/metrics/advancedAnalytics";
 import type {
   GatewayMetricRow,
   MultichannelPnLSummary,
   OrdersKpiSummary,
   PlatformAttributionRow,
 } from "@/lib/metrics/orderMetrics";
-import { filterExpensesByPeriod, getPeriodBounds } from "@/lib/metrics/periods";
+import {
+  filterExpensesByPeriod,
+  getPeriodBounds,
+  getPreviousPeriodBounds,
+} from "@/lib/metrics/periods";
 import {
   EMPTY_KPI_SUMMARY,
   computePnLFromAggregates,
@@ -15,7 +24,15 @@ import {
   mapSqlPlatforms,
   type RawSqlKpiBundle,
 } from "@/lib/metrics/sqlBundleMappers";
-import type { ChannelExpense, OrderRecord, PeriodKey } from "@/types/domain";
+import type {
+  AdvancedInsightsData,
+  ChannelExpense,
+  CityMetricRow,
+  DeviceMetricRow,
+  HeatmapCell,
+  OrderRecord,
+  PeriodKey,
+} from "@/types/domain";
 
 export const ORDERS_PAGE_SIZE = 25;
 
@@ -38,6 +55,7 @@ export interface StoreDashboardData {
   distinctPlatforms: string[];
   initialOrders: OrderRecord[];
   initialOrdersTotal: number;
+  advancedInsights: AdvancedInsightsData;
   latestOrder: {
     wooOrderId: number;
     status: string;
@@ -55,6 +73,10 @@ export async function getStoreMetricsData(
   const { start, end } = getPeriodBounds(period, new Date(), customStart, customEnd);
   const startIso = start?.toISOString() ?? null;
   const endIso = end?.toISOString() ?? null;
+
+  const prevBounds = getPreviousPeriodBounds(period, new Date(), customStart, customEnd);
+  const prevStartIso = prevBounds.start?.toISOString() ?? null;
+  const prevEndIso = prevBounds.end?.toISOString() ?? null;
 
   let ordersQuery = insforge.database
     .from("orders")
@@ -80,8 +102,28 @@ export async function getStoreMetricsData(
     radarQuery = radarQuery.lt("ordered_at", endIso);
   }
 
-  const [bundleRes, ordersRes, expensesRes, radarRes, storeRes] = await Promise.all([
+  const [
+    bundleRes,
+    prevBundleRes,
+    insightsRes,
+    ordersRes,
+    expensesRes,
+    radarRes,
+    storeRes,
+  ] = await Promise.all([
     insforge.database.rpc("get_store_kpi_bundle", {
+      p_store_id: storeId,
+      p_start: startIso,
+      p_end: endIso,
+    }),
+    prevStartIso
+      ? insforge.database.rpc("get_store_kpi_bundle", {
+          p_store_id: storeId,
+          p_start: prevStartIso,
+          p_end: prevEndIso,
+        })
+      : Promise.resolve({ data: null }),
+    insforge.database.rpc("get_store_advanced_insights", {
       p_store_id: storeId,
       p_start: startIso,
       p_end: endIso,
@@ -116,6 +158,34 @@ export async function getStoreMetricsData(
         avgDaysToPurchase: Number(rawBundle.kpi.avgDaysToPurchase) || 0,
       }
     : EMPTY_KPI_SUMMARY;
+
+  const rawPrevBundle = (prevBundleRes.data ?? null) as RawSqlKpiBundle | null;
+  const prevKpi: OrdersKpiSummary | null = rawPrevBundle?.kpi
+    ? {
+        totalOrders: Number(rawPrevBundle.kpi.totalOrders) || 0,
+        paidOrders: Number(rawPrevBundle.kpi.paidOrders) || 0,
+        failedOrders: Number(rawPrevBundle.kpi.failedOrders) || 0,
+        pendingOrders: Number(rawPrevBundle.kpi.pendingOrders) || 0,
+        paidRevenue: Number(rawPrevBundle.kpi.paidRevenue) || 0,
+        failedRevenue: Number(rawPrevBundle.kpi.failedRevenue) || 0,
+        aov: Number(rawPrevBundle.kpi.aov) || 0,
+        closeRatePct: Number(rawPrevBundle.kpi.closeRatePct) || 0,
+        avgDaysToPurchase: Number(rawPrevBundle.kpi.avgDaysToPurchase) || 0,
+      }
+    : null;
+
+  interface RawInsightsPayload {
+    heatmap?: HeatmapCell[];
+    cities?: CityMetricRow[];
+    devices?: DeviceMetricRow[];
+  }
+  const rawInsights = (insightsRes.data ?? null) as RawInsightsPayload | null;
+  const advancedInsights: AdvancedInsightsData = {
+    heatmap: rawInsights?.heatmap ?? [],
+    cities: normalizeCities(rawInsights?.cities ?? [], kpi.paidRevenue),
+    devices: normalizeDevices(rawInsights?.devices ?? [], kpi.paidRevenue),
+    comparison: computePeriodComparison(kpi, prevKpi),
+  };
 
   const customCommissions = (storeRes.data?.custom_commissions ?? undefined) as
     | Record<string, { label?: string; percentRate: number; fixedFeeEur: number }>
@@ -153,6 +223,7 @@ export async function getStoreMetricsData(
     distinctPlatforms: rawBundle?.distinctPlatforms ?? [],
     initialOrders,
     initialOrdersTotal: ordersRes.count ?? initialOrders.length,
+    advancedInsights,
     latestOrder:
       initialOrders.length > 0 && initialOrders[0]
         ? {

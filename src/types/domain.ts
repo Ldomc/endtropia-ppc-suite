@@ -83,3 +83,44 @@ export interface ChannelExpense {
   invoice_number: string | null;
   notes: string | null;
 }
+
+export interface HeatmapCell {
+  dayOfWeek: number;
+  hourOfDay: number;
+  totalOrders: number;
+  paidOrders: number;
+  paidRevenue: number;
+}
+
+export interface CityMetricRow {
+  city: string;
+  totalOrders: number;
+  paidOrders: number;
+  paidRevenue: number;
+  aov: number;
+  sharePct?: number;
+}
+
+export interface DeviceMetricRow {
+  device: string;
+  totalOrders: number;
+  paidOrders: number;
+  paidRevenue: number;
+  aov: number;
+  sharePct?: number;
+}
+
+export interface PeriodComparison {
+  revenueGrowthPct: number | null;
+  paidOrdersGrowthPct: number | null;
+  aovGrowthPct: number | null;
+  closeRateDiffPp: number | null;
+}
+
+export interface AdvancedInsightsData {
+  heatmap: HeatmapCell[];
+  cities: CityMetricRow[];
+  devices: DeviceMetricRow[];
+  comparison: PeriodComparison;
+}
+

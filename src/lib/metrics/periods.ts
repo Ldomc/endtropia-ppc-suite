@@ -52,6 +52,56 @@ export function getPeriodBounds(
   return { start: new Date(now.getTime() - days * 86_400_000), end: null };
 }
 
+export function getPreviousPeriodBounds(
+  period: PeriodKey,
+  now: Date = new Date(),
+  customStart?: string | null,
+  customEnd?: string | null
+): { start: Date | null; end: Date | null } {
+  if (period === "all") return { start: null, end: null };
+
+  if (period === "custom") {
+    const s = customStart ? new Date(customStart) : null;
+    const e = customEnd ? new Date(customEnd) : null;
+    if (s && e && !Number.isNaN(s.getTime()) && !Number.isNaN(e.getTime())) {
+      const delta = e.getTime() - s.getTime();
+      return {
+        start: new Date(s.getTime() - delta),
+        end: s,
+      };
+    }
+    return { start: null, end: null };
+  }
+
+  const y = now.getUTCFullYear();
+  const m = now.getUTCMonth();
+
+  if (period === "this_month") {
+    return {
+      start: new Date(Date.UTC(y, m - 1, 1)),
+      end: new Date(Date.UTC(y, m, 1)),
+    };
+  }
+  if (period === "last_month") {
+    return {
+      start: new Date(Date.UTC(y, m - 2, 1)),
+      end: new Date(Date.UTC(y, m - 1, 1)),
+    };
+  }
+  if (period === "this_year") {
+    return {
+      start: new Date(Date.UTC(y - 1, 0, 1)),
+      end: new Date(Date.UTC(y, 0, 1)),
+    };
+  }
+
+  const days = period === "7d" ? 7 : period === "90d" ? 90 : 30;
+  return {
+    start: new Date(now.getTime() - 2 * days * 86_400_000),
+    end: new Date(now.getTime() - days * 86_400_000),
+  };
+}
+
 export function filterOrdersByPeriod(
   orders: readonly OrderRecord[],
   period: PeriodKey,

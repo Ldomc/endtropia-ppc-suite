@@ -945,19 +945,52 @@
       "why": "bridges separate communities; peripheral node `public.get_store_kpi_bundle()` unexpectedly reaches hub `public.orders`"
     },
     {
-      "source": "ClaimedInvite",
-      "target": "StoreRole",
+      "source": "FraudRadarSectionProps",
+      "target": "FraudRadarSummary",
       "source_files": [
-        "src/app/api/invitations/accept/route.ts",
-        "src/types/domain.ts"
+        "src/components/FraudRadarSection.tsx",
+        "src/lib/fraud/fraudRadar.ts"
       ],
       "confidence": "EXTRACTED",
       "relation": "references",
-      "why": "peripheral node `ClaimedInvite` unexpectedly reaches hub `StoreRole`"
+      "why": "peripheral node `FraudRadarSectionProps` unexpectedly reaches hub `FraudRadarSummary`"
     }
   ],
-  "tokens": {
-    "input": 0,
-    "output": 0
-  }
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `next` connect `next` to `Badge`, `domain.ts`, `stores/page.tsx`, `Migration 20261118130920_multitenant-core.sql`, `environment`, `dependencies`, `package.json`, `ingest/orders/route.ts`, `compilerOptions`, `components.json`, `Endtropia_Hub_Connector`, `extends`, `tailwindcss`, `react-dom@^19.1.0`?",
+      "why": "High betweenness centrality (0.109) - this node is a cross-community bridge."
+    },
+    {
+      "type": "isolated_nodes",
+      "question": "What connects `next/core-web-vitals`, `next/typescript`, `Endtropia Hub Scope and Permanent Exclusions` to the rest of the system?",
+      "why": "5 weakly-connected nodes found - possible documentation gaps or missing edges."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `next` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.0619865571321882 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `lucide-react` connect `environment` to `next`, `Badge`, `domain.ts`, `stores/page.tsx`, `Migration 20261118130920_multitenant-core.sql`, `dependencies`, `package.json`, `ingest/orders/route.ts`, `compilerOptions`, `Endtropia_Hub_Connector`, `react-dom@^19.1.0`?",
+      "why": "High betweenness centrality (0.046) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Badge` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.07552973342447027 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `cn()` connect `stores/page.tsx` to `Endtropia_Hub_Connector`, `compilerOptions`, `Migration 20261118130920_multitenant-core.sql`?",
+      "why": "High betweenness centrality (0.039) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `domain.ts` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.09503843466107617 - nodes in this community are weakly interconnected."
+    }
+  ]
 }

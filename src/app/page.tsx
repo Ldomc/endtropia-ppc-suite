@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { AdvancedInsightsSection } from "@/components/AdvancedInsightsSection";
 import { AppShell } from "@/components/AppShell";
 import { GatewayAnalyticsSection } from "@/components/GatewayAnalyticsSection";
 import { KpiSummaryCards } from "@/components/KpiSummaryCards";
@@ -61,8 +62,11 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           customEnd={params.end}
         />
 
-        {/* 1. Top KPI Summary Cards (Facturación cobrada, Tasa de cierre real, AOV, Capital no cobrado) */}
-        <KpiSummaryCards kpi={data.kpi} />
+        {/* 1. Top KPI Summary Cards (Facturación cobrada, Tasa de cierre real, AOV, Capital no cobrado con comparativa) */}
+        <KpiSummaryCards
+          kpi={data.kpi}
+          comparison={data.advancedInsights.comparison}
+        />
 
         {/* 2. Pasarelas de Pago & Financiación */}
         <GatewayAnalyticsSection
@@ -70,7 +74,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           storeSlug={activeStore.slug}
         />
 
-        {/* 3. Atribución Multicanal & P&L Rentabilidad */}
+        {/* 3. Inteligencia de Pedidos: Horarios / Ciudades / Dispositivos */}
+        <AdvancedInsightsSection insights={data.advancedInsights} />
+
+        {/* 4. Atribución Multicanal & P&L Rentabilidad */}
         <div className="grid gap-5">
           <PlatformAttributionTable rows={data.attribution} />
           <MultichannelPnLSection

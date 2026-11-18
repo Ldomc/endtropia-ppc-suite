@@ -3,17 +3,53 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Clock,
+  Minus,
   Receipt,
+  TrendingDown,
   TrendingUp,
 } from "lucide-react";
 import { formatEur } from "@/lib/format";
 import type { OrdersKpiSummary } from "@/lib/metrics/orderMetrics";
+import type { PeriodComparison } from "@/types/domain";
 
 interface KpiSummaryCardsProps {
   kpi: OrdersKpiSummary;
+  comparison?: PeriodComparison;
 }
 
-export function KpiSummaryCards({ kpi }: KpiSummaryCardsProps) {
+function GrowthPill({
+  value,
+  unit = "%",
+}: {
+  value: number | null | undefined;
+  unit?: string;
+}) {
+  if (value === null || value === undefined) return null;
+
+  const isPositive = value > 0;
+  const isNeutral = value === 0;
+
+  const colorClass = isNeutral
+    ? "bg-muted text-muted-foreground border-border"
+    : isPositive
+    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+    : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20";
+
+  const Icon = isNeutral ? Minus : isPositive ? TrendingUp : TrendingDown;
+  const prefix = isPositive ? "+" : "";
+
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-mono font-medium border ${colorClass}`}
+      title={`${prefix}${value}${unit} vs periodo anterior`}
+    >
+      <Icon className="h-2.5 w-2.5" />
+      <span>{prefix}{value}{unit} vs ant.</span>
+    </span>
+  );
+}
+
+export function KpiSummaryCards({ kpi, comparison }: KpiSummaryCardsProps) {
   return (
     <section
       aria-label="Indicadores clave de pedidos"
@@ -31,15 +67,25 @@ export function KpiSummaryCards({ kpi }: KpiSummaryCardsProps) {
               <TrendingUp className="h-3.5 w-3.5" />
             </span>
           </div>
-          <p className="mt-3 font-mono text-2xl font-bold tracking-tight tabular-nums text-foreground">
-            {formatEur(kpi.paidRevenue, true)}
-          </p>
-          <div className="mt-2 flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            <span className="font-medium">{kpi.paidOrders} pedidos</span>
-            <span className="text-muted-foreground">
-              (processing + completed)
-            </span>
+          <div className="mt-3 flex items-baseline justify-between gap-2">
+            <p className="font-mono text-2xl font-bold tracking-tight tabular-nums text-foreground">
+              {formatEur(kpi.paidRevenue, true)}
+            </p>
+            <GrowthPill value={comparison?.revenueGrowthPct} />
+          </div>
+          <div className="mt-2 flex items-center justify-between text-xs">
+            <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span className="font-medium">{kpi.paidOrders} pedidos</span>
+              <span className="text-muted-foreground">
+                (cobrados)
+              </span>
+            </div>
+            {comparison?.paidOrdersGrowthPct !== null && comparison?.paidOrdersGrowthPct !== undefined ? (
+              <span className="text-[10px] font-mono text-muted-foreground">
+                {comparison.paidOrdersGrowthPct > 0 ? "+" : ""}{comparison.paidOrdersGrowthPct}% ped.
+              </span>
+            ) : null}
           </div>
         </div>
       </div>
@@ -56,9 +102,12 @@ export function KpiSummaryCards({ kpi }: KpiSummaryCardsProps) {
               <CheckCircle2 className="h-3.5 w-3.5" />
             </span>
           </div>
-          <p className="mt-3 font-mono text-2xl font-bold tracking-tight tabular-nums text-foreground">
-            {kpi.closeRatePct.toFixed(1)}%
-          </p>
+          <div className="mt-3 flex items-baseline justify-between gap-2">
+            <p className="font-mono text-2xl font-bold tracking-tight tabular-nums text-foreground">
+              {kpi.closeRatePct.toFixed(1)}%
+            </p>
+            <GrowthPill value={comparison?.closeRateDiffPp} unit=" pp" />
+          </div>
           <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
             <span>
               <strong className="text-foreground">{kpi.paidOrders}</strong> de {kpi.totalOrders}
@@ -82,9 +131,12 @@ export function KpiSummaryCards({ kpi }: KpiSummaryCardsProps) {
               <Receipt className="h-3.5 w-3.5" />
             </span>
           </div>
-          <p className="mt-3 font-mono text-2xl font-bold tracking-tight tabular-nums text-foreground">
-            {formatEur(kpi.aov)}
-          </p>
+          <div className="mt-3 flex items-baseline justify-between gap-2">
+            <p className="font-mono text-2xl font-bold tracking-tight tabular-nums text-foreground">
+              {formatEur(kpi.aov)}
+            </p>
+            <GrowthPill value={comparison?.aovGrowthPct} />
+          </div>
           <div className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
             <Clock className="h-3 w-3 text-sky-500" />
             <span>Ventana media:</span>

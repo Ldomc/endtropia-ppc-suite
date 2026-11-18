@@ -230,39 +230,19 @@ export function StoreIntegrationCard({
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4">
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            size="sm"
-            disabled={busy !== null}
-            onClick={() => saveIntegration(false)}
-            className="gap-1.5 text-xs"
-          >
+          <Button type="button" size="sm" disabled={busy !== null} onClick={() => saveIntegration(false)} className="gap-1.5 text-xs">
             <Save className="h-3.5 w-3.5" />
             <span>{busy === "save" ? "Guardando..." : "Guardar"}</span>
           </Button>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={busy !== null}
-            onClick={() => saveIntegration(true)}
-            className="gap-1.5 text-xs"
-          >
+          <Button type="button" variant="outline" size="sm" disabled={busy !== null} onClick={() => saveIntegration(true)} className="gap-1.5 text-xs">
             <KeyRound className="h-3.5 w-3.5 text-muted-foreground" />
             <span>Rotar webhook secret ({info?.webhook_secret_preview ?? "—"})</span>
           </Button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={busy !== null}
-            onClick={testConnection}
-            className="gap-1.5 text-xs border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-200 hover:bg-sky-500/20 hover:text-sky-800 dark:hover:text-white"
-          >
+          <Button type="button" variant="outline" size="sm" disabled={busy !== null} onClick={testConnection} className="gap-1.5 text-xs border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-200 hover:bg-sky-500/20 hover:text-sky-800 dark:hover:text-white">
             <CheckCircle2 className="h-3.5 w-3.5 text-sky-500 dark:text-sky-400" />
             <span>{busy === "test" ? "Probando..." : "Probar conexión"}</span>
           </Button>
@@ -275,14 +255,7 @@ export function StoreIntegrationCard({
             className="rounded-lg border border-input bg-background px-2.5 py-1 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
           />
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={busy !== null}
-            onClick={runBackfill}
-            className="gap-1.5 text-xs border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-200 hover:bg-emerald-500/20 hover:text-emerald-800 dark:hover:text-white"
-          >
+          <Button type="button" variant="outline" size="sm" disabled={busy !== null} onClick={runBackfill} className="gap-1.5 text-xs border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-200 hover:bg-emerald-500/20 hover:text-emerald-800 dark:hover:text-white">
             <RefreshCw className={`h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400 ${busy === "sync" ? "animate-spin" : ""}`} />
             <span>{busy === "sync" ? "Importando..." : "Importar histórico"}</span>
           </Button>
