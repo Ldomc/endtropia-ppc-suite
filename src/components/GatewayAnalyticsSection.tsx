@@ -1,7 +1,18 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { CreditCard, DollarSign, Sliders } from "lucide-react";
-import { formatEur } from "@/lib/format";
+import {
+  CreditCard,
+  DollarSign,
+  LayoutGrid,
+  Sliders,
+  Table as TableIcon,
+} from "lucide-react";
+import { GatewayCardGrid } from "@/components/GatewayCardGrid";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { formatEur } from "@/lib/format";
 import type { GatewayMetricRow } from "@/lib/metrics/orderMetrics";
 
 interface GatewayAnalyticsSectionProps {
@@ -13,14 +24,16 @@ export function GatewayAnalyticsSection({
   gateways,
   storeSlug,
 }: GatewayAnalyticsSectionProps) {
+  const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
+
   const totalEstimatedFees = gateways.reduce(
     (sum, g) => sum + g.estimatedFeesEur,
     0
   );
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-border bg-card/60 p-5 shadow-sm dark:shadow-lg backdrop-blur-sm">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3">
+    <section className="relative overflow-hidden rounded-2xl border border-border bg-card/60 p-5 shadow-sm dark:shadow-lg backdrop-blur-sm space-y-4">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3">
         <div className="flex items-center gap-2.5">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
             <CreditCard className="h-4 w-4" />
@@ -28,16 +41,46 @@ export function GatewayAnalyticsSection({
           <div>
             <h2
               id="gateway-analytics-heading"
-              className="text-sm font-semibold text-foreground"
+              className="text-sm font-semibold text-foreground flex items-center gap-2"
             >
-              Analítica de Pasarelas de Pago
+              <span>Métricas de Pasarelas de Pago</span>
             </h2>
             <p className="text-[11px] text-muted-foreground">
               Aprobación, capital en limbo pendiente, fricción de cobro y comisiones estimadas
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* View mode toggle */}
+          <div className="inline-flex items-center rounded-lg border border-border bg-muted/60 p-0.5">
+            <Button
+              type="button"
+              variant={viewMode === "cards" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setViewMode("cards")}
+              className={`h-7 px-2.5 text-xs gap-1.5 ${
+                viewMode === "cards" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground"
+              }`}
+            >
+              <LayoutGrid className="h-3 w-3" />
+              <span>Tarjetas</span>
+            </Button>
+
+            <Button
+              type="button"
+              variant={viewMode === "table" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setViewMode("table")}
+              className={`h-7 px-2.5 text-xs gap-1.5 ${
+                viewMode === "table" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground"
+              }`}
+            >
+              <TableIcon className="h-3 w-3" />
+              <span>Tabla</span>
+            </Button>
+          </div>
+
           <Badge
             variant="outline"
             className="gap-1 font-mono text-xs tabular-nums text-foreground border-border"
@@ -45,11 +88,12 @@ export function GatewayAnalyticsSection({
             <DollarSign className="h-3 w-3 text-amber-500" />
             <span>Comisiones est.: {formatEur(totalEstimatedFees)}</span>
           </Badge>
+
           {storeSlug ? (
             <Link
               href={`/stores?store=${encodeURIComponent(storeSlug)}`}
-              className="inline-flex items-center gap-1 rounded-md border border-border/80 bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-              title="Configurar porcentajes acordados por pasarela"
+              className="inline-flex items-center gap-1 rounded-md border border-border/80 bg-muted/60 px-2 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+              title="Configurar tasas acordadas por pasarela"
             >
               <Sliders className="h-3 w-3 text-indigo-500" />
               <span>Ajustar tasas</span>
@@ -62,6 +106,8 @@ export function GatewayAnalyticsSection({
         <p className="py-8 text-center text-xs text-muted-foreground">
           Sin datos de pasarelas en el periodo seleccionado.
         </p>
+      ) : viewMode === "cards" ? (
+        <GatewayCardGrid gateways={gateways} />
       ) : (
         <div
           tabIndex={0}

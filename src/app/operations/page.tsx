@@ -8,7 +8,7 @@ import { getSessionContext } from "@/lib/stores/getAccessibleStores";
 import { getStoreMetricsData } from "@/lib/stores/getStoreMetricsData";
 
 interface OperationsPageProps {
-  searchParams: Promise<{ store?: string; period?: string }>;
+  searchParams: Promise<{ store?: string; period?: string; start?: string; end?: string }>;
 }
 
 export default async function OperationsPage({
@@ -40,19 +40,24 @@ export default async function OperationsPage({
     );
   }
 
-  const data = await getStoreMetricsData(activeStore.id, activePeriod);
+  const data = await getStoreMetricsData(
+    activeStore.id,
+    activePeriod,
+    params.start,
+    params.end
+  );
   const canEdit = activeStore.role === "owner" || activeStore.role === "admin";
 
   return (
     <AppShell user={user} stores={stores} activeStore={activeStore}>
       <div className="space-y-5">
-        {/* Top Period Filter & Sync Bar (Preserves /operations path) */}
+        {/* Top Period Filter Bar (Preserves /operations path) */}
         <PeriodFilterBar
-          storeId={activeStore.id}
           storeSlug={activeStore.slug}
           activePeriod={activePeriod}
-          canSync={canEdit}
           basePath="/operations"
+          customStart={params.start}
+          customEnd={params.end}
         />
 
         {/* Unified Operations Workspace: Centinela Antifraude + Rescate Comercial + Tabla de Pedidos */}

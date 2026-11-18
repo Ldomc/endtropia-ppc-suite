@@ -29,6 +29,8 @@ export const FAILED_ORDER_STATUSES = new Set<string>([
 export const DEFAULT_GATEWAY_COMMISSIONS: Record<string, CommissionRule> = {
   redsys: { label: "Redsys Tarjeta", percentRate: 0.007, fixedFeeEur: 0 },
   bizum: { label: "Bizum", percentRate: 0.008, fixedFeeEur: 0 },
+  googlepay: { label: "Google Pay", percentRate: 0.007, fixedFeeEur: 0 },
+  applepay: { label: "Apple Pay", percentRate: 0.007, fixedFeeEur: 0 },
   sequra: { label: "SeQura", percentRate: 0.03, fixedFeeEur: 0 },
   cetelem: { label: "Cetelem", percentRate: 0.025, fixedFeeEur: 0 },
   aplazame: { label: "Aplazame", percentRate: 0.03, fixedFeeEur: 0 },
@@ -102,18 +104,30 @@ export function resolveGatewayKey(
   paymentMethod: string | null | undefined,
   paymentTitle: string | null | undefined
 ): string {
-  const raw = `${paymentMethod ?? ""} ${paymentTitle ?? ""}`.toLowerCase();
+  const title = (paymentTitle ?? "").trim();
+  const raw = `${paymentMethod ?? ""} ${title}`.toLowerCase();
+
+  // Prioritize specific digital wallets and alternative payment methods before generic card/TPV
+  if (raw.includes("googlepay") || raw.includes("google pay") || raw.includes("gpay")) {
+    return "googlepay";
+  }
+  if (raw.includes("applepay") || raw.includes("apple pay")) {
+    return "applepay";
+  }
   if (raw.includes("bizum")) return "bizum";
-  if (raw.includes("sequra")) return "sequra";
+  if (raw.includes("sequra") || raw.includes("fraccionado")) return "sequra";
   if (raw.includes("cetelem")) return "cetelem";
   if (raw.includes("aplazame")) return "aplazame";
+  if (raw.includes("klarna")) return "klarna";
+  if (raw.includes("revolut")) return "revolut";
+  if (raw.includes("scalapay")) return "scalapay";
   if (raw.includes("stripe")) return "stripe";
   if (raw.includes("paypal")) return "paypal";
   if (raw.includes("redsys") || raw.includes("tpv") || raw.includes("tarjeta")) {
     return "redsys";
   }
   if (raw.includes("bacs") || raw.includes("transfer")) return "bacs";
-  return normalizeChannelSlug(paymentMethod || paymentTitle || "otros");
+  return normalizeChannelSlug(title || paymentMethod || "otros");
 }
 
 export function estimateGatewayFee(

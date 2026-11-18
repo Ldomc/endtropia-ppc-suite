@@ -2,6 +2,34 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.5.4] — Bento Cards de Pasarelas, Detección Dinámica de Métodos de Pago, Selector de Fechas Avanzado y Trust Score en Operaciones
+
+### Añadido y Mejorado
+- **Detección Dinámica y Granular de Pasarelas de Pago:**
+  - Desacoplados métodos de pago wallet y fintech (`googlepay`, `applepay`, `klarna`, etc.) para evitar que queden agrupados erróneamente bajo Redsys cuando el slug técnico contiene el prefijo/sufijo bancario (caso verificado: `googlepayredirecredsys` ahora se resuelve correctamente como **Google Pay**).
+  - En `mapSqlGateways`, se prioriza de forma dinámica `payment_method_title` sobre el identificador técnico en bruto, asegurando que cada tienda visualice sus métodos exactos sin requerir código harcodeado.
+- **Vista Bento en Tarjetas para Analítica de Pasarelas (`GatewayCardGrid`):**
+  - Creado `src/components/GatewayCardGrid.tsx` inspirado en la visualización solicitada: tarjetas bento con barra de progreso dual (verde % aprobados vs rojo % rechazados/fallidos), número total de intentos, y desglose de capital no cobrado/atrapado.
+  - Añadido selector de vista con botones `[Tarjetas]` y `[Tabla]` en `src/components/GatewayAnalyticsSection.tsx`.
+- **Selector de Periodo con Calendario y Rangos Personalizados (`PeriodFilterBar`):**
+  - Mantenidos los accesos rápidos habituales (*Este mes*, *Mes ant.*, *30 días*, *Este año*, *Histórico*).
+  - Añadido diálogo modal accesible ("Personalizar...") con accesos a ventanas adicionales (*7 días*, *90 días*, meses cerrados recientes) y selectores de fecha nativos (*Desde* y *Hasta*).
+  - Soporte de tipo `PeriodKey` ampliado con `"custom"`, procesado con fechas ISO en `periods.ts`, `getStoreMetricsData.ts`, `src/app/page.tsx` y `src/app/operations/page.tsx`.
+  - Reubicado el botón `Sync WooCommerce` a la vista de Ajustes (`/stores`), liberando espacio en la cabecera del panel.
+- **Trust Score en la Tabla de Registro de Pedidos:**
+  - En `src/components/OrdersTableSection.tsx` y `src/components/OrdersTableRow.tsx`, reemplazada la columna `FIRST → LAST` por `TRUST SCORE`.
+  - Implementado helper `src/lib/fraud/orderTrust.ts` que cruza en tiempo real el pedido con los incidentes del radar antifraude (Alertas de Multi-Identidad, Ráfagas IP, Fricción o candidatos a Rescate Comercial), mostrando insignias semánticas:
+    - Verde (100% Conforme / 90% Pendiente)
+    - Ámbar (70% Rescate Comercial / 60% Fricción bancaria / 75% Fallido)
+    - Rojo (15% Multi-Identidad crítica / 35% Ráfaga de bots)
+  - Añadidas columnas `customer_dni` y `customer_ip` a `ORDER_LIST_COLUMNS`.
+- **Limpieza de Marca en Navbar:**
+  - Retirada la pastilla estática de versión `Endtropia Hub v3.0` de `src/components/AppShell.tsx`, dando acabado 100% profesional y limpio al navbar de marca blanca.
+- **Verificación Técnica:**
+  - 35/35 tests unitarios nativos pasando (`node --test`), incluyendo suite `orderTrust.test.ts`.
+  - 100% de los archivos en `src/` estrictamente ≤ 300 líneas (el archivo mayor tiene 277 líneas).
+  - Compilación de producción (`npm run build`) y linter sin fallos.
+
 ## [0.5.3] — Marca Blanca en Navbar, Limpieza Visual de Cabeceras y Gestión CRUD de Comisiones de Pasarela
 
 ### Añadido y Mejorado

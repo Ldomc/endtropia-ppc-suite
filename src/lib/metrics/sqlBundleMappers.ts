@@ -97,10 +97,12 @@ export function mapSqlGateways(
     const key = resolveGatewayKey(r.paymentMethod, r.paymentMethodTitle);
     const customRule = customCommissions?.[key];
     const defaultRule = DEFAULT_GATEWAY_COMMISSIONS[key];
+    const cleanTitle = (r.paymentMethodTitle ?? "").trim();
     const label =
       customRule?.label ||
+      (cleanTitle !== "" ? cleanTitle : null) ||
       defaultRule?.label ||
-      (r.paymentMethodTitle || r.paymentMethod || "Sin pasarela");
+      (r.paymentMethod || "Sin pasarela");
     const existing = byKey.get(key) ?? {
       key,
       label,

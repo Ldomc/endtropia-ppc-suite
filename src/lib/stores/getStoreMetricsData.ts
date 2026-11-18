@@ -20,7 +20,7 @@ import type { ChannelExpense, OrderRecord, PeriodKey } from "@/types/domain";
 export const ORDERS_PAGE_SIZE = 25;
 
 export const ORDER_LIST_COLUMNS =
-  "id,store_id,woo_order_id,revenue,currency,status,first_platform,first_detail,last_platform,last_detail,device_type,utm_source,utm_campaign,days_to_purchase,payment_method,payment_method_title,customer_name,customer_email,customer_phone,customer_city,lead_status,ordered_at";
+  "id,store_id,woo_order_id,revenue,currency,status,first_platform,first_detail,last_platform,last_detail,device_type,utm_source,utm_campaign,days_to_purchase,payment_method,payment_method_title,customer_name,customer_email,customer_phone,customer_dni,customer_ip,customer_city,lead_status,ordered_at";
 
 const EXPENSE_COLUMNS =
   "id,store_id,channel_slug,channel_name,period_year,period_month,cost_eur,invoice_number,notes";
@@ -47,10 +47,12 @@ export interface StoreDashboardData {
 
 export async function getStoreMetricsData(
   storeId: string,
-  period: PeriodKey
+  period: PeriodKey,
+  customStart?: string | null,
+  customEnd?: string | null
 ): Promise<StoreDashboardData> {
   const insforge = await createInsForgeServerClient();
-  const { start, end } = getPeriodBounds(period);
+  const { start, end } = getPeriodBounds(period, new Date(), customStart, customEnd);
   const startIso = start?.toISOString() ?? null;
   const endIso = end?.toISOString() ?? null;
 

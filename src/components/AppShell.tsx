@@ -42,11 +42,6 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2 sm:gap-2.5">
-            {/* Discreet watermark */}
-            <span className="hidden lg:inline-flex items-center gap-1 font-mono text-[10px] text-muted-foreground/60 border border-border/60 rounded-md px-1.5 py-0.5">
-              Endtropia Hub v3.0
-            </span>
-
             <div className="hidden sm:flex items-center gap-2 rounded-lg border border-border bg-card/60 px-2.5 py-1 text-xs text-foreground">
               <User className="h-3 w-3 text-muted-foreground" />
               <span className="font-mono text-[11px] text-muted-foreground max-w-[160px] truncate">

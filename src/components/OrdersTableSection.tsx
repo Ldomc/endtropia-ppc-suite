@@ -5,6 +5,7 @@ import { Search, ShoppingBag, X } from "lucide-react";
 import { OrdersTableRow } from "@/components/OrdersTableRow";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import type { FraudRadarSummary } from "@/lib/fraud/fraudRadar";
 import type { OrderRecord, PeriodKey } from "@/types/domain";
 
 interface OrdersTableSectionProps {
@@ -14,6 +15,7 @@ interface OrdersTableSectionProps {
   initialTotal: number;
   platforms: string[];
   incidentFilter?: { label: string; orderIds: number[] } | null;
+  fraudRadar?: FraudRadarSummary;
   onClearIncidentFilter?: () => void;
   onOpenForensic?: (orderRowId: number) => void;
 }
@@ -28,6 +30,7 @@ export function OrdersTableSection({
   initialTotal,
   platforms,
   incidentFilter,
+  fraudRadar,
   onClearIncidentFilter,
   onOpenForensic,
 }: OrdersTableSectionProps) {
@@ -218,7 +221,7 @@ export function OrdersTableSection({
                 <th scope="col" className="border-b border-border px-3.5 py-2.5">Fecha</th>
                 <th scope="col" className="border-b border-border px-3.5 py-2.5">Estado</th>
                 <th scope="col" className="border-b border-border px-3.5 py-2.5">Cliente / Ciudad</th>
-                <th scope="col" className="border-b border-border px-3.5 py-2.5">First → Last</th>
+                <th scope="col" className="border-b border-border px-3.5 py-2.5">Trust Score</th>
                 <th scope="col" className="border-b border-border px-3.5 py-2.5">Pasarela</th>
                 <th scope="col" className="border-b border-border px-3.5 py-2.5 text-right">Importe</th>
                 <th scope="col" className="border-b border-border px-3.5 py-2.5 text-right">Forense</th>
@@ -229,6 +232,7 @@ export function OrdersTableSection({
                 <OrdersTableRow
                   key={order.id}
                   order={order}
+                  fraudRadar={fraudRadar}
                   onOpenForensic={onOpenForensic}
                 />
               ))}

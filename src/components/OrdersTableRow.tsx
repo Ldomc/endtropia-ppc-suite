@@ -1,5 +1,7 @@
 import { Shield } from "lucide-react";
 import { formatDateTime, formatEur } from "@/lib/format";
+import { computeOrderTrust } from "@/lib/fraud/orderTrust";
+import type { FraudRadarSummary } from "@/lib/fraud/fraudRadar";
 import {
   FAILED_ORDER_STATUSES,
   PAID_ORDER_STATUSES,
@@ -10,16 +12,23 @@ import type { OrderRecord } from "@/types/domain";
 
 interface OrdersTableRowProps {
   order: OrderRecord;
+  fraudRadar?: FraudRadarSummary;
   onOpenForensic?: (orderRowId: number) => void;
 }
 
-export function OrdersTableRow({ order, onOpenForensic }: OrdersTableRowProps) {
+export function OrdersTableRow({
+  order,
+  fraudRadar,
+  onOpenForensic,
+}: OrdersTableRowProps) {
   const s = order.status.toLowerCase();
   const badgeVariant = PAID_ORDER_STATUSES.has(s)
     ? "success"
     : FAILED_ORDER_STATUSES.has(s)
     ? "destructive"
     : "warning";
+
+  const trust = computeOrderTrust(order, fraudRadar);
 
   return (
     <tr className="transition-colors hover:bg-muted/40">
@@ -50,11 +59,18 @@ export function OrdersTableRow({ order, onOpenForensic }: OrdersTableRowProps) {
           </div>
         ) : null}
       </td>
-      <td className="whitespace-nowrap px-3.5 py-3 text-foreground">
-        <span className="font-medium">{order.first_platform}</span>
-        {order.last_platform && order.last_platform !== order.first_platform ? (
-          <span className="text-muted-foreground"> → {order.last_platform}</span>
-        ) : null}
+      <td className="whitespace-nowrap px-3.5 py-3">
+        <div className="flex items-center gap-1.5">
+          <Badge
+            variant={trust.variant}
+            className="font-mono text-[10px] font-bold px-1.5 py-0.5 tabular-nums"
+          >
+            {trust.score}%
+          </Badge>
+          <span className="text-[11px] text-muted-foreground truncate max-w-[85px]">
+            {trust.label}
+          </span>
+        </div>
       </td>
       <td className="whitespace-nowrap px-3.5 py-3 text-muted-foreground text-[11px]">
         {order.payment_method_title || order.payment_method || "—"}

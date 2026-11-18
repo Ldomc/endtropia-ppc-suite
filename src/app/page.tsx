@@ -11,7 +11,7 @@ import { getSessionContext } from "@/lib/stores/getAccessibleStores";
 import { getStoreMetricsData } from "@/lib/stores/getStoreMetricsData";
 
 interface HomePageProps {
-  searchParams: Promise<{ store?: string; period?: string }>;
+  searchParams: Promise<{ store?: string; period?: string; start?: string; end?: string }>;
 }
 
 export default async function HomePage({ searchParams }: HomePageProps) {
@@ -41,19 +41,24 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     );
   }
 
-  const data = await getStoreMetricsData(activeStore.id, activePeriod);
+  const data = await getStoreMetricsData(
+    activeStore.id,
+    activePeriod,
+    params.start,
+    params.end
+  );
   const canEdit = activeStore.role === "owner" || activeStore.role === "admin";
 
   return (
     <AppShell user={user} stores={stores} activeStore={activeStore}>
       <div className="space-y-5">
-        {/* Top Period Filter & Sync Bar */}
+        {/* Top Period Filter Bar */}
         <PeriodFilterBar
-          storeId={activeStore.id}
           storeSlug={activeStore.slug}
           activePeriod={activePeriod}
-          canSync={canEdit}
           basePath="/"
+          customStart={params.start}
+          customEnd={params.end}
         />
 
         {/* 1. Top KPI Summary Cards (Facturación cobrada, Tasa de cierre real, AOV, Capital no cobrado) */}

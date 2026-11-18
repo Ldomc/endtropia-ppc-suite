@@ -44,6 +44,26 @@ test("mapSqlGateways merges raw gateway variants and applies commission dictiona
   assert.equal(stripe.estimatedFeesEur, 3.5);
 });
 
+test("mapSqlGateways resolves googlepayredirecredsys as Google Pay instead of Redsys", () => {
+  const rows = mapSqlGateways([
+    {
+      paymentMethod: "googlepayredirecredsys",
+      paymentMethodTitle: "Google Pay",
+      totalAttempts: 3,
+      paidOrders: 2,
+      failedOrders: 1,
+      paidRevenue: 1200,
+      trappedRevenue: 600,
+    },
+  ]);
+
+  const gpay = rows.find((g) => g.key === "googlepay");
+  assert.ok(gpay);
+  assert.equal(gpay.label, "Google Pay");
+  assert.equal(gpay.paidRevenue, 1200);
+  assert.equal(gpay.trappedRevenue, 600);
+});
+
 test("mapSqlGateways applies custom commission override when provided", () => {
   const rows = mapSqlGateways(
     [

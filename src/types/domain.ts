@@ -9,7 +9,8 @@ export type PeriodKey =
   | "this_month"
   | "last_month"
   | "this_year"
-  | "all";
+  | "all"
+  | "custom";
 
 export interface CustomGatewayFee {
   label?: string;

@@ -50,6 +50,7 @@ export function FraudAndOrdersWorkspace({
         initialTotal={initialTotal}
         platforms={platforms}
         incidentFilter={incidentFilter}
+        fraudRadar={fraudRadar}
         onClearIncidentFilter={() => setIncidentFilter(null)}
         onOpenForensic={(orderRowId) => setSelectedOrderId(orderRowId)}
       />

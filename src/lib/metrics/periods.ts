@@ -8,6 +8,7 @@ export const VALID_PERIODS: readonly PeriodKey[] = [
   "last_month",
   "this_year",
   "all",
+  "custom",
 ];
 
 export function parsePeriodKey(raw?: string | null): PeriodKey {
@@ -16,9 +17,20 @@ export function parsePeriodKey(raw?: string | null): PeriodKey {
 
 export function getPeriodBounds(
   period: PeriodKey,
-  now: Date = new Date()
+  now: Date = new Date(),
+  customStart?: string | null,
+  customEnd?: string | null
 ): { start: Date | null; end: Date | null } {
   if (period === "all") return { start: null, end: null };
+
+  if (period === "custom") {
+    const s = customStart ? new Date(customStart) : null;
+    const e = customEnd ? new Date(customEnd) : null;
+    return {
+      start: s && !Number.isNaN(s.getTime()) ? s : null,
+      end: e && !Number.isNaN(e.getTime()) ? e : null,
+    };
+  }
 
   const y = now.getUTCFullYear();
   const m = now.getUTCMonth();
