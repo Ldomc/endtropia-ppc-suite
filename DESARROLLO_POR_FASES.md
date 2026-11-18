@@ -63,19 +63,20 @@ Contrato de ejecución por fases. **Regla estricta:** en cada ciclo se ejecuta *
 
 ---
 
-## Fase 3 — Onboarding Multitienda Rápido (< 2 Minutos) `[SIGUIENTE]`
+## Fase 3 — Onboarding Multitienda Rápido (< 2 Minutos) `[COMPLETADA]`
 
 **Objetivo:** Incorporar nuevas tiendas WooCommerce y gestionar accesos de clientes desde la app sin tocar SQL manualmente.
 
 ### Entregables
-- Flujo de alta de tienda (`POST /api/stores`): crea atómicamente `stores` + `store_members (owner)` + `store_integrations` con `webhook_secret` criptográfico generado automáticamente.
-- Generador de snippet WordPress preconfigurado por tienda (`GET /api/stores/[id]/plugin-download`) listo para pegar/instalar.
-- Botón "Probar conexión WooCommerce" + disparador de backfill histórico desde la UI.
-- Panel de miembros y roles por tienda (`owner`/`admin`/`viewer`) con aislamiento RLS verificado.
+- [x] Migración `migrations/20261118143750_onboarding-rpcs.sql` (`create_store_with_owner`, `get_store_members_with_email`, `resolve_user_id_by_email`, restringidas a `project_admin`).
+- [x] Flujo de alta de tienda (`POST /api/stores` + `NewStoreDialog`): crea atómicamente `stores` + `store_members (owner)` + `store_integrations` con `webhook_secret` y `woo_feed_secret` criptográficos generados automáticamente.
+- [x] Generador de plugin WordPress preconfigurado por tienda (`GET /api/stores/[id]/plugin-download` + `src/lib/stores/pluginGenerator.ts` con tests `node --test`) listo para instalar.
+- [x] Botón "Probar conexión WooCommerce" (`POST /api/stores/[id]/test-connection` con protección anti-SSRF en `urlSafety.ts`) + disparador de backfill histórico desde la UI (`StoreIntegrationCard`).
+- [x] Panel de miembros y roles por tienda (`GET/POST/PATCH/DELETE /api/stores/[id]/members` + `StoreMembersSection`) con protección del último `owner` y aislamiento RLS verificado.
 
 ---
 
-## Fase 4 — Gestión de Catálogo de Productos (Bidireccional con WooCommerce)
+## Fase 4 — Gestión de Catálogo de Productos (Bidireccional con WooCommerce) `[SIGUIENTE]`
 
 **Objetivo:** Permitir a cada tienda ver y editar desde la app su catálogo (stock, descripción, estado y precio) con sincronización limpia hacia WooCommerce.
 

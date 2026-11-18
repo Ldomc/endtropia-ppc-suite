@@ -2,6 +2,23 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.4.0] — Fase 3: Onboarding Multitienda Rápido (< 2 Minutos)
+
+### Añadido
+- Migración SQL `migrations/20261118143750_onboarding-rpcs.sql` con 3 RPCs restringidos a `project_admin`:
+  - `public.create_store_with_owner`: alta atómica en 1 transacción de `stores` + `store_members ('owner')` + `store_integrations`.
+  - `public.get_store_members_with_email`: listado seguro de miembros con email desde `auth.users`.
+  - `public.resolve_user_id_by_email`: resolución de UUID por correo para asignar roles desde UI.
+- Módulos puros de onboarding y seguridad (`src/lib/stores/pluginGenerator.ts`, `urlSafety.ts`, `storeAuth.ts`) con 4 tests nativos `node --test` (`src/lib/stores/pluginGenerator.test.ts`), protección anti-SSRF (bloqueo de hosts locales/privados) y escape PHP para inyección segura de constantes.
+- Endpoints de onboarding y gestión de equipo:
+  - `POST /api/stores`: alta atómica de nueva tienda con generación criptográfica de `webhook_secret` y `woo_feed_secret`.
+  - `GET/PATCH /api/stores/[id]/integration`: lectura enmascarada, actualización de URL/secretos/Telegram y rotación de `webhook_secret` (`owner`/`admin`).
+  - `GET /api/stores/[id]/plugin-download`: descarga directa del plugin PHP preconfigurado por tienda (`Cache-Control: no-store`).
+  - `POST /api/stores/[id]/test-connection`: ping en vivo contra `/wp-json/endtropia/v1/orders-feed?limit=1` con latencia y total de pedidos.
+  - `GET/POST/PATCH/DELETE /api/stores/[id]/members`: gestión de roles `owner`/`admin`/`viewer` con protección del último `owner`.
+- Interfaz `/stores` (`src/app/stores/page.tsx`) y componentes `NewStoreDialog` (`<dialog>` nativo), `StoreIntegrationCard`, `StoreMembersSection`, más navegación `KPIs` / `Tiendas` en `AppShell` y preservación de ruta en `StoreSwitcher`.
+- Empaquetado Docker/Portainer listo para producción (`Dockerfile` multi-stage standalone copiando `wordpress/`, `.dockerignore` y `docker-compose.yml` mapeado a `${APP_PORT:-39080}:3000`).
+
 ## [0.3.0] — Fase 2: Centinela Antifraude y Rescate Comercial
 
 ### Añadido

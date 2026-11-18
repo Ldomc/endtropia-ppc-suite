@@ -1,18 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import {
-  createInsForgeAdminClient,
-  createInsForgeServerClient,
-} from "@/lib/insforge/server";
+import { createInsForgeAdminClient } from "@/lib/insforge/server";
 import { incomingOrderSchema, type IncomingOrderInput } from "@/lib/ingest/ordersIngest";
 import { upsertIncomingOrders } from "@/lib/ingest/upsertOrders";
+import { requireStoreRole } from "@/lib/stores/storeAuth";
+import { validateExternalStoreUrl } from "@/lib/stores/urlSafety";
 
 const syncBodySchema = z.object({
   createdAfter: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   maxPages: z.coerce.number().int().min(1).max(20).default(5),
 });
-
-const uuidSchema = z.string().uuid();
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -20,32 +17,15 @@ interface RouteContext {
 
 export async function POST(request: NextRequest, context: RouteContext) {
   const { id: storeId } = await context.params;
-  if (!uuidSchema.safeParse(storeId).success) {
-    return NextResponse.json({ error: "Invalid store id." }, { status: 400 });
+  const auth = await requireStoreRole(storeId, ["owner", "admin"]);
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
   const bodyRaw = await request.json().catch(() => ({}));
   const parsedBody = syncBodySchema.safeParse(bodyRaw);
   if (!parsedBody.success) {
     return NextResponse.json({ error: "Invalid sync parameters." }, { status: 400 });
-  }
-
-  const insforge = await createInsForgeServerClient();
-  const { data: userData } = await insforge.auth.getCurrentUser();
-  const userId = userData?.user?.id;
-  if (!userId) {
-    return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  }
-
-  const { data: membership } = await insforge.database
-    .from("store_members")
-    .select("role")
-    .eq("store_id", storeId)
-    .eq("user_id", userId)
-    .maybeSingle();
-
-  if (!membership || (membership.role !== "owner" && membership.role !== "admin")) {
-    return NextResponse.json({ error: "Admin or owner role required." }, { status: 403 });
   }
 
   const admin = createInsForgeAdminClient();
@@ -62,13 +42,17 @@ export async function POST(request: NextRequest, context: RouteContext) {
     );
   }
 
-  const baseUrl = integration.woo_base_url.replace(/\/+$/, "");
+  const urlCheck = validateExternalStoreUrl(integration.woo_base_url);
+  if (!urlCheck.ok) {
+    return NextResponse.json({ error: urlCheck.error }, { status: 400 });
+  }
+
   let totalProcessed = 0;
   let pagesSynced = 0;
   let totalPages = 1;
 
   for (let page = 1; page <= parsedBody.data.maxPages && page <= totalPages; page++) {
-    const feedUrl = new URL(`${baseUrl}/wp-json/endtropia/v1/orders-feed`);
+    const feedUrl = new URL("/wp-json/endtropia/v1/orders-feed", urlCheck.url.origin);
     feedUrl.searchParams.set("limit", "250");
     feedUrl.searchParams.set("page", String(page));
     if (parsedBody.data.createdAfter) {
@@ -81,6 +65,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
         Accept: "application/json",
       },
       cache: "no-store",
+      signal: AbortSignal.timeout(15000),
     });
 
     if (!res.ok) {

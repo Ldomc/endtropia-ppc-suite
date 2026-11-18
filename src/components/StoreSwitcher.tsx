@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Store as StoreIcon } from "lucide-react";
 import type { StoreAccess } from "@/types/domain";
 
@@ -11,6 +11,7 @@ interface StoreSwitcherProps {
 
 export function StoreSwitcher({ stores, activeSlug }: StoreSwitcherProps) {
   const router = useRouter();
+  const pathname = usePathname();
 
   if (stores.length === 0) {
     return (
@@ -29,7 +30,8 @@ export function StoreSwitcher({ stores, activeSlug }: StoreSwitcherProps) {
         value={activeSlug ?? stores[0]?.slug ?? ""}
         onChange={(event) => {
           const slug = event.target.value;
-          router.push(`/?store=${encodeURIComponent(slug)}`);
+          const targetPath = pathname === "/stores" ? "/stores" : "/";
+          router.push(`${targetPath}?store=${encodeURIComponent(slug)}`);
         }}
         className="bg-transparent font-medium text-slate-100 focus:outline-none"
       >

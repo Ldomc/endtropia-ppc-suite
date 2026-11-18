@@ -1,0 +1,14 @@
+.git
+.gitignore
+.next
+.insforge
+node_modules
+.env
+.env.*
+comisiones
+graphify-out
+migrations
+google ads agent.json
+*.tsbuildinfo
+*.log
+*.md

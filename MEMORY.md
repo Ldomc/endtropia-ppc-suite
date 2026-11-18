@@ -22,14 +22,14 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
 
 - **Fase 0 — Cimientos, Limpieza, InsForge, Auth/RLS y Gobernanza:** **Completada** (commit `0a021a4`, tag `legacy-gads-final`).
 - **Fase 1 — Métricas KPI de Pedidos WooCommerce, Plataformas, Pasarelas y CPA (+ Paso 1B Escalabilidad SaaS):** **Completada** (commit `066dc46`).
-- **Fase 2 — Centinela Antifraude y Rescate Comercial:** **Completada** (`npm run check` OK, 18/18 tests nativos, `/ponytail-review` limpio, `/graphify` actualizado).
-- **Fase 3 — Onboarding Multitienda Rápido:** Siguiente fase.
-- **Fase 4 — Catálogo de Productos (Edición y Sync WooCommerce):** Pendiente.
+- **Fase 2 — Centinela Antifraude y Rescate Comercial:** **Completada** (commit `23237ac`).
+- **Fase 3 — Onboarding Multitienda Rápido (< 2 Minutos):** **Completada** (`npm run check` OK, 22/22 tests nativos, `/ponytail-review` limpio, `/graphify` actualizado).
+- **Fase 4 — Catálogo de Productos (Edición y Sync WooCommerce):** Siguiente fase.
 - **Fase 5 — Sincronización con Marketplaces:** Pendiente.
 
 ---
 
-## 3. Esquema Multi-Tenant Actual (`migrations/20261118130920_multitenant-core.sql` + `20261118141322_scalability-rpcs.sql`)
+## 3. Esquema Multi-Tenant Actual (`migrations/20261118130920_multitenant-core.sql` + `20261118141322_scalability-rpcs.sql` + `20261118143750_onboarding-rpcs.sql`)
 
 | Tabla | Propósito | Acceso `anon` | Acceso `authenticated` (RLS) |
 | :--- | :--- | :---: | :--- |
@@ -47,6 +47,9 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
   - `public.upsert_orders_batch(uuid, jsonb)` (solo `project_admin`): upsert atómico en 1 roundtrip con preservación de atribución en `conversion_update`.
   - `public.get_store_kpi_bundle(uuid, timestamptz, timestamptz)` (`SECURITY INVOKER` bajo RLS): agregaciones SQL en Postgres (~2 KB), sin límite de 5.000 pedidos.
   - `GET /api/orders`: paginación y filtrado real en servidor (25 filas/página).
+- **Onboarding Multitienda (Fase 3, `20261118143750_onboarding-rpcs.sql`, solo `project_admin`):**
+  - `public.create_store_with_owner(...)`: alta atómica de `stores` + `store_members ('owner')` + `store_integrations`.
+  - `public.get_store_members_with_email(uuid)` y `public.resolve_user_id_by_email(text)`: gestión de miembros y roles desde `/stores` sin exponer `auth.users` al cliente.
 
 ---
 

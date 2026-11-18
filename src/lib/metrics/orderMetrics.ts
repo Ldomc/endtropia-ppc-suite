@@ -65,6 +65,9 @@ export interface MultichannelPnLSummary {
   rows: MultichannelPnLRow[];
 }
 
+const r2 = (n: number) => Number(n.toFixed(2));
+const r1 = (n: number) => Number(n.toFixed(1));
+
 export function computeOrdersKpis(orders: readonly OrderRecord[]): OrdersKpiSummary {
   let paidOrders = 0;
   let failedOrders = 0;
@@ -95,13 +98,11 @@ export function computeOrdersKpis(orders: readonly OrderRecord[]): OrdersKpiSumm
     paidOrders,
     failedOrders,
     pendingOrders,
-    paidRevenue: Number(paidRevenue.toFixed(2)),
-    failedRevenue: Number(failedRevenue.toFixed(2)),
-    aov: paidOrders > 0 ? Number((paidRevenue / paidOrders).toFixed(2)) : 0,
-    closeRatePct:
-      totalOrders > 0 ? Number(((paidOrders / totalOrders) * 100).toFixed(1)) : 0,
-    avgDaysToPurchase:
-      paidOrders > 0 ? Number((daysSum / paidOrders).toFixed(1)) : 0,
+    paidRevenue: r2(paidRevenue),
+    failedRevenue: r2(failedRevenue),
+    aov: paidOrders > 0 ? r2(paidRevenue / paidOrders) : 0,
+    closeRatePct: totalOrders > 0 ? r1((paidOrders / totalOrders) * 100) : 0,
+    avgDaysToPurchase: paidOrders > 0 ? r1(daysSum / paidOrders) : 0,
   };
 }
 
@@ -149,12 +150,10 @@ export function computePlatformAttribution(
   return Array.from(map.values())
     .map((row) => ({
       ...row,
-      firstTouchRevenue: Number(row.firstTouchRevenue.toFixed(2)),
-      lastTouchRevenue: Number(row.lastTouchRevenue.toFixed(2)),
+      firstTouchRevenue: r2(row.firstTouchRevenue),
+      lastTouchRevenue: r2(row.lastTouchRevenue),
       assistedRatePct:
-        row.firstTouchOrders > 0
-          ? Number(((row.assistedOrders / row.firstTouchOrders) * 100).toFixed(1))
-          : 0,
+        row.firstTouchOrders > 0 ? r1((row.assistedOrders / row.firstTouchOrders) * 100) : 0,
     }))
     .sort((a, b) => b.firstTouchRevenue - a.firstTouchRevenue);
 }
@@ -207,17 +206,11 @@ export function computeGatewayMetrics(
   return Array.from(map.values())
     .map((row) => ({
       ...row,
-      approvalRatePct:
-        row.totalAttempts > 0
-          ? Number(((row.paidOrders / row.totalAttempts) * 100).toFixed(1))
-          : 0,
-      rejectionRatePct:
-        row.totalAttempts > 0
-          ? Number(((row.failedOrders / row.totalAttempts) * 100).toFixed(1))
-          : 0,
-      paidRevenue: Number(row.paidRevenue.toFixed(2)),
-      trappedRevenue: Number(row.trappedRevenue.toFixed(2)),
-      estimatedFeesEur: Number(row.estimatedFeesEur.toFixed(2)),
+      approvalRatePct: row.totalAttempts > 0 ? r1((row.paidOrders / row.totalAttempts) * 100) : 0,
+      rejectionRatePct: row.totalAttempts > 0 ? r1((row.failedOrders / row.totalAttempts) * 100) : 0,
+      paidRevenue: r2(row.paidRevenue),
+      trappedRevenue: r2(row.trappedRevenue),
+      estimatedFeesEur: r2(row.estimatedFeesEur),
     }))
     .sort((a, b) => b.paidRevenue - a.paidRevenue);
 }
@@ -271,38 +264,25 @@ export function computeMultichannelPnL(
 
   const rows = Array.from(bySlug.values())
     .map((row) => {
-      const spend = Number(row.spendEur.toFixed(2));
+      const spend = r2(row.spendEur);
       return {
         ...row,
         spendEur: spend,
-        cpaFirstTouch:
-          spend > 0 && row.firstTouchOrders > 0
-            ? Number((spend / row.firstTouchOrders).toFixed(2))
-            : null,
-        cpaLastTouch:
-          spend > 0 && row.lastTouchOrders > 0
-            ? Number((spend / row.lastTouchOrders).toFixed(2))
-            : null,
-        roasFirstTouch:
-          spend > 0 ? Number((row.firstTouchRevenue / spend).toFixed(2)) : null,
+        cpaFirstTouch: spend > 0 && row.firstTouchOrders > 0 ? r2(spend / row.firstTouchOrders) : null,
+        cpaLastTouch: spend > 0 && row.lastTouchOrders > 0 ? r2(spend / row.lastTouchOrders) : null,
+        roasFirstTouch: spend > 0 ? r2(row.firstTouchRevenue / spend) : null,
       };
     })
     .sort((a, b) => b.spendEur - a.spendEur || b.firstTouchRevenue - a.firstTouchRevenue);
 
-  const totalSpendEur = Number(
-    rows.reduce((acc, r) => acc + r.spendEur, 0).toFixed(2)
-  );
+  const totalSpendEur = r2(rows.reduce((acc, r) => acc + r.spendEur, 0));
 
   return {
-    totalPaidRevenue: Number(totalPaidRevenue.toFixed(2)),
+    totalPaidRevenue: r2(totalPaidRevenue),
     totalPaidOrders,
     totalSpendEur,
-    mer:
-      totalSpendEur > 0 ? Number((totalPaidRevenue / totalSpendEur).toFixed(2)) : null,
-    blendedCpa:
-      totalSpendEur > 0 && totalPaidOrders > 0
-        ? Number((totalSpendEur / totalPaidOrders).toFixed(2))
-        : null,
+    mer: totalSpendEur > 0 ? r2(totalPaidRevenue / totalSpendEur) : null,
+    blendedCpa: totalSpendEur > 0 && totalPaidOrders > 0 ? r2(totalSpendEur / totalPaidOrders) : null,
     rows,
   };
 }
