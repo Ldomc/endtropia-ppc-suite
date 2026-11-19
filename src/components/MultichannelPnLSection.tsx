@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Calculator, ChevronDown, Trash2 } from "lucide-react";
+import { Calculator, ChevronDown, Pencil, Trash2 } from "lucide-react";
 import { ExpenseDialog } from "@/components/ExpenseDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,10 @@ export function MultichannelPnLSection({
   const [isOpen, setIsOpen] = usePersistentState<boolean>(
     "et_section_pnl_open",
     true
+  );
+
+  const availableChannels = Array.from(
+    new Set(pnl.rows.map((r) => r.channelName))
   );
 
   async function handleDelete(expenseId: string) {
@@ -63,7 +67,13 @@ export function MultichannelPnLSection({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {canEdit ? <ExpenseDialog storeId={storeId} storeName={storeName} /> : null}
+          {canEdit ? (
+            <ExpenseDialog
+              storeId={storeId}
+              storeName={storeName}
+              availableChannels={availableChannels}
+            />
+          ) : null}
 
           {/* Collapsible toggle */}
           <Button
@@ -229,15 +239,32 @@ export function MultichannelPnLSection({
                     {formatEur(exp.cost_eur)}
                   </span>
                   {canEdit ? (
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(exp.id)}
-                      disabled={deletingId === exp.id}
-                      aria-label={`Eliminar gasto de ${exp.channel_name}`}
-                      className="rounded p-1 text-muted-foreground hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-300 disabled:opacity-50 transition-colors"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    <div className="flex items-center gap-1">
+                      <ExpenseDialog
+                        storeId={storeId}
+                        storeName={storeName}
+                        availableChannels={availableChannels}
+                        initialExpense={exp}
+                        trigger={
+                          <span
+                            role="button"
+                            aria-label={`Editar gasto de ${exp.channel_name}`}
+                            className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </span>
+                        }
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(exp.id)}
+                        disabled={deletingId === exp.id}
+                        aria-label={`Eliminar gasto de ${exp.channel_name}`}
+                        className="rounded p-1 text-muted-foreground hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-300 disabled:opacity-50 transition-colors"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   ) : null}
                 </div>
               </li>

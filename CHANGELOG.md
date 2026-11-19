@@ -2,6 +2,24 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.5.12] — Corrección de Permisos en Gastos, Desplegable Inteligente de Canales y Edición Directa de Facturas
+
+### Añadido y Corregido
+- **Corrección de Permisos en Guardado de Gastos (`channel_expenses`):**
+  - Aplicada migración `20261119165855_fix-channel-expenses-grant.sql`: Se otorgó `GRANT UPDATE ON public.channel_expenses TO authenticated`.
+  - Resuelto el error *"Sin permisos o error al guardar el gasto"* (en Postgres, la operación `ON CONFLICT DO UPDATE` de PostgREST requiere privilegio `UPDATE` a nivel de tabla aunque la fila sea nueva).
+- **Desplegable Inteligente de Canales (`ExpenseForm.tsx`):**
+  - Sustituido el `<datalist>` no interactivo por un `<select>` nativo con flecha desplegable visible y grupos `<optgroup>`:
+    - *Marketplaces y Campañas*: Idealo, PcComponentes, MediaMarkt, KuantoKusta, Miravia, Google Ads, Meta Ads, TikTok Ads.
+    - *Canales detectados en tienda*: Lista dinámica de todas las plataformas reales detectadas en los pedidos de la tienda.
+    - *+ Otro canal (escribir personalizado)...*: Abre un campo de texto para ingresar cualquier canal ad-hoc.
+- **Edición Directa y Borrado de Gastos (`MultichannelPnLSection.tsx` & `ExpenseDialog.tsx`):**
+  - Añadido botón icono de edición (`Pencil`) en cada factura registrada del listado.
+  - Al pulsar el lápiz se abre el diálogo precargado con el canal, mes, año, importe, nº de factura y notas para modificarlo en 1 clic.
+  - Se mantiene el botón de papelera (`Trash2`) para eliminación directa.
+- **Modularidad y Límites:**
+  - Extraído `ExpenseForm.tsx` (252 líneas) de `ExpenseDialog.tsx` (108 líneas), manteniendo el 100% de los archivos $\le 300$ líneas.
+
 ## [0.5.11] — Auditoría de Coherencia, Simplificación Minimalista de Cabeceras y Persistencia de UI en LocalStorage
 
 ### Mejorado y Corregido
