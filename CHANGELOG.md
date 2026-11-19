@@ -2,9 +2,17 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
-## [0.5.11] — Auditoría de Coherencia y Simplificación Minimalista de Cabeceras en Rendimiento
+## [0.5.11] — Auditoría de Coherencia, Simplificación Minimalista de Cabeceras y Persistencia de UI en LocalStorage
 
 ### Mejorado y Corregido
+- **Pestañas Solo Iconos en Inteligencia de Pedidos (`AdvancedInsightsSection.tsx`):**
+  - Segmented control reducido a botones icono ultra-compactos (`CalendarDays`, `MapPin`, `Smartphone`) con tooltips contextuales (`Horarios & 30d`, `Ciudades compradoras`, `Distribución por dispositivos`) eliminando el texto para máxima coherencia visual con la sección de pasarelas.
+- **Persistencia Reactiva de Preferencias de UI (`usePersistentState.ts`):**
+  - Hook cliente ligero y seguro contra desajustes de hidratación SSR que sincroniza automáticamente las preferencias del usuario con `localStorage`.
+  - Se recuerda el estado de colapso/despliegue (`isOpen`) de las 4 secciones principales (`et_section_gateways_open`, `et_section_insights_open`, `et_section_attribution_open`, `et_section_pnl_open`).
+  - Se recuerda el estado del toggle de ojo (`showRecommendation`) en Pasarelas (`et_rec_gateway_visible`) y en Cuándo Vendemos (`et_rec_timing_visible`).
+  - Se recuerda la pestaña activa de Inteligencia de Pedidos (`et_insights_active_tab`) y de Cuándo Vendemos (`et_timing_active_tab`), así como la vista de Pasarelas (`et_gateways_view_mode`).
+  - Al recargar la página o volver a navegar, se conservan exactamente todas las preferencias sin reiniciarse a abierto.
 - **Simplificación y Limpieza de Cabeceras en `/`:**
   - *Métricas de Pasarelas de Pago*: Eliminado subtítulo redundante; convertidos los botones de vista `Resumen` y `Detalle` y el botón `[Ajustar tasas]` en botones icono ultra-compactos con tooltips accesibles.
   - *Inteligencia de Pedidos & Comportamiento*: Eliminado subtítulo y etiqueta decorativa `Insights` en el título.

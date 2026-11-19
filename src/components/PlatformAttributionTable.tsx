@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import { ChevronDown, GitBranch } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatEur } from "@/lib/format";
+import { usePersistentState } from "@/lib/hooks/usePersistentState";
 import type { PlatformAttributionRow } from "@/lib/metrics/orderMetrics";
 
 interface PlatformAttributionTableProps {
@@ -12,7 +12,10 @@ interface PlatformAttributionTableProps {
 }
 
 export function PlatformAttributionTable({ rows }: PlatformAttributionTableProps) {
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = usePersistentState<boolean>(
+    "et_section_attribution_open",
+    true
+  );
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-border bg-card/60 p-5 shadow-sm dark:shadow-lg backdrop-blur-sm space-y-4">

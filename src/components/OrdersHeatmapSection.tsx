@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { BarChart3, CalendarDays, Clock, Eye, EyeOff, Flame, Layers, Sparkles } from "lucide-react";
 import { OrdersDailyCalendar } from "@/components/OrdersDailyCalendar";
 import { TimingBandsView } from "@/components/timing/TimingBandsView";
@@ -9,6 +9,7 @@ import { TimingWeeksView } from "@/components/timing/TimingWeeksView";
 import { UnifiedTimingChart } from "@/components/timing/UnifiedTimingChart";
 import { Button } from "@/components/ui/button";
 import { formatEur } from "@/lib/format";
+import { usePersistentState } from "@/lib/hooks/usePersistentState";
 import {
   generateTimingExecutiveReport,
   type TimingInsightTab,
@@ -25,8 +26,12 @@ export function OrdersHeatmapSection({
   heatmap,
   daily = [],
 }: OrdersHeatmapSectionProps) {
-  const [activeTab, setActiveTab] = useState<TimingInsightTab>("res");
-  const [showRecommendation, setShowRecommendation] = useState(true);
+  const [activeTab, setActiveTab] = usePersistentState<TimingInsightTab>(
+    "et_timing_active_tab",
+    "res"
+  );
+  const [showRecommendation, setShowRecommendation] =
+    usePersistentState<boolean>("et_rec_timing_visible", true);
 
   const summary = useMemo(
     () => computeTimingAnalytics(heatmap, daily),

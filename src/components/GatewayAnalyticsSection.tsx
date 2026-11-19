@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import {
   ChevronDown,
@@ -17,6 +17,7 @@ import { GatewayCardGrid } from "@/components/GatewayCardGrid";
 import { GatewayTableView } from "@/components/GatewayTableView";
 import { Button } from "@/components/ui/button";
 import { formatEur } from "@/lib/format";
+import { usePersistentState } from "@/lib/hooks/usePersistentState";
 import { generateGatewayExecutiveReport } from "@/lib/metrics/gatewayExecutive";
 import type { GatewayMetricRow } from "@/lib/metrics/orderMetrics";
 
@@ -29,9 +30,16 @@ export function GatewayAnalyticsSection({
   gateways,
   storeSlug,
 }: GatewayAnalyticsSectionProps) {
-  const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
-  const [isOpen, setIsOpen] = useState(true);
-  const [showRecommendation, setShowRecommendation] = useState(true);
+  const [viewMode, setViewMode] = usePersistentState<"cards" | "table">(
+    "et_gateways_view_mode",
+    "cards"
+  );
+  const [isOpen, setIsOpen] = usePersistentState<boolean>(
+    "et_section_gateways_open",
+    true
+  );
+  const [showRecommendation, setShowRecommendation] =
+    usePersistentState<boolean>("et_rec_gateway_visible", true);
 
   const report = useMemo(
     () => generateGatewayExecutiveReport(gateways),

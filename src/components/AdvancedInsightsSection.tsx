@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   CalendarDays,
   ChevronDown,
@@ -12,6 +11,7 @@ import { CityDistributionSection } from "@/components/CityDistributionSection";
 import { DeviceAnalyticsSection } from "@/components/DeviceAnalyticsSection";
 import { OrdersHeatmapSection } from "@/components/OrdersHeatmapSection";
 import { Button } from "@/components/ui/button";
+import { usePersistentState } from "@/lib/hooks/usePersistentState";
 import type { AdvancedInsightsData } from "@/types/domain";
 
 interface AdvancedInsightsSectionProps {
@@ -23,8 +23,14 @@ type InsightTab = "heatmap" | "cities" | "devices";
 export function AdvancedInsightsSection({
   insights,
 }: AdvancedInsightsSectionProps) {
-  const [activeTab, setActiveTab] = useState<InsightTab>("heatmap");
-  const [isOpen, setIsOpen] = useState(true);
+  const [activeTab, setActiveTab] = usePersistentState<InsightTab>(
+    "et_insights_active_tab",
+    "heatmap"
+  );
+  const [isOpen, setIsOpen] = usePersistentState<boolean>(
+    "et_section_insights_open",
+    true
+  );
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-border bg-card/60 p-5 shadow-sm dark:shadow-lg backdrop-blur-sm space-y-4">
@@ -42,7 +48,7 @@ export function AdvancedInsightsSection({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {/* Segmented Control Tabs (visible only when open) */}
+          {/* Segmented Control Tabs (solo iconos con tooltip) */}
           {isOpen ? (
             <div className="inline-flex items-center rounded-lg border border-border bg-muted/60 p-0.5">
               <Button
@@ -50,13 +56,15 @@ export function AdvancedInsightsSection({
                 variant={activeTab === "heatmap" ? "default" : "ghost"}
                 size="sm"
                 onClick={() => setActiveTab("heatmap")}
-                className={`h-7 px-2.5 text-xs gap-1.5 ${activeTab === "heatmap"
-                    ? "bg-background text-foreground shadow-xs font-medium"
-                    : "text-muted-foreground"
-                  }`}
+                className={`h-7 w-7 p-0 ${
+                  activeTab === "heatmap"
+                    ? "bg-background text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+                title="Horarios & 30d (Patrones de compra)"
+                aria-label="Horarios & 30d (Patrones de compra)"
               >
-                <CalendarDays className="h-3 w-3" />
-                <span>Horarios & 30d</span>
+                <CalendarDays className="h-3.5 w-3.5" />
               </Button>
 
               <Button
@@ -64,13 +72,15 @@ export function AdvancedInsightsSection({
                 variant={activeTab === "cities" ? "default" : "ghost"}
                 size="sm"
                 onClick={() => setActiveTab("cities")}
-                className={`h-7 px-2.5 text-xs gap-1.5 ${activeTab === "cities"
-                    ? "bg-background text-foreground shadow-xs font-medium"
-                    : "text-muted-foreground"
-                  }`}
+                className={`h-7 w-7 p-0 ${
+                  activeTab === "cities"
+                    ? "bg-background text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+                title="Ciudades compradoras"
+                aria-label="Ciudades compradoras"
               >
-                <MapPin className="h-3 w-3" />
-                <span>Ciudades</span>
+                <MapPin className="h-3.5 w-3.5" />
               </Button>
 
               <Button
@@ -78,13 +88,15 @@ export function AdvancedInsightsSection({
                 variant={activeTab === "devices" ? "default" : "ghost"}
                 size="sm"
                 onClick={() => setActiveTab("devices")}
-                className={`h-7 px-2.5 text-xs gap-1.5 ${activeTab === "devices"
-                    ? "bg-background text-foreground shadow-xs font-medium"
-                    : "text-muted-foreground"
-                  }`}
+                className={`h-7 w-7 p-0 ${
+                  activeTab === "devices"
+                    ? "bg-background text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+                title="Distribución por dispositivos"
+                aria-label="Distribución por dispositivos"
               >
-                <Smartphone className="h-3 w-3" />
-                <span>Dispositivos</span>
+                <Smartphone className="h-3.5 w-3.5" />
               </Button>
             </div>
           ) : null}

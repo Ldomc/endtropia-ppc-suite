@@ -7,6 +7,7 @@ import { ExpenseDialog } from "@/components/ExpenseDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatEur } from "@/lib/format";
+import { usePersistentState } from "@/lib/hooks/usePersistentState";
 import type { MultichannelPnLSummary } from "@/lib/metrics/orderMetrics";
 import type { ChannelExpense } from "@/types/domain";
 
@@ -27,7 +28,10 @@ export function MultichannelPnLSection({
 }: MultichannelPnLSectionProps) {
   const router = useRouter();
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = usePersistentState<boolean>(
+    "et_section_pnl_open",
+    true
+  );
 
   async function handleDelete(expenseId: string) {
     setDeletingId(expenseId);
