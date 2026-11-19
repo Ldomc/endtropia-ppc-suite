@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Calendar as CalendarIcon, CalendarDays, X } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Calendar as CalendarIcon, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,7 +13,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { DateRangeCalendar } from "@/components/DateRangeCalendar";
+import { PeriodDialogSidebar } from "@/components/PeriodDialogSidebar";
+import {
+  computeDateShortcuts,
+  countDays,
+  formatRangeText,
+  parseIsoDate,
+  SPANISH_MONTHS,
+  toIsoDate,
+} from "@/lib/metrics/dateRangeUtils";
+import { getPeriodBounds } from "@/lib/metrics/periods";
 import type { PeriodKey } from "@/types/domain";
 
 interface PeriodFilterBarProps {
@@ -41,215 +50,237 @@ export function PeriodFilterBar({
   customEnd = "",
 }: PeriodFilterBarProps) {
   const router = useRouter();
-  const [calendarOpen, setCalendarOpen] = useState(false);
-  const [startDate, setStartDate] = useState(customStart);
-  const [endDate, setEndDate] = useState(customEnd);
+  const [dialogOpen, setDialogOpen] = useState(false);
 
-  function applyCustomRange(start: string, end: string) {
-    setCalendarOpen(false);
-    const query = new URLSearchParams({
-      store: storeSlug,
-      period: "custom",
-    });
-    if (start) query.set("start", start);
-    if (end) query.set("end", end);
-    router.push(`${basePath}?${query.toString()}`);
-  }
-
-  function applyQuickMonth(year: number, monthZeroIndexed: number) {
-    const s = new Date(Date.UTC(year, monthZeroIndexed, 1));
-    const e = new Date(Date.UTC(year, monthZeroIndexed + 1, 1));
-    applyCustomRange(s.toISOString().slice(0, 10), e.toISOString().slice(0, 10));
-  }
-
-  const now = new Date();
-  const currentYear = now.getUTCFullYear();
-  const currentMonth = now.getUTCMonth();
-
-  const monthOptions = [
-    { label: "Mes actual", y: currentYear, m: currentMonth },
-    { label: "Mes anterior", y: currentMonth === 0 ? currentYear - 1 : currentYear, m: (currentMonth + 11) % 12 },
-    { label: "Hace 2 meses", y: currentMonth <= 1 ? currentYear - 1 : currentYear, m: (currentMonth + 10) % 12 },
-    { label: "Hace 3 meses", y: currentMonth <= 2 ? currentYear - 1 : currentYear, m: (currentMonth + 9) % 12 },
-  ];
+  const [draftStart, setDraftStart] = useState<Date | null>(null);
+  const [draftEnd, setDraftEnd] = useState<Date | null>(null);
+  const [hoverDate, setHoverDate] = useState<Date | null>(null);
+  const [viewDate, setViewDate] = useState<Date>(() => new Date());
 
   const isCustomActive = activePeriod === "custom";
 
+  const { currentBounds, resolvedLabel } = useMemo(() => {
+    const now = new Date();
+    const b = getPeriodBounds(activePeriod, now, customStart, customEnd);
+    let label = "Periodo";
+    const found = PRIMARY_PRESETS.find((p) => p.key === activePeriod);
+    if (found) {
+      label = found.label;
+    } else if (activePeriod === "7d") {
+      label = "Últimos 7 días";
+    } else if (activePeriod === "90d") {
+      label = "Últimos 90 días";
+    } else if (activePeriod === "custom") {
+      label = "Personalizado";
+    }
+    return {
+      currentBounds: {
+        start: b.start ?? new Date(now.getFullYear(), 0, 1),
+        end: b.end ?? now,
+      },
+      resolvedLabel: label,
+    };
+  }, [activePeriod, customStart, customEnd]);
+
+  function openDialog() {
+    const s = parseIsoDate(customStart) ?? currentBounds.start;
+    const e = parseIsoDate(customEnd) ?? currentBounds.end;
+    setDraftStart(s);
+    setDraftEnd(e);
+    setHoverDate(null);
+    setViewDate(new Date(s.getFullYear(), s.getMonth(), 1));
+    setDialogOpen(true);
+  }
+
+  function handleSelectDate(dt: Date) {
+    if (!draftStart || draftEnd) {
+      setDraftStart(dt);
+      setDraftEnd(null);
+      setHoverDate(null);
+    } else {
+      if (dt < draftStart) {
+        setDraftEnd(draftStart);
+        setDraftStart(dt);
+      } else {
+        setDraftEnd(dt);
+      }
+      setHoverDate(null);
+    }
+  }
+
+  function applySelection(start: Date, end: Date) {
+    setDialogOpen(false);
+    const query = new URLSearchParams({
+      store: storeSlug,
+      period: "custom",
+      start: toIsoDate(start),
+      end: toIsoDate(end),
+    });
+    router.push(`${basePath}?${query.toString()}`);
+  }
+
+  function applyPresetKey(key: PeriodKey) {
+    setDialogOpen(false);
+    const query = new URLSearchParams({
+      store: storeSlug,
+      period: key,
+    });
+    router.push(`${basePath}?${query.toString()}`);
+  }
+
+  const { presets, months } = useMemo(() => computeDateShortcuts(), []);
+  const draftDays =
+    draftStart && draftEnd ? countDays(draftStart, draftEnd) : null;
+
   return (
-    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-      {/* Segmented presets bar */}
-      <nav
-        aria-label="Filtro de periodo"
-        className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-card/70 p-1 shadow-xs backdrop-blur-sm"
-      >
-        {PRIMARY_PRESETS.map((option) => {
-          const isActive = option.key === activePeriod;
-          return (
-            <Link
-              key={option.key}
-              href={`${basePath}?store=${encodeURIComponent(storeSlug)}&period=${option.key}`}
-              className={`relative inline-flex items-center justify-center rounded-lg px-3 py-1 text-xs font-medium transition-all duration-150 ${
-                isActive
-                  ? "bg-indigo-600 text-white shadow-xs font-semibold"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
-              }`}
-            >
-              {option.label}
-            </Link>
-          );
-        })}
-
-        {/* More options / Calendar trigger button */}
-        <Button
-          type="button"
-          variant={isCustomActive ? "default" : "ghost"}
-          size="sm"
-          onClick={() => setCalendarOpen(true)}
-          className={`h-7 px-2.5 text-xs gap-1.5 ${
-            isCustomActive
-              ? "bg-indigo-600 text-white font-semibold shadow-xs"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted"
-          }`}
+    <div className="space-y-1.5">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <nav
+          aria-label="Filtro de periodo"
+          className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-card/70 p-1 shadow-xs backdrop-blur-sm"
         >
-          <CalendarIcon className="h-3 w-3" />
-          <span>{isCustomActive ? "Personalizado" : "Más periodos..."}</span>
-        </Button>
-      </nav>
+          {PRIMARY_PRESETS.map((option) => {
+            const isActive = option.key === activePeriod;
+            return (
+              <Link
+                key={option.key}
+                href={`${basePath}?store=${encodeURIComponent(storeSlug)}&period=${option.key}`}
+                className={`relative inline-flex items-center justify-center rounded-lg px-3 py-1 text-xs font-medium transition-all duration-150 ${
+                  isActive
+                    ? "bg-indigo-600 text-white shadow-xs font-semibold"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                }`}
+              >
+                {option.label}
+              </Link>
+            );
+          })}
 
-      {/* Active custom range indicator */}
-      {isCustomActive && (customStart || customEnd) ? (
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className="gap-1.5 px-2.5 py-1 text-xs font-mono border-indigo-500/30 text-indigo-600 dark:text-indigo-400">
-            <CalendarDays className="h-3 w-3 text-indigo-500" />
-            <span>
-              {customStart || "Inicio"} → {customEnd || "Hoy"}
-            </span>
-            <button
-              type="button"
-              onClick={() => router.push(`${basePath}?store=${encodeURIComponent(storeSlug)}&period=30d`)}
-              className="ml-1 text-muted-foreground hover:text-foreground"
-              title="Restablecer a 30 días"
-            >
-              <X className="h-3 w-3" />
-            </button>
-          </Badge>
-        </div>
-      ) : null}
+          <Button
+            type="button"
+            variant={isCustomActive ? "default" : "ghost"}
+            size="sm"
+            onClick={openDialog}
+            className={`h-7 px-2.5 text-xs gap-1.5 ${
+              isCustomActive
+                ? "bg-indigo-600 text-white font-semibold shadow-xs"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted"
+            }`}
+          >
+            <CalendarIcon className="h-3 w-3" />
+            <span>{isCustomActive ? "Personalizado" : "Más periodos..."}</span>
+          </Button>
+        </nav>
+      </div>
 
-      {/* Calendar & Custom Range Dialog */}
-      <Dialog open={calendarOpen} onOpenChange={setCalendarOpen}>
-        <DialogContent className="sm:max-w-md">
+      <div className="flex flex-wrap items-center gap-2 px-1 text-[11px] text-muted-foreground">
+        <span className="font-semibold text-foreground">{resolvedLabel}:</span>
+        <span className="font-mono">
+          {formatRangeText(currentBounds.start, currentBounds.end)}
+        </span>
+        <span>·</span>
+        <span className="font-mono font-medium text-foreground">
+          {countDays(currentBounds.start, currentBounds.end)} días
+        </span>
+        {isCustomActive ? (
+          <button
+            type="button"
+            onClick={() =>
+              router.push(
+                `${basePath}?store=${encodeURIComponent(storeSlug)}&period=30d`
+              )
+            }
+            className="ml-1 inline-flex items-center gap-1 rounded border border-border/60 bg-muted/60 px-1.5 py-0.5 text-[10px] text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            title="Restablecer a 30 días"
+          >
+            <X className="h-2.5 w-2.5" />
+            <span>Restablecer</span>
+          </button>
+        ) : null}
+      </div>
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="sm:max-w-3xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <CalendarIcon className="h-4 w-4 text-indigo-500" />
-              <span>Seleccionar periodo o rango libre</span>
+              <span>Seleccionar periodo</span>
             </DialogTitle>
             <DialogDescription>
-              Elige un trimestre, mes cerrado o define un rango exacto de fechas.
+              Elige un atajo o marca el inicio y el fin en el calendario interactivo.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 py-2 text-xs">
-            {/* Quick Presets */}
-            <div>
-              <p className="font-semibold text-muted-foreground uppercase tracking-wider text-[10px] mb-2">
-                Opciones rápidas
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setCalendarOpen(false);
-                    router.push(`${basePath}?store=${encodeURIComponent(storeSlug)}&period=7d`);
-                  }}
-                  className="text-xs justify-start"
-                >
-                  Últimos 7 días
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setCalendarOpen(false);
-                    router.push(`${basePath}?store=${encodeURIComponent(storeSlug)}&period=90d`);
-                  }}
-                  className="text-xs justify-start"
-                >
-                  Últimos 90 días
-                </Button>
-              </div>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-[210px_1fr] gap-4 py-2 border-y border-border/60">
+            <PeriodDialogSidebar
+              presets={presets}
+              months={months}
+              onSelectPreset={(key, s, e) => {
+                if (key) {
+                  applyPresetKey(key);
+                } else if (s && e) {
+                  applySelection(s, e);
+                }
+              }}
+              onSelectMonth={(s, e) => applySelection(s, e)}
+            />
 
-            {/* Select by Month */}
-            <div>
-              <p className="font-semibold text-muted-foreground uppercase tracking-wider text-[10px] mb-2">
-                Meses cerrados
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                {monthOptions.map((opt) => (
-                  <Button
-                    key={`${opt.y}-${opt.m}`}
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => applyQuickMonth(opt.y, opt.m)}
-                    className="text-xs justify-start font-mono"
-                  >
-                    {String(opt.m + 1).padStart(2, "0")}/{opt.y} ({opt.label})
-                  </Button>
-                ))}
-              </div>
-            </div>
-
-            {/* Custom Date Range Picker */}
-            <div className="border-t border-border/70 pt-3">
-              <p className="font-semibold text-muted-foreground uppercase tracking-wider text-[10px] mb-2">
-                Rango libre de fechas
-              </p>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="start-date" className="block text-muted-foreground text-[11px] mb-1">
-                    Desde fecha
-                  </label>
-                  <Input
-                    id="start-date"
-                    type="date"
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className="text-xs"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="end-date" className="block text-muted-foreground text-[11px] mb-1">
-                    Hasta fecha
-                  </label>
-                  <Input
-                    id="end-date"
-                    type="date"
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className="text-xs"
-                  />
-                </div>
-              </div>
+            <div className="md:pl-2">
+              <DateRangeCalendar
+                startDate={draftStart}
+                endDate={draftEnd}
+                hoverDate={hoverDate}
+                viewDate={viewDate}
+                onSelectDate={handleSelectDate}
+                onHoverDate={setHoverDate}
+                onViewDateChange={setViewDate}
+              />
             </div>
           </div>
 
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setCalendarOpen(false)}>
-              Cancelar
-            </Button>
-            <Button
-              type="button"
-              onClick={() => applyCustomRange(startDate, endDate)}
-              disabled={!startDate && !endDate}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white"
-            >
-              Aplicar rango
-            </Button>
+          <DialogFooter className="flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-left">
+              {draftStart && draftEnd ? (
+                <div className="space-y-0.5">
+                  <p className="font-mono text-xs font-semibold text-foreground">
+                    {formatRangeText(draftStart, draftEnd)} · {draftDays} días
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    Se comparará con el periodo anterior de {draftDays} días.
+                  </p>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  {draftStart
+                    ? `${draftStart.getDate()} ${SPANISH_MONTHS[draftStart.getMonth()]} – Elige la fecha final en el calendario`
+                    : "Elige una fecha de inicio en el calendario"}
+                </p>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setDialogOpen(false)}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                disabled={!draftStart || !draftEnd}
+                onClick={() => {
+                  if (draftStart && draftEnd) {
+                    applySelection(draftStart, draftEnd);
+                  }
+                }}
+                className="bg-indigo-600 hover:bg-indigo-500 text-white font-medium"
+              >
+                Aplicar periodo
+              </Button>
+            </div>
           </DialogFooter>
         </DialogContent>
       </Dialog>

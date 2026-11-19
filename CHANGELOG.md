@@ -2,6 +2,29 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.5.7] — Selector de Periodos Avanzado: Calendario Visual Interactivo Dual-Month, Atajos y Días Dinámicos
+
+### Añadido y Mejorado
+- **Calendario Visual Interactivo Dual-Month (`DateRangeCalendar.tsx`):**
+  - Implementada selección de rango mediante dos clics con previsualización dinámica en *hover*.
+  - Vista dual de dos meses consecutivos (con navegación anterior/siguiente) adaptativa a mes único en dispositivos móviles.
+  - Sombreado de rango con extremos redondeados (*pill edges*), indicador del día actual (*today dot*), bloqueo de fechas futuras y días de la semana con formato L-D (lunes a domingo).
+- **Barra Lateral con Atajos y Meses Recientes (`PeriodDialogSidebar.tsx`):**
+  - Sección **Atajos**: accesos rápidos con un solo clic a *Últimos 7 días*, *Últimos 30 días*, *Últimos 90 días*, *Este trimestre*, *Trimestre anterior* y *Este año*.
+  - Sección **Meses**: accesos directos al mes en curso (con pastilla *en curso*) y a los 3 meses cerrados anteriores.
+- **Línea de Resolución Activa bajo la Barra (`PeriodFilterBar.tsx`):**
+  - Desglose textual continuo con el nombre del periodo, rango exacto de fechas (`X mmm – Y mmm AAAA`) y el cómputo total de días.
+  - Botón de restablecimiento directo a 30 días (`Restablecer`) cuando hay un rango personalizado activo.
+- **Utilidades Matemáticas de Fechas (`dateRangeUtils.ts`):**
+  - Cálculo de días inclusivos (`countDays`), formateo en español (`formatRangeText`), serialización ISO (`toIsoDate`, `parseIsoDate`) y cálculo de trimestres/meses.
+  - Suite de tests unitarios nativos con `node --test` (`dateRangeUtils.test.ts`), elevando la cobertura a 48 tests pasando.
+- **Modularidad y Límites de Código:**
+  - `dateRangeUtils.ts`: 122 líneas.
+  - `PeriodDialogSidebar.tsx`: 67 líneas.
+  - `PeriodFilterBar.tsx`: 290 líneas.
+  - `DateRangeCalendar.tsx`: 221 líneas.
+  - 100% de los archivos de `src/` estrictamente ≤ 300 líneas.
+
 ## [0.5.6] — Barra de Filtros Sticky, Secciones Desplegables, Calendario Diario 30d en Mapa de Calor y Forense de Clusters Mejorado
 
 ### Añadido y Mejorado

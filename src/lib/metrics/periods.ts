@@ -24,8 +24,18 @@ export function getPeriodBounds(
   if (period === "all") return { start: null, end: null };
 
   if (period === "custom") {
-    const s = customStart ? new Date(customStart) : null;
-    const e = customEnd ? new Date(customEnd) : null;
+    let s: Date | null = null;
+    let e: Date | null = null;
+    if (customStart) {
+      s = customStart.length <= 10
+        ? new Date(`${customStart}T00:00:00.000Z`)
+        : new Date(customStart);
+    }
+    if (customEnd) {
+      e = customEnd.length <= 10
+        ? new Date(`${customEnd}T23:59:59.999Z`)
+        : new Date(customEnd);
+    }
     return {
       start: s && !Number.isNaN(s.getTime()) ? s : null,
       end: e && !Number.isNaN(e.getTime()) ? e : null,
@@ -61,9 +71,8 @@ export function getPreviousPeriodBounds(
   if (period === "all") return { start: null, end: null };
 
   if (period === "custom") {
-    const s = customStart ? new Date(customStart) : null;
-    const e = customEnd ? new Date(customEnd) : null;
-    if (s && e && !Number.isNaN(s.getTime()) && !Number.isNaN(e.getTime())) {
+    const { start: s, end: e } = getPeriodBounds("custom", now, customStart, customEnd);
+    if (s && e) {
       const delta = e.getTime() - s.getTime();
       return {
         start: new Date(s.getTime() - delta),
