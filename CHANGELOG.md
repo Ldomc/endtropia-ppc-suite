@@ -2,6 +2,35 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.5.8] — Suite Analítica Temporal "Cuándo Vendemos" (Resumen Unificado 24h, Semanas Naturales, Franjas Horarias e Insights Ejecutivos)
+
+### Añadido y Mejorado
+- **Suite Analítica Temporal Multiperspectiva (`OrdersHeatmapSection.tsx`):**
+  - Implementación completa de la suite de temporización inspirada en el diseño unificado de "Cuándo vendemos", articulada en 5 perspectivas interactivas:
+    - **Resumen Unificado (`UnifiedTimingChart.tsx`):** Unifica en un único lienzo visual la curva de distribución horaria de 24 horas (con resalte en índigo de las 4 horas punta más fuertes), cabecera con las 5 franjas clave (Madrugada, Mañana, Mediodía, Tarde, Noche), matriz 7×24 de cruces día-hora con gradiente térmico esmeralda, y columna lateral derecha de totales por día con barra de volumen horizontal.
+    - **Semanas Naturales (`TimingWeeksView.tsx`):** Agrupación estricta de lunes a domingo a partir de la serie diaria real. Visualiza ritmo diario (pedidos/día), volumen acumulado, ingresos cobrados, ticket medio, identificador de semana parcial (`parcial · X días`) y variación porcentual delta (`▲` / `▼ %`) respecto a la semana previa.
+    - **Franjas Horarias (`TimingBandsView.tsx`):** Desglose de las 5 franjas comerciales con barras de progreso, pedidos totales, cadencia por hora y cuota porcentual sobre el total de ventas. Incluye matriz interactiva 7 días × 5 franjas para identificar qué franja convierte mejor en cada día específico de la semana.
+    - **Patrón 24 h (`TimingPatternView.tsx`):** Matriz térmica completa de 7 días × 24 horas con escala graduada de densidad (0 a Pico) y visualización detallada por celda al pasar el cursor.
+    - **Calendario Diario (`OrdersDailyCalendar.tsx`):** Cuadrícula día por día para evaluar el impacto de campañas y promociones en la cadencia diaria del mes.
+- **Caja de Conclusiones e Insights Ejecutivos Accionables (`timingExecutive.ts`):**
+  - Generador inteligente de narrativa ejecutiva que contextualiza los datos según la pestaña activa: días de mayor densidad, horas críticas recomendadas para pauta publicitaria y soporte, franjas marginales a desestimar y alertas de variaciones intersemanales ("Para decidir: ...").
+- **Indicador Dinámico de Pico Máximo:**
+  - Pastilla flotante en el encabezado con diseño ámbar (`Pico: [Día] [Hora] · X pedidos`) que destaca instantáneamente el cruce de máxima venta en el periodo analizado.
+- **4 Tarjetas Mini-KPI de Temporización:**
+  - En la vista *Resumen*, métricas rápidas de contexto: *Pedidos cobrados*, *Ingresos cobrados*, *Ticket medio* y *Pedidos al día*.
+- **Motor Matemático y Cobertura de Pruebas (`timingInsights.ts` & `timingInsights.test.ts`):**
+  - Funciones puras para el cálculo de matrices 7×24, 7×5, totales horarios/diarios, identificación de horas pico y agregación de semanas naturales de lunes a domingo.
+  - Tests nativos con `node --test` (`timingInsights.test.ts`), elevando la suite obligatoria a 50 tests pasando con éxito.
+- **Modularidad y Límites de Código (Ponytail):**
+  - `src/lib/metrics/timingInsights.ts`: 264 líneas.
+  - `src/lib/metrics/timingExecutive.ts`: 120 líneas.
+  - `src/components/timing/UnifiedTimingChart.tsx`: 175 líneas.
+  - `src/components/timing/TimingWeeksView.tsx`: 105 líneas.
+  - `src/components/timing/TimingBandsView.tsx`: 139 líneas.
+  - `src/components/timing/TimingPatternView.tsx`: 134 líneas.
+  - `src/components/OrdersHeatmapSection.tsx`: 165 líneas.
+  - 100% de los archivos de `src/` estrictamente ≤ 300 líneas.
+
 ## [0.5.7] — Selector de Periodos Avanzado: Calendario Visual Interactivo Dual-Month, Atajos y Días Dinámicos
 
 ### Añadido y Mejorado
