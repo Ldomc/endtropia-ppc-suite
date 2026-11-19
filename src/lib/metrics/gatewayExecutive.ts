@@ -72,7 +72,7 @@ export function generateGatewayExecutiveReport(
 
   let secondary: string | undefined;
   if (worstPending && worstPending.pendingRatePct >= 20) {
-    secondary = `${worstPending.label} tiene ${worstPending.pendingOrders} pagos pendientes (${worstPending.pendingRatePct.toFixed(1)}%) y ${formatEur(worstPending.trappedRevenue)} en espera. Confirma si es un retraso normal de liquidación o carritos abandonados.`;
+    secondary = `${worstPending.label} tiene ${worstPending.pendingOrders} pagos pendientes (${worstPending.pendingRatePct.toFixed(1)}%) y ${formatEur(worstPending.trappedRevenue)} sin cobrar. Confirma si es fricción en la pasarela o carritos abandonados.`;
   }
 
   // 3. Check for unconfigured fee rates

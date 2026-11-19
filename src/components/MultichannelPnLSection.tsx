@@ -247,7 +247,7 @@ export function MultichannelPnLSection({
       </>
       ) : (
         <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
-          <span>Inversión: {formatEur(pnl.totalSpendEur)} · Cobrado: {formatEur(pnl.totalPaidRevenue)} · MER: {pnl.mer !== null ? `${pnl.mer.toFixed(1)}%` : "—"} · CPA Blended: {pnl.blendedCpa !== null ? formatEur(pnl.blendedCpa) : "—"}</span>
+          <span>Inversión: {formatEur(pnl.totalSpendEur)} · Cobrado: {formatEur(pnl.totalPaidRevenue)} · MER: {pnl.mer !== null ? `${pnl.mer.toFixed(2)}x` : "—"} · CPA Blended: {pnl.blendedCpa !== null ? formatEur(pnl.blendedCpa) : "—"}</span>
           <span className="text-[11px] text-emerald-600 dark:text-emerald-400">Haz clic en &quot;Ver&quot; para desplegar P&L</span>
         </div>
       )}

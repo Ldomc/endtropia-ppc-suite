@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.5.11] — Auditoría de Coherencia y Consistencia en Página Rendimiento
+
+### Mejorado y Corregido
+- **Auditoría Integral de Rendimiento (`/`):**
+  - Verificación matemática y lógica del 100% de métricas en los 5 bloques: Barra de Periodos, Tarjetas Macro-KPI, Métricas de Pasarelas de Pago, Inteligencia de Pedidos & Comportamiento, Atribución First/Last Touch y P&L Multicanal.
+  - Corrección en `MultichannelPnLSection.tsx`: Formateo de MER en la vista colapsada ajustado a multiplicador `${pnl.mer.toFixed(2)}x` para total consistencia con la tarjeta superior (eliminando el símbolo `%` erróneo en el micro-resumen).
+  - Precisión en el informe ejecutivo de pasarelas (`gatewayExecutive.ts`): Ajuste de redacción de "en espera" a "sin cobrar" en la detección de fricción para no confundir capital fallido con pedidos en estado pendiente.
+  - Limpieza de tipos y mocks en `gatewayExecutive.test.ts`: Eliminadas propiedades redundantes en los datos de prueba, alineándolos estrictamente con la interfaz de dominio `GatewayMetricRow`.
+  - Verificación de build y pruebas: 54/54 tests nativos pasando, cero errores TypeScript (`tsc --noEmit`), cero avisos ESLint y 0 archivos > 300 líneas.
+
 ## [0.5.10] — Suite Completa de Pasarelas de Pago: Bento Cards "¿Dónde se queda el dinero?", Embudo Global, Badges Inteligentes, Tabla con Ordenación y Control de Ojo
 
 ### Añadido y Mejorado
