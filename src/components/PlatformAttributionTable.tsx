@@ -25,9 +25,6 @@ export function PlatformAttributionTable({ rows }: PlatformAttributionTableProps
             <h2 id="platform-attribution-heading" className="text-sm font-semibold text-foreground">
               Cierre por Plataforma (First-Touch vs Last-Touch)
             </h2>
-            <p className="text-[11px] text-muted-foreground">
-              Atribución de primer contacto comercial vs conversión final de compra
-            </p>
           </div>
         </div>
 

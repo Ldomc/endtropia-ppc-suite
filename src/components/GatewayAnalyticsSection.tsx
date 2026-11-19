@@ -90,28 +90,26 @@ export function GatewayAnalyticsSection({
             >
               <span>Métricas de Pasarelas de Pago</span>
             </h2>
-            <p className="text-[11px] text-muted-foreground">
-              Aprobación, capital sin cobrar y comisiones estimadas
-            </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* View mode toggle (Resumen vs Detalle) */}
+          {/* View mode toggle (Resumen vs Detalle: solo iconos) */}
           <div className="inline-flex items-center rounded-lg border border-border bg-muted/60 p-0.5">
             <Button
               type="button"
               variant={viewMode === "cards" ? "default" : "ghost"}
               size="sm"
               onClick={() => setViewMode("cards")}
-              className={`h-7 px-2.5 text-xs gap-1.5 ${
+              className={`h-7 w-7 p-0 ${
                 viewMode === "cards"
-                  ? "bg-background text-foreground shadow-xs font-semibold"
-                  : "text-muted-foreground"
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
+              title="Vista resumen (tarjetas)"
+              aria-label="Vista resumen (tarjetas)"
             >
-              <LayoutGrid className="h-3 w-3" />
-              <span>Resumen</span>
+              <LayoutGrid className="h-3.5 w-3.5" />
             </Button>
 
             <Button
@@ -119,25 +117,26 @@ export function GatewayAnalyticsSection({
               variant={viewMode === "table" ? "default" : "ghost"}
               size="sm"
               onClick={() => setViewMode("table")}
-              className={`h-7 px-2.5 text-xs gap-1.5 ${
+              className={`h-7 w-7 p-0 ${
                 viewMode === "table"
-                  ? "bg-background text-foreground shadow-xs font-semibold"
-                  : "text-muted-foreground"
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
+              title="Vista detalle (tabla)"
+              aria-label="Vista detalle (tabla)"
             >
-              <TableIcon className="h-3 w-3" />
-              <span>Detalle</span>
+              <TableIcon className="h-3.5 w-3.5" />
             </Button>
           </div>
 
           {storeSlug ? (
             <Link
               href={`/stores?store=${encodeURIComponent(storeSlug)}`}
-              className="inline-flex items-center gap-1 rounded-md border border-border/80 bg-muted/60 px-2 py-1 text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-              title="Configurar tasas acordadas por pasarela"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border/80 bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+              title="Ajustar tasas acordadas por pasarela"
+              aria-label="Ajustar tasas acordadas por pasarela"
             >
-              <Sliders className="h-3 w-3 text-indigo-500" />
-              <span>Ajustar tasas</span>
+              <Sliders className="h-3.5 w-3.5 text-indigo-500" />
             </Link>
           ) : null}
 

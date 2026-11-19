@@ -2,9 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
-## [0.5.11] — Auditoría de Coherencia y Consistencia en Página Rendimiento
+## [0.5.11] — Auditoría de Coherencia y Simplificación Minimalista de Cabeceras en Rendimiento
 
 ### Mejorado y Corregido
+- **Simplificación y Limpieza de Cabeceras en `/`:**
+  - *Métricas de Pasarelas de Pago*: Eliminado subtítulo redundante; convertidos los botones de vista `Resumen` y `Detalle` y el botón `[Ajustar tasas]` en botones icono ultra-compactos con tooltips accesibles.
+  - *Inteligencia de Pedidos & Comportamiento*: Eliminado subtítulo y etiqueta decorativa `Insights` en el título.
+  - *Cierre por Plataforma*: Eliminado subtítulo descriptivo para mayor ligereza visual.
+  - *P&L Multicanal*: Eliminado subtítulo redundante, manteniendo el título directo y la pastilla `CPA & ROAS`.
 - **Auditoría Integral de Rendimiento (`/`):**
   - Verificación matemática y lógica del 100% de métricas en los 5 bloques: Barra de Periodos, Tarjetas Macro-KPI, Métricas de Pasarelas de Pago, Inteligencia de Pedidos & Comportamiento, Atribución First/Last Touch y P&L Multicanal.
   - Corrección en `MultichannelPnLSection.tsx`: Formateo de MER en la vista colapsada ajustado a multiplicador `${pnl.mer.toFixed(2)}x` para total consistencia con la tarjeta superior (eliminando el símbolo `%` erróneo en el micro-resumen).

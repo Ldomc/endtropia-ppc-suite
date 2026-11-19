@@ -56,9 +56,6 @@ export function MultichannelPnLSection({
                 CPA & ROAS
               </Badge>
             </h2>
-            <p className="text-xs text-muted-foreground">
-              Rentabilidad por canal de venta cruzando atribución First/Last Touch con inversión
-            </p>
           </div>
         </div>
         <div className="flex items-center gap-2">

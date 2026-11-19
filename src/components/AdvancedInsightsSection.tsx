@@ -7,7 +7,6 @@ import {
   Compass,
   MapPin,
   Smartphone,
-  Sparkles,
 } from "lucide-react";
 import { CityDistributionSection } from "@/components/CityDistributionSection";
 import { DeviceAnalyticsSection } from "@/components/DeviceAnalyticsSection";
@@ -36,16 +35,9 @@ export function AdvancedInsightsSection({
             <Compass className="h-4 w-4" />
           </span>
           <div>
-            <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <span>Inteligencia de Pedidos & Comportamiento</span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 px-2 py-0.5 text-[10px] font-medium text-indigo-600 dark:text-indigo-400">
-                <Sparkles className="h-2.5 w-2.5" />
-                <span>Insights</span>
-              </span>
+            <h2 className="text-sm font-semibold text-foreground">
+              Inteligencia de Pedidos & Comportamiento
             </h2>
-            <p className="text-[11px] text-muted-foreground">
-              Patrones horarios de compra, calendario diario, ciudades y hábitos por dispositivo
-            </p>
           </div>
         </div>
 
