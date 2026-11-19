@@ -18,6 +18,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 - **Utilidades Matemáticas de Fechas (`dateRangeUtils.ts`):**
   - Cálculo de días inclusivos (`countDays`), formateo en español (`formatRangeText`), serialización ISO (`toIsoDate`, `parseIsoDate`) y cálculo de trimestres/meses.
   - Suite de tests unitarios nativos con `node --test` (`dateRangeUtils.test.ts`), elevando la cobertura a 48 tests pasando.
+- **Corrección de Cuota de Dispositivos y Detección Retroactiva:**
+  - **Base de Datos (`20261119114648_accurate-device-insights.sql`):** Corregida la RPC `get_store_advanced_insights` para no realizar `COALESCE(device_type, 'desktop')`. Ahora solo agrega pedidos con dispositivo identificado (`WHERE device_type IS NOT NULL`), evitando que 983 pedidos históricos previos a la métrica contaminaran la cuota como falsos ordenadores.
+  - **Conector WordPress (`endtropia-woo-connector.php`):** Añadido soporte para `tablet` (iPad/Tablet) y fallback a `$order->get_customer_user_agent()` nativo de WooCommerce en el feed (`get_feed_orders`), permitiendo recuperar el dispositivo real en pedidos históricos al sincronizar.
 - **Modularidad y Límites de Código:**
   - `dateRangeUtils.ts`: 122 líneas.
   - `PeriodDialogSidebar.tsx`: 67 líneas.

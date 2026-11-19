@@ -122,7 +122,12 @@ class Endtropia_Hub_Connector {
         if ($platform === '') $platform = 'Directo';
 
         $ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
-        $device = preg_match('/Mobile|iPhone|Android/i', $ua) ? 'mobile' : 'desktop';
+        $device = 'desktop';
+        if (preg_match('/iPad|Tablet/i', $ua)) {
+            $device = 'tablet';
+        } elseif (preg_match('/Mobile|iPhone|Android|webOS|BlackBerry|IEMobile|Opera Mini/i', $ua)) {
+            $device = 'mobile';
+        }
 
         return [
             'platform'     => $platform,
@@ -197,7 +202,17 @@ class Endtropia_Hub_Connector {
         $last  = ($session ? $session->get('et_last_platform') : '') ?: $first;
         $first_at = $session ? (string) $session->get('et_first_touch_at') : '';
         $days = $first_at ? round(max(0, time() - strtotime($first_at)) / DAY_IN_SECONDS, 1) : 0;
-        $device = ($session ? (string) $session->get('et_device_type') : '') ?: (preg_match('/Mobile|iPhone|Android/i', $_SERVER['HTTP_USER_AGENT'] ?? '') ? 'mobile' : 'desktop');
+        $device = ($session ? (string) $session->get('et_device_type') : '');
+        if (empty($device)) {
+            $ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
+            if (preg_match('/iPad|Tablet/i', $ua)) {
+                $device = 'tablet';
+            } elseif (preg_match('/Mobile|iPhone|Android|webOS|BlackBerry|IEMobile|Opera Mini/i', $ua)) {
+                $device = 'mobile';
+            } else {
+                $device = 'desktop';
+            }
+        }
 
         $order->update_meta_data('_et_first_platform', sanitize_text_field($first));
         $order->update_meta_data('_et_last_platform', sanitize_text_field($last));
@@ -300,6 +315,18 @@ class Endtropia_Hub_Connector {
             if (!($order instanceof WC_Order)) continue;
             $first = $order->get_meta('_et_first_platform') ?: ($order->get_meta('_ot_first_platform') ?: 'Directo');
             $device = $order->get_meta('_et_device_type') ?: ($order->get_meta('_ot_device_type') ?: '');
+            if (empty($device) && method_exists($order, 'get_customer_user_agent')) {
+                $ua = (string) $order->get_customer_user_agent();
+                if (!empty($ua)) {
+                    if (preg_match('/iPad|Tablet/i', $ua)) {
+                        $device = 'tablet';
+                    } elseif (preg_match('/Mobile|iPhone|Android|webOS|BlackBerry|IEMobile|Opera Mini/i', $ua)) {
+                        $device = 'mobile';
+                    } else {
+                        $device = 'desktop';
+                    }
+                }
+            }
             $data[] = [
                 'order_id'             => $order->get_id(),
                 'status'               => $order->get_status(),
