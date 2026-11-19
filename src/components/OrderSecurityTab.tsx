@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
+  CreditCard,
   ShieldAlert,
   ShieldCheck,
   ShieldQuestion,
@@ -16,8 +17,10 @@ import type {
 } from "@/lib/fraud/fraudAuditor";
 import type { LinkedOrder } from "@/lib/fraud/identityMatching";
 import {
+  DEFAULT_GATEWAY_COMMISSIONS,
   FAILED_ORDER_STATUSES,
   PAID_ORDER_STATUSES,
+  resolveGatewayKey,
 } from "@/lib/metrics/commissions";
 import type { OrderRecord } from "@/types/domain";
 
@@ -61,6 +64,15 @@ function getStatusBadgeStyle(status: string): string {
     return "bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/20";
   }
   return "bg-muted text-muted-foreground border border-border";
+}
+
+function getGatewayLabel(method?: string | null, title?: string | null): string {
+  if (title && title.trim()) return title.trim();
+  if (method && method.trim()) {
+    const key = resolveGatewayKey(method, null);
+    return DEFAULT_GATEWAY_COMMISSIONS[key]?.label ?? method;
+  }
+  return "Sin pasarela";
 }
 
 export function OrderSecurityTab({
@@ -227,6 +239,7 @@ export function OrderSecurityTab({
           <ul className="max-h-56 space-y-1.5 overflow-y-auto">
             {allClusterOrders.map((ord) => {
               const statusStyle = getStatusBadgeStyle(ord.status);
+              const gateway = getGatewayLabel(ord.payment_method, ord.payment_method_title);
               return (
                 <li
                   key={ord.id}
@@ -249,6 +262,10 @@ export function OrderSecurityTab({
                       className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${statusStyle}`}
                     >
                       {ord.status}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded border border-border/70 bg-background/80 px-1.5 py-0.5 text-[10px] font-medium text-foreground">
+                      <CreditCard className="h-2.5 w-2.5 shrink-0 text-muted-foreground" />
+                      <span className="max-w-[130px] truncate">{gateway}</span>
                     </span>
                     {ord.matchSignal ? (
                       <span className="text-muted-foreground">

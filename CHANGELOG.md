@@ -23,6 +23,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
   - **Inclusión de la orden abierta en el cluster:** El modal ahora muestra todos los pedidos del cluster, incluyendo la orden activa identificada con una pastilla azul `[Actual]`.
   - **Color de la pastilla PENDING armonizado:** Cambiado el estilo de `PENDING` a amarillo/ámbar (`bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/20`), coincidiendo exactamente con la tabla principal de pedidos.
   - **Modal ampliado:** Anchura aumentada a `max-w-4xl` para visualización holgada de matrices de vectores y tablas de intentos.
+  - **Método de pago en cada operación del cluster:** Cada intento del historial en *Operaciones del cluster* muestra ahora su método de pago con pastilla e icono (`CreditCard`, ej. *Redsys*, *Apple Pay*, *Bizum*, etc.), permitiendo identificar inmediatamente si el cliente probó diferentes pasarelas tras un fallo.
   - **Desglose interactivo de direcciones múltiples:** Si el vector `DIRECCIÓN` detecta discrepancias (ej. "2 Direcciones / Múltiples destinos"), ahora incluye un botón interactivo `[Ver N destinos ▾]` que despliega en un panel las direcciones exactas (calle, ciudad, código postal) detectadas entre los pedidos del cluster.
 - **Verificación Técnica:**
   - 42/42 tests unitarios nativos pasando (`npm run test:core`).

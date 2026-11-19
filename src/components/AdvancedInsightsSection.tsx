@@ -58,11 +58,10 @@ export function AdvancedInsightsSection({
                 variant={activeTab === "heatmap" ? "default" : "ghost"}
                 size="sm"
                 onClick={() => setActiveTab("heatmap")}
-                className={`h-7 px-2.5 text-xs gap-1.5 ${
-                  activeTab === "heatmap"
+                className={`h-7 px-2.5 text-xs gap-1.5 ${activeTab === "heatmap"
                     ? "bg-background text-foreground shadow-xs font-medium"
                     : "text-muted-foreground"
-                }`}
+                  }`}
               >
                 <CalendarDays className="h-3 w-3" />
                 <span>Horarios & 30d</span>
@@ -73,11 +72,10 @@ export function AdvancedInsightsSection({
                 variant={activeTab === "cities" ? "default" : "ghost"}
                 size="sm"
                 onClick={() => setActiveTab("cities")}
-                className={`h-7 px-2.5 text-xs gap-1.5 ${
-                  activeTab === "cities"
+                className={`h-7 px-2.5 text-xs gap-1.5 ${activeTab === "cities"
                     ? "bg-background text-foreground shadow-xs font-medium"
                     : "text-muted-foreground"
-                }`}
+                  }`}
               >
                 <MapPin className="h-3 w-3" />
                 <span>Ciudades</span>
@@ -88,11 +86,10 @@ export function AdvancedInsightsSection({
                 variant={activeTab === "devices" ? "default" : "ghost"}
                 size="sm"
                 onClick={() => setActiveTab("devices")}
-                className={`h-7 px-2.5 text-xs gap-1.5 ${
-                  activeTab === "devices"
+                className={`h-7 px-2.5 text-xs gap-1.5 ${activeTab === "devices"
                     ? "bg-background text-foreground shadow-xs font-medium"
                     : "text-muted-foreground"
-                }`}
+                  }`}
               >
                 <Smartphone className="h-3 w-3" />
                 <span>Dispositivos</span>
@@ -110,9 +107,8 @@ export function AdvancedInsightsSection({
           >
             <span>{isOpen ? "Ocultar" : "Ver"}</span>
             <ChevronDown
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                isOpen ? "rotate-180" : ""
-              }`}
+              className={`h-3.5 w-3.5 transition-transform duration-200 ${isOpen ? "rotate-180" : ""
+                }`}
             />
           </Button>
         </div>
