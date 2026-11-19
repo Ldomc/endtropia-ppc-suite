@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
+  ChevronDown,
   CreditCard,
   DollarSign,
   LayoutGrid,
@@ -25,6 +26,7 @@ export function GatewayAnalyticsSection({
   storeSlug,
 }: GatewayAnalyticsSectionProps) {
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
+  const [isOpen, setIsOpen] = useState(true);
 
   const totalEstimatedFees = gateways.reduce(
     (sum, g) => sum + g.estimatedFeesEur,
@@ -99,10 +101,27 @@ export function GatewayAnalyticsSection({
               <span>Ajustar tasas</span>
             </Link>
           ) : null}
+
+          {/* Collapsible toggle */}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setIsOpen((prev) => !prev)}
+            className="h-7 text-xs text-muted-foreground hover:text-foreground gap-1.5 px-2.5 border-border bg-card shadow-xs"
+          >
+            <span>{isOpen ? "Ocultar" : "Ver"}</span>
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                isOpen ? "rotate-180" : ""
+              }`}
+            />
+          </Button>
         </div>
       </header>
 
-      {gateways.length === 0 ? (
+      {isOpen ? (
+        gateways.length === 0 ? (
         <p className="py-8 text-center text-xs text-muted-foreground">
           Sin datos de pasarelas en el periodo seleccionado.
         </p>
@@ -186,6 +205,12 @@ export function GatewayAnalyticsSection({
               ))}
             </tbody>
           </table>
+        </div>
+        )
+      ) : (
+        <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
+          <span>{gateways.length} pasarelas analizadas · Comisiones est.: {formatEur(totalEstimatedFees)}</span>
+          <span className="text-[11px] text-indigo-500">Haz clic en &quot;Ver&quot; para desplegar análisis</span>
         </div>
       )}
     </section>

@@ -92,6 +92,15 @@ export interface HeatmapCell {
   paidRevenue: number;
 }
 
+export interface DailyMetricRow {
+  date: string;
+  dayOfWeek: number;
+  dayOfMonth: number;
+  totalOrders: number;
+  paidOrders: number;
+  paidRevenue: number;
+}
+
 export interface CityMetricRow {
   city: string;
   totalOrders: number;
@@ -119,6 +128,7 @@ export interface PeriodComparison {
 
 export interface AdvancedInsightsData {
   heatmap: HeatmapCell[];
+  daily: DailyMetricRow[];
   cities: CityMetricRow[];
   devices: DeviceMetricRow[];
   comparison: PeriodComparison;

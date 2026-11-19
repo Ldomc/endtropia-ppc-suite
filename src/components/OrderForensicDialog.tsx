@@ -134,7 +134,7 @@ export function OrderForensicDialog({
       aria-labelledby={titleId}
       onClose={onClose}
       {...({ closedby: "any" } as Record<string, string>)}
-      className="w-full max-w-2xl rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl backdrop-blur-md"
+      className="w-full max-w-4xl rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl backdrop-blur-md"
     >
       <header className="mb-4 flex items-center justify-between gap-4 border-b border-border/80 pb-3">
         <div>
@@ -257,6 +257,7 @@ export function OrderForensicDialog({
           >
             <div className="pt-1">
               <OrderSecurityTab
+                currentOrder={data.order}
                 audit={data.audit}
                 relatedOrders={data.relatedOrders}
                 succeededOrder={data.succeededOrder}

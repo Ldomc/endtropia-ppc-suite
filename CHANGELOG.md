@@ -2,6 +2,33 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.5.6] — Barra de Filtros Sticky, Secciones Desplegables, Calendario Diario 30d en Mapa de Calor y Forense de Clusters Mejorado
+
+### Añadido y Mejorado
+- **Barra de Periodos Sticky / Flotante (`PeriodFilterBar`):**
+  - Implementado contenedor fijo (`sticky top-14 z-20`) con fondo translúcido (`backdrop-blur-md bg-background/85`) tanto en el Dashboard Principal (`src/app/page.tsx`) como en Operaciones (`src/app/operations/page.tsx`).
+  - Permite cambiar de fechas y periodos en cualquier punto del scroll sin tener que volver a la parte superior.
+- **Secciones Desplegables con Acordeón (`[Ocultar / Ver]`):**
+  - Añadido control de visibilidad interactivo en las 4 secciones principales del dashboard:
+    - *Métricas de Pasarelas de Pago* (`GatewayAnalyticsSection.tsx`).
+    - *Inteligencia de Pedidos & Comportamiento* (`AdvancedInsightsSection.tsx`).
+    - *Cierre por Plataforma* (`PlatformAttributionTable.tsx`).
+    - *P&L Multicanal & Gasto por Marketplace* (`MultichannelPnLSection.tsx`).
+  - Al colapsar una sección, se muestra un micro-resumen ejecutivo en la barra del encabezado con los KPIs clave (ej. facturación cobrada, aprobados, ROAS/MER) para no perder contexto visual.
+- **Vista de Calendario Diario de 30 Días en Mapa de Calor (`OrdersDailyCalendar` & `OrdersHeatmapSection`):**
+  - Añadido selector de perspectiva `[Patrón Horario (24h)]` vs `[Calendario Diario (30d)]` en la cabecera del mapa de calor.
+  - Nuevo sub-componente modular `src/components/OrdersDailyCalendar.tsx` (101 líneas) que renderiza una cuadrícula día por día con sombreado proporcional de intensidad según ingresos cobrados, badge con el día pico de mayor facturación y tooltip interactivo al pasar el ratón.
+  - Migración SQL `migrations/20261119103713_store-insights-daily-calendar.sql`: la RPC `get_store_advanced_insights` devuelve ahora `daily_agg` con la serie temporal día a día del periodo.
+- **Auditoría Forense de Identidad y Clusters (`OrderForensicDialog` & `OrderSecurityTab`):**
+  - **Inclusión de la orden abierta en el cluster:** El modal ahora muestra todos los pedidos del cluster, incluyendo la orden activa identificada con una pastilla azul `[Actual]`.
+  - **Color de la pastilla PENDING armonizado:** Cambiado el estilo de `PENDING` a amarillo/ámbar (`bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/20`), coincidiendo exactamente con la tabla principal de pedidos.
+  - **Modal ampliado:** Anchura aumentada a `max-w-4xl` para visualización holgada de matrices de vectores y tablas de intentos.
+  - **Desglose interactivo de direcciones múltiples:** Si el vector `DIRECCIÓN` detecta discrepancias (ej. "2 Direcciones / Múltiples destinos"), ahora incluye un botón interactivo `[Ver N destinos ▾]` que despliega en un panel las direcciones exactas (calle, ciudad, código postal) detectadas entre los pedidos del cluster.
+- **Verificación Técnica:**
+  - 42/42 tests unitarios nativos pasando (`npm run test:core`).
+  - 100% de los archivos en `src/` estrictamente ≤ 300 líneas (verificado con script).
+  - `npm run check` completado con salida 0 (typecheck, lint, tests, build 17/17 páginas).
+
 ## [0.5.5] — Islas de Analítica Avanzada: Comparativa vs Periodo Anterior (MoM/YoY), Mapa de Calor de Horarios, Distribución por Ciudad y Métricas por Dispositivo
 
 ### Añadido y Mejorado

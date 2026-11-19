@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Calculator, Trash2 } from "lucide-react";
+import { Calculator, ChevronDown, Trash2 } from "lucide-react";
 import { ExpenseDialog } from "@/components/ExpenseDialog";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { formatEur } from "@/lib/format";
 import type { MultichannelPnLSummary } from "@/lib/metrics/orderMetrics";
 import type { ChannelExpense } from "@/types/domain";
@@ -26,6 +27,7 @@ export function MultichannelPnLSection({
 }: MultichannelPnLSectionProps) {
   const router = useRouter();
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [isOpen, setIsOpen] = useState(true);
 
   async function handleDelete(expenseId: string) {
     setDeletingId(expenseId);
@@ -59,10 +61,30 @@ export function MultichannelPnLSection({
             </p>
           </div>
         </div>
-        {canEdit ? <ExpenseDialog storeId={storeId} storeName={storeName} /> : null}
+        <div className="flex items-center gap-2">
+          {canEdit ? <ExpenseDialog storeId={storeId} storeName={storeName} /> : null}
+
+          {/* Collapsible toggle */}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setIsOpen((prev) => !prev)}
+            className="h-7 text-xs text-muted-foreground hover:text-foreground gap-1.5 px-2.5 border-border bg-card shadow-xs"
+          >
+            <span>{isOpen ? "Ocultar" : "Ver"}</span>
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                isOpen ? "rotate-180" : ""
+              }`}
+            />
+          </Button>
+        </div>
       </header>
 
-      {/* 3 Metrics Cards */}
+      {isOpen ? (
+        <>
+          {/* 3 Metrics Cards */}
       <div className="grid gap-3.5 sm:grid-cols-3">
         <div className="rounded-xl border border-border/80 bg-card p-4 transition-all hover:border-border">
           <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
@@ -222,6 +244,13 @@ export function MultichannelPnLSection({
           </ul>
         </div>
       ) : null}
+      </>
+      ) : (
+        <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
+          <span>Inversión: {formatEur(pnl.totalSpendEur)} · Cobrado: {formatEur(pnl.totalPaidRevenue)} · MER: {pnl.mer !== null ? `${pnl.mer.toFixed(1)}%` : "—"} · CPA Blended: {pnl.blendedCpa !== null ? formatEur(pnl.blendedCpa) : "—"}</span>
+          <span className="text-[11px] text-emerald-600 dark:text-emerald-400">Haz clic en &quot;Ver&quot; para desplegar P&L</span>
+        </div>
+      )}
     </section>
   );
 }

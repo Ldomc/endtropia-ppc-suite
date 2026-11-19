@@ -11,6 +11,7 @@ export interface IdentityVectorMatch {
   status: "match" | "mismatch" | "none";
   label: string;
   detail: string;
+  items?: string[];
 }
 
 export interface IdentityCoherenceAudit {
@@ -56,9 +57,20 @@ export function auditIdentityCoherence(
   const rawNames = Array.from(
     new Set(cluster.map((o) => (o.customer_name ?? "").trim()).filter(Boolean))
   );
-  const distinctAddresses = Array.from(
-    new Set(cluster.map((o) => (o.customer_address ?? "").trim().toLowerCase()).filter(Boolean))
-  );
+
+  const addressMap = new Map<string, string>();
+  for (const o of cluster) {
+    const parts = [o.customer_address, o.customer_city, o.customer_postcode]
+      .map((s) => (s ?? "").trim())
+      .filter(Boolean);
+    const full = parts.join(", ");
+    if (full) {
+      const key = full.toLowerCase();
+      if (!addressMap.has(key)) addressMap.set(key, full);
+    }
+  }
+  const distinctAddresses = Array.from(addressMap.keys());
+  const readableAddresses = Array.from(addressMap.values());
 
   let hasNameConflict = false;
   let conflictPair: [string, string] | null = null;
@@ -100,39 +112,49 @@ export function auditIdentityCoherence(
   const vectors = {
     dni:
       distinctDnis.length === 1
-        ? { status: "match" as const, label: "DNI Idéntico", detail: distinctDnis[0] ?? "" }
+        ? { status: "match" as const, label: "DNI Idéntico", detail: distinctDnis[0] ?? "", items: distinctDnis }
         : distinctDnis.length > 1
-          ? { status: "mismatch" as const, label: `${distinctDnis.length} DNIs Distintos`, detail: distinctDnis.join(", ") }
+          ? { status: "mismatch" as const, label: `${distinctDnis.length} DNIs Distintos`, detail: distinctDnis.join(", "), items: distinctDnis }
           : { status: "none" as const, label: "DNI No Indicado", detail: "Sin DNI registrado" },
     name:
       hasNameConflict && conflictPair
-        ? { status: "mismatch" as const, label: `${rawNames.length} Titulares Distintos`, detail: `${conflictPair[0]} vs ${conflictPair[1]}` }
+        ? { status: "mismatch" as const, label: `${rawNames.length} Titulares Distintos`, detail: `${conflictPair[0]} vs ${conflictPair[1]}`, items: rawNames }
         : rawNames.length > 0
-          ? { status: "match" as const, label: rawNames.length > 1 ? "Mismo Titular (variación menor)" : "Mismo Titular", detail: rawNames[0] ?? "" }
+          ? { status: "match" as const, label: rawNames.length > 1 ? "Mismo Titular (variación menor)" : "Mismo Titular", detail: rawNames[0] ?? "", items: rawNames }
           : { status: "none" as const, label: "Sin Nombre", detail: "Anónimo" },
     phone:
       distinctPhones.length === 1
-        ? { status: "match" as const, label: "Mismo Teléfono", detail: distinctPhones[0] ?? "" }
+        ? { status: "match" as const, label: "Mismo Teléfono", detail: distinctPhones[0] ?? "", items: distinctPhones }
         : distinctPhones.length > 1
-          ? { status: "mismatch" as const, label: `${distinctPhones.length} Teléfonos`, detail: distinctPhones.join(", ") }
+          ? { status: "mismatch" as const, label: `${distinctPhones.length} Teléfonos`, detail: distinctPhones.join(", "), items: distinctPhones }
           : { status: "none" as const, label: "Sin Teléfono", detail: "—" },
     email:
       distinctEmails.length === 1
-        ? { status: "match" as const, label: "Mismo Email", detail: distinctEmails[0] ?? "" }
+        ? { status: "match" as const, label: "Mismo Email", detail: distinctEmails[0] ?? "", items: distinctEmails }
         : distinctEmails.length > 1
-          ? { status: "mismatch" as const, label: `${distinctEmails.length} Emails`, detail: distinctEmails.join(", ") }
+          ? { status: "mismatch" as const, label: `${distinctEmails.length} Emails`, detail: distinctEmails.join(", "), items: distinctEmails }
           : { status: "none" as const, label: "Sin Email", detail: "—" },
     address:
       distinctAddresses.length === 1
-        ? { status: "match" as const, label: "Misma Dirección", detail: (distinctAddresses[0] ?? "").slice(0, 32) }
+        ? {
+            status: "match" as const,
+            label: "Misma Dirección",
+            detail: (readableAddresses[0] ?? "").slice(0, 36),
+            items: readableAddresses,
+          }
         : distinctAddresses.length > 1
-          ? { status: "mismatch" as const, label: `${distinctAddresses.length} Direcciones`, detail: "Múltiples destinos" }
+          ? {
+              status: "mismatch" as const,
+              label: `${distinctAddresses.length} Direcciones`,
+              detail: "Múltiples destinos",
+              items: readableAddresses,
+            }
           : { status: "none" as const, label: "Sin Dirección", detail: "—" },
     ip:
       distinctIps.length === 1
-        ? { status: "match" as const, label: "Misma IP", detail: distinctIps[0] ?? "" }
+        ? { status: "match" as const, label: "Misma IP", detail: distinctIps[0] ?? "", items: distinctIps }
         : distinctIps.length > 1
-          ? { status: "match" as const, label: `${distinctIps.length} IPs (red dinámica)`, detail: `${distinctIps.length} conexiones` }
+          ? { status: "match" as const, label: `${distinctIps.length} IPs (red dinámica)`, detail: `${distinctIps.length} conexiones`, items: distinctIps }
           : { status: "none" as const, label: "Sin IP", detail: "—" },
     cadence:
       totalClusterOrders === 1

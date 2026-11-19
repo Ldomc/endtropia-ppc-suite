@@ -28,6 +28,7 @@ import type {
   AdvancedInsightsData,
   ChannelExpense,
   CityMetricRow,
+  DailyMetricRow,
   DeviceMetricRow,
   HeatmapCell,
   OrderRecord,
@@ -176,12 +177,14 @@ export async function getStoreMetricsData(
 
   interface RawInsightsPayload {
     heatmap?: HeatmapCell[];
+    daily?: DailyMetricRow[];
     cities?: CityMetricRow[];
     devices?: DeviceMetricRow[];
   }
   const rawInsights = (insightsRes.data ?? null) as RawInsightsPayload | null;
   const advancedInsights: AdvancedInsightsData = {
     heatmap: rawInsights?.heatmap ?? [],
+    daily: rawInsights?.daily ?? [],
     cities: normalizeCities(rawInsights?.cities ?? [], kpi.paidRevenue),
     devices: normalizeDevices(rawInsights?.devices ?? [], kpi.paidRevenue),
     comparison: computePeriodComparison(kpi, prevKpi),
