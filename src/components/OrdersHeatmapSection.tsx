@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BarChart3, CalendarDays, Clock, Flame, Layers, Sparkles } from "lucide-react";
+import { BarChart3, CalendarDays, Clock, Eye, EyeOff, Flame, Layers, Sparkles } from "lucide-react";
 import { OrdersDailyCalendar } from "@/components/OrdersDailyCalendar";
 import { TimingBandsView } from "@/components/timing/TimingBandsView";
 import { TimingPatternView } from "@/components/timing/TimingPatternView";
@@ -26,6 +26,7 @@ export function OrdersHeatmapSection({
   daily = [],
 }: OrdersHeatmapSectionProps) {
   const [activeTab, setActiveTab] = useState<TimingInsightTab>("res");
+  const [showRecommendation, setShowRecommendation] = useState(true);
 
   const summary = useMemo(
     () => computeTimingAnalytics(heatmap, daily),
@@ -82,32 +83,61 @@ export function OrdersHeatmapSection({
           })}
         </div>
 
-        {summary.peakCellOrders > 0 ? (
-          <div className="flex items-center gap-1.5 rounded-full border border-amber-500/25 bg-amber-500/10 px-3 py-1 font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-400 shadow-xs">
-            <Flame className="h-3.5 w-3.5 text-amber-500 fill-amber-500/20" />
-            <span>
-              Pico: {summary.peakLabels.slice(0, 2).join(" y ")} · {summary.peakCellOrders} pedidos
-            </span>
-          </div>
-        ) : null}
+        <div className="flex items-center gap-2">
+          {summary.peakCellOrders > 0 ? (
+            <div className="flex items-center gap-1.5 rounded-full border border-amber-500/25 bg-amber-500/10 px-3 py-1 font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-400 shadow-xs">
+              <Flame className="h-3.5 w-3.5 text-amber-500 fill-amber-500/20" />
+              <span>
+                Pico: {summary.peakLabels.slice(0, 2).join(" y ")} · {summary.peakCellOrders} pedidos
+              </span>
+            </div>
+          ) : null}
+
+          {/* Toggle Recommendation Visibility */}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowRecommendation((prev) => !prev)}
+            className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
+            title={
+              showRecommendation
+                ? "Ocultar recomendación inteligente"
+                : "Ver recomendación inteligente"
+            }
+            aria-label={
+              showRecommendation
+                ? "Ocultar recomendación inteligente"
+                : "Ver recomendación inteligente"
+            }
+          >
+            {showRecommendation ? (
+              <Eye className="h-3.5 w-3.5" />
+            ) : (
+              <EyeOff className="h-3.5 w-3.5 text-muted-foreground/50" />
+            )}
+          </Button>
+        </div>
       </div>
 
       {/* Executive Actionable Insights Callout (.read) */}
-      <div className="border-l-4 border-indigo-600 bg-indigo-500/10 dark:bg-indigo-500/15 rounded-r-xl p-3.5 space-y-1 text-xs">
-        <p className="font-semibold text-foreground leading-snug">
-          {report.primary}
-        </p>
-        {report.secondary ? (
-          <p className="text-muted-foreground leading-snug">
-            {report.secondary}
+      {showRecommendation ? (
+        <div className="border-l-4 border-indigo-600 bg-indigo-500/10 dark:bg-indigo-500/15 rounded-r-xl p-3.5 space-y-1 text-xs">
+          <p className="font-semibold text-foreground leading-snug">
+            {report.primary}
           </p>
-        ) : null}
-        {report.decision ? (
-          <p className="text-muted-foreground/90 italic pt-0.5 leading-snug">
-            {report.decision}
-          </p>
-        ) : null}
-      </div>
+          {report.secondary ? (
+            <p className="text-muted-foreground leading-snug">
+              {report.secondary}
+            </p>
+          ) : null}
+          {report.decision ? (
+            <p className="text-muted-foreground/90 italic pt-0.5 leading-snug">
+              {report.decision}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       {/* 4 Mini KPI Cards in Resumen View */}
       {activeTab === "res" ? (

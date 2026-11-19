@@ -1,19 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ChevronDown,
   CreditCard,
   DollarSign,
+  Eye,
+  EyeOff,
   LayoutGrid,
   Sliders,
   Table as TableIcon,
 } from "lucide-react";
 import { GatewayCardGrid } from "@/components/GatewayCardGrid";
+import { GatewayTableView } from "@/components/GatewayTableView";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatEur } from "@/lib/format";
+import { generateGatewayExecutiveReport } from "@/lib/metrics/gatewayExecutive";
 import type { GatewayMetricRow } from "@/lib/metrics/orderMetrics";
 
 interface GatewayAnalyticsSectionProps {
@@ -27,10 +31,16 @@ export function GatewayAnalyticsSection({
 }: GatewayAnalyticsSectionProps) {
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
   const [isOpen, setIsOpen] = useState(true);
+  const [showRecommendation, setShowRecommendation] = useState(true);
 
   const totalEstimatedFees = gateways.reduce(
     (sum, g) => sum + g.estimatedFeesEur,
     0
+  );
+
+  const report = useMemo(
+    () => generateGatewayExecutiveReport(gateways),
+    [gateways]
   );
 
   return (
@@ -53,7 +63,7 @@ export function GatewayAnalyticsSection({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           {/* View mode toggle */}
           <div className="inline-flex items-center rounded-lg border border-border bg-muted/60 p-0.5">
             <Button
@@ -62,7 +72,9 @@ export function GatewayAnalyticsSection({
               size="sm"
               onClick={() => setViewMode("cards")}
               className={`h-7 px-2.5 text-xs gap-1.5 ${
-                viewMode === "cards" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground"
+                viewMode === "cards"
+                  ? "bg-background text-foreground shadow-xs font-semibold"
+                  : "text-muted-foreground"
               }`}
             >
               <LayoutGrid className="h-3 w-3" />
@@ -75,7 +87,9 @@ export function GatewayAnalyticsSection({
               size="sm"
               onClick={() => setViewMode("table")}
               className={`h-7 px-2.5 text-xs gap-1.5 ${
-                viewMode === "table" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground"
+                viewMode === "table"
+                  ? "bg-background text-foreground shadow-xs font-semibold"
+                  : "text-muted-foreground"
               }`}
             >
               <TableIcon className="h-3 w-3" />
@@ -85,7 +99,7 @@ export function GatewayAnalyticsSection({
 
           <Badge
             variant="outline"
-            className="gap-1 font-mono text-xs tabular-nums text-foreground border-border"
+            className="gap-1 font-mono text-xs tabular-nums text-foreground border-border hidden sm:inline-flex"
           >
             <DollarSign className="h-3 w-3 text-amber-500" />
             <span>Comisiones est.: {formatEur(totalEstimatedFees)}</span>
@@ -101,6 +115,31 @@ export function GatewayAnalyticsSection({
               <span>Ajustar tasas</span>
             </Link>
           ) : null}
+
+          {/* Toggle Recommendation Visibility */}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowRecommendation((prev) => !prev)}
+            className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
+            title={
+              showRecommendation
+                ? "Ocultar recomendación inteligente"
+                : "Ver recomendación inteligente"
+            }
+            aria-label={
+              showRecommendation
+                ? "Ocultar recomendación inteligente"
+                : "Ver recomendación inteligente"
+            }
+          >
+            {showRecommendation ? (
+              <Eye className="h-3.5 w-3.5" />
+            ) : (
+              <EyeOff className="h-3.5 w-3.5 text-muted-foreground/50" />
+            )}
+          </Button>
 
           {/* Collapsible toggle */}
           <Button
@@ -122,90 +161,89 @@ export function GatewayAnalyticsSection({
 
       {isOpen ? (
         gateways.length === 0 ? (
-        <p className="py-8 text-center text-xs text-muted-foreground">
-          Sin datos de pasarelas en el periodo seleccionado.
-        </p>
-      ) : viewMode === "cards" ? (
-        <GatewayCardGrid gateways={gateways} />
-      ) : (
-        <div
-          tabIndex={0}
-          role="region"
-          aria-labelledby="gateway-analytics-heading"
-          className="table-scroll max-h-[380px] rounded-lg border border-border bg-card"
-        >
-          <table className="w-full border-separate border-spacing-0 text-left text-xs">
-            <caption className="sr-only">
-              Rendimiento por pasarela de pago: aprobación, rechazo, volumen y comisiones
-            </caption>
-            <thead className="sticky top-0 z-10 bg-muted/90 backdrop-blur-sm text-[11px] uppercase tracking-wider text-muted-foreground">
-              <tr>
-                <th scope="col" className="border-b border-border px-3.5 py-2.5">
-                  Pasarela
-                </th>
-                <th scope="col" className="border-b border-border px-3.5 py-2.5 text-right">
-                  Aceptados
-                </th>
-                <th scope="col" className="border-b border-border px-3.5 py-2.5 text-right">
-                  Pendientes
-                </th>
-                <th scope="col" className="border-b border-border px-3.5 py-2.5 text-right">
-                  Cancel./Fallidos
-                </th>
-                <th scope="col" className="border-b border-border px-3.5 py-2.5 text-right">
+          <p className="py-8 text-center text-xs text-muted-foreground">
+            Sin datos de pasarelas en el periodo seleccionado.
+          </p>
+        ) : (
+          <div className="space-y-3.5">
+            {/* Dynamic Intelligent Recommendation Box (.read) */}
+            {showRecommendation ? (
+              <div className="border-l-4 border-indigo-600 bg-indigo-500/10 dark:bg-indigo-500/15 rounded-r-xl p-3.5 space-y-1 text-xs">
+                <p className="font-semibold text-foreground leading-snug">
+                  {report.primary}
+                </p>
+                {report.secondary ? (
+                  <p className="text-muted-foreground leading-snug">
+                    {report.secondary}
+                  </p>
+                ) : null}
+                {report.decision ? (
+                  <p className="text-muted-foreground/90 italic pt-0.5 leading-snug">
+                    {report.decision}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+
+            {/* 4 Mini KPI Cards */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div className="rounded-xl border border-border bg-card p-3 shadow-xs">
+                <small className="block text-[11px] font-medium text-muted-foreground">
+                  Intentos totales
+                </small>
+                <b className="font-mono text-lg font-bold text-foreground tabular-nums">
+                  {report.totalAttempts}
+                </b>
+                <span className="block text-[10px] text-muted-foreground font-mono">
+                  {report.globalApprovalPct.toFixed(1)}% aprobados
+                </span>
+              </div>
+
+              <div className="rounded-xl border border-border bg-card p-3 shadow-xs">
+                <small className="block text-[11px] font-medium text-muted-foreground">
                   Cobrado
-                </th>
-                <th scope="col" className="border-b border-border px-3.5 py-2.5 text-right">
-                  Atrapado
-                </th>
-                <th scope="col" className="border-b border-border px-3.5 py-2.5 text-right">
-                  Comisión est.
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/60">
-              {gateways.map((gw) => (
-                <tr key={gw.key} className="transition-colors hover:bg-muted/40">
-                  <th scope="row" className="whitespace-nowrap px-3.5 py-3 font-medium text-foreground">
-                    <div className="flex flex-col">
-                      <span className="font-semibold">{gw.label}</span>
-                      <span className="text-[10px] text-muted-foreground">
-                        {gw.totalAttempts} transacciones
-                      </span>
-                    </div>
-                  </th>
-                  <td className="px-3.5 py-3 text-right font-mono tabular-nums">
-                    <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-                      {gw.approvalRatePct.toFixed(1)}%
-                    </span>
-                    <span className="ml-1 text-[11px] text-muted-foreground">({gw.paidOrders})</span>
-                  </td>
-                  <td className="px-3.5 py-3 text-right font-mono tabular-nums">
-                    <span className="inline-flex items-center gap-1 text-sky-600 dark:text-sky-400 font-medium">
-                      {gw.pendingRatePct.toFixed(1)}%
-                    </span>
-                    <span className="ml-1 text-[11px] text-muted-foreground">({gw.pendingOrders})</span>
-                  </td>
-                  <td className="px-3.5 py-3 text-right font-mono tabular-nums">
-                    <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 font-medium">
-                      {gw.rejectionRatePct.toFixed(1)}%
-                    </span>
-                    <span className="ml-1 text-[11px] text-muted-foreground">({gw.failedOrders})</span>
-                  </td>
-                  <td className="px-3.5 py-3 text-right font-mono tabular-nums font-semibold text-foreground">
-                    {formatEur(gw.paidRevenue, true)}
-                  </td>
-                  <td className="px-3.5 py-3 text-right font-mono tabular-nums font-medium text-amber-600 dark:text-amber-300">
-                    {formatEur(gw.trappedRevenue, true)}
-                  </td>
-                  <td className="px-3.5 py-3 text-right font-mono tabular-nums text-muted-foreground">
-                    {formatEur(gw.estimatedFeesEur)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                </small>
+                <b className="font-mono text-lg font-bold text-foreground tabular-nums">
+                  {formatEur(report.totalPaidRevenue, true)}
+                </b>
+                <span className="block text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">
+                  Capital liquidado
+                </span>
+              </div>
+
+              <div className="rounded-xl border border-border bg-card p-3 shadow-xs">
+                <small className="block text-[11px] font-medium text-muted-foreground">
+                  Sin cobrar / En espera
+                </small>
+                <b className="font-mono text-lg font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+                  {formatEur(report.totalTrappedRevenue, true)}
+                </b>
+                <span className="block text-[10px] text-muted-foreground font-mono">
+                  Pendientes + fallidos
+                </span>
+              </div>
+
+              <div className="rounded-xl border border-border bg-card p-3 shadow-xs">
+                <small className="block text-[11px] font-medium text-muted-foreground">
+                  Comisión estimada
+                </small>
+                <b className="font-mono text-lg font-bold text-foreground tabular-nums">
+                  {formatEur(report.totalEstimatedFees)}
+                </b>
+                <span className="block text-[10px] text-muted-foreground font-mono">
+                  {report.totalPaidRevenue > 0
+                    ? `${((report.totalEstimatedFees / report.totalPaidRevenue) * 100).toFixed(2)}% del cobrado`
+                    : "Tasas acordadas"}
+                </span>
+              </div>
+            </div>
+
+            {viewMode === "cards" ? (
+              <GatewayCardGrid gateways={gateways} />
+            ) : (
+              <GatewayTableView gateways={gateways} />
+            )}
+          </div>
         )
       ) : (
         <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">

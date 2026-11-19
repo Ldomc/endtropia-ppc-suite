@@ -2,6 +2,24 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.5.10] — Recomendaciones Inteligentes de Pasarelas, Control de Visibilidad con Icono Ojo y Tarjetas KPI de Cobro
+
+### Añadido y Mejorado
+- **Motor de Recomendaciones Inteligentes para Pasarelas (`gatewayExecutive.ts`):**
+  - Implementado motor analítico dinámico que diagnostica en tiempo real los datos reales de pasarelas de pago de la tienda:
+    - **Diagnóstico de capital sin cobrar:** Compara capital cobrado vs capital atrapado/en limbo y señala con precisión la pasarela responsable, su porcentaje sobre el total sin cobrar y su tasa de aprobación crítica.
+    - **Detección de fricción por pagos pendientes:** Alerta sobre pasarelas con cuotas de pagos pendientes superiores al 20% (ej. financiación o autorizaciones demoradas) cuantificando el importe retenido.
+    - **Detección de tasas sin configurar:** Identifica pasarelas con cobros reales pero 0 € de comisión estimada, invitando a configurar sus condiciones en *Ajustar tasas*.
+  - Suite de tests unitarios nativos con `node --test` (`gatewayExecutive.test.ts`), elevando la cobertura a **54 tests pasando**.
+- **Control de Visibilidad de Recomendaciones con Icono Ojo (`Eye` / `EyeOff`):**
+  - Añadido botón icono interactivo para ocultar o mostrar a voluntad el bloque de análisis ejecutivo en:
+    - **Métricas de Pasarelas de Pago (`GatewayAnalyticsSection.tsx`):** Oculta o despliega la recomendación inteligente de pasarelas en un clic.
+    - **Inteligencia de Pedidos & Comportamiento / Cuándo Vendemos (`OrdersHeatmapSection.tsx`):** Oculta o despliega el análisis táctico por día/hora/franja/semana.
+- **Tarjetas Resumen Mini-KPI de Pasarelas de Pago:**
+  - Incorporadas 4 mini-tarjetas de contexto en la sección de pasarelas inspiradas en `Pasarelas de pago.html`: *Intentos totales* (% aprobación), *Cobrado* (capital liquidado), *Sin cobrar / En espera* (pendientes + fallidos) y *Comisión estimada* (% ponderado sobre el cobrado).
+- **Modularidad y Separación Limpia de Componentes (`GatewayTableView.tsx`):**
+  - Extraída la vista tabular detallada a un componente modular dedicado (`GatewayTableView.tsx`, 96 líneas) para mantener `GatewayAnalyticsSection.tsx` (255 líneas) estrictamente ≤ 300 líneas.
+
 ## [0.5.9] — Selector de Periodos Ultra-Compacto: Barra Simplificada con Botón Icono, Atajos Estructurados y Selector de 12 Meses
 
 ### Añadido y Mejorado
