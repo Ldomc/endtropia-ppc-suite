@@ -2,23 +2,35 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
-## [0.5.10] — Recomendaciones Inteligentes de Pasarelas, Control de Visibilidad con Icono Ojo y Tarjetas KPI de Cobro
+## [0.5.10] — Suite Completa de Pasarelas de Pago: Bento Cards "¿Dónde se queda el dinero?", Embudo Global, Badges Inteligentes, Tabla con Ordenación y Control de Ojo
 
 ### Añadido y Mejorado
-- **Motor de Recomendaciones Inteligentes para Pasarelas (`gatewayExecutive.ts`):**
-  - Implementado motor analítico dinámico que diagnostica en tiempo real los datos reales de pasarelas de pago de la tienda:
-    - **Diagnóstico de capital sin cobrar:** Compara capital cobrado vs capital atrapado/en limbo y señala con precisión la pasarela responsable, su porcentaje sobre el total sin cobrar y su tasa de aprobación crítica.
-    - **Detección de fricción por pagos pendientes:** Alerta sobre pasarelas con cuotas de pagos pendientes superiores al 20% (ej. financiación o autorizaciones demoradas) cuantificando el importe retenido.
-    - **Detección de tasas sin configurar:** Identifica pasarelas con cobros reales pero 0 € de comisión estimada, invitando a configurar sus condiciones en *Ajustar tasas*.
-  - Suite de tests unitarios nativos con `node --test` (`gatewayExecutive.test.ts`), elevando la cobertura a **54 tests pasando**.
-- **Control de Visibilidad de Recomendaciones con Icono Ojo (`Eye` / `EyeOff`):**
-  - Añadido botón icono interactivo para ocultar o mostrar a voluntad el bloque de análisis ejecutivo en:
-    - **Métricas de Pasarelas de Pago (`GatewayAnalyticsSection.tsx`):** Oculta o despliega la recomendación inteligente de pasarelas en un clic.
-    - **Inteligencia de Pedidos & Comportamiento / Cuándo Vendemos (`OrdersHeatmapSection.tsx`):** Oculta o despliega el análisis táctico por día/hora/franja/semana.
-- **Tarjetas Resumen Mini-KPI de Pasarelas de Pago:**
-  - Incorporadas 4 mini-tarjetas de contexto en la sección de pasarelas inspiradas en `Pasarelas de pago.html`: *Intentos totales* (% aprobación), *Cobrado* (capital liquidado), *Sin cobrar / En espera* (pendientes + fallidos) y *Comisión estimada* (% ponderado sobre el cobrado).
-- **Modularidad y Separación Limpia de Componentes (`GatewayTableView.tsx`):**
-  - Extraída la vista tabular detallada a un componente modular dedicado (`GatewayTableView.tsx`, 96 líneas) para mantener `GatewayAnalyticsSection.tsx` (255 líneas) estrictamente ≤ 300 líneas.
+- **Adaptación Integral del Diseño de Pasarelas (`Pasarelas de pago.html`):**
+  - **Tarjetas Bento de Cabecera (`GatewayBentoOverview.tsx`):**
+    - *¿Dónde se queda el dinero?*: Muestra la cifra total de capital sin cobrar con barra horizontal acumulativa con gradiente de opacidad por pasarela y lista en 2 columnas con importes exactos y porcentaje de fuga de capital.
+    - *Embudo global*: Tasa de aprobación global, barra de progreso apilada de 3 segmentos (verde aprobados, azul pendientes, rojo fallidos), métricas tri-partitas y comparativa directa: *"Por cada 100 € intentados: X € cobrados vs. Y € sin cobrar"*.
+  - **Tarjetas Individuales con Badges de Estado y Alerta Crítica (`GatewayCardGrid.tsx` & `gatewayFlags.ts`):**
+    - Sistema de etiquetas inteligentes automáticas: *Muestra pequeña* (< 30 intentos), *Aprobación crítica* (< 30% con muestra), *Muchos pendientes* (> 30% pendientes), *Tasa sin configurar* (ventas con 0 € de comisión) y *Sin alertas*.
+    - Borde y anillo de alerta rojo (`.hot`) en pasarelas con aprobación crítica para captar atención inmediata.
+    - Barra de embudo de 3 segmentos por pasarela con desglose textual de aprobados, pendientes y fallidos.
+  - **Tabla de Detalle con Ordenación Interactiva (`GatewayTableView.tsx`):**
+    - Controles de ordenación por *Más capital sin cobrar*, *Más intentos* o *Menor aprobación*.
+    - Columnas enriquecidas con etiquetas de estado, barra de embudo tricolor, porcentaje sobre capital intentado, mini-barra de peso sobre el total sin cobrar y porcentaje de comisión efectiva.
+  - **5 Tarjetas KPI Superiores (`GatewayKpiHeader.tsx`):**
+    - *Intentos*, *Aprobación global*, *Cobrado*, *Sin cobrar* y *Comisión estimada*.
+  - **Motor de Recomendaciones Inteligentes (`gatewayExecutive.ts`):**
+    - Diagnóstico de capital en limbo, detección de cuellos de botella en pasarelas de financiación y advertencia de comisiones sin configurar.
+  - **Control de Visibilidad con Icono Ojo (`Eye` / `EyeOff`):**
+    - Disponible tanto en *Métricas de Pasarelas de Pago* como en *Inteligencia de Pedidos & Comportamiento / Cuándo Vendemos*.
+- **Modularidad y Límites de Código (Ponytail):**
+  - `GatewayBentoOverview.tsx`: 185 líneas.
+  - `GatewayCardGrid.tsx`: 178 líneas.
+  - `GatewayTableView.tsx`: 214 líneas.
+  - `GatewayKpiHeader.tsx`: 68 líneas.
+  - `gatewayFlags.ts`: 43 líneas.
+  - `gatewayExecutive.ts`: 102 líneas.
+  - `GatewayAnalyticsSection.tsx`: 244 líneas.
+  - 100% de los archivos ≤ 300 líneas. Cobertura: 54/54 tests pasando.
 
 ## [0.5.9] — Selector de Periodos Ultra-Compacto: Barra Simplificada con Botón Icono, Atajos Estructurados y Selector de 12 Meses
 

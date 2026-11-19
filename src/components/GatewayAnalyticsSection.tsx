@@ -5,16 +5,16 @@ import Link from "next/link";
 import {
   ChevronDown,
   CreditCard,
-  DollarSign,
   Eye,
   EyeOff,
   LayoutGrid,
   Sliders,
   Table as TableIcon,
 } from "lucide-react";
+import { GatewayBentoOverview } from "@/components/gateway/GatewayBentoOverview";
+import { GatewayKpiHeader } from "@/components/gateway/GatewayKpiHeader";
 import { GatewayCardGrid } from "@/components/GatewayCardGrid";
 import { GatewayTableView } from "@/components/GatewayTableView";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatEur } from "@/lib/format";
 import { generateGatewayExecutiveReport } from "@/lib/metrics/gatewayExecutive";
@@ -33,15 +33,48 @@ export function GatewayAnalyticsSection({
   const [isOpen, setIsOpen] = useState(true);
   const [showRecommendation, setShowRecommendation] = useState(true);
 
-  const totalEstimatedFees = gateways.reduce(
-    (sum, g) => sum + g.estimatedFeesEur,
-    0
-  );
-
   const report = useMemo(
     () => generateGatewayExecutiveReport(gateways),
     [gateways]
   );
+
+  const {
+    totalAttempts,
+    totalPaidOrders,
+    totalPendingOrders,
+    totalFailedOrders,
+    totalPaidRevenue,
+    totalTrappedRevenue,
+    totalEstimatedFees,
+    globalApprovalPct,
+  } = useMemo(() => {
+    let att = 0;
+    let ok = 0;
+    let pe = 0;
+    let fa = 0;
+    let paid = 0;
+    let trapped = 0;
+    let fees = 0;
+    for (const g of gateways) {
+      att += g.totalAttempts;
+      ok += g.paidOrders;
+      pe += g.pendingOrders;
+      fa += g.failedOrders;
+      paid += g.paidRevenue;
+      trapped += g.trappedRevenue;
+      fees += g.estimatedFeesEur;
+    }
+    return {
+      totalAttempts: att,
+      totalPaidOrders: ok,
+      totalPendingOrders: pe,
+      totalFailedOrders: fa,
+      totalPaidRevenue: paid,
+      totalTrappedRevenue: trapped,
+      totalEstimatedFees: fees,
+      globalApprovalPct: att > 0 ? (ok / att) * 100 : 0,
+    };
+  }, [gateways]);
 
   return (
     <section className="relative overflow-hidden rounded-2xl border border-border bg-card/60 p-5 shadow-sm dark:shadow-lg backdrop-blur-sm space-y-4">
@@ -58,13 +91,13 @@ export function GatewayAnalyticsSection({
               <span>Métricas de Pasarelas de Pago</span>
             </h2>
             <p className="text-[11px] text-muted-foreground">
-              Aprobación, capital en limbo pendiente, fricción de cobro y comisiones estimadas
+              Aprobación, capital sin cobrar y comisiones estimadas
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* View mode toggle */}
+          {/* View mode toggle (Resumen vs Detalle) */}
           <div className="inline-flex items-center rounded-lg border border-border bg-muted/60 p-0.5">
             <Button
               type="button"
@@ -78,7 +111,7 @@ export function GatewayAnalyticsSection({
               }`}
             >
               <LayoutGrid className="h-3 w-3" />
-              <span>Tarjetas</span>
+              <span>Resumen</span>
             </Button>
 
             <Button
@@ -93,17 +126,9 @@ export function GatewayAnalyticsSection({
               }`}
             >
               <TableIcon className="h-3 w-3" />
-              <span>Tabla</span>
+              <span>Detalle</span>
             </Button>
           </div>
-
-          <Badge
-            variant="outline"
-            className="gap-1 font-mono text-xs tabular-nums text-foreground border-border hidden sm:inline-flex"
-          >
-            <DollarSign className="h-3 w-3 text-amber-500" />
-            <span>Comisiones est.: {formatEur(totalEstimatedFees)}</span>
-          </Badge>
 
           {storeSlug ? (
             <Link
@@ -116,7 +141,7 @@ export function GatewayAnalyticsSection({
             </Link>
           ) : null}
 
-          {/* Toggle Recommendation Visibility */}
+          {/* Eye Toggle for Recommendation */}
           <Button
             type="button"
             variant="ghost"
@@ -165,7 +190,19 @@ export function GatewayAnalyticsSection({
             Sin datos de pasarelas en el periodo seleccionado.
           </p>
         ) : (
-          <div className="space-y-3.5">
+          <div className="space-y-4">
+            {/* 5 KPI Cards Header */}
+            <GatewayKpiHeader
+              totalAttempts={totalAttempts}
+              totalPaidOrders={totalPaidOrders}
+              totalPendingOrders={totalPendingOrders}
+              totalFailedOrders={totalFailedOrders}
+              totalPaidRevenue={totalPaidRevenue}
+              totalTrappedRevenue={totalTrappedRevenue}
+              totalEstimatedFees={totalEstimatedFees}
+              globalApprovalPct={globalApprovalPct}
+            />
+
             {/* Dynamic Intelligent Recommendation Box (.read) */}
             {showRecommendation ? (
               <div className="border-l-4 border-indigo-600 bg-indigo-500/10 dark:bg-indigo-500/15 rounded-r-xl p-3.5 space-y-1 text-xs">
@@ -185,70 +222,32 @@ export function GatewayAnalyticsSection({
               </div>
             ) : null}
 
-            {/* 4 Mini KPI Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className="rounded-xl border border-border bg-card p-3 shadow-xs">
-                <small className="block text-[11px] font-medium text-muted-foreground">
-                  Intentos totales
-                </small>
-                <b className="font-mono text-lg font-bold text-foreground tabular-nums">
-                  {report.totalAttempts}
-                </b>
-                <span className="block text-[10px] text-muted-foreground font-mono">
-                  {report.globalApprovalPct.toFixed(1)}% aprobados
-                </span>
-              </div>
-
-              <div className="rounded-xl border border-border bg-card p-3 shadow-xs">
-                <small className="block text-[11px] font-medium text-muted-foreground">
-                  Cobrado
-                </small>
-                <b className="font-mono text-lg font-bold text-foreground tabular-nums">
-                  {formatEur(report.totalPaidRevenue, true)}
-                </b>
-                <span className="block text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">
-                  Capital liquidado
-                </span>
-              </div>
-
-              <div className="rounded-xl border border-border bg-card p-3 shadow-xs">
-                <small className="block text-[11px] font-medium text-muted-foreground">
-                  Sin cobrar / En espera
-                </small>
-                <b className="font-mono text-lg font-bold text-amber-600 dark:text-amber-400 tabular-nums">
-                  {formatEur(report.totalTrappedRevenue, true)}
-                </b>
-                <span className="block text-[10px] text-muted-foreground font-mono">
-                  Pendientes + fallidos
-                </span>
-              </div>
-
-              <div className="rounded-xl border border-border bg-card p-3 shadow-xs">
-                <small className="block text-[11px] font-medium text-muted-foreground">
-                  Comisión estimada
-                </small>
-                <b className="font-mono text-lg font-bold text-foreground tabular-nums">
-                  {formatEur(report.totalEstimatedFees)}
-                </b>
-                <span className="block text-[10px] text-muted-foreground font-mono">
-                  {report.totalPaidRevenue > 0
-                    ? `${((report.totalEstimatedFees / report.totalPaidRevenue) * 100).toFixed(2)}% del cobrado`
-                    : "Tasas acordadas"}
-                </span>
-              </div>
-            </div>
-
+            {/* View Mode Switching */}
             {viewMode === "cards" ? (
-              <GatewayCardGrid gateways={gateways} />
+              <div className="space-y-4">
+                <GatewayBentoOverview
+                  gateways={gateways}
+                  totalAttempts={totalAttempts}
+                  totalPaidOrders={totalPaidOrders}
+                  totalPendingOrders={totalPendingOrders}
+                  totalFailedOrders={totalFailedOrders}
+                  totalPaidRevenue={totalPaidRevenue}
+                  totalTrappedRevenue={totalTrappedRevenue}
+                />
+                <GatewayCardGrid gateways={gateways} />
+              </div>
             ) : (
-              <GatewayTableView gateways={gateways} />
+              <GatewayTableView
+                gateways={gateways}
+                totalTrappedRevenue={totalTrappedRevenue}
+              />
             )}
           </div>
         )
       ) : (
         <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
-          <span>{gateways.length} pasarelas analizadas · Comisiones est.: {formatEur(totalEstimatedFees)}</span>
-          <span className="text-[11px] text-indigo-500">Haz clic en &quot;Ver&quot; para desplegar análisis</span>
+          <span>{gateways.length} pasarelas · {totalAttempts} intentos · Cobrado: {formatEur(totalPaidRevenue, true)}</span>
+          <span className="text-[11px] text-indigo-500 font-medium">Haz clic en &quot;Ver&quot; para desplegar análisis</span>
         </div>
       )}
     </section>
