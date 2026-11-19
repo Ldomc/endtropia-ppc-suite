@@ -16,7 +16,6 @@ import {
 import { DateRangeCalendar } from "@/components/DateRangeCalendar";
 import { PeriodDialogSidebar } from "@/components/PeriodDialogSidebar";
 import {
-  computeDateShortcuts,
   countDays,
   formatRangeText,
   parseIsoDate,
@@ -38,8 +37,6 @@ const PRIMARY_PRESETS: Array<{ key: PeriodKey; label: string }> = [
   { key: "this_month", label: "Este mes" },
   { key: "last_month", label: "Mes ant." },
   { key: "30d", label: "30 días" },
-  { key: "this_year", label: "Este año" },
-  { key: "all", label: "Histórico" },
 ];
 
 export function PeriodFilterBar({
@@ -57,7 +54,7 @@ export function PeriodFilterBar({
   const [hoverDate, setHoverDate] = useState<Date | null>(null);
   const [viewDate, setViewDate] = useState<Date>(() => new Date());
 
-  const isCustomActive = activePeriod === "custom";
+  const isNonDefaultActive = !PRIMARY_PRESETS.some((p) => p.key === activePeriod);
 
   const { currentBounds, resolvedLabel } = useMemo(() => {
     const now = new Date();
@@ -70,12 +67,22 @@ export function PeriodFilterBar({
       label = "Últimos 7 días";
     } else if (activePeriod === "90d") {
       label = "Últimos 90 días";
+    } else if (activePeriod === "this_year") {
+      label = "Este año";
+    } else if (activePeriod === "all") {
+      label = "Histórico";
     } else if (activePeriod === "custom") {
       label = "Personalizado";
     }
+
+    const startFallback =
+      activePeriod === "all"
+        ? new Date(2024, 0, 1)
+        : new Date(now.getFullYear(), 0, 1);
+
     return {
       currentBounds: {
-        start: b.start ?? new Date(now.getFullYear(), 0, 1),
+        start: b.start ?? startFallback,
         end: b.end ?? now,
       },
       resolvedLabel: label,
@@ -128,7 +135,6 @@ export function PeriodFilterBar({
     router.push(`${basePath}?${query.toString()}`);
   }
 
-  const { presets, months } = useMemo(() => computeDateShortcuts(), []);
   const draftDays =
     draftStart && draftEnd ? countDays(draftStart, draftEnd) : null;
 
@@ -158,17 +164,18 @@ export function PeriodFilterBar({
 
           <Button
             type="button"
-            variant={isCustomActive ? "default" : "ghost"}
+            variant={isNonDefaultActive ? "default" : "ghost"}
             size="sm"
             onClick={openDialog}
-            className={`h-7 px-2.5 text-xs gap-1.5 ${
-              isCustomActive
-                ? "bg-indigo-600 text-white font-semibold shadow-xs"
+            className={`h-7 w-8 p-0 flex items-center justify-center rounded-lg transition-all duration-150 ${
+              isNonDefaultActive
+                ? "bg-indigo-600 text-white font-semibold shadow-xs hover:bg-indigo-700"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted"
             }`}
+            aria-label="Seleccionar periodo personalizado"
+            title="Seleccionar periodo personalizado"
           >
-            <CalendarIcon className="h-3 w-3" />
-            <span>{isCustomActive ? "Personalizado" : "Más periodos..."}</span>
+            <CalendarIcon className="h-3.5 w-3.5" />
           </Button>
         </nav>
       </div>
@@ -182,7 +189,7 @@ export function PeriodFilterBar({
         <span className="font-mono font-medium text-foreground">
           {countDays(currentBounds.start, currentBounds.end)} días
         </span>
-        {isCustomActive ? (
+        {isNonDefaultActive ? (
           <button
             type="button"
             onClick={() =>
@@ -211,18 +218,10 @@ export function PeriodFilterBar({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid grid-cols-1 md:grid-cols-[210px_1fr] gap-4 py-2 border-y border-border/60">
+          <div className="grid grid-cols-1 md:grid-cols-[230px_1fr] gap-4 py-2 border-y border-border/60">
             <PeriodDialogSidebar
-              presets={presets}
-              months={months}
-              onSelectPreset={(key, s, e) => {
-                if (key) {
-                  applyPresetKey(key);
-                } else if (s && e) {
-                  applySelection(s, e);
-                }
-              }}
-              onSelectMonth={(s, e) => applySelection(s, e)}
+              onSelectPreset={(key) => applyPresetKey(key)}
+              onSelectRange={(s, e) => applySelection(s, e)}
             />
 
             <div className="md:pl-2">

@@ -5,6 +5,11 @@ export const SPANISH_MONTHS = [
   "jul", "ago", "sep", "oct", "nov", "dic"
 ] as const;
 
+export const CAPITAL_SPANISH_MONTHS = [
+  "Ene", "Feb", "Mar", "Abr", "May", "Jun",
+  "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"
+] as const;
+
 export const FULL_SPANISH_MONTHS = [
   "enero", "febrero", "marzo", "abril", "mayo", "junio",
   "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
@@ -58,6 +63,85 @@ export interface MonthShortcutOption {
   isCurrent: boolean;
   s: Date;
   e: Date;
+}
+
+export interface QuarterOption {
+  label: string;
+  dateText: string;
+  s: Date;
+  e: Date;
+  isFuture: boolean;
+  isCurrent: boolean;
+}
+
+export interface MonthGridOption {
+  label: string;
+  fullName: string;
+  s: Date;
+  e: Date;
+  isFuture: boolean;
+  isCurrent: boolean;
+}
+
+export function computeQuarterOptions(
+  year: number = new Date().getFullYear(),
+  now: Date = new Date()
+): QuarterOption[] {
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+  const currentQuarterIdx = Math.floor(currentMonth / 3);
+
+  const qDefs = [
+    { label: "1T", startM: 0, endM: 2, endD: 31, dateText: "1 ene – 31 mar" },
+    { label: "2T", startM: 3, endM: 5, endD: 30, dateText: "1 abr – 30 jun" },
+    { label: "3T", startM: 6, endM: 8, endD: 30, dateText: "1 jul – 30 sep" },
+    { label: "4T", startM: 9, endM: 11, endD: 31, dateText: "1 oct – 31 dic" },
+  ];
+
+  return qDefs.map((q, idx) => {
+    const s = new Date(year, q.startM, 1);
+    let e = new Date(year, q.endM, q.endD);
+    const isFuture = s > now;
+    const isCurrent = year === currentYear && idx === currentQuarterIdx;
+
+    if (isCurrent && e > now) {
+      e = now;
+    }
+
+    return {
+      label: q.label,
+      dateText: q.dateText,
+      s,
+      e,
+      isFuture,
+      isCurrent,
+    };
+  });
+}
+
+export function compute12MonthOptions(
+  year: number = new Date().getFullYear(),
+  now: Date = new Date()
+): MonthGridOption[] {
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+
+  return CAPITAL_SPANISH_MONTHS.map((label, idx) => {
+    const s = new Date(year, idx, 1);
+    const endMonth = new Date(year, idx + 1, 0);
+    const isFuture = s > now;
+    const isCurrent = year === currentYear && idx === currentMonth;
+    const e = isCurrent && endMonth > now ? now : endMonth;
+
+    return {
+      label,
+      fullName: `${FULL_SPANISH_MONTHS[idx]} ${year}`,
+      s,
+      e,
+      isFuture,
+      isCurrent,
+    };
+  });
 }
 
 export function computeDateShortcuts(now: Date = new Date()): {

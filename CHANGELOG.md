@@ -2,6 +2,34 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.5.9] — Selector de Periodos Ultra-Compacto: Barra Simplificada con Botón Icono, Atajos Estructurados y Selector de 12 Meses
+
+### Añadido y Mejorado
+- **Barra de Periodos Principal Simplificada (`PeriodFilterBar.tsx`):**
+  - Segmented control reducido a 3 accesos rápidos principales: `[ Este mes ] [ Mes ant. ] [ 30 días ]`.
+  - Reemplazo del botón de texto `[ Personalizado ]` por un botón icono ultra-compacto `[ 📅 ]` (`h-7 w-8 p-0`).
+  - Estado activo dinámico en el icono `[ 📅 ]` (color índigo) cuando se selecciona cualquier rango personalizado, trimestre, año completo o histórico.
+  - La línea de resolución inferior continúa mostrando el nombre resuelto, rango exacto y botón de restablecimiento rápido `[X Restablecer]` a 30 días.
+- **Estructuración Optimizada de Atajos en el Modal (`PeriodDialogSidebar.tsx`):**
+  - Reorganización vertical y en rejilla bajo la sección **Atajos**:
+    - `Histórico` (un clic para periodo completo).
+    - `Este año` (un clic para año en curso).
+    - `Este trimestre` (un clic para trimestre actual).
+    - Fila compacta de 3 días: `[ 7d ] [ 30d ] [ 90d ]`.
+    - Fila compacta de 4 trimestres: `[ 1T ] [ 2T ] [ 3T ] [ 4T ]` (con desglose y bloqueo de trimestres futuros).
+- **Selector Cuadrícula de 12 Meses (`Ene` .. `Dic`):**
+  - Sustituida la lista vertical previa por una cuadrícula interactiva de 4 columnas × 3 filas con los 12 meses del año (`Ene`, `Feb`, `Mar`, `Abr`, `May`, `Jun`, `Jul`, `Ago`, `Sep`, `Oct`, `Nov`, `Dic`).
+  - Navegador de año integrado (`‹ 2026 ›`) para consultar meses de años anteriores con un solo clic.
+  - El mes en curso se resalta con borde y fondo ámbar, los meses pasados están disponibles con selección directa, y los meses futuros quedan inhabilitados con opacidad atenuada.
+- **Ampliación de Utilidades y Cobertura de Tests (`dateRangeUtils.ts` & `dateRangeUtils.test.ts`):**
+  - Implementadas `computeQuarterOptions` y `compute12MonthOptions`.
+  - Añadidos tests unitarios nativos con `node --test`, alcanzando **52 tests pasando** con 0 fallos.
+- **Límites de Código:**
+  - `PeriodFilterBar.tsx`: 273 líneas.
+  - `PeriodDialogSidebar.tsx`: 172 líneas.
+  - `dateRangeUtils.ts`: 208 líneas.
+  - 100% de los archivos ≤ 300 líneas.
+
 ## [0.5.8] — Suite Analítica Temporal "Cuándo Vendemos" (Resumen Unificado 24h, Semanas Naturales, Franjas Horarias e Insights Ejecutivos)
 
 ### Añadido y Mejorado

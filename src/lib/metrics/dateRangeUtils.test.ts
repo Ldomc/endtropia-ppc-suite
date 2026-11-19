@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  compute12MonthOptions,
   computeDateShortcuts,
+  computeQuarterOptions,
   countDays,
   formatRangeText,
   parseIsoDate,
@@ -70,4 +72,33 @@ test("computeDateShortcuts returns 6 presets and 4 months", () => {
 
   // Month 0 should be current month
   assert.equal(months[0]?.isCurrent, true);
+});
+
+test("computeQuarterOptions returns 4 quarters with accurate boundaries", () => {
+  const fixedNow = new Date(2026, 10, 19); // 19 Nov 2026 (4T)
+  const quarters = computeQuarterOptions(2026, fixedNow);
+
+  assert.equal(quarters.length, 4);
+  assert.equal(quarters[0]?.label, "1T");
+  assert.equal(quarters[0]?.isFuture, false);
+  assert.equal(quarters[0]?.isCurrent, false);
+
+  assert.equal(quarters[3]?.label, "4T");
+  assert.equal(quarters[3]?.isCurrent, true);
+  // 4T capped at today
+  assert.equal(toIsoDate(quarters[3]!.e), "2026-11-19");
+});
+
+test("compute12MonthOptions returns 12 months with Ene..Dic labels", () => {
+  const fixedNow = new Date(2026, 10, 19); // November (index 10)
+  const months = compute12MonthOptions(2026, fixedNow);
+
+  assert.equal(months.length, 12);
+  assert.equal(months[0]?.label, "Ene");
+  assert.equal(months[10]?.label, "Nov");
+  assert.equal(months[10]?.isCurrent, true);
+  assert.equal(toIsoDate(months[10]!.e), "2026-11-19"); // capped at today
+
+  assert.equal(months[11]?.label, "Dic");
+  assert.equal(months[11]?.isFuture, true);
 });
