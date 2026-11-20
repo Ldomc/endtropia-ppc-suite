@@ -19,8 +19,13 @@ export function AttributionDetailDrilldown({
   onSelectOrder,
 }: AttributionDetailDrilldownProps) {
   const [activeTab, setActiveTab] = useState<"last" | "first">("last");
+  const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
 
   const currentDetails = activeTab === "last" ? lastDetails : firstDetails;
+
+  function toggleExpandRow(key: string) {
+    setExpandedRows((prev) => ({ ...prev, [key]: !prev[key] }));
+  }
 
   return (
     <div className="rounded-xl border border-border/80 bg-muted/20 p-3.5 space-y-3 shadow-inner text-xs">
@@ -70,7 +75,9 @@ export function AttributionDetailDrilldown({
       ) : (
         <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
           {currentDetails.map((item, idx) => {
-            const visibleOrderIds = item.orderIds.slice(0, 6);
+            const rowKey = `${activeTab}_${idx}_${item.detail}`;
+            const isExpanded = Boolean(expandedRows[rowKey]);
+            const visibleOrderIds = isExpanded ? item.orderIds : item.orderIds.slice(0, 8);
             const remainingCount = item.orderIds.length - visibleOrderIds.length;
 
             return (
@@ -93,14 +100,14 @@ export function AttributionDetailDrilldown({
 
                 {/* Woo Order ID Pills */}
                 {item.orderIds.length > 0 ? (
-                  <div className="flex flex-wrap items-center gap-1 sm:justify-end">
+                  <div className="flex flex-wrap items-center gap-1 sm:justify-end max-w-full sm:max-w-[480px]">
                     <span className="text-[10px] text-muted-foreground mr-1">Pedidos:</span>
                     {visibleOrderIds.map((wooId) => (
                       <button
                         key={wooId}
                         type="button"
                         onClick={() => onSelectOrder?.(wooId)}
-                        className="inline-flex items-center gap-0.5 rounded border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground hover:border-indigo-500/50 hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors shadow-2xs"
+                        className="inline-flex items-center gap-0.5 rounded border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground hover:border-indigo-500/50 hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors shadow-2xs cursor-pointer"
                         title={`Ver expediente forense del pedido #${wooId}`}
                       >
                         <span>#{wooId}</span>
@@ -108,9 +115,22 @@ export function AttributionDetailDrilldown({
                       </button>
                     ))}
                     {remainingCount > 0 ? (
-                      <span className="text-[10px] text-muted-foreground font-mono pl-1">
+                      <button
+                        type="button"
+                        onClick={() => toggleExpandRow(rowKey)}
+                        className="inline-flex items-center rounded border border-indigo-500/30 bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 hover:border-indigo-500/50 transition-colors cursor-pointer"
+                        title="Ver todos los pedidos de este origen"
+                      >
                         +{remainingCount} más
-                      </span>
+                      </button>
+                    ) : isExpanded && item.orderIds.length > 8 ? (
+                      <button
+                        type="button"
+                        onClick={() => toggleExpandRow(rowKey)}
+                        className="inline-flex items-center rounded border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground hover:text-foreground transition-colors cursor-pointer ml-1"
+                      >
+                        (menos)
+                      </button>
                     ) : null}
                   </div>
                 ) : null}

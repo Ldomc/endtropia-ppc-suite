@@ -198,8 +198,11 @@ class Endtropia_Hub_Connector {
     public static function on_order_created($order) {
         if (!($order instanceof WC_Order) || !defined('ET_STORE_SLUG')) return;
         $session = function_exists('WC') ? WC()->session : null;
-        $first = ($session ? $session->get('et_first_platform') : '') ?: self::detect_origin()['platform'];
+        $detected = self::detect_origin();
+        $first = ($session ? $session->get('et_first_platform') : '') ?: $detected['platform'];
+        $first_detail = ($session ? (string) $session->get('et_first_detail') : '') ?: $detected['detail'];
         $last  = ($session ? $session->get('et_last_platform') : '') ?: $first;
+        $last_detail = ($session ? (string) $session->get('et_last_detail') : '') ?: $first_detail;
         $first_at = $session ? (string) $session->get('et_first_touch_at') : '';
         $days = $first_at ? round(max(0, time() - strtotime($first_at)) / DAY_IN_SECONDS, 1) : 0;
         $device = ($session ? (string) $session->get('et_device_type') : '');
@@ -215,7 +218,9 @@ class Endtropia_Hub_Connector {
         }
 
         $order->update_meta_data('_et_first_platform', sanitize_text_field($first));
+        $order->update_meta_data('_et_first_detail', sanitize_text_field($first_detail));
         $order->update_meta_data('_et_last_platform', sanitize_text_field($last));
+        $order->update_meta_data('_et_last_detail', sanitize_text_field($last_detail));
         $order->update_meta_data('_et_days_to_purchase', $days);
         $order->update_meta_data('_et_device_type', sanitize_text_field($device));
         $order->save();
@@ -229,9 +234,9 @@ class Endtropia_Hub_Connector {
             'moneda'               => $order->get_currency(),
             'estado'               => $order->get_status(),
             'first_platform'       => $first,
-            'first_detail'         => $session ? (string) $session->get('et_first_detail') : '',
+            'first_detail'         => $first_detail,
             'last_platform'        => $last,
-            'last_detail'          => $session ? (string) $session->get('et_last_detail') : '',
+            'last_detail'          => $last_detail,
             'landing_page'         => $session ? (string) $session->get('et_landing_page') : '',
             'device_type'          => $device,
             'utm_source'           => $session ? (string) $session->get('et_utm_source') : '',
@@ -314,6 +319,9 @@ class Endtropia_Hub_Connector {
         foreach (($res->orders ?? []) as $order) {
             if (!($order instanceof WC_Order)) continue;
             $first = $order->get_meta('_et_first_platform') ?: ($order->get_meta('_ot_first_platform') ?: 'Directo');
+            $first_detail = $order->get_meta('_et_first_detail') ?: ($order->get_meta('_ot_first_detail') ?: '');
+            $last = $order->get_meta('_et_last_platform') ?: $first;
+            $last_detail = $order->get_meta('_et_last_detail') ?: ($order->get_meta('_ot_last_detail') ?: $first_detail);
             $device = $order->get_meta('_et_device_type') ?: ($order->get_meta('_ot_device_type') ?: '');
             if (empty($device) && method_exists($order, 'get_customer_user_agent')) {
                 $ua = (string) $order->get_customer_user_agent();
@@ -334,7 +342,9 @@ class Endtropia_Hub_Connector {
                 'currency'             => $order->get_currency(),
                 'date_created'         => $order->get_date_created() ? $order->get_date_created()->date('c') : null,
                 'first_platform'       => $first,
-                'last_platform'        => $order->get_meta('_et_last_platform') ?: $first,
+                'first_detail'         => $first_detail,
+                'last_platform'        => $last,
+                'last_detail'          => $last_detail,
                 'days_to_purchase'     => (float) ($order->get_meta('_et_days_to_purchase') ?: 0),
                 'device_type'          => $device,
                 'payment_method'       => $order->get_payment_method() ?: '',
