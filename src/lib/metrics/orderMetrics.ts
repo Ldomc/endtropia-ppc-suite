@@ -8,81 +8,14 @@ import {
   resolveGatewayKey,
 } from "./commissions.ts";
 
-export interface OrdersKpiSummary {
-  totalOrders: number;
-  paidOrders: number;
-  failedOrders: number;
-  pendingOrders: number;
-  paidRevenue: number;
-  failedRevenue: number;
-  aov: number;
-  closeRatePct: number;
-  avgDaysToPurchase: number;
-}
-
-export type AttributionRole = "originator" | "closer" | "neutral" | "low_data";
-
-export interface PlatformAttributionRow {
-  platform: string;
-  slug: string;
-  firstTouchOrders: number;
-  firstTouchRevenue: number;
-  lastTouchOrders: number;
-  lastTouchRevenue: number;
-  assistedOrders: number;
-  assistedRatePct: number;
-}
-
-export interface AttributionCrossFlowRow {
-  fromPlatform: string;
-  toPlatform: string;
-  orders: number;
-  revenue: number;
-}
-
-export interface EnrichedAttributionRow extends PlatformAttributionRow {
-  role: AttributionRole;
-  roleLabel: string;
-  netRevenueDelta: number;
-  netRevenueDeltaPct: number;
-  isFinancingSuspect: boolean;
-}
-
-export interface GatewayMetricRow {
-  key: string;
-  label: string;
-  totalAttempts: number;
-  paidOrders: number;
-  pendingOrders: number;
-  failedOrders: number;
-  approvalRatePct: number;
-  pendingRatePct: number;
-  rejectionRatePct: number;
-  paidRevenue: number;
-  trappedRevenue: number;
-  estimatedFeesEur: number;
-}
-
-export interface MultichannelPnLRow {
-  slug: string;
-  channelName: string;
-  spendEur: number;
-  firstTouchOrders: number;
-  lastTouchOrders: number;
-  firstTouchRevenue: number;
-  cpaFirstTouch: number | null;
-  cpaLastTouch: number | null;
-  roasFirstTouch: number | null;
-}
-
-export interface MultichannelPnLSummary {
-  totalPaidRevenue: number;
-  totalPaidOrders: number;
-  totalSpendEur: number;
-  mer: number | null;
-  blendedCpa: number | null;
-  rows: MultichannelPnLRow[];
-}
+export type * from "./orderMetricsTypes.ts";
+import type {
+  GatewayMetricRow,
+  MultichannelPnLRow,
+  MultichannelPnLSummary,
+  OrdersKpiSummary,
+  PlatformAttributionRow,
+} from "./orderMetricsTypes.ts";
 
 const r2 = (n: number) => Number(n.toFixed(2));
 const r1 = (n: number) => Number(n.toFixed(1));

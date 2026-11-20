@@ -12,7 +12,15 @@ import type {
   MultichannelPnLSummary,
   OrdersKpiSummary,
   PlatformAttributionRow,
+  PlatformDetailItem,
 } from "./orderMetrics.ts";
+
+export interface RawSqlPlatformDetailItem {
+  detail: string;
+  orders: number;
+  revenue: number;
+  orderIds: number[];
+}
 
 export interface RawSqlPlatformRow {
   platform: string;
@@ -21,6 +29,8 @@ export interface RawSqlPlatformRow {
   lastTouchOrders: number;
   lastTouchRevenue: number;
   assistedOrders: number;
+  firstDetails?: RawSqlPlatformDetailItem[];
+  lastDetails?: RawSqlPlatformDetailItem[];
 }
 
 export interface RawSqlCrossFlowRow {
@@ -60,6 +70,16 @@ export const EMPTY_KPI_SUMMARY: OrdersKpiSummary = {
   avgDaysToPurchase: 0,
 };
 
+function mapDetailItems(items?: RawSqlPlatformDetailItem[]): PlatformDetailItem[] {
+  if (!items || !Array.isArray(items)) return [];
+  return items.map((i) => ({
+    detail: i.detail || "Sin detalle",
+    orders: Number(i.orders) || 0,
+    revenue: Number(Number(i.revenue || 0).toFixed(2)),
+    orderIds: Array.isArray(i.orderIds) ? i.orderIds.map(Number) : [],
+  }));
+}
+
 export function mapSqlPlatforms(rows: readonly RawSqlPlatformRow[]): PlatformAttributionRow[] {
   const bySlug = new Map<string, PlatformAttributionRow>();
 
@@ -80,6 +100,8 @@ export function mapSqlPlatforms(rows: readonly RawSqlPlatformRow[]): PlatformAtt
     existing.lastTouchOrders += Number(r.lastTouchOrders) || 0;
     existing.lastTouchRevenue += Number(r.lastTouchRevenue) || 0;
     existing.assistedOrders += Number(r.assistedOrders) || 0;
+    if (r.firstDetails) existing.firstDetails = (existing.firstDetails ?? []).concat(mapDetailItems(r.firstDetails));
+    if (r.lastDetails) existing.lastDetails = (existing.lastDetails ?? []).concat(mapDetailItems(r.lastDetails));
     bySlug.set(slug, existing);
   }
 
@@ -92,6 +114,12 @@ export function mapSqlPlatforms(rows: readonly RawSqlPlatformRow[]): PlatformAtt
         row.firstTouchOrders > 0
           ? Number(((row.assistedOrders / row.firstTouchOrders) * 100).toFixed(1))
           : 0,
+      firstDetails: row.firstDetails
+        ? [...row.firstDetails].sort((a, b) => b.orders - a.orders)
+        : [],
+      lastDetails: row.lastDetails
+        ? [...row.lastDetails].sort((a, b) => b.orders - a.orders)
+        : [],
     }))
     .sort((a, b) => b.firstTouchRevenue - a.firstTouchRevenue);
 }

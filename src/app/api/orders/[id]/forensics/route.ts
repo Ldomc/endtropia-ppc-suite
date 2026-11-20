@@ -37,7 +37,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
   const { data: targetRaw, error: targetError } = await insforge.database
     .from("orders")
     .select(FORENSIC_COLUMNS)
-    .eq("id", orderRowId)
+    .or(`id.eq.${orderRowId},woo_order_id.eq.${orderRowId}`)
     .eq("store_id", storeId as string)
     .maybeSingle();
 

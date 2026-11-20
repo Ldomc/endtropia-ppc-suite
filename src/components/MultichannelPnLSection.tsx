@@ -17,6 +17,7 @@ interface MultichannelPnLSectionProps {
   canEdit: boolean;
   pnl: MultichannelPnLSummary;
   expenses: ChannelExpense[];
+  availableChannels?: string[];
 }
 
 export function MultichannelPnLSection({
@@ -25,6 +26,7 @@ export function MultichannelPnLSection({
   canEdit,
   pnl,
   expenses,
+  availableChannels = [],
 }: MultichannelPnLSectionProps) {
   const router = useRouter();
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -33,8 +35,8 @@ export function MultichannelPnLSection({
     true
   );
 
-  const availableChannels = Array.from(
-    new Set(pnl.rows.map((r) => r.channelName))
+  const channelList = Array.from(
+    new Set([...availableChannels, ...pnl.rows.map((r) => r.channelName)])
   );
 
   async function handleDelete(expenseId: string) {
@@ -71,7 +73,7 @@ export function MultichannelPnLSection({
             <ExpenseDialog
               storeId={storeId}
               storeName={storeName}
-              availableChannels={availableChannels}
+              availableChannels={channelList}
             />
           ) : null}
 
@@ -243,7 +245,7 @@ export function MultichannelPnLSection({
                       <ExpenseDialog
                         storeId={storeId}
                         storeName={storeName}
-                        availableChannels={availableChannels}
+                        availableChannels={channelList}
                         initialExpense={exp}
                         trigger={
                           <span

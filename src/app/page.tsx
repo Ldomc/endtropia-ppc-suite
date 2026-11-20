@@ -84,6 +84,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           <PlatformAttributionTable
             rows={data.attribution}
             crossFlow={data.crossFlow}
+            storeId={activeStore.id}
+            storeName={activeStore.name}
+            canEdit={canEdit}
           />
           <MultichannelPnLSection
             storeId={activeStore.id}
@@ -91,6 +94,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             canEdit={canEdit}
             pnl={data.pnl}
             expenses={data.expenses}
+            availableChannels={data.distinctPlatforms}
           />
         </div>
       </div>

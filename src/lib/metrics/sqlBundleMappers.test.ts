@@ -141,3 +141,38 @@ test("computePnLFromAggregates computes MER, CPA First/Last and ROAS from SQL ag
   assert.equal(pnl.rows[0]?.cpaLastTouch, 100);
   assert.equal(pnl.rows[0]?.roasFirstTouch, 10);
 });
+
+test("mapSqlPlatforms maps sub-details with order ids and sorts by orders", () => {
+  const result = mapSqlPlatforms([
+    {
+      platform: "Referral",
+      firstTouchOrders: 10,
+      firstTouchRevenue: 10000,
+      lastTouchOrders: 25,
+      lastTouchRevenue: 28000,
+      assistedOrders: 2,
+      lastDetails: [
+        {
+          detail: "chollometro.com",
+          orders: 5,
+          revenue: 4000,
+          orderIds: [18001, 18002],
+        },
+        {
+          detail: "cetelem.es",
+          orders: 20,
+          revenue: 24000,
+          orderIds: [18101, 18102, 18103],
+        },
+      ],
+    },
+  ]);
+
+  assert.equal(result.length, 1);
+  const row = result[0];
+  assert.ok(row);
+  assert.equal(row.lastDetails?.length, 2);
+  assert.equal(row.lastDetails?.[0]?.detail, "cetelem.es");
+  assert.equal(row.lastDetails?.[0]?.orders, 20);
+  assert.deepEqual(row.lastDetails?.[0]?.orderIds, [18101, 18102, 18103]);
+});

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowLeftRight,
   ChevronDown,
@@ -10,6 +10,7 @@ import {
   LayoutList,
   Table as TableIcon,
 } from "lucide-react";
+import { OrderForensicDialog } from "@/components/OrderForensicDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { usePersistentState } from "@/lib/hooks/usePersistentState";
@@ -29,11 +30,17 @@ import { AttributionVisualCards } from "./attribution/AttributionVisualCards";
 interface PlatformAttributionTableProps {
   rows: PlatformAttributionRow[];
   crossFlow?: AttributionCrossFlowRow[];
+  storeId?: string;
+  storeName?: string;
+  canEdit?: boolean;
 }
 
 export function PlatformAttributionTable({
   rows,
   crossFlow = [],
+  storeId,
+  storeName,
+  canEdit = false,
 }: PlatformAttributionTableProps) {
   const [isOpen, setIsOpen] = usePersistentState<boolean>(
     "et_section_attribution_open",
@@ -45,6 +52,7 @@ export function PlatformAttributionTable({
     "et_attribution_view_mode",
     "visual"
   );
+  const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
 
   const enrichedRows = useMemo(() => enrichAttributionRows(rows), [rows]);
 
@@ -191,9 +199,15 @@ export function PlatformAttributionTable({
 
             {/* Content per view mode */}
             {viewMode === "visual" ? (
-              <AttributionVisualCards rows={enrichedRows} />
+              <AttributionVisualCards
+                rows={enrichedRows}
+                onSelectOrder={setSelectedOrderId}
+              />
             ) : viewMode === "table" ? (
-              <AttributionDetailedTable rows={enrichedRows} />
+              <AttributionDetailedTable
+                rows={enrichedRows}
+                onSelectOrder={setSelectedOrderId}
+              />
             ) : (
               <AttributionCrossFlowMatrix
                 crossFlow={crossFlow}
@@ -222,6 +236,20 @@ export function PlatformAttributionTable({
           </span>
         </div>
       )}
+
+      {/* Order Forensic Modal on Order Click */}
+      {selectedOrderId !== null && storeId ? (
+        <OrderForensicDialog
+          orderId={selectedOrderId}
+          storeId={storeId}
+          storeName={storeName || "Tienda"}
+          canEdit={Boolean(canEdit)}
+          onClose={() => setSelectedOrderId(null)}
+          onCrmUpdated={() => {
+            // CRM updated callback
+          }}
+        />
+      ) : null}
     </section>
   );
 }

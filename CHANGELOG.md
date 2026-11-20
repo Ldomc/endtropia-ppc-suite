@@ -2,6 +2,29 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.5.14] — Desglose Jerárquico de Atribución (Sub-detalles), Pastillas de Pedidos Woo y Forense en 1 Clic
+
+### Añadido y Mejorado
+- **Desglose Jerárquico Expandible en Atribución (`AttributionDetailDrilldown.tsx`):**
+  - Chevron interactivo desplegable en cada fila de canal tanto en la Vista Visual (`AttributionVisualCards.tsx`) como en la Vista Detalle (`AttributionDetailedTable.tsx`).
+  - Badge numérico en cada canal indicando la cantidad de sub-orígenes detectados (ej. `3 sub-fuentes` en Referral).
+  - Pestañas de perspectiva integradas en el sub-panel: *En Compras (Last-Touch)* vs *En Entradas (First-Touch)* con conteo de pedidos y facturación generada por cada variante (ej. `cetelem.es`, `sequra.es`, `chollometro.com`, o campañas UTM / apps específicas).
+- **Pastillas Clicables de Pedidos Woo (`[#woo_order_id]`):**
+  - Cada sub-origen despliega pastillas interactivas monoespaciadas con los números de pedido de WooCommerce reales (`[#18421] [#18395]...`) y limitador visual con pastilla "+N más".
+  - Al hacer clic en cualquier pastilla, se abre instantáneamente el expediente forense completo del pedido (`OrderForensicDialog`) con scoring antifraude, datos del cliente, verificación de identidad y acceso directo a WhatsApp/Llamada.
+- **Resolución Forense Dual por UUID y `woo_order_id` (`/api/orders/[id]/forensics`):**
+  - Actualizada la API de auditoría forense para resolver indistintamente por el UUID de la base de datos o por el número nativo de pedido de WooCommerce enviado desde las pastillas de atribución.
+- **Migración de Base de Datos y RPC Escalable:**
+  - Creada y aplicada migración `20261120111034_kpi-bundle-platform-details.sql`:
+    - La función RPC `get_store_kpi_bundle` ahora agrega `first_detail` y `last_detail` en matrices JSON (`firstDetails`, `lastDetails`) con `detail`, `orders`, `revenue` y `orderIds` (`jsonb_agg(woo_order_id)`).
+- **Enlace de Canales Detectados Globales en Gastos (`MultichannelPnLSection.tsx` & `page.tsx`):**
+  - Conectado `data.distinctPlatforms` al componente de gastos para alimentar el desplegable con el 100% de plataformas históricas detectadas en la tienda, independientemente del rango de fechas activo.
+- **Documentación Integral del Plugin WordPress (`wordpress/README.md`):**
+  - Creado manual técnico completo de `endtropia-woo-connector.php` v3.0.0: consumo cero de CPU en hosting compartido, filtros antibot, webhooks asíncronos no bloqueantes (`blocking => false`), TTL de 48h, resolución de apps móviles (`android-app://`, shims iOS, Dark Social) y autenticación segura con `hash_equals`.
+- **Verificación y Cobertura:**
+  - 60/60 tests nativos ejecutados con `node --test` pasando al 100% (añadida verificación de mapeo de sub-detalles y ordenación en `sqlBundleMappers.test.ts`).
+  - Cero errores TypeScript, cero avisos ESLint y 100% de los archivos $\le 300$ líneas.
+
 ## [0.5.13] — Atribución Multicanal Inteligente: Roles Comerciales, Barras Comparativas First/Last, Detección de Financieras y Matriz de Recorrido
 
 ### Añadido y Mejorado
