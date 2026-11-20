@@ -6,6 +6,7 @@ import {
   resolveGatewayKey,
 } from "./commissions.ts";
 import type {
+  AttributionCrossFlowRow,
   GatewayMetricRow,
   MultichannelPnLRow,
   MultichannelPnLSummary,
@@ -22,6 +23,13 @@ export interface RawSqlPlatformRow {
   assistedOrders: number;
 }
 
+export interface RawSqlCrossFlowRow {
+  fromPlatform: string;
+  toPlatform: string;
+  orders: number;
+  revenue: number;
+}
+
 export interface RawSqlGatewayRow {
   paymentMethod: string;
   paymentMethodTitle: string;
@@ -35,6 +43,7 @@ export interface RawSqlGatewayRow {
 export interface RawSqlKpiBundle {
   kpi: OrdersKpiSummary;
   platforms: RawSqlPlatformRow[];
+  crossFlow?: RawSqlCrossFlowRow[];
   gateways: RawSqlGatewayRow[];
   distinctPlatforms: string[];
 }
@@ -85,6 +94,18 @@ export function mapSqlPlatforms(rows: readonly RawSqlPlatformRow[]): PlatformAtt
           : 0,
     }))
     .sort((a, b) => b.firstTouchRevenue - a.firstTouchRevenue);
+}
+
+export function mapSqlCrossFlow(
+  rows: readonly RawSqlCrossFlowRow[] | undefined
+): AttributionCrossFlowRow[] {
+  if (!rows || rows.length === 0) return [];
+  return rows.map((r) => ({
+    fromPlatform: r.fromPlatform || "Directo",
+    toPlatform: r.toPlatform || "Directo",
+    orders: Number(r.orders) || 0,
+    revenue: Number(Number(r.revenue || 0).toFixed(2)),
+  }));
 }
 
 export function mapSqlGateways(

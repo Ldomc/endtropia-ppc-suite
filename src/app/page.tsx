@@ -81,7 +81,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
         {/* 4. Atribución Multicanal & P&L Rentabilidad */}
         <div className="grid gap-5">
-          <PlatformAttributionTable rows={data.attribution} />
+          <PlatformAttributionTable
+            rows={data.attribution}
+            crossFlow={data.crossFlow}
+          />
           <MultichannelPnLSection
             storeId={activeStore.id}
             storeName={activeStore.name}

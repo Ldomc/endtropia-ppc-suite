@@ -7,6 +7,7 @@ import {
   normalizeDevices,
 } from "@/lib/metrics/advancedAnalytics";
 import type {
+  AttributionCrossFlowRow,
   GatewayMetricRow,
   MultichannelPnLSummary,
   OrdersKpiSummary,
@@ -20,6 +21,7 @@ import {
 import {
   EMPTY_KPI_SUMMARY,
   computePnLFromAggregates,
+  mapSqlCrossFlow,
   mapSqlGateways,
   mapSqlPlatforms,
   type RawSqlKpiBundle,
@@ -49,6 +51,7 @@ const RADAR_COLUMNS =
 export interface StoreDashboardData {
   kpi: OrdersKpiSummary;
   attribution: PlatformAttributionRow[];
+  crossFlow: AttributionCrossFlowRow[];
   gateways: GatewayMetricRow[];
   pnl: MultichannelPnLSummary;
   fraudRadar: FraudRadarSummary;
@@ -195,6 +198,7 @@ export async function getStoreMetricsData(
     | undefined;
 
   const attribution = mapSqlPlatforms(rawBundle?.platforms ?? []);
+  const crossFlow = mapSqlCrossFlow(rawBundle?.crossFlow);
   const gateways = mapSqlGateways(rawBundle?.gateways ?? [], customCommissions);
 
   const allExpenses = ((expensesRes.data ?? []) as unknown as ChannelExpense[]).map(
@@ -219,6 +223,7 @@ export async function getStoreMetricsData(
   return {
     kpi,
     attribution,
+    crossFlow,
     gateways,
     pnl,
     fraudRadar,

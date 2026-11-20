@@ -20,6 +20,8 @@ export interface OrdersKpiSummary {
   avgDaysToPurchase: number;
 }
 
+export type AttributionRole = "originator" | "closer" | "neutral" | "low_data";
+
 export interface PlatformAttributionRow {
   platform: string;
   slug: string;
@@ -29,6 +31,21 @@ export interface PlatformAttributionRow {
   lastTouchRevenue: number;
   assistedOrders: number;
   assistedRatePct: number;
+}
+
+export interface AttributionCrossFlowRow {
+  fromPlatform: string;
+  toPlatform: string;
+  orders: number;
+  revenue: number;
+}
+
+export interface EnrichedAttributionRow extends PlatformAttributionRow {
+  role: AttributionRole;
+  roleLabel: string;
+  netRevenueDelta: number;
+  netRevenueDeltaPct: number;
+  isFinancingSuspect: boolean;
 }
 
 export interface GatewayMetricRow {

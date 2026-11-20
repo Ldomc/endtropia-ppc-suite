@@ -2,6 +2,33 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.5.13] — Atribución Multicanal Inteligente: Roles Comerciales, Barras Comparativas First/Last, Detección de Financieras y Matriz de Recorrido
+
+### Añadido y Mejorado
+- **Roles Comerciales de Plataforma (`attributionExecutive.ts`):**
+  - Clasificación automática y rigurosa de cada canal en función de su comportamiento de captación vs. cierre:
+    - **`Origina` (Indigo):** Atrae clientes en primer contacto pero el usuario finaliza la compra por otro canal (`firstTouchRevenue > lastTouchRevenue` por >5%).
+    - **`Cierra` (Verde):** Recoge y monetiza tráfico iniciado en otros canales (`lastTouchRevenue > firstTouchRevenue` por >5%).
+    - **`Neutral` (Gris):** Comportamiento simétrico entre captación y cierre (diferencia <5%).
+    - **`Pocos datos` (Atenuado):** Canales con menos de 10 pedidos en el periodo (evita tomar decisiones erróneas con muestras sin significancia estadística).
+- **Barras Comparativas Duales & Aportación Neta (`AttributionVisualCards.tsx`):**
+  - Representación gráfica horizontal simultánea de First-Touch (barra morada/indigo) y Last-Touch (barra verde/emerald) con facturación y número de pedidos.
+  - Columna de **Aportación Neta**: Cálculo del valor diferencial directo (`▲ +X €` en verde o `▼ −X €` en rojo/naranja con porcentaje relativo sobre la captación).
+- **Detección y Alerta de Pasarelas en `Referral`:**
+  - Identificación automática de retornos técnicos desde pasarelas de financiación o pago bancario (Cetelem, SeQura, Redsys) cuando `Referral` presenta un incremento desproporcionado en Last-Touch.
+  - Alerta visual en la tarjeta y advertencia ejecutiva destacada: previene interpretar el retorno del checkout como un canal publicitario o de captación a potenciar.
+- **Matriz de Recorrido de Cliente / Customer Journey (`AttributionCrossFlowMatrix.tsx` & migración SQL):**
+  - Aplicada migración `20261120085804_kpi-bundle-cross-flow.sql`: La función RPC de PostgreSQL `get_store_kpi_bundle` ahora calcula el cruce exacto `first_platform` $\to$ `last_platform` sobre los pedidos cobrados reales.
+  - Vista en matriz interactiva: Eje vertical (Por dónde entra) $\to$ Eje horizontal (Desde dónde compra), con mapa de calor de intensidad de pedidos, recaudación en tooltip, realce de diagonal ("Cierra en el mismo canal") y porcentaje de retención final.
+- **Recomendación Estratégica Ejecutiva & Control de Ojo (`AttributionExecutiveCallout.tsx`):**
+  - Callout con análisis cuantitativo dinámico: cuota del canal originador líder (ej. Idealo con >50% de captación), volumen de facturación trasladado a otros canales y recomendación para no recortar presupuesto guiándose solo por Last-Touch.
+  - Botón de ojo (`Eye` / `EyeOff`) persistente en `localStorage` (`et_rec_attribution_visible`).
+- **Selector de Vista Segmentado Solo Iconos:**
+  - Botones ultra-compactos en la cabecera: Vista Visual (`LayoutList`), Vista Detalle (`Table`) y Matriz de Recorrido (`ArrowLeftRight`), con persistencia en `localStorage` (`et_attribution_view_mode`).
+- **Verificación y Cobertura:**
+  - 59/59 tests nativos pasando con `node --test` (añadida suite `attributionExecutive.test.ts`).
+  - Cero errores TypeScript (`tsc --noEmit`), cero avisos ESLint y 100% de los archivos $\le 300$ líneas.
+
 ## [0.5.12] — Corrección de Permisos en Gastos, Desplegable Inteligente de Canales y Edición Directa de Facturas
 
 ### Añadido y Corregido
