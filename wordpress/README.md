@@ -108,6 +108,11 @@ El tráfico originado en smartphones se procesa según la arquitectura del enlac
 
 ## 5. Lógica de Atribución First-Touch vs. Last-Touch
 
+| Perspectiva en Hub | Modelo | Qué mide exactamente | Utilidad comercial |
+| :--- | :--- | :--- | :--- |
+| **`En Entradas`** | **First-Touch** (Primer contacto) | Por dónde **conoció la tienda el usuario por primera vez** (hace días o semanas). | Identifica qué canales y campañas descubren y atraen clientes nuevos al catálogo (Top of Funnel). |
+| **`En Compras`** | **Last-Touch** (Último contacto) | Por dónde **volvió a entrar el usuario en el momento exacto en que pagó**. | Identifica qué canales cierran la venta y detecta retornos técnicos desde pasarelas bancarias o financieras (Bottom of Funnel). |
+
 - **First-Touch (Primer Contacto):**
   - La primera vez que el usuario accede desde una fuente externa identificable, se guardan en la sesión de WooCommerce:
     - `et_first_platform`: Canal de entrada.
@@ -116,7 +121,7 @@ El tráfico originado en smartphones se procesa según la arquitectura del enlac
     - `et_landing_page`: Primera URL visitada.
     - `et_device_type`: Dispositivo de captación (`mobile`, `tablet`, `desktop`).
     - UTMs completas (`source`, `medium`, `campaign`).
-  - **Inmutabilidad:** Si el usuario regresa en días posteriores por otros canales, `et_first_platform` **no se sobreescribe jamás**.
+  - **Inmutabilidad:** Si el usuario regresa en días posteriores por otros canales, `et_first_platform` y `et_first_detail` **no se sobreescriben jamás**.
 
 - **Last-Touch (Último Contacto):**
   - Cada vez que el cliente vuelve a ingresar mediante una fuente externa con señales de tracking, se actualizan `et_last_platform` y `et_last_detail`.
@@ -124,10 +129,12 @@ El tráfico originado en smartphones se procesa según la arquitectura del enlac
 - **Cómputo al Cerrar Pedido:**
   - En `woocommerce_checkout_order_created`, los datos de sesión se transfieren de forma definitiva a los metadatos del pedido:
     - `_et_first_platform`
+    - `_et_first_detail`
     - `_et_last_platform`
+    - `_et_last_detail`
     - `_et_days_to_purchase`: Días transcurridos calculados matemáticamente: `(time() - strtotime(first_touch_at)) / 86400`.
     - `_et_device_type`
-  - Estos metadatos persisten en la base de datos de WooCommerce incluso tras la expiración de la cookie del cliente.
+  - Estos metadatos persisten en la base de datos de WooCommerce (`wp_postmeta` o tablas HPOS) incluso tras la expiración de la sesión del cliente, y son exportados fielmente en `/orders-feed`.
 
 ---
 
