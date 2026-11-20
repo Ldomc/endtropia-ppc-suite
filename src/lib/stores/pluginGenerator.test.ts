@@ -59,3 +59,30 @@ test("validateExternalStoreUrl blocks SSRF private/loopback/IPv6-mapped/Docker t
   assert.equal(validateExternalStoreUrl("https://user:pass@movilines.com").ok, false);
   assert.equal(validateExternalStoreUrl("ftp://movilines.com").ok, false);
 });
+
+test("endtropia-woo-connector template captures and propagates raw click_id tokens", async () => {
+  const fs = await import("node:fs/promises");
+  const path = await import("node:path");
+  const php = await fs.readFile(
+    path.join(process.cwd(), "wordpress", "endtropia-woo-connector.php"),
+    "utf8"
+  );
+
+  // 1. Detects raw click tokens
+  assert.ok(php.includes("$_GET['gclid']"));
+  assert.ok(php.includes("$_GET['gbraid']"));
+  assert.ok(php.includes("$_GET['wbraid']"));
+  assert.ok(php.includes("$_GET['fbclid']"));
+
+  // 2. Persists to WooCommerce session
+  assert.ok(php.includes("WC()->session->set('et_click_id'"));
+  assert.ok(php.includes("WC()->session->set('et_click_id_type'"));
+
+  // 3. Saves to order meta
+  assert.ok(php.includes("$order->update_meta_data('_et_click_id'"));
+  assert.ok(php.includes("$order->update_meta_data('_et_click_id_type'"));
+
+  // 4. Transmits in webhook payloads and REST feed
+  assert.ok(php.includes("'click_id'             => $click_id ?: null"));
+  assert.ok(php.includes("'click_id_type'        => $click_id_type ?: null"));
+});

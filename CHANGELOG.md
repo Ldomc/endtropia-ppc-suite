@@ -2,7 +2,27 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
-## [0.5.14] — Desglose Jerárquico de Atribución (Sub-detalles), Pastillas de Pedidos Woo y Forense en 1 Clic
+## [0.5.15] — Captura de Tokens de Click Reales (`click_id`, `click_id_type`) en Plugin WooCommerce v3.1.0 y Feed REST
+
+### Añadido y Mejorado
+- **Captura Nativa de Tokens de Click Reales (`endtropia-woo-connector.php` v3.1.0):**
+  - Detección, extracción y sanitización de tokens de click alfanuméricos reales:
+    - Google Ads: `gclid` (estándar/desktop), `gbraid` (iOS Web-to-App) y `wbraid` (iOS Web-to-Web).
+    - Meta Ads: `fbclid`.
+    - TikTok Ads: `ttclid`.
+    - Microsoft Ads: `msclkid`.
+- **Persistencia en Sesión de WooCommerce (`capture_origin`):**
+  - Almacena `et_click_id` y `et_click_id_type` en `WC()->session` junto con `et_last_click_id` / `et_last_click_id_type` garantizando que los carritos y la navegación de hasta 48 horas conserven el token intacto.
+- **Persistencia en Pedido de WooCommerce (`on_order_created`):**
+  - Guarda los metadatos `_et_click_id` y `_et_click_id_type` en cada pedido de WooCommerce.
+- **Transmisión en Webhooks e Ingesta:**
+  - Incluye `click_id` y `click_id_type` en los webhooks `conversion_insert` y `conversion_update`.
+  - Mapeado y entregado en el endpoint REST `/orders-feed` (`/wp-json/endtropia/v1/orders-feed`) para sincronización histórica o manual.
+- **Preparado para Conversiones Offline (Google Ads API & n8n):**
+  - El token real queda listo para su consumo directo por pipelines de subida de conversiones offline a Google Ads (`UploadClickConversions`) y Meta CAPI.
+- **Verificación:**
+  - Añadido test unitario en `pluginGenerator.test.ts` (61/61 tests pasando, 0 fallos).
+  - Verificación `npm run check` completada con salida 0.
 
 ### Añadido y Mejorado
 - **Desglose Jerárquico Expandible en Atribución (`AttributionDetailDrilldown.tsx`):**

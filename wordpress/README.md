@@ -1,6 +1,6 @@
-# Endtropia Hub WooCommerce Connector (v3.0.0)
+# Endtropia Hub WooCommerce Connector (v3.1.0)
 
-Conector oficial de alta eficiencia para la sincronización de pedidos, atribución First/Last Touch y rescate comercial entre tiendas WooCommerce y la plataforma **Endtropia Hub**.
+Conector oficial de alta eficiencia para la sincronización de pedidos, atribución First/Last Touch, captura de tokens de click para conversiones offline y rescate comercial entre tiendas WooCommerce y la plataforma **Endtropia Hub**.
 
 ---
 
@@ -132,9 +132,11 @@ El tráfico originado en smartphones se procesa según la arquitectura del enlac
     - `_et_first_detail`
     - `_et_last_platform`
     - `_et_last_detail`
+    - `_et_click_id`: Token real alfanumérico (`gclid`, `gbraid`, `wbraid`, `fbclid`, `ttclid`, `msclkid`).
+    - `_et_click_id_type`: Identificador de tipo (`gclid`, `gbraid`, etc.).
     - `_et_days_to_purchase`: Días transcurridos calculados matemáticamente: `(time() - strtotime(first_touch_at)) / 86400`.
     - `_et_device_type`
-  - Estos metadatos persisten en la base de datos de WooCommerce (`wp_postmeta` o tablas HPOS) incluso tras la expiración de la sesión del cliente, y son exportados fielmente en `/orders-feed`.
+  - Estos metadatos persisten en la base de datos de WooCommerce (`wp_postmeta` o tablas HPOS) incluso tras la expiración de la sesión del cliente, y son exportados fielmente en `/orders-feed` y en el webhook de ingesta para sincronización directa con APIs de conversión offline (Google Ads `UploadClickConversions` y Meta CAPI).
 
 ---
 

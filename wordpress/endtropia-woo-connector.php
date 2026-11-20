@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Endtropia Hub WooCommerce Connector
  * Description: Tracking first-party (cero overhead en caché/bots, TTL 48h), webhook no bloqueante y feed paginado /orders-feed para Endtropia Hub.
- * Version: 3.0.0
+ * Version: 3.1.0
  * Author: Endtropia
  *
  * Configurar en wp-config.php (jamás hardcodear secretos en el snippet):
@@ -65,6 +65,28 @@ class Endtropia_Hub_Connector {
         $utm_campaign = sanitize_text_field(substr((string) ($_GET['utm_campaign'] ?? ''), 0, 128));
         $platform     = '';
         $detail       = '';
+        $click_id     = '';
+        $click_id_type = '';
+
+        if (!empty($_GET['gclid'])) {
+            $click_id = sanitize_text_field(substr((string) $_GET['gclid'], 0, 160));
+            $click_id_type = 'gclid';
+        } elseif (!empty($_GET['gbraid'])) {
+            $click_id = sanitize_text_field(substr((string) $_GET['gbraid'], 0, 160));
+            $click_id_type = 'gbraid';
+        } elseif (!empty($_GET['wbraid'])) {
+            $click_id = sanitize_text_field(substr((string) $_GET['wbraid'], 0, 160));
+            $click_id_type = 'wbraid';
+        } elseif (!empty($_GET['fbclid'])) {
+            $click_id = sanitize_text_field(substr((string) $_GET['fbclid'], 0, 160));
+            $click_id_type = 'fbclid';
+        } elseif (!empty($_GET['ttclid'])) {
+            $click_id = sanitize_text_field(substr((string) $_GET['ttclid'], 0, 160));
+            $click_id_type = 'ttclid';
+        } elseif (!empty($_GET['msclkid'])) {
+            $click_id = sanitize_text_field(substr((string) $_GET['msclkid'], 0, 160));
+            $click_id_type = 'msclkid';
+        }
 
         $marketplaces = [
             'idealo' => 'Idealo', 'pccomponentes' => 'PcComponentes', 'mediamarkt' => 'MediaMarkt',
@@ -82,7 +104,7 @@ class Endtropia_Hub_Connector {
             foreach ($marketplaces as $k => $label) {
                 if (strpos($lower, $k) !== false) { $platform = $label; break; }
             }
-            if ($platform === '' && strpos($lower, 'google') !== false && (in_array($medium_lower, ['cpc', 'ppc', 'paid', 'paidsearch', 'shopping', 'pmax'], true) || !empty($_GET['gclid']) || !empty($_GET['gbraid']) || !empty($_GET['wbraid']))) {
+            if ($platform === '' && strpos($lower, 'google') !== false && (in_array($medium_lower, ['cpc', 'ppc', 'paid', 'paidsearch', 'shopping', 'pmax'], true) || in_array($click_id_type, ['gclid', 'gbraid', 'wbraid'], true))) {
                 $platform = 'Google Ads';
             } elseif ($platform === '' && (in_array($lower, ['fb', 'ig', 'meta', 'facebook', 'instagram'], true) || strpos($lower, 'facebook') !== false || strpos($lower, 'instagram') !== false)) {
                 $platform = 'Meta Ads';
@@ -93,18 +115,17 @@ class Endtropia_Hub_Connector {
             }
             if ($platform === '') $platform = ucfirst($lower);
             $detail = $utm_campaign ? 'Campaña: ' . $utm_campaign : 'UTM: ' . $utm_source;
-        } elseif (!empty($_GET['gclid']) || !empty($_GET['gbraid']) || !empty($_GET['wbraid'])) {
-            $platform = 'Google Ads';
-            $detail = !empty($_GET['gclid']) ? 'Click ID: gclid' : 'Click ID: gbraid/wbraid';
-        } elseif (!empty($_GET['fbclid'])) {
-            $platform = 'Meta Ads';
-            $detail = 'Click ID: fbclid';
-        } elseif (!empty($_GET['ttclid'])) {
-            $platform = 'TikTok Ads';
-            $detail = 'Click ID: ttclid';
-        } elseif (!empty($_GET['msclkid'])) {
-            $platform = 'Microsoft Ads';
-            $detail = 'Click ID: msclkid';
+        } elseif ($click_id !== '') {
+            if (in_array($click_id_type, ['gclid', 'gbraid', 'wbraid'], true)) {
+                $platform = 'Google Ads';
+            } elseif ($click_id_type === 'fbclid') {
+                $platform = 'Meta Ads';
+            } elseif ($click_id_type === 'ttclid') {
+                $platform = 'TikTok Ads';
+            } elseif ($click_id_type === 'msclkid') {
+                $platform = 'Microsoft Ads';
+            }
+            $detail = 'Click ID: ' . $click_id_type;
         } elseif (!empty($_SERVER['HTTP_REFERER'])) {
             $host = strtolower(preg_replace('/^(www\.|m\.)/', '', (string) wp_parse_url(esc_url_raw($_SERVER['HTTP_REFERER']), PHP_URL_HOST)));
             foreach ($ai_engines as $domain => $label) {
@@ -130,13 +151,15 @@ class Endtropia_Hub_Connector {
         }
 
         return [
-            'platform'     => $platform,
-            'detail'       => $detail,
-            'landing_page' => sanitize_text_field(substr((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), 0, 250)),
-            'device_type'  => $device,
-            'utm_source'   => $utm_source,
-            'utm_medium'   => $utm_medium,
-            'utm_campaign' => $utm_campaign,
+            'platform'      => $platform,
+            'detail'        => $detail,
+            'click_id'      => $click_id,
+            'click_id_type' => $click_id_type,
+            'landing_page'  => sanitize_text_field(substr((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), 0, 250)),
+            'device_type'   => $device,
+            'utm_source'    => $utm_source,
+            'utm_medium'    => $utm_medium,
+            'utm_campaign'  => $utm_campaign,
         ];
     }
 
@@ -159,9 +182,21 @@ class Endtropia_Hub_Connector {
             WC()->session->set('et_utm_source', $origin['utm_source']);
             WC()->session->set('et_utm_medium', $origin['utm_medium']);
             WC()->session->set('et_utm_campaign', $origin['utm_campaign']);
+            if (!empty($origin['click_id'])) {
+                WC()->session->set('et_click_id', $origin['click_id']);
+                WC()->session->set('et_click_id_type', $origin['click_id_type']);
+            }
         }
         WC()->session->set('et_last_platform', $origin['platform']);
         WC()->session->set('et_last_detail', $origin['detail']);
+        if (!empty($origin['click_id'])) {
+            WC()->session->set('et_last_click_id', $origin['click_id']);
+            WC()->session->set('et_last_click_id_type', $origin['click_id_type']);
+            if (!WC()->session->get('et_click_id')) {
+                WC()->session->set('et_click_id', $origin['click_id']);
+                WC()->session->set('et_click_id_type', $origin['click_id_type']);
+            }
+        }
     }
 
     private static function extract_dni($order) {
@@ -217,12 +252,23 @@ class Endtropia_Hub_Connector {
             }
         }
 
+        $click_id = ($session ? (string) $session->get('et_last_click_id') : '')
+            ?: ($session ? (string) $session->get('et_click_id') : '')
+            ?: ($detected['click_id'] ?? '');
+        $click_id_type = ($session ? (string) $session->get('et_last_click_id_type') : '')
+            ?: ($session ? (string) $session->get('et_click_id_type') : '')
+            ?: ($detected['click_id_type'] ?? '');
+
         $order->update_meta_data('_et_first_platform', sanitize_text_field($first));
         $order->update_meta_data('_et_first_detail', sanitize_text_field($first_detail));
         $order->update_meta_data('_et_last_platform', sanitize_text_field($last));
         $order->update_meta_data('_et_last_detail', sanitize_text_field($last_detail));
         $order->update_meta_data('_et_days_to_purchase', $days);
         $order->update_meta_data('_et_device_type', sanitize_text_field($device));
+        if ($click_id !== '') {
+            $order->update_meta_data('_et_click_id', sanitize_text_field($click_id));
+            $order->update_meta_data('_et_click_id_type', sanitize_text_field($click_id_type));
+        }
         $order->save();
 
         self::post_webhook([
@@ -242,6 +288,8 @@ class Endtropia_Hub_Connector {
             'utm_source'           => $session ? (string) $session->get('et_utm_source') : '',
             'utm_medium'           => $session ? (string) $session->get('et_utm_medium') : '',
             'utm_campaign'         => $session ? (string) $session->get('et_utm_campaign') : '',
+            'click_id'             => $click_id ?: null,
+            'click_id_type'        => $click_id_type ?: null,
             'first_touch_at'       => $first_at,
             'days_to_purchase'     => $days,
             'payment_method'       => $order->get_payment_method() ?: '',
@@ -262,6 +310,9 @@ class Endtropia_Hub_Connector {
         $order_obj = $order instanceof WC_Order ? $order : wc_get_order($order_id);
         if (!$order_obj) return;
 
+        $click_id = $order_obj->get_meta('_et_click_id') ?: ($order_obj->get_meta('_ot_click_id') ?: '');
+        $click_id_type = $order_obj->get_meta('_et_click_id_type') ?: ($order_obj->get_meta('_ot_click_id_type') ?: '');
+
         self::post_webhook([
             'event'                => 'conversion_update',
             'client_slug'          => ET_STORE_SLUG,
@@ -269,6 +320,8 @@ class Endtropia_Hub_Connector {
             'estado'               => sanitize_text_field((string) $new_status),
             'revenue'              => (float) $order_obj->get_total(),
             'moneda'               => $order_obj->get_currency(),
+            'click_id'             => $click_id ?: null,
+            'click_id_type'        => $click_id_type ?: null,
             'payment_method'       => $order_obj->get_payment_method() ?: '',
             'payment_method_title' => $order_obj->get_payment_method_title() ?: '',
             'customer_name'        => trim($order_obj->get_billing_first_name() . ' ' . $order_obj->get_billing_last_name()),
@@ -322,6 +375,8 @@ class Endtropia_Hub_Connector {
             $first_detail = $order->get_meta('_et_first_detail') ?: ($order->get_meta('_ot_first_detail') ?: '');
             $last = $order->get_meta('_et_last_platform') ?: $first;
             $last_detail = $order->get_meta('_et_last_detail') ?: ($order->get_meta('_ot_last_detail') ?: $first_detail);
+            $click_id = $order->get_meta('_et_click_id') ?: ($order->get_meta('_ot_click_id') ?: '');
+            $click_id_type = $order->get_meta('_et_click_id_type') ?: ($order->get_meta('_ot_click_id_type') ?: '');
             $device = $order->get_meta('_et_device_type') ?: ($order->get_meta('_ot_device_type') ?: '');
             if (empty($device) && method_exists($order, 'get_customer_user_agent')) {
                 $ua = (string) $order->get_customer_user_agent();
@@ -347,6 +402,8 @@ class Endtropia_Hub_Connector {
                 'last_detail'          => $last_detail,
                 'days_to_purchase'     => (float) ($order->get_meta('_et_days_to_purchase') ?: 0),
                 'device_type'          => $device,
+                'click_id'             => $click_id ?: null,
+                'click_id_type'        => $click_id_type ?: null,
                 'payment_method'       => $order->get_payment_method() ?: '',
                 'payment_method_title' => $order->get_payment_method_title() ?: '',
                 'customer_name'        => trim($order->get_billing_first_name() . ' ' . $order->get_billing_last_name()),
