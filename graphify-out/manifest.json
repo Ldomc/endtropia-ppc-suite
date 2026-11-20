@@ -132,9 +132,9 @@
     "semantic_hash": "d4832baeb3be03978981b87b9ebc41b2"
   },
   "CHANGELOG.md": {
-    "mtime": 1795176832.9594996,
-    "seen": 1795176855.6771657,
-    "ast_hash": "81e17a0d39244131f531da0828982e2c",
+    "mtime": 1795199207.1427271,
+    "seen": 1795199277.3439891,
+    "ast_hash": "05598f1b114cf8901828be7f6201dba1",
     "semantic_hash": ""
   },
   "DESARROLLO_POR_FASES.md": {
@@ -144,9 +144,9 @@
     "semantic_hash": "600264b7735ae73918175bce0d66223c"
   },
   "MEMORY.md": {
-    "mtime": 1795178260.016115,
-    "seen": 1795178296.2470703,
-    "ast_hash": "24f7b3ea91ae834ac45d6796f4423f41",
+    "mtime": 1795199219.7739031,
+    "seen": 1795199277.343994,
+    "ast_hash": "998e610e0a964c8eab69a822dbf16391",
     "semantic_hash": ""
   },
   "README.md": {
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "wordpress/endtropia-woo-connector.php": {
-    "mtime": 1795178004.8290887,
-    "seen": 1795178296.247065,
-    "ast_hash": "24fa41d0d4e86066cb3336c42afd8086",
+    "mtime": 1795199158.622052,
+    "seen": 1795199277.3439867,
+    "ast_hash": "d75165b9036d7b5f72a669b88ed72e6f",
     "semantic_hash": ""
   },
   "comisiones/tabela-comissoes-kuantokusta.pdf": {
@@ -438,10 +438,10 @@
     "semantic_hash": "40012dc0a875fafb0fc78cf19227515c"
   },
   "src/lib/stores/pluginGenerator.test.ts": {
-    "mtime": 1795020187.2790053,
-    "seen": 1795031653.6767561,
-    "ast_hash": "67af7ede88d79040aafc04500d02b067",
-    "semantic_hash": "67af7ede88d79040aafc04500d02b067"
+    "mtime": 1795199137.0342298,
+    "seen": 1795199277.3439748,
+    "ast_hash": "65cb3f6ed6fad7ca94e6d43f583c20f8",
+    "semantic_hash": ""
   },
   "src/lib/stores/pluginGenerator.ts": {
     "mtime": 1795020187.5170007,
@@ -984,15 +984,21 @@
     "semantic_hash": ""
   },
   "wordpress/README.md": {
-    "mtime": 1795178279.6100628,
-    "seen": 1795178296.2470725,
-    "ast_hash": "b7f33171c953924b524b1c463a34de00",
+    "mtime": 1795199243.3685489,
+    "seen": 1795199277.3439965,
+    "ast_hash": "e9f84ab6a64bb8721b6326b34e8e712b",
     "semantic_hash": ""
   },
   "src/lib/metrics/orderMetricsTypes.ts": {
     "mtime": 1795176902.2431965,
     "seen": 1795178296.2470393,
     "ast_hash": "4b5d34cc77a39492800e6e0ea9cf00de",
+    "semantic_hash": ""
+  },
+  "MANUAL_DE_USUARIO.md": {
+    "mtime": 1795187082.3389504,
+    "seen": 1795199277.3439922,
+    "ast_hash": "1e864f8c12a710125617a583b80b8ffc",
     "semantic_hash": ""
   },
   "package-lock.json": {
