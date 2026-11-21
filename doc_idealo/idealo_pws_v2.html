@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.23">
+<title>Partner Web Service (PWS 2.0) API Documentation</title>
+<link rel="stylesheet" href="./../../assets/custom.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/styles/github.min.css">
+<style>
+    #idealo_header {
+        left: 0;
+        top: 0;
+        z-index: 2000;
+        position: fixed;
+        width: 100%;
+        height: 70px;
+        background: linear-gradient(180deg, rgba(63, 90, 117, 0.3) 0%, rgba(255, 255, 255, 0) 100%), #0A3761;
+        background-blend-mode: screen, normal;
+        padding-top: 6px;
+        padding-left: 25px;
+        font-family: "idealo", "Helvetica Neue", "Helvetica", "Arial", sans-serif;
+        font-style: normal;
+        font-size: 24px;
+        line-height: 30px;
+        color: #FFFFFF;
+        word-spacing: 5px;
+        box-sizing: border-box;
+    }
+
+    #idealo_header svg {
+        width: 110px;
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    #idealo_header span {
+        font-weight: bold;
+        word-spacing: initial;
+    }
+
+    #idealo_header a:link, #idealo_header a:active, #idealo_header a:hover, #idealo_header a:visited {
+        text-decoration: none;
+        color: inherit;
+    }
+</style>
+<link rel="shortcut icon" href="https://cdn.idealo.com/storage/ids-assets/ico/favicon.ico">
+<div id="idealo_header">
+    <a href="https://idealo.github.io/csv-importer/de/">
+        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 657 200" width="200" height="60" x="0" y="0">
+            <title>idealo - Deutschlands großer Preisvergleich</title>
+            <path fill="#FFFFFF" d="M0 0h34v27H0zm0 41h34v93H0zm54 34.2c0-6.3-.1-12 1-17.1 1.1-5.1 3.5-10 7.1-13.7C65.7 40.8 71 38 77.9 36s16.2-3 27.9-3h8.4c3.8 0 7.6.3 11.2.9 3.7.6 7 1.6 10.1 3.2 3.1 1.5 5.6 3.6 7.7 6.1 2 2.5 3.2 5.7 3.8 9.5l.1-52.7h33.8v132.9H149V115c-1 3.1-2.8 5.1-4.5 7.4-1.7 2.4-3.9 4.4-6.7 6.2-2.8 1.7-6.4 3-10.4 3.9-4 .9-7.8 1.3-13.3 1.3h-8.2c-11.7 0-21-1-27.9-3-6.9-2-12.2-4.8-15.9-8.5-3.6-3.6-6-7.3-7.1-12.4-1.1-5.1-1-10.8-1-17.1V75.2zm32.8 14.3c0 2.8.2 5.3.6 7.6.4 2.3 1.3 4.1 2.6 5.6s3.3 2.6 5.9 3.4c2.6.8 6.2 1.2 10.9 1.2h18.5c3.7 0 7-.3 9.9-.8 2.9-.5 5.3-1.5 7.2-2.9 1.9-1.4 3.4-3.3 4.3-5.7 1-2.4 1.5-5.5 1.5-9.4v-10c0-3.9-.5-7-1.5-9.4-1-2.4-2.4-4.3-4.3-5.7-1.9-1.4-4.3-2.4-7.2-2.9-2.9-.5-6.2-.8-9.9-.8h-18.5c-4.6 0-8.2.4-10.9 1.2-2.6.8-4.6 1.9-5.9 3.4-1.3 1.5-2.2 3.3-2.6 5.6-.4 2.3-.6 4.8-.6 7.6v12zM288.2 107c-.5 5.1-5.4 6.1-13.3 6.1h-23.4c-8 0-16.8-4-16.8-12.6v-6.7h87V77.3c0-32.6-15-44.3-52.7-44.3h-25c-25.7 0-43 11.4-43 47.1v9.2c0 40.3 23.4 44.7 46.9 44.7h33.8c29.4 0 39.9-5.9 40.2-27h-33.7zm-53.3-37.4c0-10.3 4.1-15.8 17.1-15.8h20.1c12.9 0 17.1 5.4 17.1 15.8V74H235v-4.4zM335 98.9c0-26 37-24.8 40.2-24.8H402c6.9 0 16.3 2.3 19.5 5.7l.6.6V69.8c0-10.3-3.9-16-16.8-16h-20.1c-10.8 0-16.7 1.5-16.7 6.2H338c0-20.2 16.3-27 42.4-27H420c23.6 0 35.9 12.4 35.9 35.2V133h-33.8v-12.6l-2 3.5c-5.7 8.2-10.1 10.1-27.3 10.1H369c-21 0-34-4.4-34-26.9v-8.2zm74.4 15.3c9.3 0 12.9-3.7 12.9-10.6 0-12-3-13.7-21.2-13.9h-16.2c-13.5-.1-16.8 3.3-16.9 10.5-.2 11 3.4 14 16.9 14h24.5zM476 134h34V0h-34v134zm53-62.4c0-32.1 21.1-38.6 39.7-38.6h48.5c18.6 0 39.7 6.5 39.7 38.6v23.8c0 32.1-21.1 38.6-39.7 38.6h-48.5c-18.6 0-39.7-6.5-39.7-38.6V71.6zm32.8 17.7c0 2.8.2 5.4.6 7.6.4 2.3 1.3 4.2 2.6 5.6 1.3 1.5 3.4 2.6 6 3.4 2.7.8 6.4 1.2 11.1 1.2h18.5c3.8 0 7.1-.3 10.1-.8s5.4-1.5 7.4-2.9 3.4-3.3 4.4-5.7c1-2.4 1.5-5.6 1.5-9.5v-9.6c0-3.9-.5-7-1.5-9.5-1-2.4-2.5-4.3-4.4-5.7-2-1.4-4.4-2.4-7.4-2.9s-6.3-.8-10.1-.8h-18.5c-4.7 0-8.4.4-11.1 1.2-2.7.8-4.7 1.9-6 3.4-1.3 1.5-2.2 3.4-2.6 5.6-.4 2.3-.6 4.8-.6 7.6v11.8z"></path>
+            <path fill="#FF6600" d="M0 200h657v-27H0v27z"></path>
+        </svg>
+        | <span>DOCS</span>
+    </a>
+</div>
+</head>
+<body class="book toc2 toc-left">
+<div id="header">
+<h1>Partner Web Service (PWS 2.0) API Documentation</h1>
+<div id="toc" class="toc2">
+<div id="toctitle">Table of Contents</div>
+<ul class="sectlevel1">
+<li><a href="#_general">General</a>
+<ul class="sectlevel2">
+<li><a href="#_getting_started">Getting Started</a>
+<ul class="sectlevel3">
+<li><a href="#_url_format">URL Format</a></li>
+</ul>
+</li>
+<li><a href="#authorization">Authentication</a>
+<ul class="sectlevel3">
+<li><a href="#authorization-credentials">Credentials</a></li>
+<li><a href="#authorization-token">Access Token</a></li>
+<li><a href="#authorization-refresh">Refresh the Access Token</a></li>
+</ul>
+</li>
+<li><a href="#_limits">Limits</a>
+<ul class="sectlevel3">
+<li><a href="#_rate_limit">Rate Limit</a></li>
+<li><a href="#_size_limit">Size Limit</a></li>
+</ul>
+</li>
+<li><a href="#_error_handling">Error Handling</a>
+<ul class="sectlevel3">
+<li><a href="#_json_payload_in_the_error_response">JSON payload in the error response</a></li>
+<li><a href="#_general_error_example">General error example</a></li>
+<li><a href="#_field_error_example">Field error example</a></li>
+<li><a href="#rate-limit-error-example">Rate Limit Error Example</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#resource-types">Resource types</a>
+<ul class="sectlevel2">
+<li><a href="#resources-offer">Offer Resource</a>
+<ul class="sectlevel3">
+<li><a href="#_get">GET</a></li>
+<li><a href="#_put">PUT</a></li>
+<li><a href="#_patch">PATCH</a></li>
+<li><a href="#_delete">DELETE</a></li>
+<li><a href="#_delete_all">DELETE All</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#_change_log">Change Log</a></li>
+</ul>
+</div>
+</div>
+<div id="content">
+<div class="sect1">
+<h2 id="_general"><a class="link" href="#_general">General</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The idealo Partner Web-Service 2.0 (PWS 2.0) is a stateless web interface, where you are able to maintain your idealo inventory. It attempts to conform to the design principles of
+Representational State Transfer (REST).</p>
+</div>
+<div class="paragraph">
+<p>The idealo PWS 2.0 provides several endpoints where you can read (GET), add/update (PUT/PATCH) and delete (DELETE/DELETE All) your offer data. Those are using the JSON data
+format for requests and responses.</p>
+</div>
+<div class="paragraph">
+<p>For testing reasons be aware that there is <strong><em>no dedicated testing environment</em></strong>. If you test with your idealo shopID it might affect your current live inventory. Instead, get
+a test shop instance provided by our Technical Account Management. Please contact <strong><em>tam@idealo.de</em></strong> for it.</p>
+</div>
+<div class="sect2">
+<h3 id="_getting_started"><a class="link" href="#_getting_started">Getting Started</a></h3>
+<div class="paragraph">
+<p>Before you can start making requests please ensure to have a valid Access-Token. For details have a look at the <a href="#authorization">Authentication</a>
+section. Once you have a valid access token, perform a <code>PUT</code> - Request to add an offer.</p>
+</div>
+<div class="paragraph">
+<p><strong><em>URLs are relative to <a href="https://import.idealo.com" class="bare">https://import.idealo.com</a> unless otherwise noted!</em></strong></p>
+</div>
+<div class="sect3">
+<h4 id="_url_format"><a class="link" href="#_url_format">URL Format</a></h4>
+<div class="paragraph">
+<p>URLs must be normalised and must <strong>not</strong> contain non-printable ASCII characters or a</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>semicolon,</p>
+</li>
+<li>
+<p>URL encoded slash,</p>
+</li>
+<li>
+<p>backslash,</p>
+</li>
+<li>
+<p>null character,</p>
+</li>
+<li>
+<p>URL encoded percent.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="authorization"><a class="link" href="#authorization">Authentication</a></h3>
+<div class="paragraph">
+<p>PWS is secured by OAuth2. At a high level, you follow four steps:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Obtain OAuth 2.0 <a href="#authorization-credentials">Credentials</a> from idealo Business</p>
+</li>
+<li>
+<p>Obtain an <a href="#authorization-token">Access Token</a> from the Authorization Server</p>
+</li>
+<li>
+<p>Do a PWS request</p>
+</li>
+<li>
+<p><a href="#authorization-refresh">Refresh the Access Token</a>, if necessary</p>
+</li>
+</ol>
+</div>
+<div class="sect3">
+<h4 id="authorization-credentials"><a class="link" href="#authorization-credentials">Credentials</a></h4>
+<div class="paragraph">
+<p>To get clientId and clientSecret you need to use idealo business: <a href="https://business.idealo.com/direct/shops/settings/api-clients" class="bare">https://business.idealo.com/direct/shops/settings/api-clients</a></p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="authorization-token"><a class="link" href="#authorization-token">Access Token</a></h4>
+<div class="paragraph">
+<p>To generate an access token, do a POST request against our authorization endpoint and use your clientId and clientSecret
+for Basic Auth (with extra line breaks for display purposes only):</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">POST /mer/businessaccount/api/v1/oauth/token HTTP/1.1
+Host: api.idealo.com
+Authorization: Basic &lt;place your Base64 encoded clientId:clientSecret here&gt;
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>You will receive an access token in the form of a JWT. The JWT can be deciphered manually e.g. using <a href="https://jwt.io/" class="bare">https://jwt.io/</a>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json"> {
+   "access_token" : "eyJraWQiOiJrMSIsImFsZyI[...]",
+   "token_type" : "bearer",
+   "expires_in" : 3600,
+   "scope" : "PARTNERWEBSERVICE:READ_OFFER, PARTNERWEBSERVICE:DELETE_OFFER, PARTNERWEBSERVICE:UPDATE_OFFERTIMESTAMP",
+   "shop_id" : 123456
+ }</code></pre>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="authorization-refresh"><a class="link" href="#authorization-refresh">Refresh the Access Token</a></h4>
+<div class="paragraph">
+<p>The access token expires after some time. Per default it is 3600 seconds. So it&#8217;s necessary to refresh it. To do so, just get a new one like defined under <a href="#authorization-token">Access Token</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_limits"><a class="link" href="#_limits">Limits</a></h3>
+<div class="sect3">
+<h4 id="_rate_limit"><a class="link" href="#_rate_limit">Rate Limit</a></h4>
+<div class="paragraph">
+<p>The number of requests that you can send to the PWS is limited per minute. In case the rate limit is reached you will receive a 429 (Too Many Requests) response as described in <a href="#rate-limit-error-example">Rate Limit Error Example</a>.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_size_limit"><a class="link" href="#_size_limit">Size Limit</a></h4>
+<div class="paragraph">
+<p>The size of the message you can send to the PWS is limited, by size, to 395 KB. If the size of the message is too big, you will receive a 413 (Content to Large) response with a message defining the maximum allowed request size.</p>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_error_handling"><a class="link" href="#_error_handling">Error Handling</a></h3>
+<div class="paragraph">
+<p>Error responses are in JSON format with human-readable explanations. It is possible to have multiple error messages in the body of a single response.</p>
+</div>
+<div class="sect3">
+<h4 id="_json_payload_in_the_error_response"><a class="link" href="#_json_payload_in_the_error_response">JSON payload in the error response</a></h4>
+<div class="paragraph">
+<p>The JSON error response is a simple JSON object that contains error descriptions, depending on if it&#8217;s a general validation error or something specific to a field in the request. In some cases, both can be present in the response.</p>
+</div>
+<div class="sect4">
+<h5 id="_json_payload_in_the_error_response_response_fields"><a class="link" href="#_json_payload_in_the_error_response_response_fields">Response fields</a></h5>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Path</th>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>generalErrors[]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Array</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A list of strings, which are human readable general validation errors that does not apply to a particular field</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fieldErrors[]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Array</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A list of objects, which describe field specific validation errors</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fieldErrors[].field</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Name of the field that was erroneous</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fieldErrors[].message</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A human readable error message</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_general_error_example"><a class="link" href="#_general_error_example">General error example</a></h4>
+<div class="paragraph">
+<p>In this example, the error is that the SKU of the offer provided in the request path does not match the body.
+This produces a general error.</p>
+</div>
+<div class="sect4">
+<h5 id="_general_error_example_http_response"><a class="link" href="#_general_error_example_http_response">HTTP response</a></h5>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight nowrap"><code class="language-http hljs" data-lang="http">HTTP/1.1 400 Bad Request
+Content-Type: application/json
+Content-Length: 159
+
+{
+  "fieldErrors" : [ ],
+  "generalErrors" : [ "Sku in url path (some-sku-123) differs from sku in request body (not-the-same-sku-as-in-the-request-path)!" ]
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_field_error_example"><a class="link" href="#_field_error_example">Field error example</a></h4>
+<div class="paragraph">
+<p>Here, the issue is with incorrect decimal format in the <strong>price</strong> field. This produces a field specific error.</p>
+</div>
+<div class="sect4">
+<h5 id="_field_error_example_http_response"><a class="link" href="#_field_error_example_http_response">HTTP response</a></h5>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight nowrap"><code class="language-http hljs" data-lang="http">HTTP/1.1 400 Bad Request
+Content-Type: application/json
+Content-Length: 156
+
+{
+  "fieldErrors" : [ {
+    "field" : "price",
+    "message" : "Price has has to be provided in format ^\\d{1,9}\\.\\d{2}$"
+  } ],
+  "generalErrors" : [ ]
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="rate-limit-error-example"><a class="link" href="#rate-limit-error-example">Rate Limit Error Example</a></h4>
+<div class="paragraph">
+<p>If the rate limit is exceeded, a 429 response will be returned. The header <code>X-RateLimit-Limit</code> specifies the currently applied limits. For example <code>30000;w=60</code> describes a rate limit of 30,000 requests per 60 seconds.</p>
+</div>
+<div class="sect4">
+<h5 id="_http_response"><a class="link" href="#_http_response">HTTP response</a></h5>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight nowrap"><code class="language-http hljs" data-lang="http">HTTP/1.1 429 Too Many Requests
+Content-Type: application/json
+Content-Length: 100
+X-RateLimit-Limit: 30000;w=60
+
+{
+  "generalErrors": ["Too many requests per minute. The maximum allowed requests are 30000 per minute."]
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="resource-types"><a class="link" href="#resource-types">Resource types</a></h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="resources-offer"><a class="link" href="#resources-offer">Offer Resource</a></h3>
+<div class="paragraph">
+<p>Allows storage and retrieval of Offers for a given Shop</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+For generating a client for the API, a <a href="../../assets/v2/schema.json">JSON Schema</a> can be downloaded.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect3">
+<h4 id="_get"><a class="link" href="#_get">GET</a></h4>
+<div class="paragraph">
+<p>Read an Offer.</p>
+</div>
+<div class="sect4">
+<h5 id="_example"><a class="link" href="#_example">Example</a></h5>
+<div class="paragraph">
+<p>To <code>GET</code> an Offer, make the following request:</p>
+</div>
+<div class="sect5">
+<h6 id="_example_http_request"><a class="link" href="#_example_http_request">HTTP request</a></h6>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight nowrap"><code class="language-http hljs" data-lang="http">GET /shop/123/offer/abc3434 HTTP/1.1
+Authorization: Bearer &lt;&lt;&lt; OAUTH2_ACCESS_TOKEN_HERE &gt;&gt;&gt;
+Accept: application/json
+Host: localhost:8080</code></pre>
+</div>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_example_path_parameters"><a class="link" href="#_example_path_parameters">Path parameters</a></h6>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. /shop/{shopId}/offer/{sku}</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Parameter</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>shopId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unique shop identifier</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sku</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unique offer identifier</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="paragraph">
+<p>The response will be as follows:</p>
+</div>
+<div class="sect5">
+<h6 id="_example_http_response"><a class="link" href="#_example_http_response">HTTP response</a></h6>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight nowrap"><code class="language-http hljs" data-lang="http">HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 2019
+
+{
+  "sku" : "ABC13222",
+  "title" : "title",
+  "price" : "12.80",
+  "formerPrice" : "14.80",
+  "url" : "https://example.com/my-offer",
+  "basePrice" : "1,99 € / 100g",
+  "packagingUnit" : 5,
+  "voucherCode" : "AUTO10 (10% Rabatt auf alle Produkte der Kategorie Autoreifen bis 31.12.!)",
+  "branchId" : "branch123",
+  "brand" : "Sony",
+  "oens" : [ "VW,123 615 301", "BMW,876 647 9879" ],
+  "categoryPath" : [ "Clothes, Shoes &amp; Accessories &gt; Men's Clothing &gt; Shorts", "Men's Outdoor &gt; Shorts" ],
+  "description" : "Digitalkamera EOS D5300 mit 24 MP und optischem Bildstabilisator inklusive Teleobjektiv",
+  "imageUrls" : [ "https://example.com/philips-hue-weiss-und-farbig-10w-e27.jpg", "https://example.com/produktbild_max/philips-hue-schwarz-10w-e27.jpg" ],
+  "eans" : [ "123456789012", "4006381333931" ],
+  "hans" : [ "DMC-TZ10EB-K", "DMC-AB567C-J" ],
+  "pzns" : [ "03919011", "06893269" ],
+  "kbas" : [ "46988 205/55R16" ],
+  "merchantName" : "Example merchant",
+  "merchantId" : "123456",
+  "paymentCosts" : {
+    "INVOICE" : "0.00",
+    "CASH_IN_ADVANCE" : "0.00",
+    "CREDIT_CARD" : "2.99",
+    "PAYPAL" : "1.23"
+  },
+  "deliveryCosts" : {
+    "DPD" : "3.80",
+    "DHL" : "3.99"
+  },
+  "deliveryComment" : "Abholung vor Ort möglich, Lieferung inklusive Altgerätentsorgung",
+  "delivery" : "1-3 Werktage",
+  "maxOrderProcessingTime" : 1,
+  "freeReturnDays" : 20,
+  "fulfillmentType" : "FREIGHT_FORWARDER",
+  "twoManHandlingFee" : "20.00",
+  "disposalFee" : "40.00",
+  "eec" : "A++",
+  "energyLabels" : [ {
+    "efficiencyClass" : "A",
+    "spectrum" : "A-G",
+    "labelUrl" : "http://www.example.com/label.jpg",
+    "dataSheetUrl" : "http://www.example.com/datasheet.pdf",
+    "version" : 1
+  } ],
+  "deposit" : "0.25",
+  "size" : "small",
+  "colour" : "black",
+  "gender" : "neutral",
+  "material" : "metal",
+  "replica" : true,
+  "used" : true,
+  "download" : true,
+  "dynamicProductAttributes" : {
+    "19326" : [ "39" ],
+    "22337" : [ "6" ]
+  },
+  "condition" : "EXCELLENT",
+  "conditionType" : "USED"
+}</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_put"><a class="link" href="#_put">PUT</a></h4>
+<div class="paragraph">
+<p>Writes an offer.</p>
+</div>
+<div class="sect4">
+<h5 id="_example_2"><a class="link" href="#_example_2">Example</a></h5>
+<div class="paragraph">
+<p>A <code>PUT</code> request requires the following path parameters and request body.</p>
+</div>
+<div class="sect5">
+<h6 id="_example_2_http_request"><a class="link" href="#_example_2_http_request">HTTP request</a></h6>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight nowrap"><code class="language-http hljs" data-lang="http">PUT /shop/123/offer/abc3434 HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer &lt;&lt;&lt; OAUTH2_ACCESS_TOKEN_HERE &gt;&gt;&gt;
+Content-Length: 2066
+Host: localhost:8080
+
+{
+  "sku" : "abc3434",
+  "title" : "My Offer",
+  "price" : "12.80",
+  "formerPrice" : "14.80",
+  "url" : "http://example.com",
+  "paymentCosts" : {
+    "PAYPAL" : "2.63"
+  },
+  "deliveryCosts" : {
+    "DHL" : "0.69"
+  },
+  "basePrice" : "1,99 € / 100g",
+  "packagingUnit" : 5,
+  "voucherCode" : "AUTO10 (10% Rabatt auf alle Produkte der Kategorie Autoreifen bis 31.12.!)",
+  "branchId" : "branch123",
+  "brand" : "Sony",
+  "oens" : [ "VW,123 615 301", "BMW,876 647 9879" ],
+  "categoryPath" : [ "Clothes, Shoes &amp; Accessories &gt; Men's Clothing &gt; Shorts", "Men's Outdoor &gt; Shorts" ],
+  "description" : "Digitalkamera EOS D5300 mit 24 MP und optischem Bildstabilisator inklusive Teleobjektiv",
+  "imageUrls" : [ "https://example.com/philips-hue-weiss-und-farbig-10w-e27.jpg", "https://example.com/produktbild_max/philips-hue-schwarz-10w-e27.jpg" ],
+  "eans" : [ "123456789012", "4006381333931" ],
+  "hans" : [ "DMC-TZ10EB-K", "DMC-AB567C-J" ],
+  "pzns" : [ "03919011", "06893269" ],
+  "kbas" : [ "46988 205/55R16" ],
+  "merchantName" : "superSeller",
+  "merchantId" : "abcde",
+  "deliveryComment" : "Abholung vor Ort möglich, Lieferung inklusive Altgerätentsorgung",
+  "delivery" : "1-3 Werktage",
+  "maxOrderProcessingTime" : 1,
+  "freeReturnDays" : 20,
+  "fulfillmentType" : "FREIGHT_FORWARDER",
+  "twoManHandlingFee" : "20.00",
+  "disposalFee" : "40.00",
+  "eec" : "A++",
+  "energyLabels" : [ {
+    "efficiencyClass" : "A",
+    "spectrum" : "A-G",
+    "labelUrl" : "http://www.example.com/label.jpg",
+    "dataSheetUrl" : "http://www.example.com/datasheet.pdf",
+    "fuelEfficiencyClass" : "A",
+    "wetGripClass" : "B",
+    "externalRollingNoise" : 71,
+    "externalRollingNoiseClass" : "A",
+    "snowGrip" : true,
+    "iceGrip" : false,
+    "version" : 1
+  } ],
+  "deposit" : "0.25",
+  "size" : "small",
+  "colour" : "yellow",
+  "gender" : "male",
+  "material" : "cotton ball",
+  "replica" : false,
+  "used" : null,
+  "condition" : "EXCELLENT",
+  "conditionType" : "REFURBISHED",
+  "download" : true,
+  "dynamicProductAttributes" : {
+    "22337" : [ "6" ]
+  }
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_example_2_path_parameters"><a class="link" href="#_example_2_path_parameters">Path parameters</a></h6>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. /shop/{shopId}/offer/{sku}</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Parameter</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>shopId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">unique shop identifier</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sku</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">shop unique offer identifier</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect5">
+<h6 id="_example_2_request_fields"><a class="link" href="#_example_2_request_fields">Request fields</a></h6>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 15%;">
+<col style="width: 10%;">
+<col style="width: 25%;">
+<col style="width: 20%;">
+<col style="width: 15%;">
+<col style="width: 15%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Field Name</th>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">Description</th>
+<th class="tableblock halign-left valign-top">Example</th>
+<th class="tableblock halign-left valign-top">Required for Service</th>
+<th class="tableblock halign-left valign-top">Required for Category</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sku</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A unique and shop specific identifier which can be chosen freely by the merchant. Please provide it without spaces otherwise, it will be  rejected. Please note that this is also used in the URL so the rules for the <a href="#_url_format">URL Format</a> apply. Recommendation is to use text only ([A-Z],[a-z],[0-9]) and underscores, dots and dashes.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"ABC-1322-2-17"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Price Comparison</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>title</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The title of the offer as shown at idealo. The title should contain relevant product attributes and be unique.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"Canada Goose Carson down-jacket men, navy blue, Size: XXL"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Price Comparison</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>price</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The price of the offer. Please provide a positive price amount in the format ^d{1,9}.d{2}$.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"177.99"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Price Comparison</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>formerPrice</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The original price of the offer before any price reduction is applied. The price will not be displayed on idealo.de but is required by us for price comparison purposes. Please provide a positive price amount in the format ^d{1,9}.d{2}$.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"197.99"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Price Comparison</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>url</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The URL to the offer page in the merchant&#8217;s shop. For the URLs the RFC 3986 standard applies (urls have to start with https:// or http://). For product variants, please use parameterized URLs directing to the respective variant.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"http://example.com"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Price Comparison</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>basePrice</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The price per unit. Required for offers with labeling obligation.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"1,99€ / 100g"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>packagingUnit</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Number</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The number of items comprising the offer. Required for multi-packs.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>5</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>voucherCode</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The code of the voucher applicable to the offer. The actual code has to be part of this field. Note: the price field needs to contain a discounted price.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"CAR10 (10% discount for any articles of the category tyres until Dec 31st!)"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>branchId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The branch identifier of a shop in order to list an offer as local inventory at idealo. Please ensure that the SKU is globally unique across all branches. If a branchId is set the deliveryCosts must be LOCAL and/or PICKUP.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"some-id-identifying-your-branch"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Required for local inventory offers.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>brand</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the brand/manufacturer. Providing the brand is importing for mapping an offer to the idealo product catalog.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"Sony"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>oens</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Array</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The original replacement part number as provided by the car manufacturer.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>["VW,123 615 301", "BMW,876 647 9879"]</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>categoryPath</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Array</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The offers category in the merchants shop.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>["Clothes, Shoes &amp; Accessories &gt; Men's Clothing &gt; Shorts", "Men's Outdoor &gt; Shorts"]</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>description</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A short description of the offer.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"Digital Camera EOS D5300 with 24 MP and optical Image stabilization, including telephoto lens"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>imageUrls</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Array</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A list of image urls for the offer. The first one will be the main picture. Please use standard web formats (png or jpg). The RFC 3986 standard applies.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>["https://example.com/philips-hue-weiss-und-farbig-10w-e27.jpg", "https://example.com/produktbild_max/philips-hue-schwarz-10w-e27.jpg"]</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>eans</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Array</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A list of GTINs / EANs for the offer.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>["123456789012", "4006381333931"]</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>hans</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Array</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A list of manufacturer article numbers (HANs). Please provide the complete HANs.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>["DMC-TZ10EB-K", "DMC-AB567C-J"]</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pzns</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Array</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A list of "Pharmazentralnummern" (PZNs). Please provide valid PZNs.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>["03919011", "06893269"]</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kbas</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Array</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A KBA is a unique number that identifies a specific car type at "Kraftfahrt-Bundesamt". Those number consists of HSN and TSN. The KBA is used to identify the correct car spare parts. Please provide a list of valid KBAs for spare parts.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>["46988 205/55R16"]</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>merchantName</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The name of the merchant is necessary if you are a marketplace. The correct merchant&#8217;s name.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"Example merchant"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Price Comparison</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>merchantId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The merchant Id is necessary if you are a marketplace. It has to be a unique identifier. The corresponding unique merchant id.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"12345" or "merchant12x"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>paymentCosts</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Object</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A list of payment methods and corresponding costs. Please include all payment methods that are supported. Costs can be zero (0.00). At least one of CLICK_AND_BUY, CREDIT_CARD, CASH_IN_ADVANCE, CASH_ON_DELIVERY, DIRECT_DEBIT, GOOGLE_CHECKOUT, GIROPAY, INVOICE, MONEYBOOKERS, POSTAL_ORDER, POSTPAY, PAYPAL,PAYSAFECARD, SOFORTUEBERWEISUNG, AMAZON_PAYMENT, ECOTAX, ICLEAR, ELECTRONIC_PAYMENT_STANDARD, BIZUM.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{"CASH_IN_ADVANCE": "0.00", "PAYPAL": "1.23", "INVOICE": "0.00", "CREDIT_CARD": "2.99"}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Price Comparison</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>deliveryCosts</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Object</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A list of delivery types and corresponding costs. At least one of DEUTSCHE_POST, DHL, DHL_EXPRESS, DHL_GO_GREEN, DHL_PACKSTATION, DOWNLOAD, DPD, FEDEX, GERMAN_EXPRESS_LOGISTICS, GLS, GLS_THINK_GREEN, HERMES, PICK_POINT, SPEDITION, TNT, TRANS_O_FLEX, UPS. For offers that are listed as local inventory at least one of LOCAL or PICKUP must be given.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{"DHL": "4.90", "FEDEX": "6.90", "SPEDITION": "20.00"}</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Price Comparison</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>deliveryComment</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Further information about payment / shipping.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"Store pickup possible", "Shipping includes waste disposal"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>delivery</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Delivery time information for the offer. Please provide precise information. Imprecise phrases like "ready for shipment" or qualifying additions like "presumably" are disallowed.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"1-3 working days"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>maxOrderProcessingTime</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Number</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The maximum number of working days required to prepare the order before shipping. The minimum for this value is 1. Same-day shipping, i.e. a maxOrderProcessingTime of 0, can be implemented by transmitting a maxOrderProcessingTime of 1 and an additional configuration of the cut-off time in idealo business.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>freeReturnDays</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Number</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The amount of days within free return is granted.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>14</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>fulfillmentType</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">For a better representation of the possible delivery options, it is highly recommended to specify the shipping method. Allowed values: "FREIGHT_FORWARDER", "PARCEL_SERVICE", "DOWNLOAD", "LETTER".</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"FREIGHT_FORWARDER"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>twoManHandlingFee</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Additional costs incl. VAT for the optional forwarding service "Delivery to the installation site". Please provide the fee in the format ^d{1,9}.d{2}$. Possible values (in EUR) are:<br>
+ - If "delivery to the installation site" is possible and free of charge, then the value 0.00 should be entered in this field. <br>
+ - If costs are incurred for "delivery to the installation site", then the corresponding numerical value must be entered. <br>
+ - If this field is left blank, it is assumed that the option "delivery to the installation site" is not applicable.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"20.00"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>disposalFee</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Additional costs incl. VAT for the optional service "old appliance collection". Please provide the fee in the format ^d{1,9}.d{2}$. Possible values (in EUR) are:<br>
+ - If "old appliance collection" is possible and free of charge, then the value 0.00 is to be entered in this field.<br>
+ - If costs are incurred for the "old appliance collection", then the corresponding numerical value is to be entered.<br>
+ - If this field is left blank, it is assumed that the option "old appliance collection" is not applicable.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"3.79"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>eec</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The energy label. Deprecated. Please use energyLabels instead.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"A+"+</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Required for offers with labeling obligation.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>energyLabels[]</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Array</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A list of energy labels.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>[{ "efficiencyClass":"A","spectrum":"A-G","labelUrl":"http://www.example.com/label.jpg","dataSheetUrl":"http://www.example.com/datasheet.pdf","version":1}]</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Required for offers with labeling obligation.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>energyLabels[].efficiencyClass</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Classification of the energy consumption according to EU regulations. Required for offers with labeling obligation.<br>
+ Allowed values if <strong>energyLabels[].version=1</strong>: A, B, C, D, E, F, G<br>
+ Allowed values if <strong>energyLabels[].version=0</strong>: A&#43;&#43;&#43;, A&#43;&#43;, A&#43;, A, B, C, D, E, F, G</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"A"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Required for offers with labeling obligation.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>energyLabels[].spectrum</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The classification spectrum of the given product-category. Required for offers with labeling obligation.<br>
+ Allowed values if <strong>energyLabels[].version=1</strong>: A, B, C, D, E, F, G<br>
+ Allowed values if <strong>energyLabels[].version=0</strong>: A&#43;&#43;&#43;, A&#43;&#43;, A&#43;, A, B, C, D, E, F, G<br>
+ For a range: separated with - (minus)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"A-G"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Required for offers with labeling obligation.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>energyLabels[].fuelEfficiencyClass</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The applicable fuel efficiency class of the tyre according to Regulation (EU) 2020/740 (letter "A" to "E")</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"A"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Required for offers for tyres with labeling obligation.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>energyLabels[].wetGripClass</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The applicable wet grip class of the tyre according to Regulation (EU) 2020/740  (letter "A" to "E")</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"B"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Required for offers for tyres with labeling obligation.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>energyLabels[].externalRollingNoise</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Number</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The external rolling noise measured value (N, in dB(A)) in decibels of the tyre according to Regulation (EU) 2020/740</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>71</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Required for offers for tyres with labeling obligation.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>energyLabels[].externalRollingNoiseClass</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The applicable external rolling noise class of the tyre according to Regulation (EU) 2020/740  (letter "A" to "C")</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"B"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Required for offers for tyres with labeling obligation.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>energyLabels[].snowGrip</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Boolean</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Indication of whether the tyre satisfies the minimum snow grip index values set out in UNECE Regulation No 117.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Required for offers for tyres with labeling obligation.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>energyLabels[].iceGrip</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Boolean</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Indication of whether the tyre satisfies the relevant minimum ice grip index values.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Required for offers for tyres with labeling obligation.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>energyLabels[].labelUrl</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The image URL of the EEC-label. Please ensure that the image resolution is high enough, so the QR code can be scanned. Required for offers with labeling obligation.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"http://www.example.com/label.jpg"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Required for offers with labeling obligation.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>energyLabels[].dataSheetUrl</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The URL of the EEC datasheet (PDF). Required for offers with labeling obligation.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"http://www.example.com/datasheet.pdf"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Required for offers with labeling obligation.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>energyLabels[].version</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Number</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional: This information helps idealo identifying the label version, to ensure that it is displayed correctly. 0 = old label version, 1 = new label version. Null if not applicable or present.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>1</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>deposit</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The deposit price. Required for offers with an obligatory deposit fee. Please provide the fee in the format ^d{1,9}.d{2}$.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"20.00"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>size</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The offers indication of the size. Please avoid abbreviations (eg. S/M/L) if possible. Please provide separate offers for each size variant.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"medium", "52", "XL"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>colour</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The offers indication of colour. Please provide separate offers for each colour variant. A colour variant could also be a combination of several colours.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"red", "yellow/black"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gender</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The offers indication of gender, if applicable. Please write out the gender if possible. Please provide separate offers for each gender variant.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"female", "male"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>material</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The offers indication of material. Required for offers with labeling obligation. Please provide separate offers for each material variant.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>"80% cotton, 20% polyester"</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>replica</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Boolean</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Indication whether this offer is a replica (as opposed to original). Allowed values: true / false. Omitting these fields is equivalent to false.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>used</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Boolean</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Indication whether this offer is used (as opposed to new). Allowed values: true / false. Omitting these fields is equivalent to false.<br>
+ <em>Deprecated, use <code>conditionType</code> and <code>condition</code> instead.</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>conditionType</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Condition of article. Use in combination with <code>condition</code>.<br>
+Allowed values: NEW, AS_NEW, REFURBISHED, USED.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>REFURBISHED</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>condition</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>String</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">State the article is in. Use in combination with <code>conditionType</code>.<br>
+Allowed values: EXCELLENT, VERY_GOOD, GOOD, ACCEPTABLE, UNDEFINED.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>EXCELLENT</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>download</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Boolean</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Indicates whether this offer is downloadable (as opposed to physical goods). Allowed values: true / false. Omitting these fields is equivalent to false.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>true</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>dynamicProductAttributes</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Object</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A list of product attributes specific to this offer (e.g. UK and EU shoe size). This information should help our users to find the offers relevant to their needs. Please provide separate offers for each variant. For a list of possible attribute names, please contact <a href="mailto:tam@idealo.de">tam@idealo.de</a>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{ "22337": ["6"], "19326": ["39"] }</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="paragraph">
+<p>The response will be as follows:</p>
+</div>
+<div class="sect5">
+<h6 id="_example_2_http_response"><a class="link" href="#_example_2_http_response">HTTP response</a></h6>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight nowrap"><code class="language-http hljs" data-lang="http">HTTP/1.1 200 OK</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_patch"><a class="link" href="#_patch">PATCH</a></h4>
+<div class="paragraph">
+<p>Partially updates an offer. In general, requirements stated for PUT do also apply when updating fields with PATCH.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+You can only update offers that have been created via a PUT request before.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+For the list fields (type Array) <strong><em>oens, categoryPath, imageUrls, eans, hans, pzns, kbas</em></strong> and <strong><em>energyLabels</em></strong> you can not append additional entries with PATCH.
+The complete list of entries including those you already sent before is always required.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The following fields can <strong>not</strong> be updated by a PATCH request: <strong><em>size, color, gender, material, replica, used, download, deliveryCosts, paymentCosts, dynamicProductAttributes</em></strong>.
+      In order to set these fields, use a PUT request.
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+You can <strong>not</strong> delete single fields with PATCH by setting them to null. Use a PUT for this.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect4">
+<h5 id="_example_3"><a class="link" href="#_example_3">Example</a></h5>
+<div class="paragraph">
+<p>To update some fields of an existing Offer, for example with a new 'title' and 'price', make the request as below.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Note that we are sending the 'sku' in the body of the request as well. This is necessary otherwise the import will fail.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect5">
+<h6 id="_example_3_http_request"><a class="link" href="#_example_3_http_request">HTTP request</a></h6>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight nowrap"><code class="language-http hljs" data-lang="http">PATCH /shop/123/offer/abc3434 HTTP/1.1
+Authorization: Bearer &lt;&lt;&lt; OAUTH2_ACCESS_TOKEN_HERE &gt;&gt;&gt;
+Content-Type: application/json
+Content-Length: 68
+Host: localhost:8080
+
+{
+  "sku" : "abc3434",
+  "title" : "My Offer",
+  "price" : "12.80"
+}</code></pre>
+</div>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_example_3_path_parameters"><a class="link" href="#_example_3_path_parameters">Path parameters</a></h6>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. /shop/{shopId}/offer/{sku}</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Parameter</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>shopId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">unique shop identifier</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sku</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">shop unique offer identifier</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="paragraph">
+<p>The response will be as follows:</p>
+</div>
+<div class="sect5">
+<h6 id="_example_3_http_response"><a class="link" href="#_example_3_http_response">HTTP response</a></h6>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight nowrap"><code class="language-http hljs" data-lang="http">HTTP/1.1 200 OK</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_delete"><a class="link" href="#_delete">DELETE</a></h4>
+<div class="paragraph">
+<p>Deletes an offer.</p>
+</div>
+<div class="sect4">
+<h5 id="_example_4"><a class="link" href="#_example_4">Example</a></h5>
+<div class="paragraph">
+<p>To delete an Offer, make the following request:</p>
+</div>
+<div class="sect5">
+<h6 id="_example_4_http_request"><a class="link" href="#_example_4_http_request">HTTP request</a></h6>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight nowrap"><code class="language-http hljs" data-lang="http">DELETE /shop/123/offer/abc3434 HTTP/1.1
+Authorization: Bearer &lt;&lt;&lt; OAUTH2_ACCESS_TOKEN_HERE &gt;&gt;&gt;
+Accept: application/json
+Host: localhost:8080</code></pre>
+</div>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_example_4_path_parameters"><a class="link" href="#_example_4_path_parameters">Path parameters</a></h6>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. /shop/{shopId}/offer/{sku}</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Parameter</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>shopId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unique Shop identifier</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sku</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unique offer identifier</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="paragraph">
+<p>The response will be as follows:</p>
+</div>
+<div class="sect5">
+<h6 id="_example_4_http_response"><a class="link" href="#_example_4_http_response">HTTP response</a></h6>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight nowrap"><code class="language-http hljs" data-lang="http">HTTP/1.1 200 OK</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_delete_all"><a class="link" href="#_delete_all">DELETE All</a></h4>
+<div class="paragraph">
+<p>Delete all existing offers. This is an asynchronous operation.
+To avoid conflicts, subsequent requests will be rejected with a 409 response until the operation has completed.</p>
+</div>
+<div class="sect4">
+<h5 id="_example_5"><a class="link" href="#_example_5">Example</a></h5>
+<div class="paragraph">
+<p>To delete all Offers, make the following request:</p>
+</div>
+<div class="sect5">
+<h6 id="_example_5_http_request"><a class="link" href="#_example_5_http_request">HTTP request</a></h6>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight nowrap"><code class="language-http hljs" data-lang="http">DELETE /shop/123/offer HTTP/1.1
+Authorization: Bearer &lt;&lt;&lt; OAUTH2_ACCESS_TOKEN_HERE &gt;&gt;&gt;
+Accept: application/json
+Host: localhost:8080</code></pre>
+</div>
+</div>
+</div>
+<div class="sect5">
+<h6 id="_example_5_path_parameters"><a class="link" href="#_example_5_path_parameters">Path parameters</a></h6>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. /shop/{shopId}/offer</caption>
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Parameter</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>shopId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Unique Shop identifier</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="paragraph">
+<p>The response will be as follows:</p>
+</div>
+<div class="sect5">
+<h6 id="_example_5_http_response"><a class="link" href="#_example_5_http_response">HTTP response</a></h6>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight nowrap"><code class="language-http hljs" data-lang="http">HTTP/1.1 202 Accepted</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_change_log"><a class="link" href="#_change_log">Change Log</a></h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Date</th>
+<th class="tableblock halign-left valign-top">Comment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2024-11-18</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Included 409 response during delete-all operation</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2024-10-02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Added information about new fields: condition and conditionType; deprecated field: used</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2024-09-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Included request size limit information</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2024-09-11</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Included rate limit information</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2024-04-10</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Removed UPDATE Timestamp endpoint</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2024-03-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Updated description for formerPrice</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2024-02-07</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Added information about field: formerPrice</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2023-01-25</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Deprecated UPDATE Timestamp endpoint</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2023-01-04</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Removed direct checkout related attributes</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2021-10-19</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Put example strings in quotes</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2021-09-02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Removed field length restrictions from docs</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2021-06-14</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Added examples of JSON payload in error responses</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2021-04-01</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Added information about new field: energyLabels</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2021-02-25</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Added information about new field: dynamicProductAttributes</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2020-04-02</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Added information about new field: maxOrderProcessingTime</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2020-03-03</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Added positive price field requirement</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2020-02-11</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Added authorization headers to request examples</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2019-10-30</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Removed documentation for lenses and tyres as they cannot be used at the moment</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2019-05-10</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Added PATCH request section</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="footer">
+<div id="footer-text">
+Last updated 2026-11-20 09:48:53 UTC
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
+<script>
+if (!hljs.initHighlighting.called) {
+  hljs.initHighlighting.called = true
+  ;[].slice.call(document.querySelectorAll('pre.highlight > code[data-lang]')).forEach(function (el) { hljs.highlightBlock(el) })
+}
+</script>
+</body>
+</html>

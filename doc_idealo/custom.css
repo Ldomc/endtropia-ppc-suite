@@ -1,0 +1,99 @@
+@import "./asciidoctor.css";
+
+/* Generic overrides of asciidoctor.css */
+
+#header {
+    padding-top: 70px;
+}
+
+#header, #content, #footnotes, #footer {
+    max-width: none;
+    padding-left: 2em;
+    padding-right: 2em
+}
+
+#toc.toc2 {
+    margin-top: 70px !important;
+    padding-top: 2.75em;
+    padding-left: 25px;
+}
+
+#content {
+    padding-bottom: 5em;
+    margin-bottom: 0;
+}
+
+#footer {
+    background: linear-gradient(180deg, rgba(63, 90, 117, 0.3) 0%, rgba(255, 255, 255, 0) 100%), #0A3761;
+    background-blend-mode: screen, normal;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 3000;
+}
+
+#footer-text {
+    font-family: "idealo", "Helvetica Neue", "Helvetica", "Arial", sans-serif;
+    font-style: normal;
+    font-weight: normal;
+    font-size: 15px;
+    line-height: 30px;
+    color: #FFFFFF;
+}
+.sect1 {
+    border-top: 0;
+}
+.attributeList td.tableblock:first-child p strong {
+    color: #0A3761;
+}
+.attributeList td.tableblock:nth-child(3) p {
+    color: rgb(15,123,108);
+}
+td.tableblock p {
+    margin-bottom: inherit;
+}
+#preamble>.sectionbody>.paragraph:first-of-type p {
+    font-size:inherit;
+}
+
+/* Styles for additional markup */
+
+#landing_page {
+    padding-top: 70px;
+    padding-left: 20px;
+}
+
+div#language-selector {
+    right: 25px;
+    top: 25px;
+    z-index: 2000;
+    position: fixed;
+}
+div#language-selector a {
+    font-family: "idealo", "Helvetica Neue", "Helvetica", "Arial", sans-serif;
+    font-style: normal;
+    font-weight: normal;
+    font-size: 14px;
+    line-height: 17px;
+    text-decoration: none;
+    background-color: #FFFFFF;
+    color: #000000;
+    padding: 6px 10px;
+}
+div#language-selector a:hover {
+    background-color: #262626;
+    color: #FFFFFF;
+    -webkit-transition: all 0.15s ease-in-out;
+    -moz-transition: all 0.15s ease-in-out;
+    -o-transition: all 0.15s ease-in-out;
+    transition: all 0.15s ease-in-out;
+}
+div#language-selector a.active, div#language-selector a.active:hover {
+    background-color: #FF6600;
+    color: #FFFFFF;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    scroll-margin-block-start: 110px;
+    scroll-margin-block-end: 110px;
+}

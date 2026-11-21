@@ -1,0 +1,211 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "basePrice": {
+      "type": "string"
+    },
+    "branchId": {
+      "type": "string"
+    },
+    "brand": {
+      "type": "string"
+    },
+    "categoryPath": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "colour": {
+      "type": "string"
+    },
+    "condition": {
+      "type": "string",
+      "enum": [
+        "EXCELLENT",
+        "VERY_GOOD",
+        "GOOD",
+        "ACCEPTABLE",
+        "UNDEFINED"
+      ]
+    },
+    "conditionType": {
+      "type": "string",
+      "enum": [
+        "NEW",
+        "AS_NEW",
+        "REFURBISHED",
+        "USED"
+      ]
+    },
+    "delivery": {
+      "type": "string"
+    },
+    "deliveryComment": {
+      "type": "string"
+    },
+    "deliveryCosts": {
+      "type": "object"
+    },
+    "deposit": {
+      "type": "integer"
+    },
+    "description": {
+      "type": "string"
+    },
+    "disposalFee": {
+      "type": "integer"
+    },
+    "download": {
+      "type": "boolean"
+    },
+    "dynamicProductAttributes": {
+      "type": "object"
+    },
+    "eans": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "eec": {
+      "type": "string"
+    },
+    "energyLabels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "dataSheetUrl": {
+            "type": "string"
+          },
+          "efficiencyClass": {
+            "type": "string"
+          },
+          "externalRollingNoise": {
+            "type": "integer"
+          },
+          "externalRollingNoiseClass": {
+            "type": "string"
+          },
+          "fuelEfficiencyClass": {
+            "type": "string"
+          },
+          "iceGrip": {
+            "type": "boolean"
+          },
+          "labelUrl": {
+            "type": "string"
+          },
+          "snowGrip": {
+            "type": "boolean"
+          },
+          "spectrum": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "wetGripClass": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "formerPrice": {
+      "type": "integer"
+    },
+    "freeReturnDays": {
+      "type": "integer"
+    },
+    "fulfillmentType": {
+      "type": "string",
+      "enum": [
+        "FREIGHT_FORWARDER",
+        "PARCEL_SERVICE",
+        "DOWNLOAD",
+        "LETTER",
+        "OTHER"
+      ]
+    },
+    "gender": {
+      "type": "string"
+    },
+    "hans": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "imageUrls": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "kbas": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "material": {
+      "type": "string"
+    },
+    "maxOrderProcessingTime": {
+      "type": "integer"
+    },
+    "merchantId": {
+      "type": "string"
+    },
+    "merchantName": {
+      "type": "string"
+    },
+    "oens": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "packagingUnit": {
+      "type": "integer"
+    },
+    "paymentCosts": {
+      "type": "object"
+    },
+    "price": {
+      "type": "integer"
+    },
+    "pzns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "replica": {
+      "type": "boolean"
+    },
+    "size": {
+      "type": "string"
+    },
+    "sku": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "twoManHandlingFee": {
+      "type": "integer"
+    },
+    "url": {
+      "type": "string"
+    },
+    "used": {
+      "type": "boolean"
+    },
+    "voucherCode": {
+      "type": "string"
+    }
+  }
+}
