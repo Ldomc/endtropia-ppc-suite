@@ -123,6 +123,10 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
     - **Rescate Comercial Caliente:** Acotado estrictamente a la ventana temporal activa («Este mes» por defecto). Los carritos y pagos fallidos de meses anteriores tienen tasa de recuperación nula en e-commerce y saturan a los agentes.
     - **Alertas & Ráfagas Forenses Bajo Demanda (Lazy Forensics):** Para no degradar el tiempo de carga de `/operations`, el análisis de ataques y redes de bots se desacopla del render inicial y se invoca bajo demanda cuando el usuario inspecciona la tarjeta de ráfagas o el modal forense.
     - **Taxonomía Modular:** Separación estricta entre Módulos Globales de plataforma (`M01` a `M06`) y Módulos Individuales por canal (`M10` a `M12`) gobernados por `store_modules`, permitiendo a cada tienda configurar visualmente sus reglas de negocio (estados, EANs, márgenes) sin tocar código.
+22. **PIM Enriquecido y Propuestas Técnicas Evaluadas (v0.6.6):**
+    - **Edición de Títulos y Metadatos en `/catalog`:** Planificada la edición del Título maestro y Título por canal (`channel_title`), con un panel/drawer para ver y editar descripciones, atributos dinámicos (`pa_*` y locales) y metadatos filtrados (excluyendo automáticamente basura interna de WP como `_edit_lock` o `_edit_last`).
+    - **Offload y Bóveda R2 BYOS (Bring Your Own Storage):** Arquitectura registrada para Fase futura (almacenar imágenes en Cloudflare R2 con firma S3v4 en PHP puro, purgar productos muertos de WooCommerce para acelerar el hosting y republicar bajo demanda sin duplicar archivos).
+    - **Tracking Remoto `s.js`:** Anotado conceptualmente, pero **formalmente CONGELADO** a petición del usuario para priorizar la estabilidad actual del conector y evitar bloqueos de adblockers.
 
 ---
 

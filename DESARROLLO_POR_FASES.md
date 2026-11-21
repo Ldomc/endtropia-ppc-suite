@@ -48,7 +48,18 @@ flowchart TD
   - **Rescate Comercial Caliente (Hot Window):** Acotado estrictamente al periodo activo («Este mes» o últimos 14 días). En e-commerce un cliente con pago fallido o cancelado hace meses está comercialmente muerto (ya compró en la competencia o desistió). Enfocar el CRM en la ventana caliente maximiza la conversión y evita fatiga de soporte.
   - **Alertas & Ráfagas Forenses Bajo Demanda (Lazy Forensics):** Aunque la detección de redes de carding y granjas de bots requiere cruzar históricos amplios (correlación determinista por IP, teléfono y DNI), esta consulta pesada (~2.500 filas) NO se ejecuta en la carga inicial de `/operations`. Se activa exclusivamente bajo demanda cuando el usuario pulsa en la tarjeta «Alertas & Ráfagas (N)» o abre la auditoría forense, manteniendo la app 100% fluida.
 * **`M05-PIM`**: Catálogo Maestro PIM con hashing SHA-256 anti-bucles, sincronización pull progresiva multi-lote (200 refs/página) desde WooCommerce con conector oficial v3.3.0 (categorías jerárquicas `product_cat`, atributos taxonómicos `pa_*` y EANs multicanal).
+  - **Edición Centralizada y Enriquecimiento (`/catalog`):**
+    - Soporte para editar **Título maestro** y **Títulos por canal** (`product_channel_overrides.channel_title`), además de stock y precios.
+    - Ficha de detalle (drawer/modal) para inspeccionar y editar descripciones, atributos dinámicos (`pa_*` y locales) y metadatos comerciales.
+    - Ingesta de metadatos limpios: filtrado estricto de metadatos basura de WordPress (`_edit_lock`, `_edit_last`, transients temporales) para almacenar únicamente datos de negocio útiles (EANs, REBU, SEO, etc.).
+  - **Arquitectura Futura: PIM Offload & Media Vault (Cloudflare R2 BYOS):** *(Planificado)*
+    - Ciclo de vida: Importar $\to$ Archivar en Hub $\to$ Purgar de WooCommerce (para reducir drásticamente el tamaño de `wp_posts`/`wp_postmeta` y acelerar la tienda) $\to$ Republicar en 1 clic recuperando slug y referencias sin duplicar.
+    - Almacenamiento descentralizado R2 BYOS (10 GB gratis, 0 € egress por tienda) con firma S3v4 pura en PHP sin dependencias de AWS SDK.
 * **`M06-JOBS`**: Cola asíncrona transaccional en PostgreSQL (`system_jobs`) con patrón `FOR UPDATE SKIP LOCKED` para cron jobs y sincronizaciones pesadas desacopladas del hilo web.
+
+> [!NOTE]
+> **Propuestas Técnicas en Estado "CONGELADO":**
+> - **Tracking JS remoto (`s.js`):** Servir script de atribución desde CDN externo queda formalmente registrado como opción de arquitectura futura, pero **congelado** en esta etapa para priorizar la estabilidad del conector actual y no interferir con bloqueadores de anuncios de terceros.
 
 ### B. Módulos Individuales / Canales (Marketplaces)
 * **`M10-MIRAKL`**: Motor de sincronización Mirakl MMP Seller (PcComponentes, MediaMarkt, Worten, Carrefour):
