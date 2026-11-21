@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ShoppingBag, Save, CheckCircle2, AlertCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { usePersistentState } from "@/lib/hooks/usePersistentState";
 import { PcComponentesConfigCard } from "./PcComponentesConfigCard";
 import { ConditionMapperCard } from "./ConditionMapperCard";
 import { PricingMarginCard } from "./PricingMarginCard";
@@ -24,7 +25,11 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // 1. Fetch initial configuration & condition options
+  // Accordion state persisted in localStorage
+  const [isCredsOpen, setIsCredsOpen] = usePersistentState<boolean>("et_mkp_creds_open", false);
+  const [isConditionsOpen, setIsConditionsOpen] = usePersistentState<boolean>("et_mkp_conds_open", false);
+  const [isPricingOpen, setIsPricingOpen] = usePersistentState<boolean>("et_mkp_pricing_open", false);
+
   const fetchData = useCallback(async () => {
     try {
       setIsLoading(true);
@@ -32,11 +37,7 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
         fetch(`/api/stores/${storeId}/marketplaces/pccomponentes/config`),
         fetch(`/api/stores/${storeId}/marketplaces/pccomponentes/conditions`),
       ]);
-
-      if (configRes.ok) {
-        const json = await configRes.json();
-        setConfig(json.config);
-      }
+      if (configRes.ok) setConfig((await configRes.json()).config);
       if (condRes.ok) {
         const json = await condRes.json();
         setDetectedConditions(json.detectedConditions ?? []);
@@ -53,35 +54,27 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
     fetchData();
   }, [fetchData]);
 
-  // 2. Poll status if running
+  // Poll status while running
   useEffect(() => {
     if (config?.last_sync_status !== "running") return;
-
     const interval = setInterval(async () => {
       try {
         const res = await fetch(`/api/stores/${storeId}/marketplaces/pccomponentes/status`);
         if (res.ok) {
           const data = await res.json();
           setConfig((prev) => (prev ? { ...prev, last_sync_status: data.status, last_sync_summary: data.summary } : prev));
-          if (data.status !== "running") {
-            clearInterval(interval);
-          }
+          if (data.status !== "running") clearInterval(interval);
         }
-      } catch {
-        // silent polling error
-      }
+      } catch { /* silent */ }
     }, 10000);
-
     return () => clearInterval(interval);
   }, [config?.last_sync_status, storeId]);
 
-  // 3. Save configuration mutation
   const handleSave = async (patchToApply?: Partial<StoreMarketplaceConfigPublic> & { api_key?: string }) => {
     if (!config) return;
     setIsSaving(true);
     setSaveSuccess(false);
     setErrorMessage(null);
-
     const updated = { ...config, ...patchToApply };
     if (patchToApply) setConfig(updated);
 
@@ -91,12 +84,10 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(patchToApply ? { ...updated, api_key: patchToApply.api_key } : updated),
       });
-
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
         throw new Error(errJson.error || "No se pudo guardar la configuración.");
       }
-
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
       fetchData();
@@ -107,29 +98,16 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
     }
   };
 
-  // 4. Trigger Mirakl Offer Sync
   const handleTriggerSync = async () => {
     setIsSyncing(true);
     setErrorMessage(null);
-
     try {
-      const res = await fetch(`/api/stores/${storeId}/marketplaces/pccomponentes/sync`, {
-        method: "POST",
-      });
-
+      const res = await fetch(`/api/stores/${storeId}/marketplaces/pccomponentes/sync`, { method: "POST" });
       const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.error || "Falló la sincronización con PcComponentes.");
-      }
-
+      if (!res.ok) throw new Error(json.error || "Falló la sincronización con PcComponentes.");
       setConfig((prev) =>
         prev
-          ? {
-              ...prev,
-              last_sync_at: new Date().toISOString(),
-              last_sync_status: "running",
-              last_sync_summary: json.summary as SyncSummary,
-            }
+          ? { ...prev, last_sync_at: new Date().toISOString(), last_sync_status: "running", last_sync_summary: json.summary as SyncSummary }
           : prev
       );
     } catch (err) {
@@ -149,22 +127,19 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
-      {/* Top Header & Channel Tabs */}
+      {/* Top Header & Save Button */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/70 pb-4">
         <div>
           <div className="flex items-center gap-2">
             <ShoppingBag className="h-5 w-5 text-primary" />
             <h1 className="text-xl font-bold tracking-tight text-foreground">Gestión de Marketplaces</h1>
-            <Badge variant="outline" className="text-xs bg-primary/10 text-primary border-primary/20">
-              Mirakl Hub
-            </Badge>
+            <Badge variant="outline" className="text-xs bg-primary/10 text-primary border-primary/20">Mirakl Hub</Badge>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
             Publicación automatizada de ofertas, mapeo dinámico de condiciones y protección de inventario.
           </p>
         </div>
 
-        {/* Global Save Button */}
         <div className="flex items-center gap-3">
           {saveSuccess && (
             <span className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-medium">
@@ -204,35 +179,39 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
           <span>PcComponentes</span>
           <span className="h-2 w-2 rounded-full bg-emerald-500" />
         </button>
-
-        <button
-          type="button"
-          disabled
-          className="px-4 py-2 text-xs font-medium rounded-lg text-muted-foreground/40 cursor-not-allowed flex items-center gap-2"
-        >
+        <button type="button" disabled className="px-4 py-2 text-xs font-medium rounded-lg text-muted-foreground/40 cursor-not-allowed flex items-center gap-2">
           <span>MediaMarkt</span>
           <Badge variant="outline" className="text-[10px] py-0 px-1 opacity-60">Fase 5B</Badge>
         </button>
-
-        <button
-          type="button"
-          disabled
-          className="px-4 py-2 text-xs font-medium rounded-lg text-muted-foreground/40 cursor-not-allowed flex items-center gap-2"
-        >
+        <button type="button" disabled className="px-4 py-2 text-xs font-medium rounded-lg text-muted-foreground/40 cursor-not-allowed flex items-center gap-2">
           <span>Worten</span>
           <Badge variant="outline" className="text-[10px] py-0 px-1 opacity-60">Fase 5B</Badge>
         </button>
       </div>
 
-      {/* Main Channel Form Panes */}
+      {/* Main Channel Panes: SYNC AT TOP, THEN COLLAPSIBLE CONFIG CARDS */}
       {selectedChannel === "pccomponentes" && (
         <div className="space-y-6">
+          {/* 1. PUBLICACIÓN & SINCRONIZACIÓN (PRIMARY EXECUTIVE CARD AT TOP) */}
+          <SyncStatusCard
+            syncStatus={config.last_sync_status}
+            lastSyncAt={config.last_sync_at}
+            summary={config.last_sync_summary}
+            onTriggerSync={handleTriggerSync}
+            isSyncing={isSyncing}
+            storeId={storeId}
+          />
+
+          {/* 2. CREDENCIALES & ENTORNO (COLLAPSIBLE) */}
           <PcComponentesConfigCard
             config={config}
             onChange={(patch) => handleSave(patch)}
             disabled={isSaving}
+            isOpen={isCredsOpen}
+            onToggle={() => setIsCredsOpen((prev) => !prev)}
           />
 
+          {/* 3. MAPEO DE ESTADOS Y CONDICIONES (COLLAPSIBLE) */}
           <ConditionMapperCard
             conditionAttribute={config.condition_attribute}
             conditionMappings={config.condition_mappings}
@@ -240,9 +219,7 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
             officialStates={officialStates}
             onAttributeChange={(attr) => setConfig((prev) => (prev ? { ...prev, condition_attribute: attr } : prev))}
             onMappingChange={(name, code) =>
-              setConfig((prev) =>
-                prev ? { ...prev, condition_mappings: { ...prev.condition_mappings, [name]: code } } : prev
-              )
+              setConfig((prev) => (prev ? { ...prev, condition_mappings: { ...prev.condition_mappings, [name]: code } } : prev))
             }
             onRemoveMapping={(name) =>
               setConfig((prev) => {
@@ -253,13 +230,14 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
               })
             }
             onAddCustomMapping={(name, code) =>
-              setConfig((prev) =>
-                prev ? { ...prev, condition_mappings: { ...prev.condition_mappings, [name]: code } } : prev
-              )
+              setConfig((prev) => (prev ? { ...prev, condition_mappings: { ...prev.condition_mappings, [name]: code } } : prev))
             }
             disabled={isSaving}
+            isOpen={isConditionsOpen}
+            onToggle={() => setIsConditionsOpen((prev) => !prev)}
           />
 
+          {/* 4. REGLAS DE MARGEN, REDONDEO Y SEGURIDAD (COLLAPSIBLE) */}
           <PricingMarginCard
             priceMarkupPct={config.price_markup_pct}
             priceStrategy={config.price_strategy}
@@ -269,15 +247,8 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
             requireValidEan={config.require_valid_ean}
             onChange={(patch) => setConfig((prev) => (prev ? { ...prev, ...patch } : prev))}
             disabled={isSaving}
-          />
-
-          <SyncStatusCard
-            syncStatus={config.last_sync_status}
-            lastSyncAt={config.last_sync_at}
-            summary={config.last_sync_summary}
-            onTriggerSync={handleTriggerSync}
-            isSyncing={isSyncing}
-            storeId={storeId}
+            isOpen={isPricingOpen}
+            onToggle={() => setIsPricingOpen((prev) => !prev)}
           />
         </div>
       )}

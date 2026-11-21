@@ -16,6 +16,8 @@ export interface ChannelCardProps {
   config: StoreMarketplaceConfigPublic;
   onChange: (patch: Partial<StoreMarketplaceConfigPublic> & { api_key?: string }) => void;
   disabled?: boolean;
+  isOpen?: boolean;
+  onToggle?: () => void;
 }
 
 export interface ConditionMapperCardProps {
@@ -28,6 +30,8 @@ export interface ConditionMapperCardProps {
   onRemoveMapping: (conditionName: string) => void;
   onAddCustomMapping: (conditionName: string, code: number) => void;
   disabled?: boolean;
+  isOpen?: boolean;
+  onToggle?: () => void;
 }
 
 export interface PricingMarginCardProps {
@@ -39,6 +43,8 @@ export interface PricingMarginCardProps {
   requireValidEan: boolean;
   onChange: (patch: Partial<StoreMarketplaceConfigPublic>) => void;
   disabled?: boolean;
+  isOpen?: boolean;
+  onToggle?: () => void;
 }
 
 export interface SyncStatusCardProps {
