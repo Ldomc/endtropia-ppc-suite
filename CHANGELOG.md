@@ -2,6 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.6.1] — Desacople de Dependencias Físicas en Docker para Despliegues Coolify/Portainer
+
+### Corregido
+- **Fallo de Build en Docker (`/app/wordpress: not found`):**
+  - Desacoplada la dependencia física de la carpeta local `wordpress/` en el stage `runner` del `Dockerfile`.
+  - Creada utilidad `src/lib/stores/connectorTemplate.ts` con la plantilla de PHP comprimida y empaquetada en base64 para servir la descarga del plugin (`/api/stores/[id]/plugin-download`) de forma nativa e independiente tanto en local (si el archivo físico existe) como en contenedores Docker de producción donde la carpeta `wordpress/` no se clona desde Git.
+  - Actualizado `src/lib/stores/pluginGenerator.test.ts` para usar `getWooConnectorTemplate()`, garantizando ejecución verde y autosuficiente de tests en cualquier entorno CI/CD.
+
 ## [0.6.0] — Fase 4: Catálogo Maestro PIM, Sincronización WooCommerce y Gobernanza Modular de Capacidades
 
 ### Añadido y Mejorado
