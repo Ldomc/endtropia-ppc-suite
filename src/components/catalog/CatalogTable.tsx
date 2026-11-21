@@ -2,24 +2,32 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { AlertCircle, CheckCircle2, ExternalLink, Loader2, Package } from "lucide-react";
-import type { Product } from "@/types/catalog";
+import { AlertCircle, CheckCircle2, ExternalLink, Loader2, Package, SlidersHorizontal } from "lucide-react";
+import type { Product, ProductStatus } from "@/types/catalog";
 import { CatalogMobileCard } from "./CatalogMobileCard";
+import { ProductDetailDialog } from "./ProductDetailDialog";
 
 interface CatalogTableProps {
   products: Product[];
   onUpdateProduct: (
     productId: string,
-    patch: { regular_price?: number; sale_price?: number | null; stock_quantity?: number; status?: string }
+    patch: { title?: string; regular_price?: number; sale_price?: number | null; stock_quantity?: number; status?: ProductStatus }
   ) => Promise<boolean>;
 }
 
 export function CatalogTable({ products, onUpdateProduct }: CatalogTableProps) {
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [detailProduct, setDetailProduct] = useState<Product | null>(null);
+  const [isDetailOpen, setIsDetailOpen] = useState<boolean>(false);
+
+  function handleOpenDetail(p: Product) {
+    setDetailProduct(p);
+    setIsDetailOpen(true);
+  }
 
   return (
     <div className="space-y-3">
-      {/* Mobile Card View (visible strictly on mobile screens) */}
+      {/* Mobile Card View */}
       <div className="md:hidden space-y-2.5">
         {products.length === 0 ? (
           <div className="rounded-lg border border-border/70 bg-card p-8 text-center text-xs text-muted-foreground">
@@ -31,6 +39,7 @@ export function CatalogTable({ products, onUpdateProduct }: CatalogTableProps) {
               key={`mob-${p.id}`}
               product={p}
               isSaving={savingId === p.id}
+              onOpenDetail={() => handleOpenDetail(p)}
               onSave={async (patch) => {
                 setSavingId(p.id);
                 await onUpdateProduct(p.id, patch);
@@ -41,7 +50,7 @@ export function CatalogTable({ products, onUpdateProduct }: CatalogTableProps) {
         )}
       </div>
 
-      {/* Desktop Table View (visible on md+ screens) */}
+      {/* Desktop Table View */}
       <div className="hidden md:block overflow-hidden rounded-lg border border-border/70 bg-card shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -64,26 +73,43 @@ export function CatalogTable({ products, onUpdateProduct }: CatalogTableProps) {
                   </td>
                 </tr>
               ) : (
-                products.map((p) => {
-                  const isSaving = savingId === p.id;
-                  return (
-                    <CatalogTableRow
-                      key={p.id}
-                      product={p}
-                      isSaving={isSaving}
-                      onSave={async (patch) => {
-                        setSavingId(p.id);
-                        await onUpdateProduct(p.id, patch);
-                        setSavingId(null);
-                      }}
-                    />
-                  );
-                })
+                products.map((p) => (
+                  <CatalogTableRow
+                    key={p.id}
+                    product={p}
+                    isSaving={savingId === p.id}
+                    onOpenDetail={() => handleOpenDetail(p)}
+                    onSave={async (patch) => {
+                      setSavingId(p.id);
+                      await onUpdateProduct(p.id, patch);
+                      setSavingId(null);
+                    }}
+                  />
+                ))
               )}
             </tbody>
           </table>
         </div>
       </div>
+
+      <ProductDetailDialog
+        product={detailProduct}
+        open={isDetailOpen}
+        onOpenChange={(open) => {
+          setIsDetailOpen(open);
+          if (!open) setDetailProduct(null);
+        }}
+        onSave={async (patch) => {
+          if (!detailProduct) return;
+          setSavingId(detailProduct.id);
+          const ok = await onUpdateProduct(detailProduct.id, patch);
+          setSavingId(null);
+          if (ok) {
+            setDetailProduct((prev) => (prev ? { ...prev, ...patch } : null));
+          }
+        }}
+        isSaving={savingId === detailProduct?.id}
+      />
     </div>
   );
 }
@@ -91,11 +117,13 @@ export function CatalogTable({ products, onUpdateProduct }: CatalogTableProps) {
 function CatalogTableRow({
   product: p,
   isSaving,
+  onOpenDetail,
   onSave,
 }: {
   product: Product;
   isSaving: boolean;
-  onSave: (patch: { regular_price?: number; sale_price?: number | null; stock_quantity?: number; status?: string }) => Promise<void>;
+  onOpenDetail: () => void;
+  onSave: (patch: { title?: string; regular_price?: number; sale_price?: number | null; stock_quantity?: number; status?: ProductStatus }) => Promise<void>;
 }) {
   const [stock, setStock] = useState<string>(String(p.stock_quantity));
   const [regularPrice, setRegularPrice] = useState<string>(Number(p.regular_price).toFixed(2));
@@ -119,22 +147,35 @@ function CatalogTableRow({
   return (
     <tr className="hover:bg-muted/15 transition-colors">
       <td className="py-2.5 pl-4 pr-2">
-        {p.image_url ? (
-          <div className="relative h-9 w-9 overflow-hidden rounded border border-border bg-muted/40">
+        <button
+          type="button"
+          onClick={onOpenDetail}
+          className="relative h-9 w-9 overflow-hidden rounded border border-border bg-muted/40 cursor-pointer block hover:ring-2 hover:ring-primary/40 transition-all"
+          title="Ver ficha completa"
+        >
+          {p.image_url ? (
             <Image src={p.image_url} alt={p.title} fill sizes="36px" className="object-cover" unoptimized />
-          </div>
-        ) : (
-          <div className="flex h-9 w-9 items-center justify-center rounded border border-border bg-muted/40 text-muted-foreground">
-            <Package className="h-4 w-4" />
-          </div>
-        )}
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+              <Package className="h-4 w-4" />
+            </div>
+          )}
+        </button>
       </td>
 
       <td className="px-3 py-2.5">
         <div className="flex items-center gap-1.5 font-medium text-foreground">
-          <span className="line-clamp-1 max-w-sm">{p.title}</span>
+          <button
+            type="button"
+            onClick={onOpenDetail}
+            className="text-left line-clamp-1 max-w-sm hover:text-primary transition-colors cursor-pointer group flex items-center gap-1.5"
+            title="Abrir ficha completa del producto"
+          >
+            <span className="group-hover:underline">{p.title}</span>
+            <SlidersHorizontal className="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+          </button>
           {p.product_url && (
-            <a href={p.product_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
+            <a href={p.product_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground shrink-0" title="Ver en tienda">
               <ExternalLink className="h-3 w-3" />
             </a>
           )}
@@ -157,10 +198,11 @@ function CatalogTableRow({
 
       <td className="px-3 py-2.5 text-center">
         <span
-          className={`inline-block rounded px-1.5 py-0.5 text-[10px] font-medium capitalize ${p.status === "publish"
+          className={`inline-block rounded px-1.5 py-0.5 text-[10px] font-medium capitalize ${
+            p.status === "publish"
               ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
               : "bg-muted text-muted-foreground"
-            }`}
+          }`}
         >
           {p.status}
         </span>

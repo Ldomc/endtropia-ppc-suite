@@ -3,22 +3,25 @@
 import { useState } from "react";
 import Image from "next/image";
 import { AlertCircle, CheckCircle2, ExternalLink, Loader2, Package } from "lucide-react";
-import type { Product } from "@/types/catalog";
+import type { Product, ProductStatus } from "@/types/catalog";
 
 interface CatalogMobileCardProps {
   product: Product;
   isSaving: boolean;
+  onOpenDetail?: () => void;
   onSave: (patch: {
+    title?: string;
     regular_price?: number;
     sale_price?: number | null;
     stock_quantity?: number;
-    status?: string;
+    status?: ProductStatus;
   }) => Promise<void>;
 }
 
 export function CatalogMobileCard({
   product: p,
   isSaving,
+  onOpenDetail,
   onSave,
 }: CatalogMobileCardProps) {
   const [stock, setStock] = useState<string>(String(p.stock_quantity));
@@ -44,7 +47,12 @@ export function CatalogMobileCard({
     <div className="rounded-lg border border-border/80 bg-card p-3 shadow-sm space-y-3">
       {/* Header: Img + Title + Status */}
       <div className="flex items-start gap-3">
-        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md border border-border bg-muted/40">
+        <button
+          type="button"
+          onClick={onOpenDetail}
+          className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md border border-border bg-muted/40 cursor-pointer"
+          title="Ver ficha completa"
+        >
           {p.image_url ? (
             <Image src={p.image_url} alt={p.title} fill sizes="48px" className="object-cover" unoptimized />
           ) : (
@@ -52,13 +60,18 @@ export function CatalogMobileCard({
               <Package className="h-5 w-5" />
             </div>
           )}
-        </div>
+        </button>
 
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-1.5">
-            <h3 className="line-clamp-2 text-xs font-medium text-foreground leading-snug">
+            <button
+              type="button"
+              onClick={onOpenDetail}
+              className="text-left line-clamp-2 text-xs font-medium text-foreground leading-snug hover:text-primary transition-colors cursor-pointer"
+              title="Ver ficha completa"
+            >
               {p.title}
-            </h3>
+            </button>
             {p.product_url && (
               <a
                 href={p.product_url}

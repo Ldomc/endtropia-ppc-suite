@@ -115,6 +115,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
             sale_price: newSale,
             stock_quantity: newStock,
             status: newStatus,
+            ...(parsed.data.title ? { title: parsed.data.title } : {}),
           }),
           signal: AbortSignal.timeout(10000),
         });

@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.6.7] — Edición Centralizada de Título y Ficha de Producto con Atributos Dinámicos y EANs en `/catalog` (Conector v3.4.0)
+
+### Añadido y Mejorado
+- **Ficha y Drawer de Producto Completa (`ProductDetailDialog.tsx`, `ProductDetailTabs.tsx`):**
+  - Creado modal/drawer interactivo accesible al hacer clic sobre el título o miniatura del producto en escritorio (`CatalogTable.tsx`) o en móvil (`CatalogMobileCard.tsx`).
+  - **Pestaña General & Precios:** Edición en vivo del Título del producto (con contador de caracteres y guardado atómico hacia InsForge y WooCommerce), Precio Base, Precio Oferta, Stock y Estado (`publish`, `draft`, `pending`, `private`). Enlace directo al producto en la tienda online.
+  - **Pestaña Atributos & EANs:** Desglose visual de categorías WooCommerce jerárquicas, tabla de EANs específicos por marketplace (`_ean_pccomponentes`, `_ean_mediamarkt`, etc.) y lista dinámica de atributos de tienda (`pa_*` y locales).
+  - **Pestaña Descripción:** Renderizado limpio de la descripción corta y completa del producto.
+- **Sincronización Bidireccional de Título en Conector WooCommerce v3.4.0:**
+  - El endpoint `/wp-json/endtropia/v1/product-update` ahora recibe el campo `title` y actualiza atómicamente el nombre del producto en WordPress (`$product->set_name()`).
+  - La ruta API `PATCH /api/stores/[id]/products/[productId]` propaga el nuevo título hacia WooCommerce con la cabecera `X-Sync-Origin: hub` anti-bucles.
+  - Actualizada la plantilla de conector embebida en `src/lib/stores/connectorTemplate.ts` y sincronizado el código fuente en `wordpress/endtropia-woo-connector.php`.
+
 ## [0.6.6] — Selector de Periodo en Menú Lateral, Rendimiento Instantáneo y Conector WooCommerce v3.3.0
 
 ### Añadido y Mejorado

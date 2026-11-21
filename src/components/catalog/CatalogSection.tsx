@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Loader2, RefreshCw } from "lucide-react";
 import { CatalogFilterBar } from "./CatalogFilterBar";
 import { CatalogTable } from "./CatalogTable";
-import type { Product } from "@/types/catalog";
+import type { Product, ProductStatus } from "@/types/catalog";
 
 interface CatalogSectionProps {
   storeId: string;
@@ -112,7 +112,7 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
 
   async function handleUpdateProduct(
     productId: string,
-    patch: { regular_price?: number; sale_price?: number | null; stock_quantity?: number; status?: string }
+    patch: { title?: string; regular_price?: number; sale_price?: number | null; stock_quantity?: number; status?: ProductStatus }
   ): Promise<boolean> {
     try {
       const res = await fetch(`/api/stores/${storeId}/products/${productId}`, {
