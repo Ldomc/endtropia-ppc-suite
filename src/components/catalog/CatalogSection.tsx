@@ -77,7 +77,8 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
         });
         const data = await res.json();
         if (!res.ok) {
-          throw new Error(data.error || "Fallo en la sincronización");
+          const detailMsg = data.details ? `: ${data.details}` : "";
+          throw new Error(`${data.error || "Fallo en la sincronización"}${detailMsg}`);
         }
 
         expectedTotalPages = Math.max(expectedTotalPages, data.totalPages || 1);
