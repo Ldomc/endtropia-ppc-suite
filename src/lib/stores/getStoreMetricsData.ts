@@ -67,12 +67,44 @@ export interface StoreDashboardData {
   } | null;
 }
 
+export interface StoreMetricsOptions {
+  includeRadar?: boolean;
+  includeInsights?: boolean;
+  includeOrders?: boolean;
+}
+
+const METRICS_CACHE_TTL_MS = 25_000;
+const metricsCache = new Map<string, { timestamp: number; data: StoreDashboardData }>();
+
+export function invalidateMetricsCache(storeId?: string) {
+  if (!storeId) {
+    metricsCache.clear();
+    return;
+  }
+  for (const key of metricsCache.keys()) {
+    if (key.startsWith(`${storeId}:`)) {
+      metricsCache.delete(key);
+    }
+  }
+}
+
 export async function getStoreMetricsData(
   storeId: string,
   period: PeriodKey,
   customStart?: string | null,
-  customEnd?: string | null
+  customEnd?: string | null,
+  options: StoreMetricsOptions = {}
 ): Promise<StoreDashboardData> {
+  const includeRadar = options.includeRadar ?? true;
+  const includeInsights = options.includeInsights ?? true;
+  const includeOrders = options.includeOrders ?? true;
+
+  const cacheKey = `${storeId}:${period}:${customStart ?? ""}:${customEnd ?? ""}:${includeRadar}:${includeInsights}:${includeOrders}`;
+  const cached = metricsCache.get(cacheKey);
+  if (cached && Date.now() - cached.timestamp < METRICS_CACHE_TTL_MS) {
+    return cached.data;
+  }
+
   const insforge = await createInsForgeServerClient();
   const { start, end } = getPeriodBounds(period, new Date(), customStart, customEnd);
   const startIso = start?.toISOString() ?? null;
@@ -88,23 +120,17 @@ export async function getStoreMetricsData(
     .eq("store_id", storeId)
     .order("ordered_at", { ascending: false })
     .range(0, ORDERS_PAGE_SIZE - 1);
+  if (startIso) ordersQuery = ordersQuery.gte("ordered_at", startIso);
+  if (endIso) ordersQuery = ordersQuery.lt("ordered_at", endIso);
 
-  // ponytail: scans up to 2500 compact identity rows for period radar; move to background fraud rollup job when a single store exceeds 2500 orders/period.
   let radarQuery = insforge.database
     .from("orders")
     .select(RADAR_COLUMNS)
     .eq("store_id", storeId)
     .order("ordered_at", { ascending: false })
     .limit(2500);
-
-  if (startIso) {
-    ordersQuery = ordersQuery.gte("ordered_at", startIso);
-    radarQuery = radarQuery.gte("ordered_at", startIso);
-  }
-  if (endIso) {
-    ordersQuery = ordersQuery.lt("ordered_at", endIso);
-    radarQuery = radarQuery.lt("ordered_at", endIso);
-  }
+  if (startIso) radarQuery = radarQuery.gte("ordered_at", startIso);
+  if (endIso) radarQuery = radarQuery.lt("ordered_at", endIso);
 
   const [
     bundleRes,
@@ -120,19 +146,21 @@ export async function getStoreMetricsData(
       p_start: startIso,
       p_end: endIso,
     }),
-    prevStartIso
+    includeInsights && prevStartIso
       ? insforge.database.rpc("get_store_kpi_bundle", {
           p_store_id: storeId,
           p_start: prevStartIso,
           p_end: prevEndIso,
         })
       : Promise.resolve({ data: null }),
-    insforge.database.rpc("get_store_advanced_insights", {
-      p_store_id: storeId,
-      p_start: startIso,
-      p_end: endIso,
-    }),
-    ordersQuery,
+    includeInsights
+      ? insforge.database.rpc("get_store_advanced_insights", {
+          p_store_id: storeId,
+          p_start: startIso,
+          p_end: endIso,
+        })
+      : Promise.resolve({ data: null }),
+    includeOrders ? ordersQuery : Promise.resolve({ data: null, count: 0 }),
     insforge.database
       .from("channel_expenses")
       .select(EXPENSE_COLUMNS)
@@ -140,7 +168,7 @@ export async function getStoreMetricsData(
       .order("period_year", { ascending: false })
       .order("period_month", { ascending: false })
       .limit(500),
-    radarQuery,
+    includeRadar ? radarQuery : Promise.resolve({ data: null }),
     insforge.database
       .from("stores")
       .select("custom_commissions")
@@ -220,7 +248,7 @@ export async function getStoreMetricsData(
   );
   const fraudRadar = analyzeStoreFraudRadar(radarOrders);
 
-  return {
+  const result: StoreDashboardData = {
     kpi,
     attribution,
     crossFlow,
@@ -241,4 +269,12 @@ export async function getStoreMetricsData(
           }
         : null,
   };
+
+  if (metricsCache.size > 200) {
+    const oldestKey = metricsCache.keys().next().value;
+    if (oldestKey) metricsCache.delete(oldestKey);
+  }
+  metricsCache.set(cacheKey, { timestamp: Date.now(), data: result });
+
+  return result;
 }

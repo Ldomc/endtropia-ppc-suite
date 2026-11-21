@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Menu } from "lucide-react";
 import { AppSidebar } from "@/components/navigation/AppSidebar";
+import { SidebarPeriodSelector } from "@/components/navigation/SidebarPeriodSelector";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { usePersistentState } from "@/lib/hooks/usePersistentState";
 import type { AuthUserSummary, StoreAccess } from "@/types/domain";
@@ -64,6 +65,11 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2">
+            {activeStore && (
+              <Suspense fallback={null}>
+                <SidebarPeriodSelector storeSlug={activeStore.slug} isMobileTopBar={true} />
+              </Suspense>
+            )}
             <ThemeToggle />
           </div>
         </header>

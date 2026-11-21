@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -14,6 +15,7 @@ import { StoreSwitcher } from "@/components/StoreSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SidebarPeriodSelector } from "./SidebarPeriodSelector";
 import { buildNavGroups } from "./navConfig";
 import type { AuthUserSummary, StoreAccess } from "@/types/domain";
 
@@ -93,6 +95,14 @@ export function AppSidebar({
             );
           })}
         </nav>
+
+        {activeStore && (
+          <div className="flex justify-center pt-1">
+            <Suspense fallback={null}>
+              <SidebarPeriodSelector storeSlug={activeStore.slug} isCollapsed={true} />
+            </Suspense>
+          </div>
+        )}
       </div>
 
       <div className="flex flex-col items-center gap-2 border-t border-border/80 pt-3">
@@ -192,6 +202,14 @@ export function AppSidebar({
             </div>
           ))}
         </nav>
+
+        {activeStore && (
+          <div className="pt-2">
+            <Suspense fallback={null}>
+              <SidebarPeriodSelector storeSlug={activeStore.slug} isCollapsed={false} />
+            </Suspense>
+          </div>
+        )}
       </div>
 
       <div className="border-t border-border/80 p-3 bg-muted/20 space-y-2">

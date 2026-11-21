@@ -60,9 +60,9 @@
     "semantic_hash": "fcaaaf1593a51aa5c7bc797a2d53a676"
   },
   "src/components/AppShell.tsx": {
-    "mtime": 1795280322.359338,
-    "seen": 1795280427.453092,
-    "ast_hash": "35a3770f4acd34b07a4eab8be44d87ef",
+    "mtime": 1795281360.526236,
+    "seen": 1795281442.704485,
+    "ast_hash": "d780988b1096d4a53a787c8b6334a2c8",
     "semantic_hash": ""
   },
   "src/components/LoginForm.tsx": {
@@ -72,10 +72,10 @@
     "semantic_hash": "6cfea843a8fe49c7cf0e9d34cc557d51"
   },
   "src/components/StoreSwitcher.tsx": {
-    "mtime": 1795031418.104002,
-    "seen": 1795038406.3283093,
-    "ast_hash": "4aba2b40559d13a1af94519b0a2d1f4f",
-    "semantic_hash": "4aba2b40559d13a1af94519b0a2d1f4f"
+    "mtime": 1795281360.795274,
+    "seen": 1795281442.7105176,
+    "ast_hash": "d0aa806ef4689004f3d659e35db9fcbb",
+    "semantic_hash": ""
   },
   "src/lib/auth/redirects.test.ts": {
     "mtime": 1795020184.9112082,
@@ -132,9 +132,9 @@
     "semantic_hash": "d4832baeb3be03978981b87b9ebc41b2"
   },
   "CHANGELOG.md": {
-    "mtime": 1795273922.670687,
-    "seen": 1795274237.8710887,
-    "ast_hash": "b240c2bd703ba4343655659f51a84509",
+    "mtime": 1795280442.600804,
+    "seen": 1795281442.7308755,
+    "ast_hash": "4f78fcf2b4ec55089e76d7d26bba33ee",
     "semantic_hash": ""
   },
   "DESARROLLO_POR_FASES.md": {
@@ -144,9 +144,9 @@
     "semantic_hash": "600264b7735ae73918175bce0d66223c"
   },
   "MEMORY.md": {
-    "mtime": 1795273932.6656716,
-    "seen": 1795274237.8715956,
-    "ast_hash": "1893f0669e323b7ca64d25794f246f48",
+    "mtime": 1795280504.9415038,
+    "seen": 1795281442.7312539,
+    "ast_hash": "f4ada5ba26e605bd5c28eb93d70854c4",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1200,9 +1200,15 @@
     "semantic_hash": ""
   },
   "src/components/navigation/AppSidebar.tsx": {
-    "mtime": 1795280096.2531476,
-    "seen": 1795280427.4650376,
-    "ast_hash": "dcb621dfcf4982980fe27af8b012bb75",
+    "mtime": 1795281361.118726,
+    "seen": 1795281442.7142694,
+    "ast_hash": "f62f7b3a1988abf49e650007989d4c72",
+    "semantic_hash": ""
+  },
+  "src/components/navigation/navConfig.ts": {
+    "mtime": 1795281294.7797945,
+    "seen": 1795281442.7142737,
+    "ast_hash": "07326dfe0d29054fddc8b588cf42e4b1",
     "semantic_hash": ""
   },
   "package-lock.json": {

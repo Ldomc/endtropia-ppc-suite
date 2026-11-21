@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createInsForgeServerClient } from "@/lib/insforge/server";
 import type { AuthUserSummary, Store, StoreAccess, StoreRole } from "@/types/domain";
 
@@ -11,13 +12,29 @@ export interface SessionContext {
   stores: StoreAccess[];
 }
 
-export async function getSessionContext(): Promise<SessionContext> {
+const SESSION_CACHE_TTL_MS = 25_000;
+const sessionCache = new Map<string, { timestamp: number; data: SessionContext }>();
+
+export function invalidateSessionCache(userId?: string) {
+  if (!userId) {
+    sessionCache.clear();
+    return;
+  }
+  sessionCache.delete(userId);
+}
+
+export const getSessionContext = cache(async function getSessionContext(): Promise<SessionContext> {
   const insforge = await createInsForgeServerClient();
   const { data: userData, error: userError } = await insforge.auth.getCurrentUser();
 
   const rawUser = userData?.user;
   if (userError || !rawUser) {
     return { user: null, stores: [] };
+  }
+
+  const cached = sessionCache.get(rawUser.id);
+  if (cached && Date.now() - cached.timestamp < SESSION_CACHE_TTL_MS) {
+    return cached.data;
   }
 
   const user: AuthUserSummary = {
@@ -63,5 +80,7 @@ export async function getSessionContext(): Promise<SessionContext> {
       role: roleByStore.get(store.id) ?? "viewer",
     }));
 
-  return { user, stores };
-}
+  const context: SessionContext = { user, stores };
+  sessionCache.set(rawUser.id, { timestamp: Date.now(), data: context });
+  return context;
+});
