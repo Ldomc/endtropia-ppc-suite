@@ -207,8 +207,8 @@ export function PeriodFilterBar({
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-3xl">
-          <DialogHeader>
+        <DialogContent className="sm:max-w-3xl max-h-[92vh] flex flex-col p-4 sm:p-6 overflow-hidden">
+          <DialogHeader className="shrink-0">
             <DialogTitle className="flex items-center gap-2">
               <CalendarIcon className="h-4 w-4 text-indigo-500" />
               <span>Seleccionar periodo</span>
@@ -218,26 +218,31 @@ export function PeriodFilterBar({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid grid-cols-1 md:grid-cols-[230px_1fr] gap-4 py-2 border-y border-border/60">
-            <PeriodDialogSidebar
-              onSelectPreset={(key) => applyPresetKey(key)}
-              onSelectRange={(s, e) => applySelection(s, e)}
-            />
-
-            <div className="md:pl-2">
-              <DateRangeCalendar
-                startDate={draftStart}
-                endDate={draftEnd}
-                hoverDate={hoverDate}
-                viewDate={viewDate}
-                onSelectDate={handleSelectDate}
-                onHoverDate={setHoverDate}
-                onViewDateChange={setViewDate}
+          <div className="flex-1 overflow-y-auto overscroll-contain py-2 my-1 border-y border-border/60">
+            <div className="grid grid-cols-1 md:grid-cols-[230px_1fr] gap-4">
+              <PeriodDialogSidebar
+                selectedStart={draftStart}
+                selectedEnd={draftEnd}
+                activePeriod={activePeriod}
+                onSelectPreset={(key) => applyPresetKey(key)}
+                onSelectRange={(s, e) => applySelection(s, e)}
               />
+
+              <div className="md:pl-2">
+                <DateRangeCalendar
+                  startDate={draftStart}
+                  endDate={draftEnd}
+                  hoverDate={hoverDate}
+                  viewDate={viewDate}
+                  onSelectDate={handleSelectDate}
+                  onHoverDate={setHoverDate}
+                  onViewDateChange={setViewDate}
+                />
+              </div>
             </div>
           </div>
 
-          <DialogFooter className="flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <DialogFooter className="shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between pt-1">
             <div className="text-left">
               {draftStart && draftEnd ? (
                 <div className="space-y-0.5">

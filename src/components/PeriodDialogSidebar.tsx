@@ -8,11 +8,26 @@ import {
 import type { PeriodKey } from "@/types/domain";
 
 interface PeriodDialogSidebarProps {
+  selectedStart?: Date | null;
+  selectedEnd?: Date | null;
+  activePeriod?: PeriodKey;
   onSelectPreset: (key: PeriodKey) => void;
   onSelectRange: (s: Date, e: Date) => void;
 }
 
+function isSameDay(a?: Date | null, b?: Date | null): boolean {
+  if (!a || !b) return false;
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
+}
+
 export function PeriodDialogSidebar({
+  selectedStart,
+  selectedEnd,
+  activePeriod,
   onSelectPreset,
   onSelectRange,
 }: PeriodDialogSidebarProps) {
@@ -35,6 +50,17 @@ export function PeriodDialogSidebar({
     return new Date(currentYear, qM, 1);
   }, [now, currentYear]);
 
+  const isCurrentQuarterSelected = useMemo(
+    () =>
+      Boolean(
+        selectedStart &&
+          selectedEnd &&
+          isSameDay(selectedStart, currentQuarterStart) &&
+          isSameDay(selectedEnd, now)
+      ),
+    [selectedStart, selectedEnd, currentQuarterStart, now]
+  );
+
   return (
     <div className="space-y-4 md:border-r md:border-border/60 md:pr-4">
       {/* 1. Atajos */}
@@ -47,7 +73,11 @@ export function PeriodDialogSidebar({
           <button
             type="button"
             onClick={() => onSelectPreset("all")}
-            className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-foreground hover:bg-muted transition-colors"
+            className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
+              activePeriod === "all"
+                ? "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200 dark:border-indigo-800"
+                : "text-foreground hover:bg-muted"
+            }`}
           >
             <span>Histórico</span>
           </button>
@@ -55,7 +85,11 @@ export function PeriodDialogSidebar({
           <button
             type="button"
             onClick={() => onSelectPreset("this_year")}
-            className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-foreground hover:bg-muted transition-colors"
+            className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
+              activePeriod === "this_year"
+                ? "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200 dark:border-indigo-800"
+                : "text-foreground hover:bg-muted"
+            }`}
           >
             <span>Este año</span>
           </button>
@@ -63,7 +97,11 @@ export function PeriodDialogSidebar({
           <button
             type="button"
             onClick={() => onSelectRange(currentQuarterStart, now)}
-            className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-foreground hover:bg-muted transition-colors"
+            className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
+              isCurrentQuarterSelected
+                ? "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200 dark:border-indigo-800"
+                : "text-foreground hover:bg-muted"
+            }`}
           >
             <span>Este trimestre</span>
           </button>
@@ -73,21 +111,33 @@ export function PeriodDialogSidebar({
             <button
               type="button"
               onClick={() => onSelectPreset("7d")}
-              className="h-7 rounded-md border border-border/80 bg-muted/40 hover:bg-muted text-center text-xs font-mono font-semibold text-foreground transition-colors"
+              className={`h-7 rounded-md border text-center text-xs font-mono font-semibold transition-colors ${
+                activePeriod === "7d"
+                  ? "bg-indigo-600 text-white font-bold border-indigo-600 shadow-xs"
+                  : "border-border/80 bg-muted/40 hover:bg-muted text-foreground"
+              }`}
             >
               7d
             </button>
             <button
               type="button"
               onClick={() => onSelectPreset("30d")}
-              className="h-7 rounded-md border border-border/80 bg-muted/40 hover:bg-muted text-center text-xs font-mono font-semibold text-foreground transition-colors"
+              className={`h-7 rounded-md border text-center text-xs font-mono font-semibold transition-colors ${
+                activePeriod === "30d"
+                  ? "bg-indigo-600 text-white font-bold border-indigo-600 shadow-xs"
+                  : "border-border/80 bg-muted/40 hover:bg-muted text-foreground"
+              }`}
             >
               30d
             </button>
             <button
               type="button"
               onClick={() => onSelectPreset("90d")}
-              className="h-7 rounded-md border border-border/80 bg-muted/40 hover:bg-muted text-center text-xs font-mono font-semibold text-foreground transition-colors"
+              className={`h-7 rounded-md border text-center text-xs font-mono font-semibold transition-colors ${
+                activePeriod === "90d"
+                  ? "bg-indigo-600 text-white font-bold border-indigo-600 shadow-xs"
+                  : "border-border/80 bg-muted/40 hover:bg-muted text-foreground"
+              }`}
             >
               90d
             </button>
@@ -95,24 +145,46 @@ export function PeriodDialogSidebar({
 
           {/* Row: 1T 2T 3T 4T */}
           <div className="grid grid-cols-4 gap-1 pt-1">
-            {quarters.map((q) => (
-              <button
-                key={q.label}
-                type="button"
-                disabled={q.isFuture}
-                onClick={() => onSelectRange(q.s, q.e)}
-                className={`h-7 rounded-md border border-border/80 text-center text-xs font-mono font-semibold transition-colors ${
-                  q.isFuture
-                    ? "opacity-30 cursor-not-allowed bg-muted/20 text-muted-foreground border-transparent"
-                    : q.isCurrent
-                    ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/20"
-                    : "bg-muted/40 hover:bg-muted text-foreground"
-                }`}
-                title={`${q.label} (${q.dateText})`}
-              >
-                {q.label}
-              </button>
-            ))}
+            {quarters.map((q) => {
+              const isSelected = Boolean(
+                selectedStart &&
+                  selectedEnd &&
+                  isSameDay(selectedStart, q.s) &&
+                  isSameDay(selectedEnd, q.e)
+              );
+
+              let qClass =
+                "relative h-7 rounded-md border text-center text-xs font-mono font-semibold transition-colors ";
+              if (q.isFuture) {
+                qClass +=
+                  "opacity-30 cursor-not-allowed bg-muted/20 text-muted-foreground border-transparent";
+              } else if (isSelected) {
+                qClass +=
+                  "bg-indigo-600 text-white font-bold border-indigo-600 shadow-xs";
+              } else {
+                qClass +=
+                  "border-border/80 bg-muted/40 hover:bg-muted text-foreground";
+              }
+
+              return (
+                <button
+                  key={q.label}
+                  type="button"
+                  disabled={q.isFuture}
+                  onClick={() => onSelectRange(q.s, q.e)}
+                  className={qClass}
+                  title={`${q.label} (${q.dateText})${q.isCurrent ? " · Trimestre actual" : ""}`}
+                >
+                  <span>{q.label}</span>
+                  {q.isCurrent && !isSelected ? (
+                    <span
+                      className="absolute top-1 right-1 h-1 w-1 rounded-full bg-amber-500"
+                      title="Trimestre actual"
+                    />
+                  ) : null}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -147,24 +219,46 @@ export function PeriodDialogSidebar({
 
         {/* 12 Months: 4 cols x 3 rows */}
         <div className="grid grid-cols-4 gap-1">
-          {months.map((m) => (
-            <button
-              key={m.label}
-              type="button"
-              disabled={m.isFuture}
-              onClick={() => onSelectRange(m.s, m.e)}
-              className={`h-7 rounded-md text-xs font-medium transition-colors ${
-                m.isFuture
-                  ? "opacity-30 cursor-not-allowed text-muted-foreground"
-                  : m.isCurrent
-                  ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-semibold hover:bg-amber-500/25"
-                  : "text-foreground hover:bg-muted border border-transparent hover:border-border/60"
-              }`}
-              title={m.fullName}
-            >
-              {m.label}
-            </button>
-          ))}
+          {months.map((m) => {
+            const isSelected = Boolean(
+              selectedStart &&
+                selectedEnd &&
+                isSameDay(selectedStart, m.s) &&
+                isSameDay(selectedEnd, m.e)
+            );
+
+            let mClass =
+              "relative h-7 rounded-md text-xs font-medium transition-colors flex items-center justify-center ";
+            if (m.isFuture) {
+              mClass +=
+                "opacity-30 cursor-not-allowed text-muted-foreground border border-transparent";
+            } else if (isSelected) {
+              mClass +=
+                "bg-indigo-600 text-white font-bold border border-indigo-600 shadow-xs";
+            } else {
+              mClass +=
+                "text-foreground hover:bg-muted border border-transparent hover:border-border/60";
+            }
+
+            return (
+              <button
+                key={m.label}
+                type="button"
+                disabled={m.isFuture}
+                onClick={() => onSelectRange(m.s, m.e)}
+                className={mClass}
+                title={`${m.fullName}${m.isCurrent ? " · Mes actual" : ""}`}
+              >
+                <span>{m.label}</span>
+                {m.isCurrent && !isSelected ? (
+                  <span
+                    className="absolute top-1 right-1 h-1 w-1 rounded-full bg-amber-500"
+                    title="Mes actual"
+                  />
+                ) : null}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
