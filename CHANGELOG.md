@@ -2,6 +2,39 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.6.0] — Fase 4: Catálogo Maestro PIM, Sincronización WooCommerce y Gobernanza Modular de Capacidades
+
+### Añadido y Mejorado
+- **Migración de Base de Datos en InsForge (`20261121131807_phase4-catalog-pim.sql`):**
+  - Tabla `public.store_modules`: Feature flags granulares para que el Super Admin active o desactive de forma independiente cada canal o automatización (`woo_sync`, `marketplace_pccomponentes`, `marketplace_mediamarkt`, `marketplace_worten`, `marketplace_carrefour`, `marketplace_kuantokusta`, `marketplace_idealo`, `marketplace_wallapop`, `stock_reconciliation`, `order_auto_accept`, etc.). RLS estricta: solo lectura para miembros de tienda y mutaciones restringidas exclusivamente al Super Admin.
+  - Tabla `public.products`: Catálogo maestro PIM con identificadores `woo_product_id`, `sku`, `ean`, títulos limpios, descripción, marca, condición (`new` / `refurbished`), tipo (`simple` / `variable` / `variation`), precios, stock y metadatos JSONB. Unicidad natural por `(store_id, woo_product_id)` e índice único condicional para SKUs no vacíos (previniendo colisiones por productos sin SKU en WooCommerce).
+  - Tabla `public.product_channel_overrides`: Almacén de personalización independiente por marketplace (título custom, precio recalculado con comisiones, stock de seguridad `safety_stock`, estado de publicación `published`/`paused`/`excluded`).
+  - Tabla `public.stock_reservations`: Registro de reservas atómicas temporales para prevenir sobreventas durante la latencia de propagación de APIs de marketplaces.
+  - Tabla `public.system_jobs`: Cola transaccional para jobs asíncronos bajo patrón Postgres `FOR UPDATE SKIP LOCKED`.
+  - RPC `public.upsert_products_batch`: Ingesta y actualización atómica en lote desde el pull feed de WooCommerce preservando versiones y hashes.
+- **Conector Oficial de WooCommerce (`endtropia-woo-connector.php`):**
+  - Unificación de endpoints de catálogo con tracking de pedidos:
+    - `GET /wp-json/endtropia/v1/catalog-feed`: Feed paginado ultrarrápido (hasta 250 refs/página) apoyado en `wc_product_meta_lookup`, resolución de imágenes y EANs en lote.
+    - `POST /wp-json/endtropia/v1/product-update`: Actualización atómica de stock, precios y estado con cabecera `X-Sync-Origin: hub` y flag en memoria para prevenir bucles de sincronización recursiva.
+  - Conservación del plugin de consentimiento (`endtropia-consent-manager.php`) como módulo de frontend 100% independiente para tiendas que requieran Consent Mode v2 sin banners pesados.
+- **Lógica Pura y Mapeadores con Cobertura de Tests Nativos:**
+  - `src/lib/catalog/contentHash.ts`: Función criptográfica pura para generar hashes deterministas SHA-256 de atributos sincronizables.
+  - `src/lib/catalog/productMappers.ts`: Normalizador con generación sintética de SKUs (`WC-${id}`), limpieza de etiquetas HTML en títulos y validación de precios.
+  - Tests automáticos nativos ejecutables con `node --test` ampliando la suite global a **69/69 tests pasando**.
+- **Backend y API Route Handlers:**
+  - `POST /api/stores/[id]/sync-catalog`: Pull paginado seguro con verificación de módulo activo, anti-SSRF y registro en `system_jobs`.
+  - `GET /api/stores/[id]/products`: Consulta paginada (25 por página) con búsqueda en tiempo real por título, SKU o EAN y filtros de estado.
+  - `PATCH /api/stores/[id]/products/[productId]`: Edición rápida inline de stock y precios con push inmediato a WooCommerce.
+  - `GET/PATCH /api/admin/stores/[id]/modules`: Endpoints protegidos para consulta y conmutación de módulos por tienda por el Super Admin.
+- **Frontend y Experiencia de Usuario:**
+  - Nueva vista de catálogo maestro en `/catalog` (`CatalogSection.tsx`, `CatalogTable.tsx`, `CatalogFilterBar.tsx`): tabla interactiva con miniaturas, badges de estado, inputs de edición directa con guardado automático al desenfocar o pulsar Enter, y botón de sincronización bajo demanda con feedback en tiempo real.
+  - Pestaña de navegación `Catálogo` en `NavTabs.tsx` con icono `Package`.
+  - Panel de control de módulos por tienda en `/admin` (`StoreModulesManager.tsx`): interfaz visual con conmutadores agrupados por Marketplaces, Operaciones y Marketing.
+- **Estándares de Ingeniería Verificados:**
+  - `npm run check` completado con código `0` (typecheck + linter con 0 advertencias + 69/69 tests unitarios + build de producción con 18 rutas).
+  - 100% de los archivos en `src/` cumplen el límite estricto de $\le 300$ líneas (archivo más extenso: 295 líneas).
+  - Grafo `/graphify` actualizado (982 nodos, 2709 aristas, 47 comunidades).
+
 ## [0.5.16] — Selector de Periodo Responsivo en Móvil y Documentación Local Offline de Mirakl MMP Seller API
 
 ### Añadido y Mejorado

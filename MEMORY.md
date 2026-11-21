@@ -41,8 +41,11 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
 - **Desglose Jerárquico de Atribución con Sub-detalles y Forense Directo por Order ID (v0.5.14):** **Completada** (versión `0.5.14`, desglose jerárquico expandible con chevron en tarjetas visuales y tabla detallada, agrupación de sub-fuentes con pedidos y facturación, pastillas clicables `[#woo_order_id]` con apertura instantánea de modal forense `OrderForensicDialog`, API `/api/orders/[id]/forensics` adaptada para resolver pedidos por UUID o por ID nativo de WooCommerce, migración `20261120111034_kpi-bundle-platform-details.sql` con agregación JSONB en `get_store_kpi_bundle`, manual técnico `wordpress/README.md` del conector WC v3.0.0; 60/60 tests nativos pasando, build de producción 100% limpio).
 - **Captura Nativa de Tokens de Click Reales (`click_id`, `click_id_type`) en Conector WooCommerce v3.1.0 (v0.5.15):** **Completada** (versión `0.5.15`, extracción y sanitización de tokens reales de Google Ads `gclid`, `gbraid`, `wbraid`, Meta `fbclid`, TikTok `ttclid`, Bing `msclkid`; persistencia en sesión WooCommerce `WC()->session` y meta de pedido `_et_click_id` / `_et_click_id_type`; propagación automática en webhooks `conversion_insert` / `conversion_update` y en `/orders-feed`; preparado para sincronización de conversiones offline a Google Ads API / n8n; 61/61 tests pasando, build limpio).
 - **Selector de Periodos Responsivo Móvil y Documentación Local Mirakl MMP Seller (v0.5.16):** **Completada** (versión `0.5.16`, scroll vertical con contención `max-h-[92vh] overflow-hidden` y pie fijo `DialogFooter shrink-0` garantizando acceso instantáneo al botón «Aplicar periodo» en móvil; soporte de estado activo `isSelected` en trimestres, meses y atajos con estilo índigo destacado; eliminación del color ámbar de `isCurrent` y sustitución por un punto sutil para no confundir el mes/trimestre actual con la selección; descarga integral de la documentación de Mirakl MMP Seller en `doc_mirakl/` con dataset OpenAPI 3.0 de 15.8 MB, página oficial HTML e indexación completa en Markdown de todas las operaciones de ofertas, productos y pedidos; 61/61 tests pasando, 0 archivos > 300 líneas).
-- **Fase 4 — Catálogo de Productos (Edición y Sync WooCommerce):** Siguiente fase.
-- **Fase 5 — Sincronización con Marketplaces:** Pendiente.
+- **Fase 4 — Catálogo Maestro PIM, Sincronización WooCommerce y Gobernanza Modular (v0.6.0):** **Completada** (versión `0.6.0`, migración `20261121131807_phase4-catalog-pim.sql` con `store_modules`, `products`, `product_channel_overrides`, `stock_reservations`, `system_jobs` y RPC `upsert_products_batch`; conector WooCommerce unificado con feed optimizado `wc_product_meta_lookup` y endpoint seguro de actualización atómica con control `X-Sync-Origin` y hashing SHA-256 anti-bucles; vista de catálogo `/catalog` con edición inline reactiva y pull bajo demanda; consola Super Admin en `/admin` con panel de conmutación modular por tienda `StoreModulesManager`; 69/69 tests nativos pasando, cero archivos > 300 líneas, build producción limpio).
+- **Fase 5A — Conector Base Mirakl y Piloto PcComponentes (Ofertas, Ingesta y Auto-Aceptación por Stock):** Siguiente fase.
+- **Fase 5B — Expansión de Canales Mirakl (MediaMarkt, Carrefour, Worten) y Comparadores (KuantoKusta, Idealo):** Pendiente.
+- **Fase 6 — Radar de Conciliación Semántica de Stock y Títulos:** Pendiente.
+- **Fase 7 — Centro Unificado de Incidencias y Mensajería:** Pendiente.
 
 ---
 
@@ -55,6 +58,11 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
 | `public.store_integrations` | Secretos por tienda (`woo_base_url`, `woo_feed_secret`, `webhook_secret`, `telegram_chat_id`) | Ninguno | Ninguno (solo `project_admin` vía servidor `createAdminClient`) |
 | `public.orders` | Pedidos WooCommerce, atribución First/Last-Touch, pasarelas, identidad antifraude (`customer_city` incluido) y CRM | Ninguno | `SELECT` si miembro; `UPDATE(lead_status, crm_notes)` si `owner`/`admin` |
 | `public.channel_expenses` | Gasto mensual por marketplace/canal para CPA/ROAS/MER | Ninguno | `SELECT` si miembro; `INSERT`/`UPDATE`/`DELETE` si `owner`/`admin` |
+| `public.store_modules` | Feature flags de módulos por tienda (marketplaces, conciliación, marketing) | Ninguno | `SELECT` si miembro; mutaciones estrictamente Super Admin vía backend |
+| `public.products` | Catálogo maestro PIM (SKU, EAN, precios, stock, content_hash anti-bucles) | Ninguno | `SELECT` si miembro; `UPDATE` (precios, stock, estado, textos) si `owner`/`admin` |
+| `public.product_channel_overrides` | Overrides independientes por marketplace (título, precio con comisión, safety_stock) | Ninguno | `SELECT` si miembro; `INSERT`/`UPDATE`/`DELETE` si `owner`/`admin` |
+| `public.stock_reservations` | Reservas atómicas temporales para prevenir sobreventa | Ninguno | `SELECT` si miembro; mutaciones automáticas de backend |
+| `public.system_jobs` | Cola transaccional de tareas asíncronas (`SKIP LOCKED`) | Ninguno | `SELECT` si miembro; mutaciones automáticas de backend |
 
 - **Invariantes de seguridad aplicados:**
 - Función `public.has_store_role(p_store_id uuid, p_roles text[])` con `SECURITY DEFINER` y `SET search_path = pg_catalog, public, pg_temp`.
@@ -99,6 +107,12 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
     - **`En Compras` (Last-Touch / Cierre):** Mide el canal y sub-fuente por donde el usuario volvió a entrar en el momento exacto en que pagó y cerró el pedido. Identifica los canales convertidores y puntos de retorno técnicos (ej. vuelta desde pasarelas Redsys, SeQura o apps de pago).
     - **Sub-panel expandible (`AttributionDetailDrilldown.tsx`):** Despliega las sub-fuentes agrupadas con pedidos y facturación, pastillas `#woo_order_id` con acceso en 1 clic a la auditoría forense (`OrderForensicDialog`), y botón interactivo `+N más` para mostrar el 100% de los pedidos de cada sub-fuente.
     - **Persistencia en Conector WooCommerce:** Guardado obligatorio de `_et_first_detail` y `_et_last_detail` en el meta del pedido (`update_meta_data`) y exportación en `/orders-feed`.
+20. **Catálogo Maestro PIM, Sincronización WooCommerce y Módulos Super Admin (Fase 4, v0.6.0):**
+    - **Catálogo Maestro PIM:** `public.products` actúa como fuente central de verdad con identificadores `woo_product_id`, `sku`, `ean`, descripción, precios, stock real e índice condicional seguro para tiendas con SKUs no asignados (`WC-${woo_product_id}`).
+    - **Overrides Independientes por Canal:** `public.product_channel_overrides` listo para guardar variaciones por marketplace (título custom, precio recalculado, stock de seguridad `safety_stock`, estado de publicación).
+    - **Prevención de Bucles de Sync:** Hash determinista SHA-256 (`content_hash`) y cabecera `X-Sync-Origin: hub` en llamadas al endpoint `/product-update` del conector para que WooCommerce no dispare webhooks de retorno.
+    - **Gobernanza Modular de Capacidades:** `public.store_modules` con control exclusivo para el Super Admin en `/admin` mediante `StoreModulesManager.tsx` (conmutación independiente de canales Mirakl, comparadores, conciliación y automatizaciones).
+    - **Arquitectura de 2 Plugins en WordPress:** El conector principal (`endtropia-woo-connector.php`) unifica atribución, pedidos y catálogo rápido (`wc_product_meta_lookup`); el gestor de consentimiento y píxeles (`endtropia-consent-manager.php`) se mantiene como módulo opcional de frontend.
 
 ---
 

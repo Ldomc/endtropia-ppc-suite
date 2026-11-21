@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Crown, Settings2, Zap } from "lucide-react";
+import { BarChart3, Crown, Package, Settings2, Zap } from "lucide-react";
 
 interface NavTabsProps {
   storeQuery: string;
@@ -14,6 +14,7 @@ export function NavTabs({ storeQuery, isSuperAdmin }: NavTabsProps) {
 
   const isRendimiento = pathname === "/";
   const isOperaciones = pathname === "/operations";
+  const isCatalogo = pathname === "/catalog";
   const isAjustes = pathname === "/stores";
   const isAdmin = pathname.startsWith("/admin");
 
@@ -41,6 +42,18 @@ export function NavTabs({ storeQuery, isSuperAdmin }: NavTabsProps) {
       >
         <Zap className="h-3.5 w-3.5" />
         <span>Operaciones</span>
+      </Link>
+
+      <Link
+        href={`/catalog${storeQuery}`}
+        className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+          isCatalogo
+            ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold"
+            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+        }`}
+      >
+        <Package className="h-3.5 w-3.5" />
+        <span>Catálogo</span>
       </Link>
 
       <Link

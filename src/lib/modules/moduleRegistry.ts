@@ -1,0 +1,154 @@
+export type ModuleCategory = "base" | "marketplace" | "operations" | "marketing";
+
+export interface ModuleDefinition {
+  key: string;
+  name: string;
+  description: string;
+  category: ModuleCategory;
+  defaultEnabled: boolean;
+  requiresIntegration?: boolean;
+}
+
+export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
+  woo_sync: {
+    key: "woo_sync",
+    name: "Sincronización WooCommerce",
+    description: "Conexión bidireccional de catálogo, pedidos y stock en tiempo real.",
+    category: "base",
+    defaultEnabled: true,
+    requiresIntegration: true,
+  },
+  marketplace_pccomponentes: {
+    key: "marketplace_pccomponentes",
+    name: "PcComponentes (Mirakl)",
+    description: "Gestión de ofertas, stock y pedidos automáticos en PcComponentes.",
+    category: "marketplace",
+    defaultEnabled: false,
+    requiresIntegration: true,
+  },
+  marketplace_mediamarkt: {
+    key: "marketplace_mediamarkt",
+    name: "MediaMarkt (Mirakl)",
+    description: "Publicación de catálogo y sincronización con MediaMarkt Saturn.",
+    category: "marketplace",
+    defaultEnabled: false,
+    requiresIntegration: true,
+  },
+  marketplace_worten: {
+    key: "marketplace_worten",
+    name: "Worten (Mirakl)",
+    description: "Canal de venta en Portugal y España sobre plataforma Mirakl.",
+    category: "marketplace",
+    defaultEnabled: false,
+    requiresIntegration: true,
+  },
+  marketplace_carrefour: {
+    key: "marketplace_carrefour",
+    name: "Carrefour (Mirakl)",
+    description: "Sincronización de catálogo y recepción de pedidos Carrefour.",
+    category: "marketplace",
+    defaultEnabled: false,
+    requiresIntegration: true,
+  },
+  marketplace_kuantokusta: {
+    key: "marketplace_kuantokusta",
+    name: "KuantoKusta (Portugal)",
+    description: "Feed estructurado, comisiones DUO/MKP y recepción de pedidos KMS.",
+    category: "marketplace",
+    defaultEnabled: false,
+    requiresIntegration: true,
+  },
+  marketplace_idealo: {
+    key: "marketplace_idealo",
+    name: "Idealo (CPC)",
+    description: "Feed optimizado de comparación de precios con coste por clic.",
+    category: "marketplace",
+    defaultEnabled: false,
+    requiresIntegration: true,
+  },
+  marketplace_wallapop: {
+    key: "marketplace_wallapop",
+    name: "Wallapop",
+    description: "Módulo conector aislado para publicación de catálogo y chats.",
+    category: "marketplace",
+    defaultEnabled: false,
+  },
+  stock_reconciliation: {
+    key: "stock_reconciliation",
+    name: "Conciliación Semántica de Stock",
+    description: "Detecta discrepancias de stock y atributos en títulos entre Woo y canales.",
+    category: "operations",
+    defaultEnabled: true,
+  },
+  order_auto_accept: {
+    key: "order_auto_accept",
+    name: "Auto-Aceptación con Reserva Atómica",
+    description: "Valida inventario en milisegundos y auto-acepta ventas evitando sobreventa.",
+    category: "operations",
+    defaultEnabled: false,
+  },
+  incident_center: {
+    key: "incident_center",
+    name: "Centro de Incidencias & Mensajes",
+    description: "Bandeja unificada de atención al cliente y reclamaciones de marketplaces.",
+    category: "operations",
+    defaultEnabled: false,
+  },
+  feed_google_shopping: {
+    key: "feed_google_shopping",
+    name: "Feed Google Shopping",
+    description: "Generación de feeds XML/JSON optimizados para Google Merchant Center.",
+    category: "marketing",
+    defaultEnabled: false,
+  },
+  feed_meta_shop: {
+    key: "feed_meta_shop",
+    name: "Feed Meta Shop",
+    description: "Catálogo sincronizado para tiendas de Facebook e Instagram.",
+    category: "marketing",
+    defaultEnabled: false,
+  },
+  abandoned_cart: {
+    key: "abandoned_cart",
+    name: "Recuperación de Carritos",
+    description: "Detección y avisos de carritos abandonados con productos en stock.",
+    category: "marketing",
+    defaultEnabled: false,
+  },
+  post_purchase_reviews: {
+    key: "post_purchase_reviews",
+    name: "Reseñas Post-Compra",
+    description: "Solicitud automatizada de valoraciones tras pedidos pagados y entregados.",
+    category: "marketing",
+    defaultEnabled: false,
+  },
+  google_reviews: {
+    key: "google_reviews",
+    name: "Gestión de Reseñas Google",
+    description: "Monitorización y asistente IA para contestar reseñas de clientes.",
+    category: "marketing",
+    defaultEnabled: false,
+  },
+  social_auto_post: {
+    key: "social_auto_post",
+    name: "Publicador en Redes Sociales",
+    description: "Genera publicaciones en redes o blog para productos con stock físico.",
+    category: "marketing",
+    defaultEnabled: false,
+  },
+  cookies_consent: {
+    key: "cookies_consent",
+    name: "Consent Mode v2 & Cookies",
+    description: "Configuración y control del modo de consentimiento v2 en frontend.",
+    category: "marketing",
+    defaultEnabled: false,
+  },
+};
+
+export function getModulesByCategory(category: ModuleCategory): ModuleDefinition[] {
+  return Object.values(MODULE_REGISTRY).filter((m) => m.category === category);
+}
+
+export function isKnownModule(key: string): boolean {
+  return key in MODULE_REGISTRY;
+}
