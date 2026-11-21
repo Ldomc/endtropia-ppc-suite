@@ -119,6 +119,10 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
     - **Prevención de Bucles de Sync:** Hash determinista SHA-256 (`content_hash`) y cabecera `X-Sync-Origin: hub` en llamadas al endpoint `/product-update` del conector para que WooCommerce no dispare webhooks de retorno.
     - **Gobernanza Modular de Capacidades:** `public.store_modules` con control exclusivo para el Super Admin en `/admin` mediante `StoreModulesManager.tsx` (conmutación independiente de canales Mirakl, comparadores, conciliación y automatizaciones).
     - **Arquitectura de 2 Plugins en WordPress:** El conector principal (`endtropia-woo-connector.php`) unifica atribución, pedidos y catálogo rápido (`wc_product_meta_lookup`); el gestor de consentimiento y píxeles (`endtropia-consent-manager.php`) se mantiene como módulo opcional de frontend.
+21. **Optimización Forense, Rescate Comercial Caliente y Arquitectura EGM ("The Elephant"):**
+    - **Rescate Comercial Caliente:** Acotado estrictamente a la ventana temporal activa («Este mes» por defecto). Los carritos y pagos fallidos de meses anteriores tienen tasa de recuperación nula en e-commerce y saturan a los agentes.
+    - **Alertas & Ráfagas Forenses Bajo Demanda (Lazy Forensics):** Para no degradar el tiempo de carga de `/operations`, el análisis de ataques y redes de bots se desacopla del render inicial y se invoca bajo demanda cuando el usuario inspecciona la tarjeta de ráfagas o el modal forense.
+    - **Taxonomía Modular:** Separación estricta entre Módulos Globales de plataforma (`M01` a `M06`) y Módulos Individuales por canal (`M10` a `M12`) gobernados por `store_modules`, permitiendo a cada tienda configurar visualmente sus reglas de negocio (estados, EANs, márgenes) sin tocar código.
 
 ---
 
