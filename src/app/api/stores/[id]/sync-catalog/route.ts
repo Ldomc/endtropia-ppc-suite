@@ -9,8 +9,9 @@ import { assertSafeExternalUrl } from "@/lib/stores/urlSafety";
 const MAX_FEED_BYTES = 4 * 1024 * 1024;
 
 const syncCatalogBodySchema = z.object({
-  maxPages: z.coerce.number().int().min(1).max(20).default(5),
-  limitPerPage: z.coerce.number().int().min(10).max(250).default(100),
+  startPage: z.coerce.number().int().min(1).default(1),
+  maxPages: z.coerce.number().int().min(1).max(25).default(1),
+  limitPerPage: z.coerce.number().int().min(10).max(250).default(200),
 });
 
 interface RouteContext {
@@ -75,10 +76,13 @@ export async function POST(request: NextRequest, context: RouteContext) {
   let totalUpdated = 0;
   let totalUnchanged = 0;
   let pagesSynced = 0;
-  let totalPages = 1;
+  const startPage = parsedBody.data.startPage;
+  const maxPages = parsedBody.data.maxPages;
+  const endPage = startPage + maxPages - 1;
+  let totalPages = startPage;
 
   try {
-    for (let page = 1; page <= parsedBody.data.maxPages && page <= totalPages; page++) {
+    for (let page = startPage; page <= endPage && page <= totalPages; page++) {
       const feedUrl = new URL(
         "/wp-json/endtropia/v1/catalog-feed",
         integration.woo_base_url.replace(/\/+$/, "")
@@ -156,29 +160,36 @@ export async function POST(request: NextRequest, context: RouteContext) {
       pagesSynced++;
     }
 
-    // Log completion in system_jobs
-    await admin.database.from("system_jobs").insert({
-      store_id: storeId,
-      job_type: "sync_catalog",
-      status: "completed",
-      payload: {
-        total_processed: totalProcessed,
-        inserted: totalInserted,
-        updated: totalUpdated,
-        unchanged: totalUnchanged,
-        pages_synced: pagesSynced,
-        total_pages: totalPages,
-      },
-    });
+    const hasMore = startPage + pagesSynced - 1 < totalPages;
+
+    // Log completion in system_jobs when fully finished or standalone batch
+    if (!hasMore || pagesSynced > 1) {
+      await admin.database.from("system_jobs").insert({
+        store_id: storeId,
+        job_type: "sync_catalog",
+        status: "completed",
+        payload: {
+          total_processed: totalProcessed,
+          inserted: totalInserted,
+          updated: totalUpdated,
+          unchanged: totalUnchanged,
+          pages_synced: pagesSynced,
+          total_pages: totalPages,
+          start_page: startPage,
+        },
+      });
+    }
 
     return NextResponse.json({
       ok: true,
+      startPage,
       pagesSynced,
       totalPages,
       totalProcessed,
       inserted: totalInserted,
       updated: totalUpdated,
       unchanged: totalUnchanged,
+      hasMore,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Error desconocido en sync";

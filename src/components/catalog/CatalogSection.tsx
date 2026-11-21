@@ -21,6 +21,7 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
   const [stockStatus, setStockStatus] = useState<string>("all");
   const [loading, setLoading] = useState<boolean>(true);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
+  const [syncProgress, setSyncProgress] = useState<{ current: number; total: number; processed: number } | null>(null);
   const [syncFeedback, setSyncFeedback] = useState<{ ok: boolean; message: string } | null>(null);
 
   const loadProducts = useCallback(async () => {
@@ -53,19 +54,48 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
   async function handleSyncCatalog() {
     setIsSyncing(true);
     setSyncFeedback(null);
+    let currentPage = 1;
+    let expectedTotalPages = 1;
+    let totalProcessed = 0;
+    let totalInserted = 0;
+    let totalUpdated = 0;
+    let totalUnchanged = 0;
+    const limitPerPage = 200;
+
     try {
-      const res = await fetch(`/api/stores/${storeId}/sync-catalog`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ maxPages: 10, limitPerPage: 100 }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Fallo en la sincronización");
+      while (currentPage <= expectedTotalPages) {
+        setSyncProgress({
+          current: currentPage,
+          total: expectedTotalPages,
+          processed: totalProcessed,
+        });
+
+        const res = await fetch(`/api/stores/${storeId}/sync-catalog`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ startPage: currentPage, maxPages: 1, limitPerPage }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Fallo en la sincronización");
+        }
+
+        expectedTotalPages = Math.max(expectedTotalPages, data.totalPages || 1);
+        totalProcessed += data.totalProcessed || 0;
+        totalInserted += data.inserted || 0;
+        totalUpdated += data.updated || 0;
+        totalUnchanged += data.unchanged || 0;
+
+        if (data.totalProcessed === 0 || !data.hasMore) {
+          break;
+        }
+
+        currentPage++;
       }
+
       setSyncFeedback({
         ok: true,
-        message: `Sincronización completada: ${data.totalProcessed} productos procesados (${data.inserted} nuevos, ${data.updated} actualizados).`,
+        message: `Sincronización completa: ${totalProcessed} productos procesados (${totalInserted} nuevos, ${totalUpdated} actualizados, ${totalUnchanged} sin cambios).`,
       });
       await loadProducts();
     } catch (err) {
@@ -75,6 +105,7 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
       });
     } finally {
       setIsSyncing(false);
+      setSyncProgress(null);
     }
   }
 
@@ -130,6 +161,24 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
           {isSyncing ? "Sincronizando..." : "Sincronizar Catálogo"}
         </button>
       </div>
+
+      {syncProgress && (
+        <div className="flex items-center gap-3 rounded-lg border border-primary/20 bg-primary/5 p-3 text-xs text-foreground">
+          <RefreshCw className="h-4 w-4 animate-spin text-primary shrink-0" />
+          <div className="flex-1 space-y-1">
+            <div className="flex justify-between font-medium">
+              <span>Sincronizando catálogo con WooCommerce...</span>
+              <span>Lote {syncProgress.current} de {syncProgress.total} ({syncProgress.processed} refs procesadas)</span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-primary/20">
+              <div
+                className="h-full bg-primary transition-all duration-300 rounded-full"
+                style={{ width: `${Math.min(100, Math.round((syncProgress.current / syncProgress.total) * 100))}%` }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {syncFeedback && (
         <div
