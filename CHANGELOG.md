@@ -2,6 +2,15 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.6.4] — Resolución Real de Precios de Oferta y Regular en Conector WooCommerce
+
+### Corregido
+- **Extracción de Precios en `catalog-feed` (`wordpress/endtropia-woo-connector.php`):**
+  - Desacoplada la dependencia errónea de `min_price` y `max_price` de `wc_product_meta_lookup` (que en productos simples representan únicamente el precio activo `_price` perdiendo el precio base).
+  - Implementada resolución en lote desde `wp_postmeta` de las claves reales `_regular_price` y `_sale_price` con validación de bandera `lookup.onsale`.
+  - Ahora `regular_price` reporta siempre el precio base de catálogo original y `sale_price` reporta la oferta vigente cuando está activa, o `null` si no hay rebaja.
+  - Actualizada la plantilla de distribución embebida en `src/lib/stores/connectorTemplate.ts`.
+
 ## [0.6.3] — Corrección de Índice de SKUs para Compatibilidad con Catálogos Reales de WooCommerce
 
 ### Corregido
