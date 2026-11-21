@@ -3,21 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BarChart3,
-  Crown,
   LogOut,
-  Package,
-  Settings2,
-  ShoppingBag,
+  PanelLeftClose,
+  PanelLeftOpen,
   User,
   X,
-  Zap,
 } from "lucide-react";
 import { signOutAction } from "@/app/actions/auth";
 import { StoreSwitcher } from "@/components/StoreSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { buildNavGroups } from "./navConfig";
 import type { AuthUserSummary, StoreAccess } from "@/types/domain";
 
 interface AppSidebarProps {
@@ -26,6 +23,8 @@ interface AppSidebarProps {
   activeStore: StoreAccess | null;
   isOpenMobile: boolean;
   onCloseMobile: () => void;
+  isCollapsed: boolean;
+  onToggleCollapse: () => void;
 }
 
 export function AppSidebar({
@@ -34,129 +33,131 @@ export function AppSidebar({
   activeStore,
   isOpenMobile,
   onCloseMobile,
+  isCollapsed,
+  onToggleCollapse,
 }: AppSidebarProps) {
   const pathname = usePathname();
-  const storeQuery = activeStore
-    ? `?store=${encodeURIComponent(activeStore.slug)}`
-    : "";
+  const storeQuery = activeStore ? `?store=${encodeURIComponent(activeStore.slug)}` : "";
+  const navGroups = buildNavGroups(pathname, storeQuery, user);
 
-  const navGroups = [
-    {
-      title: "Analítica & Pedidos",
-      items: [
-        {
-          label: "Rendimiento",
-          href: `/${storeQuery}`,
-          icon: BarChart3,
-          active: pathname === "/",
-        },
-        {
-          label: "Operaciones",
-          href: `/operations${storeQuery}`,
-          icon: Zap,
-          active: pathname === "/operations",
-        },
-      ],
-    },
-    {
-      title: "Catálogo & Canales",
-      items: [
-        {
-          label: "Catálogo Maestro",
-          href: `/catalog${storeQuery}`,
-          icon: Package,
-          active: pathname === "/catalog",
-        },
-        {
-          label: "Marketplaces",
-          href: `#`,
-          icon: ShoppingBag,
-          active: false,
-          badge: "Fase 5",
-        },
-      ],
-    },
-    {
-      title: "Configuración",
-      items: [
-        {
-          label: "Ajustes de Tienda",
-          href: `/stores${storeQuery}`,
-          icon: Settings2,
-          active: pathname === "/stores",
-        },
-        ...(user.isSuperAdmin
-          ? [
-              {
-                label: "Super Admin",
-                href: `/admin${storeQuery}`,
-                icon: Crown,
-                active: pathname.startsWith("/admin"),
-              },
-            ]
-          : []),
-      ],
-    },
-  ];
-
-  const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-card">
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-6">
-        {/* Brand Header */}
-        <div className="flex items-center justify-between pb-2">
-          <div className="flex items-center gap-2">
-            <div className="h-6 w-6 rounded-md bg-primary flex items-center justify-center text-primary-foreground font-black text-xs">
-              E
-            </div>
-            <div>
-              <span className="text-sm font-bold tracking-tight text-foreground">
-                Endtropia Hub
-              </span>
-              <span className="block text-[10px] text-muted-foreground font-mono">
-                v0.6.4 SaaS
-              </span>
-            </div>
-          </div>
-          {/* Mobile close button */}
+  // Desktop Collapsed View (w-16)
+  const collapsedDesktopContent = (
+    <div className="flex h-full flex-col justify-between bg-card py-3 px-2">
+      <div className="space-y-4">
+        <div className="flex justify-center">
           <button
             type="button"
-            onClick={onCloseMobile}
-            className="md:hidden rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-            aria-label="Cerrar menú"
+            onClick={onToggleCollapse}
+            title="Desplegar menú lateral"
+            aria-label="Desplegar menú lateral"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           >
-            <X className="h-5 w-5" />
+            <PanelLeftOpen className="h-5 w-5" />
           </button>
         </div>
 
-        {/* Store Switcher */}
-        <div className="space-y-1">
-          <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-1">
-            Tienda Activa
-          </label>
-          <div className="w-full">
-            <StoreSwitcher stores={stores} activeSlug={activeStore?.slug ?? null} />
-          </div>
+        <div className="flex justify-center">
+          <StoreSwitcher stores={stores} activeSlug={activeStore?.slug ?? null} collapsed={true} />
         </div>
 
-        {/* Navigation Groups */}
-        <nav className="space-y-5">
+        <div className="h-px bg-border/80 w-8 mx-auto" />
+
+        <nav className="space-y-2">
+          {navGroups.flatMap((g) => g.items).map((item) => {
+            const Icon = item.icon;
+            if (item.href === "#") {
+              return (
+                <div
+                  key={item.label}
+                  title={`${item.label} (${item.badge ?? "Próximamente"})`}
+                  className="flex h-9 w-9 mx-auto items-center justify-center rounded-lg text-muted-foreground/40 cursor-not-allowed select-none"
+                >
+                  <Icon className="h-4 w-4" />
+                </div>
+              );
+            }
+
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                title={item.label}
+                className={`flex h-9 w-9 mx-auto items-center justify-center rounded-lg transition-colors ${
+                  item.active
+                    ? "bg-primary/10 text-primary font-semibold"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div className="flex flex-col items-center gap-2 border-t border-border/80 pt-3">
+        <ThemeToggle />
+        <form action={signOutAction}>
+          <button
+            type="submit"
+            title="Cerrar Sesión"
+            aria-label="Cerrar Sesión"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+
+  // Full Expanded Content (Desktop Expanded and Mobile Drawer)
+  const fullContent = (isMobile: boolean) => (
+    <div className="flex h-full flex-col justify-between bg-card">
+      <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex-1 min-w-0">
+            <StoreSwitcher stores={stores} activeSlug={activeStore?.slug ?? null} collapsed={false} />
+          </div>
+
+          {isMobile ? (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground shrink-0"
+              aria-label="Cerrar menú"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              title="Plegar menú lateral"
+              aria-label="Plegar menú lateral"
+              className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground shrink-0 transition-colors"
+            >
+              <PanelLeftClose className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
+        <nav className="space-y-4">
           {navGroups.map((group) => (
-            <div key={group.title} className="space-y-1.5">
+            <div key={group.title} className="space-y-1">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-2">
                 {group.title}
               </span>
               <div className="space-y-0.5">
                 {group.items.map((item) => {
                   const Icon = item.icon;
-                  const isBlocked = item.href === "#";
-
-                  if (isBlocked) {
+                  if (item.href === "#") {
                     return (
                       <div
                         key={item.label}
                         className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground/60 cursor-not-allowed select-none"
                       >
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2.5">
                           <Icon className="h-4 w-4" />
                           <span>{item.label}</span>
                         </div>
@@ -173,14 +174,14 @@ export function AppSidebar({
                     <Link
                       key={item.label}
                       href={item.href}
-                      onClick={onCloseMobile}
+                      onClick={isMobile ? onCloseMobile : undefined}
                       className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                         item.active
                           ? "bg-primary/10 text-primary font-semibold"
                           : "text-muted-foreground hover:bg-muted hover:text-foreground"
                       }`}
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2.5">
                         <Icon className="h-4 w-4" />
                         <span>{item.label}</span>
                       </div>
@@ -193,7 +194,6 @@ export function AppSidebar({
         </nav>
       </div>
 
-      {/* Footer Profile & Logout */}
       <div className="border-t border-border/80 p-3 bg-muted/20 space-y-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 min-w-0">
@@ -201,9 +201,7 @@ export function AppSidebar({
               <User className="h-3.5 w-3.5 text-muted-foreground" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-medium text-foreground">
-                {user.email}
-              </p>
+              <p className="truncate text-xs font-medium text-foreground">{user.email}</p>
               {user.isSuperAdmin && (
                 <Badge variant="warning" className="px-1 py-0 text-[8px] uppercase font-mono">
                   Super Admin
@@ -214,7 +212,7 @@ export function AppSidebar({
           <ThemeToggle />
         </div>
 
-        <form action={signOutAction} className="pt-1">
+        <form action={signOutAction} className="pt-0.5">
           <Button
             type="submit"
             variant="ghost"
@@ -231,22 +229,22 @@ export function AppSidebar({
 
   return (
     <>
-      {/* Desktop Persistent Sidebar (md:flex) */}
-      <aside className="hidden md:fixed md:inset-y-0 md:left-0 md:z-30 md:flex md:w-64 md:flex-col border-r border-border/80 shadow-sm">
-        {sidebarContent}
+      <aside
+        className={`hidden md:fixed md:inset-y-0 md:left-0 md:z-30 md:flex md:flex-col border-r border-border/80 shadow-xs transition-all duration-200 ${
+          isCollapsed ? "md:w-16" : "md:w-64"
+        }`}
+      >
+        {isCollapsed ? collapsedDesktopContent : fullContent(false)}
       </aside>
 
-      {/* Mobile Drawer (with backdrop) */}
       {isOpenMobile && (
         <div className="fixed inset-0 z-50 md:hidden">
-          {/* Backdrop */}
           <div
             className="fixed inset-0 bg-background/80 backdrop-blur-sm transition-opacity"
             onClick={onCloseMobile}
           />
-          {/* Drawer panel */}
           <div className="fixed inset-y-0 left-0 w-3/4 max-w-xs shadow-2xl transition-transform animate-in slide-in-from-left duration-200 border-r border-border">
-            {sidebarContent}
+            {fullContent(true)}
           </div>
         </div>
       )}

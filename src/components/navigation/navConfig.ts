@@ -1,0 +1,88 @@
+import {
+  BarChart3,
+  Crown,
+  Package,
+  Settings2,
+  ShoppingBag,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
+import type { AuthUserSummary } from "@/types/domain";
+
+export interface NavItem {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  active: boolean;
+  badge?: string;
+}
+
+export interface NavGroup {
+  title: string;
+  items: NavItem[];
+}
+
+export function buildNavGroups(
+  pathname: string,
+  storeQuery: string,
+  user: AuthUserSummary
+): NavGroup[] {
+  return [
+    {
+      title: "Analítica & Pedidos",
+      items: [
+        {
+          label: "Rendimiento",
+          href: `/${storeQuery}`,
+          icon: BarChart3,
+          active: pathname === "/",
+        },
+        {
+          label: "Operaciones",
+          href: `/operations${storeQuery}`,
+          icon: Zap,
+          active: pathname === "/operations",
+        },
+      ],
+    },
+    {
+      title: "Catálogo & Canales",
+      items: [
+        {
+          label: "Catálogo Maestro",
+          href: `/catalog${storeQuery}`,
+          icon: Package,
+          active: pathname === "/catalog",
+        },
+        {
+          label: "Marketplaces",
+          href: `#`,
+          icon: ShoppingBag,
+          active: false,
+          badge: "Fase 5",
+        },
+      ],
+    },
+    {
+      title: "Configuración",
+      items: [
+        {
+          label: "Ajustes de Tienda",
+          href: `/stores${storeQuery}`,
+          icon: Settings2,
+          active: pathname === "/stores",
+        },
+        ...(user.isSuperAdmin
+          ? [
+              {
+                label: "Super Admin",
+                href: `/admin${storeQuery}`,
+                icon: Crown,
+                active: pathname.startsWith("/admin"),
+              },
+            ]
+          : []),
+      ],
+    },
+  ];
+}
