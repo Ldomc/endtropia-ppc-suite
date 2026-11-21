@@ -2,6 +2,15 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.6.2] — Sincronización Progresiva del Catálogo Completo y Barra de Progreso en Vivo
+
+### Añadido y Mejorado
+- **Sincronización Progresiva Multi-Lote (`/api/stores/[id]/sync-catalog`):**
+  - Soporte para parámetros `startPage`, `maxPages` y `limitPerPage` (200 refs/lote) en el endpoint de sincronización.
+  - La interfaz de usuario en `CatalogSection.tsx` realiza un bucle secuencial asíncrono página a página (`1..totalPages`) procesando catálogos de miles de referencias sin riesgo de timeout HTTP.
+  - Barra de progreso reactiva en tiempo real con micro-contador de lotes (`Lote X de Y`), referencias procesadas acumuladas y porcentaje visual animado.
+  - Persistencia transaccional segura: cada lote de 200 productos se consolida de forma atómica en InsForge antes de solicitar el siguiente lote a WordPress.
+
 ## [0.6.1] — Desacople de Dependencias Físicas en Docker para Despliegues Coolify/Portainer
 
 ### Corregido
