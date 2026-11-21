@@ -62,8 +62,8 @@ export function PeriodDialogSidebar({
   );
 
   return (
-    <div className="space-y-4 md:border-r md:border-border/60 md:pr-4">
-      {/* 1. Atajos */}
+    <div className="w-full md:w-60 shrink-0 p-4 border-b md:border-b-0 md:border-r border-border/70 space-y-4 bg-muted/15 flex flex-col justify-between overflow-y-auto">
+      {/* 1. Atajos Principales */}
       <div className="space-y-1.5">
         <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
           Atajos
@@ -72,14 +72,38 @@ export function PeriodDialogSidebar({
         <div className="flex flex-col gap-1">
           <button
             type="button"
-            onClick={() => onSelectPreset("all")}
+            onClick={() => onSelectPreset("this_month")}
             className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
-              activePeriod === "all"
+              activePeriod === "this_month"
                 ? "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200 dark:border-indigo-800"
                 : "text-foreground hover:bg-muted"
             }`}
           >
-            <span>Histórico</span>
+            <span>Este mes</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onSelectPreset("last_month")}
+            className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
+              activePeriod === "last_month"
+                ? "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200 dark:border-indigo-800"
+                : "text-foreground hover:bg-muted"
+            }`}
+          >
+            <span>Mes anterior</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onSelectRange(currentQuarterStart, now)}
+            className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
+              isCurrentQuarterSelected
+                ? "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200 dark:border-indigo-800"
+                : "text-foreground hover:bg-muted"
+            }`}
+          >
+            <span>Este trimestre</span>
           </button>
 
           <button
@@ -96,14 +120,14 @@ export function PeriodDialogSidebar({
 
           <button
             type="button"
-            onClick={() => onSelectRange(currentQuarterStart, now)}
+            onClick={() => onSelectPreset("all")}
             className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors ${
-              isCurrentQuarterSelected
+              activePeriod === "all"
                 ? "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-200 dark:border-indigo-800"
                 : "text-foreground hover:bg-muted"
             }`}
           >
-            <span>Este trimestre</span>
+            <span>Histórico</span>
           </button>
 
           {/* Row: 7d - 30d - 90d */}
@@ -113,8 +137,8 @@ export function PeriodDialogSidebar({
               onClick={() => onSelectPreset("7d")}
               className={`h-7 rounded-md border text-center text-xs font-mono font-semibold transition-colors ${
                 activePeriod === "7d"
-                  ? "bg-indigo-600 text-white font-bold border-indigo-600 shadow-xs"
-                  : "border-border/80 bg-muted/40 hover:bg-muted text-foreground"
+                  ? "bg-indigo-600 text-white font-bold border-indigo-600 shadow-2xs"
+                  : "border-border/80 bg-background hover:bg-muted text-foreground"
               }`}
             >
               7d
@@ -124,8 +148,8 @@ export function PeriodDialogSidebar({
               onClick={() => onSelectPreset("30d")}
               className={`h-7 rounded-md border text-center text-xs font-mono font-semibold transition-colors ${
                 activePeriod === "30d"
-                  ? "bg-indigo-600 text-white font-bold border-indigo-600 shadow-xs"
-                  : "border-border/80 bg-muted/40 hover:bg-muted text-foreground"
+                  ? "bg-indigo-600 text-white font-bold border-indigo-600 shadow-2xs"
+                  : "border-border/80 bg-background hover:bg-muted text-foreground"
               }`}
             >
               30d
@@ -135,8 +159,8 @@ export function PeriodDialogSidebar({
               onClick={() => onSelectPreset("90d")}
               className={`h-7 rounded-md border text-center text-xs font-mono font-semibold transition-colors ${
                 activePeriod === "90d"
-                  ? "bg-indigo-600 text-white font-bold border-indigo-600 shadow-xs"
-                  : "border-border/80 bg-muted/40 hover:bg-muted text-foreground"
+                  ? "bg-indigo-600 text-white font-bold border-indigo-600 shadow-2xs"
+                  : "border-border/80 bg-background hover:bg-muted text-foreground"
               }`}
             >
               90d
@@ -160,10 +184,10 @@ export function PeriodDialogSidebar({
                   "opacity-30 cursor-not-allowed bg-muted/20 text-muted-foreground border-transparent";
               } else if (isSelected) {
                 qClass +=
-                  "bg-indigo-600 text-white font-bold border-indigo-600 shadow-xs";
+                  "bg-indigo-600 text-white font-bold border-indigo-600 shadow-2xs";
               } else {
                 qClass +=
-                  "border-border/80 bg-muted/40 hover:bg-muted text-foreground";
+                  "border-border/80 bg-background hover:bg-muted text-foreground";
               }
 
               return (
@@ -190,7 +214,7 @@ export function PeriodDialogSidebar({
       </div>
 
       {/* 2. Meses */}
-      <div className="space-y-1.5">
+      <div className="space-y-1.5 pt-1">
         <div className="flex items-center justify-between">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
             Meses
@@ -234,10 +258,10 @@ export function PeriodDialogSidebar({
                 "opacity-30 cursor-not-allowed text-muted-foreground border border-transparent";
             } else if (isSelected) {
               mClass +=
-                "bg-indigo-600 text-white font-bold border border-indigo-600 shadow-xs";
+                "bg-indigo-600 text-white font-bold border border-indigo-600 shadow-2xs";
             } else {
               mClass +=
-                "text-foreground hover:bg-muted border border-transparent hover:border-border/60";
+                "text-foreground hover:bg-muted border border-border/50 bg-background";
             }
 
             return (
