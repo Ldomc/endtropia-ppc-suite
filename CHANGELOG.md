@@ -2,6 +2,23 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.6.5] — Navegación Lateral Escalable, Tarjetas Móviles PIM y Permisos de Actualización RLS
+
+### Añadido y Mejorado
+- **Menú Lateral de Navegación (`AppSidebar.tsx`):**
+  - Implementado sidebar colapsable en escritorio y drawer deslizante táctil en móviles (`AppSidebar.tsx`), eliminando la sobrecarga de pestañas horizontales y preparando la arquitectura visual para módulos de marketplaces (PcComponentes, MediaMarkt, etc.).
+  - Barra superior simplificada de 56px con selector de tienda, botón hamburguesa en móviles y acceso directo a Ajustes/Perfil/Logout.
+- **Vista de Tarjetas Móviles en Catálogo PIM (`CatalogMobileCard.tsx`):**
+  - Reemplazada la tabla truncada de 7 columnas en pantallas pequeñas por una cuadrícula de tarjetas táctiles responsivas con miniatura, identificadores (SKU/EAN), badges de estado y campos numéricos inline para stock, precio regular y precio de oferta.
+  - Barra de filtros responsiva (`CatalogFilterBar.tsx`) que se apila verticalmente en móviles y en fila en escritorio.
+- **Manejo Transparente de Errores en PIM (`CatalogSection.tsx`):**
+  - Captura y muestra los mensajes exactos devueltos por la API en caso de fallo en lugar de mensajes genéricos estáticos.
+
+### Corregido
+- **Error RLS al Actualizar Productos Inline (`fix-products-update-grant`):**
+  - Creada y aplicada migración `20261121165715_fix-products-update-grant.sql` otorgando `GRANT UPDATE` al rol `authenticated` en `content_hash`, `version`, `sku`, `ean`, `condition`, `brand`, etc.
+  - Corrige el fallo PostgreSQL ("permission denied for column content_hash of relation products") que provocaba el aviso `"Error al actualizar y sincronizar el producto"` al editar stock o precios desde el dashboard.
+
 ## [0.6.4] — Resolución Real de Precios de Oferta y Regular en Conector WooCommerce
 
 ### Corregido

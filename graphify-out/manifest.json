@@ -60,10 +60,10 @@
     "semantic_hash": "fcaaaf1593a51aa5c7bc797a2d53a676"
   },
   "src/components/AppShell.tsx": {
-    "mtime": 1795038299.1078005,
-    "seen": 1795038406.3282697,
-    "ast_hash": "6164dbc8ccbda54b3e80067d90f09951",
-    "semantic_hash": "6164dbc8ccbda54b3e80067d90f09951"
+    "mtime": 1795280322.359338,
+    "seen": 1795280427.453092,
+    "ast_hash": "35a3770f4acd34b07a4eab8be44d87ef",
+    "semantic_hash": ""
   },
   "src/components/LoginForm.tsx": {
     "mtime": 1795025684.1756282,
@@ -1032,22 +1032,22 @@
     "semantic_hash": "4e2e27f84a6bb478001f19c2467fabe1"
   },
   "src/components/catalog/CatalogFilterBar.tsx": {
-    "mtime": 1795267553.512107,
-    "seen": 1795267775.9960492,
-    "ast_hash": "520ae9c5736d06ef7d9d92b7cab309cb",
-    "semantic_hash": "520ae9c5736d06ef7d9d92b7cab309cb"
+    "mtime": 1795280322.5340478,
+    "seen": 1795280427.4635305,
+    "ast_hash": "94513c8d5e948604fc25c524a5f09159",
+    "semantic_hash": ""
   },
   "src/components/catalog/CatalogSection.tsx": {
-    "mtime": 1795273377.8881292,
-    "seen": 1795274237.8442242,
-    "ast_hash": "7f87ff5c53527d9bd6a790a139a56efe",
+    "mtime": 1795280323.3513255,
+    "seen": 1795280427.4635425,
+    "ast_hash": "fcc813b3cc09c9c75e7fc8ff2b5214ec",
     "semantic_hash": ""
   },
   "src/components/catalog/CatalogTable.tsx": {
-    "mtime": 1795267678.1717792,
-    "seen": 1795267775.9960518,
-    "ast_hash": "b3dd94e6f033d1ccb43a01eca83a21b0",
-    "semantic_hash": "b3dd94e6f033d1ccb43a01eca83a21b0"
+    "mtime": 1795280323.8120203,
+    "seen": 1795280427.4635463,
+    "ast_hash": "90ded1644ec2022ee010bac54aab96c3",
+    "semantic_hash": ""
   },
   "src/lib/catalog/contentHash.test.ts": {
     "mtime": 1795267392.9544072,
@@ -1185,6 +1185,24 @@
     "mtime": 1795264940.0684848,
     "seen": 1795274237.8718712,
     "ast_hash": "5bc919e34318b786389f0592c636259b",
+    "semantic_hash": ""
+  },
+  "migrations/20261121165715_fix-products-update-grant.sql": {
+    "mtime": 1795280247.1019065,
+    "seen": 1795280427.4443638,
+    "ast_hash": "b923e7a7af3bd230b947d43d8c24450f",
+    "semantic_hash": ""
+  },
+  "src/components/catalog/CatalogMobileCard.tsx": {
+    "mtime": 1795280016.9034812,
+    "seen": 1795280427.4635377,
+    "ast_hash": "bfe2fe70c3d01fee2d625a597327902b",
+    "semantic_hash": ""
+  },
+  "src/components/navigation/AppSidebar.tsx": {
+    "mtime": 1795280096.2531476,
+    "seen": 1795280427.4650376,
+    "ast_hash": "dcb621dfcf4982980fe27af8b012bb75",
     "semantic_hash": ""
   },
   "package-lock.json": {

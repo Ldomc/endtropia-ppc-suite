@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { AlertCircle, CheckCircle2, ExternalLink, Loader2, Package } from "lucide-react";
 import type { Product } from "@/types/catalog";
+import { CatalogMobileCard } from "./CatalogMobileCard";
 
 interface CatalogTableProps {
   products: Product[];
@@ -17,9 +18,33 @@ export function CatalogTable({ products, onUpdateProduct }: CatalogTableProps) {
   const [savingId, setSavingId] = useState<string | null>(null);
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border/70 bg-card shadow-sm">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs">
+    <div className="space-y-3">
+      {/* Mobile Card View (visible strictly on mobile screens) */}
+      <div className="md:hidden space-y-2.5">
+        {products.length === 0 ? (
+          <div className="rounded-lg border border-border/70 bg-card p-8 text-center text-xs text-muted-foreground">
+            No se encontraron productos con los filtros seleccionados.
+          </div>
+        ) : (
+          products.map((p) => (
+            <CatalogMobileCard
+              key={`mob-${p.id}`}
+              product={p}
+              isSaving={savingId === p.id}
+              onSave={async (patch) => {
+                setSavingId(p.id);
+                await onUpdateProduct(p.id, patch);
+                setSavingId(null);
+              }}
+            />
+          ))
+        )}
+      </div>
+
+      {/* Desktop Table View (visible on md+ screens) */}
+      <div className="hidden md:block overflow-hidden rounded-lg border border-border/70 bg-card shadow-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
           <thead className="border-b border-border bg-muted/30 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
             <tr>
               <th className="py-2.5 pl-4 pr-2 w-12">Img</th>
@@ -59,7 +84,8 @@ export function CatalogTable({ products, onUpdateProduct }: CatalogTableProps) {
         </table>
       </div>
     </div>
-  );
+  </div>
+);
 }
 
 function CatalogTableRow({

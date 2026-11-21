@@ -120,12 +120,17 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(patch),
       });
-      if (!res.ok) throw new Error("Error actualizando producto");
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || "Error al actualizar y sincronizar el producto.");
+      }
       setProducts((prev) => prev.map((p) => (p.id === productId ? { ...p, ...data.product } : p)));
       return true;
-    } catch {
-      setSyncFeedback({ ok: false, message: "Error al actualizar y sincronizar el producto." });
+    } catch (err) {
+      setSyncFeedback({
+        ok: false,
+        message: err instanceof Error ? err.message : "Error al actualizar y sincronizar el producto.",
+      });
       return false;
     }
   }

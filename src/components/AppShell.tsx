@@ -1,10 +1,9 @@
-import { LogOut, User } from "lucide-react";
-import { signOutAction } from "@/app/actions/auth";
-import { NavTabs } from "@/components/NavTabs";
-import { StoreSwitcher } from "@/components/StoreSwitcher";
+"use client";
+
+import { useState } from "react";
+import { Menu } from "lucide-react";
+import { AppSidebar } from "@/components/navigation/AppSidebar";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import type { AuthUserSummary, StoreAccess } from "@/types/domain";
 
 interface AppShellProps {
@@ -20,58 +19,55 @@ export function AppShell({
   activeStore,
   children,
 }: AppShellProps) {
-  const storeQuery = activeStore
-    ? `?store=${encodeURIComponent(activeStore.slug)}`
-    : "";
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background text-foreground antialiased selection:bg-indigo-500/20">
-      {/* Top ambient aura */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 h-36 bg-gradient-to-b from-indigo-500/[0.03] via-transparent to-transparent" />
+      {/* Persistent Desktop Sidebar & Mobile Drawer */}
+      <AppSidebar
+        user={user}
+        stores={stores}
+        activeStore={activeStore}
+        isOpenMobile={isMobileOpen}
+        onCloseMobile={() => setIsMobileOpen(false)}
+      />
 
-      <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6">
-          <div className="flex flex-wrap items-center gap-3 sm:gap-5">
-            {/* White-Label Store Protagonist */}
-            <StoreSwitcher stores={stores} activeSlug={activeStore?.slug ?? null} />
-
-            <div className="h-5 w-px bg-border/80 hidden sm:block" />
-
-            {/* Navigation Tabs with Active Highlights */}
-            <NavTabs storeQuery={storeQuery} isSuperAdmin={user.isSuperAdmin} />
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            <div className="hidden sm:flex items-center gap-2 rounded-lg border border-border bg-card/60 px-2.5 py-1 text-xs text-foreground">
-              <User className="h-3 w-3 text-muted-foreground" />
-              <span className="font-mono text-[11px] text-muted-foreground max-w-[160px] truncate">
-                {user.email}
+      {/* Main Layout Area: offset by sidebar width on desktop */}
+      <div className="flex flex-col min-h-screen md:pl-64 transition-all">
+        {/* Mobile Sticky Top Header (strictly md:hidden) */}
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-border/80 bg-background/95 px-4 backdrop-blur-md md:hidden">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setIsMobileOpen(true)}
+              className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none"
+              aria-label="Abrir menú de navegación"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="flex items-center gap-1.5">
+              <div className="h-5 w-5 rounded bg-primary flex items-center justify-center text-primary-foreground font-black text-[10px]">
+                E
+              </div>
+              <span className="text-xs font-bold text-foreground truncate max-w-[140px]">
+                {activeStore ? activeStore.name : "Endtropia Hub"}
               </span>
-              {user.isSuperAdmin ? (
-                <Badge variant="warning" className="px-1.5 py-0 text-[9px] uppercase font-mono">
-                  Admin
-                </Badge>
-              ) : null}
             </div>
-
-            <ThemeToggle />
-
-            <form action={signOutAction}>
-              <Button
-                type="submit"
-                variant="outline"
-                size="sm"
-                className="h-8 gap-1.5 text-xs text-muted-foreground hover:text-destructive hover:border-destructive/30 px-2.5"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Salir</span>
-              </Button>
-            </form>
           </div>
-        </div>
-      </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6">{children}</main>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+          </div>
+        </header>
+
+        {/* Ambient top glow in content area */}
+        <div className="pointer-events-none fixed inset-x-0 top-0 h-32 bg-gradient-to-b from-indigo-500/[0.02] via-transparent to-transparent md:pl-64" />
+
+        {/* Content Container */}
+        <main className="flex-1 px-4 py-5 sm:px-6 md:px-8 max-w-7xl w-full mx-auto">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }
