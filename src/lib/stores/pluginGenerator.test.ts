@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { getWooConnectorTemplate } from "./connectorTemplate.ts";
 import {
   buildConfiguredWooPlugin,
   escapePhpSingleQuoted,
@@ -61,12 +62,7 @@ test("validateExternalStoreUrl blocks SSRF private/loopback/IPv6-mapped/Docker t
 });
 
 test("endtropia-woo-connector template captures and propagates raw click_id tokens", async () => {
-  const fs = await import("node:fs/promises");
-  const path = await import("node:path");
-  const php = await fs.readFile(
-    path.join(process.cwd(), "wordpress", "endtropia-woo-connector.php"),
-    "utf8"
-  );
+  const php = await getWooConnectorTemplate();
 
   // 1. Detects raw click tokens
   assert.ok(php.includes("$_GET['gclid']"));

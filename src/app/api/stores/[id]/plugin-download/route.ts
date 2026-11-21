@@ -1,8 +1,7 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { NextResponse, type NextRequest } from "next/server";
 import { getTrustedAppOrigin } from "@/lib/auth/requestGuards";
 import { createInsForgeAdminClient } from "@/lib/insforge/server";
+import { getWooConnectorTemplate } from "@/lib/stores/connectorTemplate";
 import { buildConfiguredWooPlugin } from "@/lib/stores/pluginGenerator";
 import { requireStoreRole } from "@/lib/stores/storeAuth";
 
@@ -42,12 +41,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
     );
   }
 
-  const templatePath = path.join(
-    process.cwd(),
-    "wordpress",
-    "endtropia-woo-connector.php"
-  );
-  const templatePhp = await readFile(templatePath, "utf8");
+  const templatePhp = await getWooConnectorTemplate();
   const appOrigin = getTrustedAppOrigin(request);
 
   const phpContent = buildConfiguredWooPlugin(templatePhp, {
