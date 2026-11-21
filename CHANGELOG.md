@@ -2,6 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.6.3] — Corrección de Índice de SKUs para Compatibilidad con Catálogos Reales de WooCommerce
+
+### Corregido
+- **Error 23505 en Batch Upsert (`idx_products_store_sku`):**
+  - Aplicada migración `20261121150144_fix-products-sku-index.sql` para convertir el índice de SKU en no-único (`CREATE INDEX idx_products_store_sku`).
+  - La clave natural de unicidad se mantiene estricta sobre `(store_id, woo_product_id)`. Esto permite que tiendas reales de WooCommerce donde existen productos distintos con el mismo SKU (como los Samsung Galaxy S23 con SKU duplicado `1399` por duplicación manual en WordPress) se sincronicen sin bloquear el proceso ni generar colisiones.
+  - Mejorado `CatalogSection.tsx` para exponer `data.details` en las alertas de sincronización.
+
 ## [0.6.2] — Sincronización Progresiva del Catálogo Completo y Barra de Progreso en Vivo
 
 ### Añadido y Mejorado
