@@ -26,6 +26,10 @@ graphify-out/cache/
 comisiones/*.csv
 google ads agent.json
 
+# Local scripts, connectors and automation flows (keep strictly local)
+wordpress/
+flujos/
+
 # Logs & OS
 *.log
 .DS_Store
