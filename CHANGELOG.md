@@ -2,6 +2,29 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.5.16] — Selector de Periodo Responsivo en Móvil y Documentación Local Offline de Mirakl MMP Seller API
+
+### Añadido y Mejorado
+- **Diseño Móvil y Scroll del Modal de Periodo (`PeriodFilterBar.tsx`):**
+  - Contención `max-h-[92vh] flex flex-col overflow-hidden` en `DialogContent`.
+  - Área central con desplazamiento fluido `flex-1 overflow-y-auto overscroll-contain py-2 my-1 border-y border-border/60`.
+  - Pie fijo `DialogFooter` (`shrink-0`) asegurando que el botón **«Aplicar periodo»** y el resumen de días permanezcan siempre 100% visibles y accesibles en cualquier pantalla móvil al seleccionar fechas a mano.
+- **Diferenciación entre Selección Activa e Indicador en Tiempo Real (`PeriodDialogSidebar.tsx`):**
+  - Incorporada propiedad `isSelected` en trimestres (`1T` a `4T`), meses y atajos (`7d`, `30d`, `90d`, `Histórico`, `Este año`).
+  - El botón seleccionado activo ahora destaca con estilo principal `bg-indigo-600 text-white font-bold shadow-xs`.
+  - Eliminado el color de fondo ámbar que simulaba una selección activa falsa en `isCurrent`; sustituido por un punto sutil (`bg-amber-500`) en la esquina superior que indica con elegancia cuál es el mes o trimestre en curso hoy sin confundir al usuario.
+- **Descarga y Compilación de Documentación Local Mirakl MMP Seller (`doc_mirakl/`):**
+  - Dataset OpenAPI 3.0 completo en JSON (`mirakl_mmp_seller_openapi3.json`, 15.8 MB) y página oficial HTML (`mirakl_mmp_seller_page.html`).
+  - Módulos documentados en Markdown listos para consulta local inmediata sin conexión ni límites de red:
+    - `README.md`: Guía de autenticación por API Key, URLs base de PcComponentes, MediaMarkt y Carrefour, y mapa de todas las operaciones.
+    - `offers.md`: 19 operaciones de ofertas, stocks y precios (OF01, OF02, OF21, OF24, etc.).
+    - `products.md`: 11 operaciones de catálogo y sincronización (PR01, PR11, PR21, etc.).
+    - `orders.md`: 24 operaciones de pedidos, transiciones de estado, aceptación y tracking (OR11, OR24, OR28, etc.).
+    - `stores.md`, `platform_settings.md`, `returns.md`, `multiple_shipments.md`, `invoicing_and_accounting.md`, `messages.md`, etc.
+- **Verificación:**
+  - `npm run check` completado con éxito (TypeScript, ESLint, 61/61 tests unitarios y build de producción con 17/17 páginas estáticas).
+  - 100% de los archivos en `src/` $\le 300$ líneas.
+
 ## [0.5.15] — Captura de Tokens de Click Reales (`click_id`, `click_id_type`) en Plugin WooCommerce v3.1.0 y Feed REST
 
 ### Añadido y Mejorado
