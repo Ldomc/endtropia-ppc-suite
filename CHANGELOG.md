@@ -2,6 +2,34 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.7.0] — Fase 5A: Motor Mirakl MMP & Piloto PcComponentes (Ofertas, Mapeo de Estados y Blindaje de Secretos)
+
+### Añadido y Mejorado
+- **Infraestructura y Aislamiento de Secretos en InsForge (`20261121212027_phase5a-mirakl-pccomponentes.sql`):**
+  - **`public.store_marketplace_configs`:** Configuración comercial por tenant y marketplace (`environment`, `condition_attribute`, `condition_mappings`, `price_markup_pct`, `price_strategy`, `round_strategy`, `min_stock_threshold`, `leadtime_to_ship`, `last_sync_summary`). RLS estricto para lectura de miembros y mutaciones solo por `owner`/`admin`.
+  - **`public.store_marketplace_credentials`:** Almacenamiento seguro de claves API de marketplaces desacoplado de la configuración pública con `REVOKE ALL ON ... FROM anon, authenticated`, accesible exclusivamente desde el servidor vía `createAdminClient()`.
+  - Capacidad `channel_pccomponentes` inicializada en `store_modules` para todas las tiendas.
+- **Motor de Dominio Mirakl (`src/lib/marketplaces/mirakl/`):**
+  - **`pricing.ts`:** Cálculo de precios con márgenes porcentuales (+X%), estrategia de precio base (`prefer_sale` vs `regular_only`), y redondeos comerciales psicológicos (`exact`, `95`, `99`). Verificado con suite unitaria nativa `pricing.test.ts`.
+  - **`eanWaterfall.ts`:** Cascada de resolución de códigos de barras priorizando atributos de canal (`_ean_pccomponentes`), metadatos o EAN maestro, sanitización y validación estricta con regex `/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/`. Verificado con `eanWaterfall.test.ts`.
+  - **`csvBuilder.ts`:** Generación de CSV Mirakl MMP conforme a RFC 4180 con delimitador `;` y saltos de línea CRLF. Excluye automáticamente productos padre variables (`product_type != 'variable'`) para prevenir rechazos, y deduce reservas activas (`stock_reservations`) y stock de seguridad para evitar sobreventa. Verificado con `offerCsv.test.ts`.
+  - **`client.ts`:** Cliente HTTP para API REST de Mirakl MMP Seller (`OF01 /api/offers/imports`, `OF02 /api/offers/imports/{id}`, `OF03 /api/offers/imports/{id}/error_report`) con soporte de entornos Staging (`pccomponentes-eval`) y Producción (`pccomponentes-marketplace`), y timeout de 15s.
+- **Rutas API en Next.js App Router (`src/app/api/stores/[id]/marketplaces/pccomponentes/`):**
+  - `GET /config`: Retorna configuración comercial enmascarada (`has_api_key`, `api_key_last4`) sin exponer el secreto.
+  - `PUT /config`: Mutación Zod protegida con CSRF para actualizar credenciales y reglas de negocio.
+  - `GET /conditions`: Detección en vivo de los términos reales de estado existentes en la tienda (`pa_estado`) y códigos oficiales de Mirakl.
+  - `POST /sync`: Generación de ofertas y subida multipart a Mirakl OF01.
+  - `GET /status`: Sondeo de estado OF02 y consolidación de métricas de importación.
+  - `GET /error-report`: Proxy seguro para descarga de informes de errores CSV de Mirakl.
+- **Panel Visual en Hub (`/marketplaces`):**
+  - Acceso integrado desde el menú lateral (`navConfig.ts`) con insignia «Mirakl».
+  - Pestañas de canal: selector PcComponentes (piloto activo) y tabs preparadas para MediaMarkt y Worten (Fase 5B).
+  - Tarjeta de credenciales `PcComponentesConfigCard.tsx` con switch de activación de canal, toggle de entorno y gestión segura de API Key.
+  - Mapeador de estados interactivo `ConditionMapperCard.tsx` con detección automática de atributos de tienda y asignación a códigos Mirakl (11, 1, 2, 3, 4).
+  - Configuración de precios `PricingMarginCard.tsx` con markup %, redondeo comercial, días de preparación y stock mínimo.
+  - Monitor de sincronización `SyncStatusCard.tsx` con métricas en tiempo real (ofertas exportadas, aceptadas, omitidas, errores) y descarga de rechazos.
+  - Esqueleto de streaming fluido `marketplaces/loading.tsx`.
+
 ## [0.6.7] — Edición Centralizada de Título y Ficha de Producto con Atributos Dinámicos y EANs en `/catalog` (Conector v3.4.0)
 
 ### Añadido y Mejorado

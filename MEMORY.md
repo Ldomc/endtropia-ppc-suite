@@ -49,8 +49,8 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
 - **Navegación Lateral Escalable, Tarjetas Móviles PIM y Permisos RLS (v0.6.5):** **Completada** (versión `0.6.5`, sidebar colapsable en escritorio y drawer táctil en móvil `AppSidebar.tsx`, cuadrícula de tarjetas de producto para móvil `CatalogMobileCard.tsx`, migración `20261121165715_fix-products-update-grant.sql` con `GRANT UPDATE` en `content_hash`, `version`, `sku`, `ean`, etc., para corregir el error en actualización inline de productos en base de datos; 69/69 tests pasando, build de producción 100% limpio).
 - **Selector de Periodo en Menú Lateral, Rendimiento Instantáneo y Conector WooCommerce v3.3.0 (v0.6.6):** **Completada** (versión `0.6.6`, selector temporal reubicado en `SidebarPeriodSelector.tsx` encima del perfil con vista colapsada y móvil de 56px; streaming de carga con `loading.tsx` en raíz, operaciones y catálogo; desacople de consultas sobredimensionadas en `getStoreMetricsData`, caché de sesión en memoria y caché de métricas de 25s TTL; conector WC v3.3.0 con categorías jerárquicas `product_cat`, taxonomías `pa_*` y EANs multicanal con herencia a variaciones; 70/70 tests pasando, build producción OK).
 - **Edición Centralizada de Título y Ficha de Producto PIM con Atributos Dinámicos y EANs (v0.6.7):** **Completada** (versión `0.6.7`, modal/drawer interactivo `ProductDetailDialog.tsx` y `ProductDetailTabs.tsx` accesible desde tabla de escritorio y tarjetas móviles; edición en vivo de título sincronizado hacia InsForge y WooCommerce v3.4.0 con cabecera `X-Sync-Origin: hub`; desglose de categorías `product_cat`, tabla de EANs por marketplace y atributos de tienda; calendario modal optimizado con atajos directos «Este mes» y «Mes anterior», espaciado visual equilibrado y badge de días; 70/70 tests pasando, build producción OK).
-- **Fase 5A — Conector Base Mirakl y Piloto PcComponentes (Ofertas, Ingesta y Auto-Aceptación por Stock):** Siguiente fase (estudiado flujo n8n: ofertas CSV Mirakl OF01/02/03, mapeo dinámico de estados `pa_estado` por canal, margen `price_markup`, EAN fallbacks).
-- **Fase 5B — Expansión de Canales Mirakl (MediaMarkt, Carrefour, Worten) y Comparadores (KuantoKusta, Idealo):** Pendiente.
+- **Fase 5A — Motor Mirakl MMP & Piloto PcComponentes (v0.7.0):** **Completada** (versión `0.7.0`, migración `20261121212027_phase5a-mirakl-pccomponentes.sql` con `store_marketplace_configs` y `store_marketplace_credentials` con aislamiento estricto de secretos; motor de pricing con estrategias `prefer_sale`/`regular_only` y techos comerciales `.95`/`.99`; cascada de EANs con validación GTIN regex; generador CSV RFC 4180 con exclusión de padres variables y sustracción de reservas activas anti-sobreventa; cliente HTTP Mirakl OF01/OF02/OF03; 5 rutas API Next.js; panel visual `/marketplaces` con mapeador interactivo de estados `pa_estado` a códigos Mirakl; 90/90 tests pasando, 0 archivos > 300 líneas, build producción OK).
+- **Fase 5B — Expansión de Canales Mirakl (MediaMarkt, Carrefour, Worten) y Comparadores (KuantoKusta, Idealo):** Siguiente fase.
 - **Fase 6 — Radar de Conciliación Semántica de Stock y Títulos:** Pendiente.
 - **Fase 7 — Centro Unificado de Incidencias y Mensajería:** Pendiente.
 
@@ -70,6 +70,8 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
 | `public.product_channel_overrides` | Overrides independientes por marketplace (título, precio con comisión, safety_stock) | Ninguno | `SELECT` si miembro; `INSERT`/`UPDATE`/`DELETE` si `owner`/`admin` |
 | `public.stock_reservations` | Reservas atómicas temporales para prevenir sobreventa | Ninguno | `SELECT` si miembro; mutaciones automáticas de backend |
 | `public.system_jobs` | Cola transaccional de tareas asíncronas (`SKIP LOCKED`) | Ninguno | `SELECT` si miembro; mutaciones automáticas de backend |
+| `public.store_marketplace_configs` | Configuración comercial por canal (márgenes, estados, EANs, umbrales) | Ninguno | `SELECT` si miembro; `INSERT`/`UPDATE` si `owner`/`admin` |
+| `public.store_marketplace_credentials` | Secretos de canales (API keys Mirakl) aislados | Ninguno | Ninguno (solo `project_admin` vía servidor `createAdminClient`) |
 
 - **Invariantes de seguridad aplicados:**
 - Función `public.has_store_role(p_store_id uuid, p_roles text[])` con `SECURITY DEFINER` y `SET search_path = pg_catalog, public, pg_temp`.
@@ -128,6 +130,11 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
     - **Edición de Títulos y Metadatos en `/catalog`:** Implementada la edición del Título maestro con sincronización bidireccional a WooCommerce v3.4.0 (`ProductDetailDialog.tsx`, `ProductDetailTabs.tsx`), con panel/drawer para ver y editar precios, stock, estado, atributos dinámicos (`pa_*` y locales) y metadatos limpios. Columna `channel_title` lista en `product_channel_overrides` para overrides por marketplace.
     - **Offload y Bóveda R2 BYOS (Bring Your Own Storage):** Arquitectura registrada para Fase futura (almacenar imágenes en Cloudflare R2 con firma S3v4 en PHP puro, purgar productos muertos de WooCommerce para acelerar el hosting y republicar bajo demanda sin duplicar archivos).
     - **Tracking Remoto `s.js`:** Anotado conceptualmente, pero **formalmente CONGELADO** a petición del usuario para priorizar la estabilidad actual del conector y evitar bloqueos de adblockers.
+23. **Motor Mirakl MMP & Piloto PcComponentes (Fase 5A, v0.7.0):**
+    - **Aislamiento Cero-Fugas:** Claves API de Mirakl alojadas exclusivamente en `public.store_marketplace_credentials` con `REVOKE ALL` para anon/authenticated, accesibles solo en servidor con `createAdminClient()`.
+    - **Prevención de Sobreventa:** Oferta quantity calculada deduciendo activas `stock_reservations` y `safety_stock`; si es menor que `min_stock_threshold` o el producto está pausado/borrador, se publica con stock 0 para apagar compra sin borrar la oferta (anti-zombi).
+    - **Reglas Dinámicas por Tienda:** Mapeador visual para asociar cualquier atributo de condición (`pa_estado`) a códigos oficiales Mirakl (11, 1, 2, 3, 4); margen porcentual (+X%) y redondeo comercial (`exact`, `95`, `99`).
+    - **Filtrado Estricto:** Exclusión de padres variables (`product_type != 'variable'`) para cumplir con la especificación Mirakl MMP Seller.
 
 ---
 

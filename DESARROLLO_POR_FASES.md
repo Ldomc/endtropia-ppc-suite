@@ -130,18 +130,18 @@ flowchart LR
 
 ---
 
-## 4. Fase 5A — Piloto PcComponentes & Motor Base Mirakl `[ESPECIFICACIÓN COMPLETA PARA AUDITORÍA EGM]`
+## 4. Fase 5A — Piloto PcComponentes & Motor Base Mirakl `[ESPECIFICACIÓN CERTIFICADA TRAS AUDITORÍA EGM]`
 
-**Objetivo:** Publicar y sincronizar automáticamente el catálogo maestro de Endtropia Hub con **PcComponentes** mediante la API de Mirakl MMP Seller, con panel visual de configuración por tienda (mapeo de estados, cascada de EANs y reglas de márgenes).
+**Objetivo:** Publicar y sincronizar automáticamente el catálogo maestro de Endtropia Hub con **PcComponentes** mediante la API de Mirakl MMP Seller, con panel visual de configuración por tienda (mapeo de estados, cascada de EANs y reglas de márgenes), blindaje total de secretos y prevención de sobreventa.
 
-### Especificación Técnica de Entregables
+### Especificación Técnica de Entregables (Incorporadas Directrices EGM)
+
 1. **Modelo de Datos en InsForge (`migrations/..._phase5a-mirakl-pccomponentes.sql`):**
-   - Tabla `public.store_marketplace_configs`:
-     - `store_id uuid REFERENCES public.stores(id)`
+   - **Tabla `public.store_marketplace_configs` (Configuración comercial pública para el tenant):**
+     - `store_id uuid NOT NULL REFERENCES public.stores(id) ON DELETE CASCADE`
      - `channel_key text NOT NULL` (ej. `'pccomponentes'`)
      - `enabled boolean DEFAULT false`
      - `environment text NOT NULL DEFAULT 'test' CHECK (environment IN ('test', 'prod'))`
-     - `api_key text` (encriptada o protegida bajo RLS sin acceso a miembros estándar)
      - `shop_id text`
      - `condition_attribute text DEFAULT 'pa_estado'`
      - `condition_mappings jsonb DEFAULT '{}'::jsonb` (ej: `{"Nuevo": 11, "Como nuevo": 1, "Excelente": 2, "Bueno": 3}`)
@@ -150,31 +150,62 @@ flowchart LR
      - `price_markup_pct numeric(5,2) DEFAULT 10.00`
      - `price_strategy text DEFAULT 'prefer_sale' CHECK (price_strategy IN ('prefer_sale', 'regular_only', 'dual_strike'))`
      - `round_strategy text DEFAULT 'exact' CHECK (round_strategy IN ('exact', '95', '99'))`
-     - `min_stock_threshold integer DEFAULT 1`
-     - `leadtime_to_ship integer DEFAULT 1`
+     - `min_stock_threshold integer DEFAULT 1 CHECK (min_stock_threshold >= 0)`
+     - `leadtime_to_ship integer DEFAULT 1 CHECK (leadtime_to_ship >= 1)`
      - `last_sync_at timestamptz`
-     - `last_sync_status text DEFAULT 'idle'`
-     - `last_error_report text`
-   - RLS estricta: Solo `owner` y `admin` pueden leer y modificar credenciales y mapeos de su tienda.
+     - `last_sync_status text DEFAULT 'idle' CHECK (last_sync_status IN ('idle', 'running', 'success', 'failed'))`
+     - `last_sync_summary jsonb DEFAULT '{}'::jsonb` (métricas de importación y muestra de errores, evitando bloat TOAST)
+     - `extra_settings jsonb NOT NULL DEFAULT '{}'::jsonb` (extensibilidad futura: MediaMarkt, Worten, Carrefour)
+     - `created_at timestamptz NOT NULL DEFAULT now()`
+     - `updated_at timestamptz NOT NULL DEFAULT now()`
+     - `CONSTRAINT store_marketplace_configs_pk PRIMARY KEY (store_id, channel_key)`
+     - Triggers: `trg_store_marketplace_configs_immutable_store` (`prevent_store_id_change()`) y `system.update_updated_at()`.
+     - RLS: `SELECT` permitido a `store_members` de la tienda; `INSERT`/`UPDATE` solo a roles `owner` y `admin`.
+   - **Tabla `public.store_marketplace_credentials` (Desacoplamiento seguro de secretos):**
+     - `store_id uuid NOT NULL REFERENCES public.stores(id) ON DELETE CASCADE`
+     - `channel_key text NOT NULL`
+     - `api_key text NOT NULL`
+     - `created_at timestamptz NOT NULL DEFAULT now()`
+     - `updated_at timestamptz NOT NULL DEFAULT now()`
+     - `CONSTRAINT store_marketplace_credentials_pk PRIMARY KEY (store_id, channel_key)`
+     - RLS: `REVOKE ALL ON public.store_marketplace_credentials FROM anon, authenticated;` (CERO exposición al cliente web; acceso exclusivamente privilegiado en servidor vía `createAdminClient`).
+
 2. **Generador de Ofertas Mirakl CSV (`src/lib/marketplaces/mirakl/`):**
-   - Generación de CSV formateado con delimitador `;` y codificación UTF-8.
-   - Columnas requeridas: `sku`, `product-id`, `product-id-type` (`EAN`), `price`, `quantity`, `state_code`, `update-delete` (`update`), `leadtime-to-ship`.
-   - Aplicación matemática de márgenes y redondeo.
-   - Regla de seguridad de stock: `quantity = Math.max(0, product.stock_quantity - override.safety_stock)`. Si `quantity < min_stock_threshold`, se publica con stock `0` para desactivar compra sin eliminar la oferta.
-3. **Cliente HTTP Mirakl MMP (`src/lib/marketplaces/mirakl/client.ts`):**
-   - `OF01 /api/offers/imports`: Subida multipart del fichero CSV.
-   - `OF02 /api/offers/imports/{id}`: Polling de estado de importación (`WAITING`, `RUNNING`, `COMPLETE`, `FAILED`).
-   - `OF03 /api/offers/imports/{id}/error_report`: Descarga de informe de rechazos en caso de errores.
-   - Manejo de timeouts (15s) y headers de autenticación `Authorization: <apiKey>`.
-4. **UI de Configuración y Panel de Canal en el Hub:**
-   - Nueva sección `/marketplaces` o `/stores/marketplaces` accesible desde el Menú Lateral.
-   - Mapeador visual interactivo: detecta los valores únicos de `pa_estado` existentes en el catálogo de la tienda y permite asociarlos con los códigos numéricos oficiales de PcComponentes mediante desplegables.
-   - Formulario de credenciales (API Key, Shop ID, Selector Test/Producción).
-   - Botón de "Publicar Ofertas Ahora" con feedback en vivo y visor de errores rechazados por PcComponentes.
+   - **Cabeceras oficiales Mirakl MMP:** `sku;product-id;product-id-type;price;quantity;state-code;update-delete;leadtime-to-ship` (en kebab-case estricto `state-code`).
+   - **Formato:** Delimitador `;`, codificación UTF-8, escape de texto conforme a RFC 4180 (`"`) y saltos de línea CRLF (`\r\n`).
+   - **Filtrado jerárquico:** Omitir estrictamente productos padre variables (`product_type != 'variable'`); publicar únicamente referencias comprables (`simple` y `variation`).
+   - **Prevención de sobreventa (Sustracción de Reservas):**
+     $$\text{stock\_disponible} = \text{stock\_físico} - \text{reservas\_activas} - \text{safety\_stock}$$
+     Si $\text{stock\_disponible} < \text{min\_stock\_threshold}$ o el producto está pausado/excluido, se publica con `quantity = 0` (evitando ofertas zombi y apagando la compra de inmediato).
+   - **Cascada y validación de EAN:**
+     - Búsqueda en `attributes.channel_eans[key]` con fallback a columna `ean`.
+     - Validación estricta con regex `/^(?:\d{8}|\d{12}|\d{13}|\d{14})$/`. Si `require_valid_ean = true` y no cumple, la oferta se omite del feed y se contabiliza en `skipped_invalid_ean`.
+   - **Precios y Redondeo Comercial:**
+     - Precedencia: `product_channel_overrides.custom_price` (si está fijado) > Fórmula con margen sobre precio base.
+     - Fórmula: $\text{precio} = \text{base} \times (1 + \frac{\text{markup}}{100})$. En España los precios de WooCommerce ya incluyen IVA (PVP).
+     - Redondeo: `'exact'` (`Math.round`), `'95'` (`Math.ceil(p - 0.95) + 0.95`), `'99'` (`Math.ceil(p - 0.99) + 0.99`). Separador decimal siempre punto `.` a dos decimales.
+
+3. **Cliente HTTP y Flujo Asíncrono Desacoplado (`src/lib/marketplaces/mirakl/`):**
+   - `OF01 /api/offers/imports`: Subida multipart del fichero CSV con `mode = 'NORMAL'`. Responde de inmediato con `202 Accepted` (`import_id`).
+   - `OF02 /api/offers/imports/{id}`: Sondeo asíncrono con control de frecuencia (intervalo prudente de 15s para respetar el límite de 1 req/minuto de Mirakl).
+   - `OF03 /api/offers/imports/{id}/error_report`: Descarga de informe de rechazos, extracción del resumen a `last_sync_summary` y proxy de descarga CSV bajo demanda.
+
+4. **Rutas API en Next.js App Router:**
+   - `GET /api/stores/[id]/marketplaces/pccomponentes/config`: configuración pública enmascarada (`has_api_key`, `api_key_last4`).
+   - `PUT /api/stores/[id]/marketplaces/pccomponentes/config`: mutación Zod de credenciales y reglas comerciales (solo `owner`/`admin`).
+   - `POST /api/stores/[id]/marketplaces/pccomponentes/sync`: inicio de exportación y subida asíncrona.
+   - `GET /api/stores/[id]/marketplaces/pccomponentes/status`: consulta de estado de importación.
+   - `GET /api/stores/[id]/marketplaces/pccomponentes/conditions`: catálogo de condiciones únicas existentes en la tienda.
+
+5. **Panel UI de Marketplaces (`/marketplaces`):**
+   - Sección en menú lateral con selector PcComponentes (piloto activo).
+   - Mapeador interactivo de estados: cruza los valores reales de `pa_estado` de la tienda con los códigos Mirakl (`11`, `1`, `2`, `3`).
+   - Controles de margen (+X%), redondeo y stock de seguridad.
+   - Botón reactivo "Publicar Ofertas Ahora" con feedback en tiempo real y visor de resumen de sincronización.
 
 ### Criterios de Aceptación (DoD)
-- [ ] Tests unitarios nativos con `node --test` para el mapeo de estados, resolución de EAN en cascada y cálculo de precios con margen y redondeo.
-- [ ] RLS verificada en `store_marketplace_configs` sin exposición de API keys a usuarios no autorizados.
+- [ ] Tests unitarios nativos con `node --test` para precios (`pricing.test.ts`), cascada EAN (`eanWaterfall.test.ts`) y formateo CSV (`offerCsv.test.ts`).
+- [ ] RLS y seguridad de credenciales certificada (cero fugas de API key en payloads del navegador).
 - [ ] Todos los archivos en `src/` respetan estrictamente $\le 300$ líneas.
 - [ ] `npm run check` verde (typecheck, lint, tests, build).
 

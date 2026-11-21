@@ -56,10 +56,10 @@ export function buildNavGroups(
         },
         {
           label: "Marketplaces",
-          href: `#`,
+          href: `/marketplaces${storeQuery}`,
           icon: ShoppingBag,
-          active: false,
-          badge: "Fase 5",
+          active: pathname === "/marketplaces",
+          badge: "Mirakl",
         },
       ],
     },

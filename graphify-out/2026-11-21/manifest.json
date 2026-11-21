@@ -1044,9 +1044,9 @@
     "semantic_hash": ""
   },
   "src/components/catalog/CatalogTable.tsx": {
-    "mtime": 1795280323.8120203,
-    "seen": 1795280427.4635463,
-    "ast_hash": "90ded1644ec2022ee010bac54aab96c3",
+    "mtime": 1795282720.952667,
+    "seen": 1795282728.7883284,
+    "ast_hash": "e8a099d68a114b558e386a2feb3632e5",
     "semantic_hash": ""
   },
   "src/lib/catalog/contentHash.test.ts": {
@@ -1062,16 +1062,16 @@
     "semantic_hash": "9405786f04a98a9d52f44df54ff74190"
   },
   "src/lib/catalog/productMappers.test.ts": {
-    "mtime": 1795267401.2522717,
-    "seen": 1795267776.0002732,
-    "ast_hash": "c4637f8b755a6a088acd891c70283c74",
-    "semantic_hash": "c4637f8b755a6a088acd891c70283c74"
+    "mtime": 1795282543.5018191,
+    "seen": 1795282728.792138,
+    "ast_hash": "f98eb3e26cdbecfae06add9094dac583",
+    "semantic_hash": ""
   },
   "src/lib/catalog/productMappers.ts": {
-    "mtime": 1795267396.6698015,
-    "seen": 1795267776.0002756,
-    "ast_hash": "2eb22f637fc03f2802fdb046901eb16c",
-    "semantic_hash": "2eb22f637fc03f2802fdb046901eb16c"
+    "mtime": 1795282721.283212,
+    "seen": 1795282728.7921402,
+    "ast_hash": "bd114daf5bb28fa48cf137e7f52df454",
+    "semantic_hash": ""
   },
   "src/lib/modules/moduleRegistry.ts": {
     "mtime": 1795267339.9532335,
@@ -1080,10 +1080,10 @@
     "semantic_hash": "e685e62b45b3cd1d8a7af6f685155e04"
   },
   "src/types/catalog.ts": {
-    "mtime": 1795267323.1353266,
-    "seen": 1795267776.0046532,
-    "ast_hash": "a5ed51b016d1b0f24b0f567dd2955cc3",
-    "semantic_hash": "a5ed51b016d1b0f24b0f567dd2955cc3"
+    "mtime": 1795282721.467259,
+    "seen": 1795282728.7974894,
+    "ast_hash": "f9fcf3727c8104defaef9057e669353f",
+    "semantic_hash": ""
   },
   "migrations/20261121150144_fix-products-sku-index.sql": {
     "mtime": 1795273324.2112908,
@@ -1092,8 +1092,8 @@
     "semantic_hash": ""
   },
   "src/lib/stores/connectorTemplate.ts": {
-    "mtime": 1795274223.6250582,
-    "seen": 1795274237.8632224,
+    "mtime": 1795282524.7248108,
+    "seen": 1795282728.796472,
     "ast_hash": "bcd1b44b256723e24f813a931289706e",
     "semantic_hash": ""
   },
@@ -1194,9 +1194,9 @@
     "semantic_hash": ""
   },
   "src/components/catalog/CatalogMobileCard.tsx": {
-    "mtime": 1795280016.9034812,
-    "seen": 1795280427.4635377,
-    "ast_hash": "bfe2fe70c3d01fee2d625a597327902b",
+    "mtime": 1795282720.848013,
+    "seen": 1795282728.7882037,
+    "ast_hash": "a548ecd0fc8cc092174f4836546245bc",
     "semantic_hash": ""
   },
   "src/components/navigation/AppSidebar.tsx": {
