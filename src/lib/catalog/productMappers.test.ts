@@ -67,3 +67,28 @@ test("productMappers: correctly preserves product_type and condition", () => {
   assert.equal(refurbishedItem.product_type, "variation");
   assert.equal(refurbishedItem.parent_id, 199);
 });
+
+test("productMappers: preserves categories, channel_eans, and pa_* attributes", () => {
+  const item = sanitizeCatalogItem({
+    woo_product_id: 300,
+    title: "iPhone 15 Pro Max 256GB Azul",
+    categories: [{ id: 10, name: "Smartphones", slug: "smartphones" }],
+    channel_eans: {
+      pccomponentes: "843000000001",
+      mediamarkt: "843000000002",
+    },
+    attributes: {
+      pa_estado: "Excelente",
+      pa_almacenamiento: "256 GB",
+      pa_color: "Azul Titanio",
+    },
+  });
+
+  assert.equal(item.attributes.pa_estado, "Excelente");
+  assert.equal(item.attributes.pa_almacenamiento, "256 GB");
+  assert.deepEqual(item.attributes.categories, [{ id: 10, name: "Smartphones", slug: "smartphones" }]);
+  assert.deepEqual(item.attributes.channel_eans, {
+    pccomponentes: "843000000001",
+    mediamarkt: "843000000002",
+  });
+});

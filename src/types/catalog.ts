@@ -19,7 +19,7 @@ export interface Product {
   condition: ProductCondition;
   product_type: ProductType;
   parent_id: string | null;
-  attributes: Record<string, string | number | boolean>;
+  attributes: Record<string, unknown>;
   regular_price: number;
   sale_price: number | null;
   stock_quantity: number;

@@ -2,6 +2,21 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.6.6] — Selector de Periodo en Menú Lateral, Rendimiento Instantáneo y Conector WooCommerce v3.3.0
+
+### Añadido y Mejorado
+- **Selector de Calendario en Menú Lateral (`SidebarPeriodSelector.tsx`):**
+  - Trasladado el selector de periodos temporal desde la barra superior de contenido al menú lateral (`AppSidebar.tsx`), liberando espacio vertical en Rendimiento y Operaciones.
+  - Soporte de tres modalidades de renderizado: widget con presets directos en barra lateral expandida, icono compacto con tooltip en barra colapsada (64px) y botón táctil directo en la cabecera móvil de 56px.
+- **Optimización de Rendimiento & Carga Inmediata (0ms de latencia percibida):**
+  - Creados componentes de streaming (`loading.tsx`, `operations/loading.tsx`, `catalog/loading.tsx`) con esqueletos visuales suaves (`animate-pulse`) eliminando los bloqueos de interfaz durante la navegación.
+  - Desacopladas las consultas en `getStoreMetricsData`: la vista de Rendimiento omite el escaneo de 2.500 registros del radar antifraude y pedidos, mientras que Operaciones omite las consultas analíticas de heatmap 24h y dispositivos.
+  - Caché en memoria de corto plazo (25s TTL) en bundles de métricas y deduplicación de contexto de sesión (`React.cache()`), reduciendo las consultas repetitivas a la base de datos de InsForge.
+- **Conector Oficial WooCommerce v3.3.0 (`endtropia-woo-connector.php`):**
+  - Extracción en lote de categorías jerárquicas (`product_cat`), atributos taxonómicos `pa_*` (`pa_estado`, `pa_almacenamiento`, `pa_color`, `pa_ram`, etc.) y metacampos de EAN multicanal (`_ean_pccomponentes`, `_ean_mediamarkt`, `_ean_kuantokusta`, etc.).
+  - Herencia inteligente de términos y categorías para variaciones desde el producto padre.
+  - Sincronización en `products.attributes` JSONB y visualización directa de estado (`pa_estado`) y atributos en la tabla y tarjetas de Catálogo PIM.
+
 ## [0.6.5] — Navegación Lateral Escalable, Tarjetas Móviles PIM y Permisos de Actualización RLS
 
 ### Añadido y Mejorado

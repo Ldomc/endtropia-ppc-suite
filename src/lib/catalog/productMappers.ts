@@ -21,6 +21,8 @@ export interface RawWooCatalogItem {
   vat_type?: string;
   image_url?: string | null;
   gallery_urls?: string[];
+  categories?: Array<{ id: number; name: string; slug: string; parent?: number }>;
+  channel_eans?: Record<string, string>;
   attributes?: Record<string, unknown>;
 }
 
@@ -112,7 +114,11 @@ export function sanitizeCatalogItem(raw: RawWooCatalogItem): SanitizedProductPay
     vat_type: raw.vat_type || "standard",
     image_url: raw.image_url ? String(raw.image_url) : null,
     gallery_urls: Array.isArray(raw.gallery_urls) ? raw.gallery_urls.filter((u) => typeof u === "string") : [],
-    attributes: raw.attributes && typeof raw.attributes === "object" ? raw.attributes : {},
+    attributes: {
+      ...(raw.attributes && typeof raw.attributes === "object" ? raw.attributes : {}),
+      ...(Array.isArray(raw.categories) ? { categories: raw.categories } : {}),
+      ...(raw.channel_eans && typeof raw.channel_eans === "object" ? { channel_eans: raw.channel_eans } : {}),
+    },
     content_hash: contentHash,
   };
 }

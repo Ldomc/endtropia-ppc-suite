@@ -1,7 +1,7 @@
 # Graph Report - endtropia-hub  (2026-11-21)
 
 ## Corpus Check
-- 185 files · ~905,655 words
+- 185 files · ~905,824 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 3, .example 1, .css 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `aa471422`
+- Built from commit: `29490024`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -293,16 +293,16 @@ Nodes (4): ExpenseDialogProps, ExpenseFormProps, PRESET_CHANNELS, ChannelExpense
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `createInsForgeServerClient` to `MultichannelPnLSection.tsx`, `AppSidebar.tsx`, `react`, `stores/page.tsx`, `sync-orders/route.ts`, `domain.ts`, `dependencies`, `ingest/orders/route.ts`, `dependencies`, `getStoreMetricsData.ts`, `package.json`, `stores/page.tsx`, `app/page.tsx`, `lucide-react`, `StoreMembersSection.tsx`, `login/page.tsx`, `provision/route.ts`, `postcss.config.mjs`, `[productId]/route.ts`, `next`, `plugin-download/route.ts`, `GatewayAnalyticsSection.tsx`, `requestGuards.ts`, `admin/page.tsx`, `assertSameOriginMutation`, `ChannelExpense`?**
-  _High betweenness centrality (0.097) - this node is a cross-community bridge._
+  _High betweenness centrality (0.132) - this node is a cross-community bridge._
 - **What connects `next/core-web-vitals`, `next/typescript`, `Endtropia Hub Scope and Permanent Exclusions` to the rest of the system?**
   _5 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `sqlBundleMappers.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.13970588235294118 - nodes in this community are weakly interconnected._
 - **Why does `lucide-react` connect `domain.ts` to `MultichannelPnLSection.tsx`, `AppSidebar.tsx`, `react`, `stores/page.tsx`, `dependencies`, `GatewayAnalyticsSection.tsx`, `dependencies`, `package.json`, `stores/page.tsx`, `GatewayCardGrid.tsx`, `lucide-react`, `KpiSummaryCards.tsx`, `admin/page.tsx`, `StoreMembersSection.tsx`, `login/page.tsx`?**
-  _High betweenness centrality (0.084) - this node is a cross-community bridge._
+  _High betweenness centrality (0.081) - this node is a cross-community bridge._
 - **Should `react` be split into smaller, more focused modules?**
   _Cohesion score 0.05003734129947722 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `MultichannelPnLSection.tsx`, `AppSidebar.tsx`, `stores/page.tsx`, `domain.ts`, `dependencies`, `GatewayAnalyticsSection.tsx`, `dependencies`, `package.json`, `GatewayCardGrid.tsx`, `stores/page.tsx`, `app/page.tsx`, `lucide-react`, `StoreMembersSection.tsx`, `admin/page.tsx`, `ChannelExpense`, `login/page.tsx`, `postcss.config.mjs`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+  _High betweenness centrality (0.066) - this node is a cross-community bridge._
 - **Should `stores/page.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08701923076923077 - nodes in this community are weakly interconnected._

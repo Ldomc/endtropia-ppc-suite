@@ -54,15 +54,15 @@
     "semantic_hash": "6288b3dafc223752d8d53d84a7abe369"
   },
   "src/app/page.tsx": {
-    "mtime": 1795173843.953848,
-    "seen": 1795267775.99244,
-    "ast_hash": "fcaaaf1593a51aa5c7bc797a2d53a676",
-    "semantic_hash": "fcaaaf1593a51aa5c7bc797a2d53a676"
+    "mtime": 1795282265.698868,
+    "seen": 1795282343.3769255,
+    "ast_hash": "86b064777dafc4a873751ebb020a0d10",
+    "semantic_hash": ""
   },
   "src/components/AppShell.tsx": {
-    "mtime": 1795281360.526236,
-    "seen": 1795281442.704485,
-    "ast_hash": "d780988b1096d4a53a787c8b6334a2c8",
+    "mtime": 1795282266.034859,
+    "seen": 1795282343.378543,
+    "ast_hash": "daaad75a3b969e923fd96925c53c4a81",
     "semantic_hash": ""
   },
   "src/components/LoginForm.tsx": {
@@ -96,10 +96,10 @@
     "semantic_hash": "8dc5098ec0d984b8640c1dd72630aa66"
   },
   "src/lib/stores/getAccessibleStores.ts": {
-    "mtime": 1795031418.5697112,
-    "seen": 1795038406.3308816,
-    "ast_hash": "cb99b63d177103de0bd9ced878a8d064",
-    "semantic_hash": "cb99b63d177103de0bd9ced878a8d064"
+    "mtime": 1795282266.5900178,
+    "seen": 1795282343.4082382,
+    "ast_hash": "c3c6f89aacec2a4c343a9a104a8a3b52",
+    "semantic_hash": ""
   },
   "src/middleware.ts": {
     "mtime": 1795016629.8993654,
@@ -264,10 +264,10 @@
     "semantic_hash": "c37ae32a938c7cfb5ce58df265eff3d7"
   },
   "src/lib/stores/getStoreMetricsData.ts": {
-    "mtime": 1795165296.0083544,
-    "seen": 1795267776.0036457,
-    "ast_hash": "7dd87efab6012b372c7e6c4d83469a9e",
-    "semantic_hash": "7dd87efab6012b372c7e6c4d83469a9e"
+    "mtime": 1795282266.999542,
+    "seen": 1795282343.4082427,
+    "ast_hash": "e041781331e3cc6acc6479a6e112b0e7",
+    "semantic_hash": ""
   },
   "comisiones/tabela-comissoes-kuantokusta.pdf": {
     "mtime": 1795009977.5568547,
@@ -594,10 +594,10 @@
     "semantic_hash": "ae887f98d3bdcbe64c59783f4e0d3832"
   },
   "src/app/operations/page.tsx": {
-    "mtime": 1795087261.7244012,
-    "seen": 1795267775.9924386,
-    "ast_hash": "fe9b4117d51bd8c5cc76238ad9f87fae",
-    "semantic_hash": "fe9b4117d51bd8c5cc76238ad9f87fae"
+    "mtime": 1795282265.2335553,
+    "seen": 1795282343.3769214,
+    "ast_hash": "d4f04c8ebfa2e755762426a7ec659004",
+    "semantic_hash": ""
   },
   "src/components/CommissionEditDialog.tsx": {
     "mtime": 1795030705.673667,
@@ -1200,15 +1200,39 @@
     "semantic_hash": ""
   },
   "src/components/navigation/AppSidebar.tsx": {
-    "mtime": 1795281361.118726,
-    "seen": 1795281442.7142694,
-    "ast_hash": "f62f7b3a1988abf49e650007989d4c72",
+    "mtime": 1795281994.902056,
+    "seen": 1795282343.3913715,
+    "ast_hash": "520e72cfa09bda2b8f50e22052b7e6d5",
     "semantic_hash": ""
   },
   "src/components/navigation/navConfig.ts": {
     "mtime": 1795281294.7797945,
     "seen": 1795281442.7142737,
     "ast_hash": "07326dfe0d29054fddc8b588cf42e4b1",
+    "semantic_hash": ""
+  },
+  "src/app/catalog/loading.tsx": {
+    "mtime": 1795282144.095046,
+    "seen": 1795282343.374982,
+    "ast_hash": "98667ab598e9411435987d8fba8059f6",
+    "semantic_hash": ""
+  },
+  "src/app/loading.tsx": {
+    "mtime": 1795282130.1454487,
+    "seen": 1795282343.3766692,
+    "ast_hash": "e435b91e4bc374c661264ee2d25ec33b",
+    "semantic_hash": ""
+  },
+  "src/app/operations/loading.tsx": {
+    "mtime": 1795282136.8902276,
+    "seen": 1795282343.376917,
+    "ast_hash": "0fc5d9ca339b5d75859d3d4594c263f2",
+    "semantic_hash": ""
+  },
+  "src/components/navigation/SidebarPeriodSelector.tsx": {
+    "mtime": 1795282196.4206953,
+    "seen": 1795282343.3913767,
+    "ast_hash": "2e3b7fb4ffcb5b9d489e3f753a00f30b",
     "semantic_hash": ""
   },
   "package-lock.json": {

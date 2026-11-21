@@ -1,7 +1,4 @@
 {
-  "1": "domain.ts",
-  "2": "domain.ts",
-  "3": "getStoreMetricsData.ts",
   "4": "stores/page.tsx",
   "6": "cn",
   "7": "public.upsert_orders_batch",

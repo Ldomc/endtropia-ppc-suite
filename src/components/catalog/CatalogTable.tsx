@@ -45,47 +45,47 @@ export function CatalogTable({ products, onUpdateProduct }: CatalogTableProps) {
       <div className="hidden md:block overflow-hidden rounded-lg border border-border/70 bg-card shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-          <thead className="border-b border-border bg-muted/30 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-            <tr>
-              <th className="py-2.5 pl-4 pr-2 w-12">Img</th>
-              <th className="px-3 py-2.5">Producto & Identificadores</th>
-              <th className="px-3 py-2.5 text-center">Estado</th>
-              <th className="px-3 py-2.5 text-right w-24">Stock</th>
-              <th className="px-3 py-2.5 text-right w-28">Precio Base</th>
-              <th className="px-3 py-2.5 text-right w-28">Oferta</th>
-              <th className="py-2.5 pl-2 pr-4 text-center w-24">Sync</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/60">
-            {products.length === 0 ? (
+            <thead className="border-b border-border bg-muted/30 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
               <tr>
-                <td colSpan={7} className="py-12 text-center text-muted-foreground">
-                  No se encontraron productos con los filtros seleccionados.
-                </td>
+                <th className="py-2.5 pl-4 pr-2 w-12">Img</th>
+                <th className="px-3 py-2.5">Producto & Identificadores</th>
+                <th className="px-3 py-2.5 text-center">Estado</th>
+                <th className="px-3 py-2.5 text-right w-24">Stock</th>
+                <th className="px-3 py-2.5 text-right w-28">Precio Base</th>
+                <th className="px-3 py-2.5 text-right w-28">Oferta</th>
+                <th className="py-2.5 pl-2 pr-4 text-center w-24">Sync</th>
               </tr>
-            ) : (
-              products.map((p) => {
-                const isSaving = savingId === p.id;
-                return (
-                  <CatalogTableRow
-                    key={p.id}
-                    product={p}
-                    isSaving={isSaving}
-                    onSave={async (patch) => {
-                      setSavingId(p.id);
-                      await onUpdateProduct(p.id, patch);
-                      setSavingId(null);
-                    }}
-                  />
-                );
-              })
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-border/60">
+              {products.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-12 text-center text-muted-foreground">
+                    No se encontraron productos con los filtros seleccionados.
+                  </td>
+                </tr>
+              ) : (
+                products.map((p) => {
+                  const isSaving = savingId === p.id;
+                  return (
+                    <CatalogTableRow
+                      key={p.id}
+                      product={p}
+                      isSaving={isSaving}
+                      onSave={async (patch) => {
+                        setSavingId(p.id);
+                        await onUpdateProduct(p.id, patch);
+                        setSavingId(null);
+                      }}
+                    />
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
 }
 
 function CatalogTableRow({
@@ -139,25 +139,36 @@ function CatalogTableRow({
             </a>
           )}
         </div>
-        <div className="mt-0.5 flex items-center gap-2 text-[10px] text-muted-foreground">
+        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">
           <span className="font-mono">SKU: {p.sku || "—"}</span>
           {p.ean && <span className="font-mono">EAN: {p.ean}</span>}
-          {p.product_type !== "simple" && (
-            <span className="rounded bg-muted px-1 py-0.2 font-sans capitalize">{p.product_type}</span>
+          {Boolean(p.attributes?.pa_almacenamiento) && (
+            <span className="rounded bg-muted/60 px-1.5 py-0.2 font-mono text-[9px] text-foreground">
+              {String(p.attributes.pa_almacenamiento)}
+            </span>
+          )}
+          {Boolean(p.attributes?.pa_color) && (
+            <span className="rounded bg-muted/40 px-1.5 py-0.2 text-[9px] text-muted-foreground">
+              {String(p.attributes.pa_color)}
+            </span>
           )}
         </div>
       </td>
 
       <td className="px-3 py-2.5 text-center">
         <span
-          className={`inline-block rounded px-1.5 py-0.5 text-[10px] font-medium capitalize ${
-            p.status === "publish"
+          className={`inline-block rounded px-1.5 py-0.5 text-[10px] font-medium capitalize ${p.status === "publish"
               ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
               : "bg-muted text-muted-foreground"
-          }`}
+            }`}
         >
           {p.status}
         </span>
+        {Boolean(p.attributes?.pa_estado) && (
+          <span className="block mt-1 text-[9px] font-medium text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 rounded px-1.5 py-0.5 truncate max-w-[90px] mx-auto">
+            {String(p.attributes.pa_estado)}
+          </span>
+        )}
       </td>
 
       <td className="px-3 py-2.5 text-right">

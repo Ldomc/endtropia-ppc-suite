@@ -72,7 +72,7 @@ export function CatalogMobileCard({
             )}
           </div>
 
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-muted-foreground">
+          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">
             <span className="font-mono">SKU: {p.sku || "—"}</span>
             {p.ean && <span className="font-mono">EAN: {p.ean}</span>}
             <span
@@ -84,6 +84,16 @@ export function CatalogMobileCard({
             >
               {p.status}
             </span>
+            {Boolean(p.attributes?.pa_estado) && (
+              <span className="rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 px-1.5 py-0.2 text-[9px] font-medium">
+                {String(p.attributes.pa_estado)}
+              </span>
+            )}
+            {Boolean(p.attributes?.pa_almacenamiento) && (
+              <span className="rounded bg-muted/60 px-1.5 py-0.2 font-mono text-[9px] text-foreground">
+                {String(p.attributes.pa_almacenamiento)}
+              </span>
+            )}
           </div>
         </div>
       </div>
