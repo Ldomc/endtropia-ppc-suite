@@ -1235,8 +1235,41 @@
       "why": "bridges separate communities; peripheral node `public.get_store_advanced_insights()` unexpectedly reaches hub `public.orders`"
     }
   ],
-  "tokens": {
-    "input": 0,
-    "output": 0
-  }
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `next` connect `next` to `lucide-react`, `domain.ts`, `domain.ts`, `getStoreMetricsData.ts`, `stores/page.tsx`, `20261118130920_multitenant-core.sql`, `formatEur`, `dependencies`, `ingest/orders/route.ts`, `dependencies`, `components.json`, `package.json`, `postcss.config.mjs`, `next.config.mjs`, `sync-catalog/route.ts`, `plugin-download/route.ts`, `postcss.config.mjs`, `requestGuards.ts`, `app/page.tsx`?",
+      "why": "High betweenness centrality (0.112) - this node is a cross-community bridge."
+    },
+    {
+      "type": "isolated_nodes",
+      "question": "What connects `next/core-web-vitals`, `next/typescript`, `Endtropia Hub Scope and Permanent Exclusions` to the rest of the system?",
+      "why": "5 weakly-connected nodes found - possible documentation gaps or missing edges."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `lucide-react` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.051089108910891086 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `lucide-react` connect `lucide-react` to `domain.ts`, `domain.ts`, `getStoreMetricsData.ts`, `app/page.tsx`, `stores/page.tsx`, `formatEur`, `dependencies`, `dependencies`, `package.json`, `layout.tsx`, `format.ts`, `tailwindcss`, `PlatformAttributionTable.tsx`, `StoreModulesManager.tsx`?",
+      "why": "High betweenness centrality (0.078) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `domain.ts` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.06153846153846154 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `react` connect `lucide-react` to `domain.ts`, `domain.ts`, `getStoreMetricsData.ts`, `stores/page.tsx`, `formatEur`, `dependencies`, `dependencies`, `package.json`, `layout.tsx`, `format.ts`, `tailwindcss`, `PlatformAttributionTable.tsx`, `StoreModulesManager.tsx`, `postcss.config.mjs`?",
+      "why": "High betweenness centrality (0.069) - this node is a cross-community bridge."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `domain.ts` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.05964912280701754 - nodes in this community are weakly interconnected."
+    }
+  ]
 }
