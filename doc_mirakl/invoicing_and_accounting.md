@@ -1,106 +1,854 @@
 # Mirakl MMP API — Módulo: Invoicing and Accounting
 
-> Total operaciones disponibles: **12**
+> Documentación detallada con especificación de endpoints, parámetros de consulta, esquemas de datos JSON y ejemplos de integración.
+> Total de endpoints documentados: **12**
 
-## `GET /api/document-request/requests` — DR11 - List accounting documents requests
+## Índice de Operaciones
+
+- [**DR11**: `GET /api/document-request/requests`](#dr11-list-accounting-documents-requests) — DR11 - List accounting documents requests
+- [**DR12**: `GET /api/document-request/{document_request_id}/lines`](#dr12-list-lines-of-a-document-request) — DR12 - List lines of a document request
+- [**DR73**: `GET /api/document-request/documents/download`](#dr73-download-accounting-documents) — DR73 - Download accounting documents
+- [**DR74**: `POST /api/document-request/documents/upload`](#dr74-upload-accounting-documents) — DR74 - Upload accounting documents
+- [**DR75**: `POST /api/document-request/documents/confirm-issuance`](#dr75-confirm-accounting-documents-issuance) — DR75 - Confirm accounting documents issuance
+- [**IV01**: `GET /api/invoices`](#iv01-list-accounting-documents) — IV01 - List accounting documents
+- [**IV02**: `GET /api/invoices/{accounting_document_id}`](#iv02-download-an-accounting-document) — IV02 - Download an accounting document
+- [**SBC11**: `GET /api/seller-billing-cycles`](#sbc11-list-seller-billing-cycles) — SBC11 - List seller billing cycles
+- [**TL02**: `GET /api/sellerpayment/transactions_logs`](#tl02-list-transaction-lines) — TL02 - List transaction lines
+- [**TL03**: `POST /api/sellerpayment/transactions_logs/async`](#tl03-export-transaction-lines-json-file-asynchronously) — TL03 - Export transaction lines JSON file asynchronously
+- [**TL04**: `GET /api/sellerpayment/transactions_logs/async/status/{tracking_id}`](#tl04-poll-the-status-of-an-asynchronous-transaction-log-export-tl03-) — TL04 - Poll the status of an asynchronous transaction log export (TL03)
+- [**TL05**: `GET /dynamic-url/The+URL+is+retrieved+from+TL04+output/TL05`](#tl05-retrieve-transaction-logs-files-once-asynchronous-transaction-logs-export-is-complete-tl04-) — TL05 - Retrieve transaction logs files once asynchronous transaction logs export is complete (TL04)
+
+---
+
+## DR11 - List accounting documents requests
+
+### `GET /api/document-request/requests`
 
 - **Código Mirakl:** `DR11`
 - **Método HTTP:** `GET`
-- **Enlace Portal:** [Ver en Mirakl Developer](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/dr11)
+- **Enlace oficial portal:** [Ver en developer.mirakl.com](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/dr11)
 
-**Descripción:**
-PaginationThis resource supports seek pagination (see documentation)Sort fieldssort field can have the following values:dateCreated (Default) - Sort by creation date (desc by default)
+### Descripción y Especificación Técnica
+
+**Pagination:** This resource supports seek pagination (see documentation)
+
+**Sort fields:** `sort` field can have the following values:- **dateCreated** (Default) - Sort by creation date (desc by default)
+
+### Parámetros de Petición
+
+| Parámetro | Ubicación | Obligatorio | Descripción |
+| :--- | :---: | :---: | :--- |
+| `id` | `query` | No | Filter by accounting document request identifier. |
+| `document_number` | `query` | No | Filter by accounting document number. |
+| `date_created_from` | `query` | No | Filter accounting document requests created after the given date. |
+| `date_created_to` | `query` | No | Filter accounting document requests created before the given date. |
+| `last_updated_from` | `query` | No | Filter accounting document requests updated after the given date. |
+| `last_updated_to` | `query` | No | Filter accounting document requests updated before the given date. |
+| `issue_date_from` | `query` | No | Filter accounting document requests issued after the given date. |
+| `issue_date_to` | `query` | No | Filter accounting document requests issued before the given date. |
+| `state` | `query` | No | Filter by accounting document request state. This parameter can be supplied multiple times. |
+| `type` | `query` | No | Filter by accounting document request type. This parameter can be supplied multiple times. |
+| `issuer_type` | `query` | No | Filter by accounting document request issuer type. This parameter can be supplied multiple times. |
+| `entity_id` | `query` | No | Filter by accounting document request entity identifier. This parameter can be supplied multiple times.  The entity_type`` must be specified to use this filter, otherwise an error 400 will be returned.  Example: entity_id=order1-A&entity_id=order20-A&entity_type=PRODUCT_LOGISTIC_ORDER`` |
+| `entity_type` | `query` | No | Filter by accounting document request entity type. This parameter can be supplied multiple times. |
+| `shop_billing_cycle_id` | `query` | No | Filter accounting document requests generated by a shop billing cycle having the given identifier.  This filter is only available for document requests of the type: FEES``, ONE_OFF_FEES``, SHOP_BILLING_CYCLE_PURCHASE_ORDER``. |
+| `shop_billing_cycle_from` | `query` | No | Filter accounting document requests generated by shop billing cycle after the given date.  This filter is only available for document requests of the type: FEES``, ONE_OFF_FEES``, SHOP_BILLING_CYCLE_PURCHASE_ORDER``.  This parameter was previously named billing_cycle_from``, which is still accepted but deprecated. |
+| `shop_billing_cycle_to` | `query` | No | Filter accounting document requests generated by shop billing cycle before the given date.  This filter is only available for document requests of the type: FEES``, ONE_OFF_FEES``, SHOP_BILLING_CYCLE_PURCHASE_ORDER``.  This parameter was previously named billing_cycle_to``, which is still accepted but deprecated. |
+| `payment_state` | `query` | No | Filter by accounting document request payment state.  This filter is only available for document requests of the type: SHOP_BILLING_CYCLE_PURCHASE_ORDER``, LOGISTIC_PURCHASE_ORDER``, FEES``. |
+| `shop_id` | `query` | No | Use this parameter when your user has access to several shops. If not specified, the shop_id from your default shop will be used. |
+
+### Códigos de Respuesta HTTP
+
+| Código | Descripción |
+| :---: | :--- |
+| `200` | OK |
+
+### Esquema del Payload de Respuesta JSON (`DR11_Response_200`)
+
+| Campo | Tipo | Descripción |
+| :--- | :---: | :--- |
+| `data` | `array<DR11_Response_200_Data>` | Page of data |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.currency_iso_code` | `string` | The currency used for the accounting document request.
+
+Enum: "AED"``, "ARS"``, "AUD"``, "BAM"``, "BGN"``, "BHD"``, "BRL"``, "CAD"``, "CHF"``, "CLP"``, "CNY"``, "COP"``, "CZK"``, "DKK"``, "EGP"``, "EUR"``, "GBP"``, "GEL"``, "GTQ"``, "HKD"``, "HRK"``, "HUF"``, "IDR"``, "ILS"``, "INR"``, "IQD"``, "JOD"``, "JPY"``, "KES"``, "KRW"``, "KWD"``, "LKR"``, "MAD"``, "MGA"``, "MXN"``, "MYR"``, "NGN"``, "NOK"``, "NZD"``, "OMR"``, "PEN"``, "PHP"``, "PKR"``, "PLN"``, "QAR"``, "RON"``, "RSD"``, "RUB"``, "SAR"``, "SEK"``, "SGD"``, "TND"``, "TRY"``, "THB"``, "TWD"``, "UAH"``, "USD"``, "UYU"``, "UZS"``, "VND"``, "ZAR"`` |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.date_created` | `string` | The accounting document request creation date. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.document_details` | `array<DR11_Response_200_Data_DocumentDetails>` | Details about each accounting document representation. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.document_number` | `string` | The accounting document number.
+
+It is only populated once an accounting document has been issued (e.g. when state is ISSUED`` or CANCELED``). |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.document_upload_date` | `string` | The last upload date of the accounting document representations.
+
+It is only populated once an accounting document has been issued (e.g. when state is ISSUED`` or CANCELED``). |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.due_date` | `string` | The accounting document due date. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.entities` | `DR11_Response_200_Data_Entities` | Node containing additional information depending on the type of the accounting document request.
+
+Sub-fields are selectively populated depending on entity_type``; see individual field descriptions. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.entity_date_created` | `string` | The creation date of the entity the accounting document request relates to.
+
+This is not applicable when entity_type is SHOP_BILLING_CYCLE_PURCHASE_ORDER``. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.entity_id` | `string` | The identifier of the entity the accounting document request relates to. The format varies by entity_type``. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.entity_type` | `string` | The type of the entity the accounting document request relates to.
+
+Enum: "PRODUCT_LOGISTIC_ORDER"``, "SHOP_BILLING_CYCLE_PURCHASE_ORDER"``, "LOGISTIC_PURCHASE_ORDER"``, "FEES"``, "ONE_OFF_FEES"`` |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.id` | `string` | The accounting document request unique identifier. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.initial_documents` | `array<DR11_Response_200_Data_InitialDocuments>` | Information about the initial accounting document(s) or accounting document request(s).
+
+It is only provided in the case of a CREDIT_NOTE`` or a reissued INVOICE``. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.initial_payment_state` | `string` | The accounting document payment state when the document request was created.
+
+Enum: "PAID"``, "NOT_PAID"`` |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.issue_date` | `string` | The accounting document request issue date. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.issuer` | `DR11_Response_200_Data_Issuer` | The issuer details for the accounting document. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.last_updated` | `string` | The accounting document request last updated date. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.payment` | `DR11_Response_200_Data_Payment` | The accounting document payment details.
+
+It is only populated after the payment has been confirmed. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.payment_destination` | `DR11_Response_200_Data_PaymentDestination` | Information about how the accounting document payment should be settled. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.payment_terms` | `DR11_Response_200_Data_PaymentTerms` | The accounting document payment terms.
+
+It is always provided when entity_type`` is SHOP_BILLING_CYCLE_PURCHASE_ORDER``, LOGISTIC_PURCHASE_ORDER``, FEES``, ONE_OFF_FEES``.It is optional when entity_type`` is PRODUCT_LOGISTIC_ORDER``. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.recipient` | `DR11_Response_200_Data_Recipient` | The recipient details for the accounting document. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.state` | `string` | The accounting document request state.
+
+Enum: "STAGING"``, "TO_PROCESS"``, "ISSUED"``, "CANCELED"`` |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.taxes` | `array<DR11_Response_200_Data_Taxes>` | A breakdown of total_tax_amount`` by tax code and rate. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.total_amount_excluding_taxes` | `number` | The total amount for the accounting document, excluding taxes. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.total_amount_including_taxes` | `number` | The total amount for the accounting document, including taxes. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.total_tax_amount` | `number` | The total tax amount for the accounting document. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.type` | `string` | The accounting document request type.
+
+Enum: "INVOICE"``, "CREDIT_NOTE"`` |
+| `next_page_token` | `string` | Token to access the next page. Absent if the current page is the last one. |
+| `previous_page_token` | `string` | Token to access the previous page. Absent if the current page is the first one. |
+
+### Ejemplo de Petición HTTP
+
+```http
+GET /api/document-request/requests
+Host: your-instance.mirakl.net
+Authorization: <TU_API_KEY>
+Accept: application/json
+```
 
 ---
 
-## `GET /api/document-request/{document_request_id}/lines` — DR12 - List lines of a document request
+## DR12 - List lines of a document request
+
+### `GET /api/document-request/{document_request_id}/lines`
 
 - **Código Mirakl:** `DR12`
 - **Método HTTP:** `GET`
-- **Enlace Portal:** [Ver en Mirakl Developer](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/dr12)
+- **Enlace oficial portal:** [Ver en developer.mirakl.com](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/dr12)
 
-**Descripción:**
-PaginationThis resource supports seek pagination (see documentation)Sort fieldssort field can have the following values:dateCreated - Sort by creation date (asc by default)
+### Descripción y Especificación Técnica
+
+**Pagination:** This resource supports seek pagination (see documentation)
+
+**Sort fields:** `sort` field can have the following values:- **dateCreated** - Sort by creation date (asc by default)
+
+### Parámetros de Petición
+
+| Parámetro | Ubicación | Obligatorio | Descripción |
+| :--- | :---: | :---: | :--- |
+| `document_request_id` | `path` | **Sí** | Document Request identifier |
+| `shop_id` | `query` | No | Use this parameter when your user has access to several shops. If not specified, the shop_id from your default shop will be used. |
+
+### Códigos de Respuesta HTTP
+
+| Código | Descripción |
+| :---: | :--- |
+| `200` | OK |
+
+### Esquema del Payload de Respuesta JSON (`DR12_Response_200`)
+
+| Campo | Tipo | Descripción |
+| :--- | :---: | :--- |
+| `data` | `array<DR12_Response_200_Data>` | Page of data |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.delivery_bill_information` | `array<DR12_Response_200_Data_DeliveryBillInformation>` | The delivery bill information. Deprecated: use shipments[].delivery_bill_id`` and shipments[].delivery_bill_date`` instead. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.eco_contributions` | `array<DR12_Response_200_Data_EcoContributions>` | List of eco-contributions that apply to the accounting document request line.
+
+This is only available:
+
+- if the operator activates the circular economy information collection,
+- and when entity_type`` is PRODUCT_*`` or PURCHASE_ORDER_*``. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.entity_id` | `string` | The identifier of the entity the accounting document request line relates to. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.entity_type` | `string` | The type of the entity the accounting document request line relates to.
+
+Enum: "PRODUCT_DEBIT"``, "PRODUCT_CREDIT_CANCEL"``, "PRODUCT_CREDIT_CANCEL_COMMERCIAL_GESTURE"``, "PRODUCT_CREDIT_CANCEL_ADJUSTMENT"``, "PRODUCT_CREDIT_REFUND"``, "PRODUCT_CREDIT_REFUND_COMMERCIAL_GESTURE"``, "PRODUCT_CREDIT_REFUND_ADJUSTMENT"``, "PURCHASE_ORDER_DEBIT"``, "PURCHASE_ORDER_CREDIT"``, "FEES_DEBIT_COMMISSION"``, "FEES_CREDIT_COMMISSION_REFUND"``, "FEES_DEBIT_SUBSCRIPTION"``, "FEES_DEBIT_SELLER_FEE_ON_ORDER"``, "FEES_DEBIT_SELLER_PENALTY_FEE"``, "FEES_CREDIT_ONE_OFF"``, "FEES_DEBIT_ONE_OFF"`` |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.fees_excluding_taxes` | `array<DR12_Response_200_Data_FeesExcludingTaxes>` | The fees applied to the order line.
+
+This may be provided when entity_type`` is PRODUCT_*`` or PURCHASE_ORDER_*``. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.id` | `string` | The accounting document request line unique identifier. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.order` | `DR12_Response_200_Data_Order` | The order the accounting document request line relates to.
+
+This is only provided when entity_type`` is PRODUCT_*`` or PURCHASE_ORDER_*``. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.order_line` | `DR12_Response_200_Data_OrderLine` | The order line the accounting document request line relates to.
+
+This may be provided when entity_type`` is PRODUCT_*`` or PURCHASE_ORDER_*``. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.origin_unit_price_excluding_taxes` | `number` | The original unit price, excluding tax, of the offer associated with the order line.
+
+This may be provided when entity_type`` is PRODUCT_*`` or PURCHASE_ORDER_*``. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.origin_unit_price_including_taxes` | `number` | The original unit price including tax of the offer associated with the order line.
+
+This may be provided when entity_type`` is PRODUCT_*`` or PURCHASE_ORDER_*``. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.price_excluding_taxes` | `number` | The price excluding taxes for the accounting document request line (after promotions). |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.product` | `DR12_Response_200_Data_Product` | The product the accounting document request line relates to.
+
+This is only provided when entity_type`` is PRODUCT_*`` or PURCHASE_ORDER_*``. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.quantity` | `integer` | The quantity for the accounting document request line. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.shipments` | `array<DR12_Response_200_Data_Shipments>` | The shipments information of the order line, with their delivery bill and carrier information. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.shipping_from` | `DR12_Response_200_Data_ShippingFrom` | From where (country or full address) the order line is shipped.
+
+This may be provided when entity_type`` is PRODUCT_*`` or PURCHASE_ORDER_*``. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.shipping_price_excluding_taxes` | `number` | The shipping price excluding taxes for the accounting document request line.
+
+This is only provided when entity_type`` is PRODUCT_*`` or PURCHASE_ORDER_*``. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.shipping_taxes` | `array<DR12_Response_200_Data_ShippingTaxes>` | The shipping tax breakdown for the accounting document request line, by tax code and rate.
+
+This is only provided when entity_type`` is PRODUCT_*`` or PURCHASE_ORDER_*``. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.shipping_to` | `DR12_Response_200_Data_ShippingTo` | To where (country or full address) the order line is shipped.
+
+This may be provided when entity_type`` is PRODUCT_*`` or PURCHASE_ORDER_*``. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.shop` | `DR12_Response_200_Data_Shop` | The shop the accounting document request line relates to. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.tax_legal_notice` | `string` | The legal notice applying to the accounting document request line. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.taxes` | `array<DR12_Response_200_Data_Taxes>` | The taxes breakdown for the accounting document request line, by tax code and rate. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.total_price_including_taxes` | `number` | The total price for the accounting document request line. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.unit_price_excluding_taxes` | `number` | The unit price excluding taxes for the accounting document request line (after promotions). |
+| `next_page_token` | `string` | Token to access the next page. Absent if the current page is the last one. |
+| `previous_page_token` | `string` | Token to access the previous page. Absent if the current page is the first one. |
+
+### Ejemplo de Petición HTTP
+
+```http
+GET /api/document-request/{document_request_id}/lines
+Host: your-instance.mirakl.net
+Authorization: <TU_API_KEY>
+Accept: application/json
+```
 
 ---
 
-## `GET /api/document-request/documents/download` — DR73 - Download accounting documents
+## DR73 - Download accounting documents
+
+### `GET /api/document-request/documents/download`
 
 - **Código Mirakl:** `DR73`
 - **Método HTTP:** `GET`
-- **Enlace Portal:** [Ver en Mirakl Developer](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/dr73)
+- **Enlace oficial portal:** [Ver en developer.mirakl.com](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/dr73)
+
+### Descripción y Especificación Técnica
+
+**Description:** At least one of the following filters must be applied: document_id`` or entity_id``
+
+If more than one document is requested, the output of the API will be a ZIP archive.
+
+The tree structure of this archive is as follows:
+
+documents-1624624030618.zip
+|
+|__ product-logistic-order/
+    |__ order1-A/
+    |   |__ INV203837.pdf
+    |   |__ INV203837.cxml
+    |__ order1-B/
+        |__ INV203839.pdf
+documents-1624624030618.zip
+|
+|__ product-logistic-order/
+    |__ order1-A/
+    |   |__ INV203837.pdf
+    |   |__ INV203837.cxml
+    |__ order1-B/
+        |__ INV203839.pdf
+
+### Parámetros de Petición
+
+| Parámetro | Ubicación | Obligatorio | Descripción |
+| :--- | :---: | :---: | :--- |
+| `document_request_id` | `query` | No | The document request unique identifier. This parameter can be supplied multiple times. |
+| `document_id` | `query` | No | Document identifiers. This parameter can be supplied multiple times. |
+| `document_format` | `query` | No | Document formats. This parameter can be supplied multiple times. |
+| `entity_id` | `query` | No | Entity identifiers related to the documents to download. This parameter can be supplied multiple times.The `entity_type` must be specified to use this filter, otherwise an error 400 will be returned.Example: entity_id=order1-A&entity_id=order20-A&entity_type=PRODUCT_LOGISTIC_ORDER |
+| `entity_type` | `query` | No | Entity types related to the documents to download. This parameter can be supplied multiple times. |
+| `shop_id` | `query` | No | Use this parameter when your user has access to several shops. If not specified, the shop_id from your default shop will be used. |
+
+### Códigos de Respuesta HTTP
+
+| Código | Descripción |
+| :---: | :--- |
+| `200` | OK |
+
+### Ejemplo de Petición HTTP
+
+```http
+GET /api/document-request/documents/download
+Host: your-instance.mirakl.net
+Authorization: <TU_API_KEY>
+Accept: application/json
+```
 
 ---
 
-## `POST /api/document-request/documents/upload` — DR74 - Upload accounting documents
+## DR74 - Upload accounting documents
+
+### `POST /api/document-request/documents/upload`
 
 - **Código Mirakl:** `DR74`
 - **Método HTTP:** `POST`
-- **Enlace Portal:** [Ver en Mirakl Developer](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/dr74)
+- **Enlace oficial portal:** [Ver en developer.mirakl.com](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/dr74)
+
+### Descripción y Especificación Técnica
+
+**Description:** Documents filenames must be distinct.
+
+If several formats are required for a document request, they must all be uploaded at once.
+
+**A maximum of 50 documents can be uploaded simultaneously.**
+
+### Parámetros de Petición
+
+| Parámetro | Ubicación | Obligatorio | Descripción |
+| :--- | :---: | :---: | :--- |
+| `shop_id` | `query` | No | Use this parameter when your user has access to several shops. If not specified, the shop_id from your default shop will be used. |
+
+### Códigos de Respuesta HTTP
+
+| Código | Descripción |
+| :---: | :--- |
+| `200` | OK |
+
+### Esquema del Payload de Respuesta JSON (`DR74_Response_200`)
+
+| Campo | Tipo | Descripción |
+| :--- | :---: | :--- |
+| `requests` | `array<DR74_Response_200_Requests>` | Details of the documents for each request as they were sent |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `requests.errors` | `array<DR74_Response_200_Requests_Errors>` | Error if upload failed for the corresponding document |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `requests.input` | `DR74_Response_200_Requests_Input` | Reminder of the input API request elements, to help understand possible error messages |
+
+### Ejemplo de Petición HTTP
+
+```http
+POST /api/document-request/documents/upload
+Host: your-instance.mirakl.net
+Authorization: <TU_API_KEY>
+Accept: application/json
+```
 
 ---
 
-## `POST /api/document-request/documents/confirm-issuance` — DR75 - Confirm accounting documents issuance
+## DR75 - Confirm accounting documents issuance
+
+### `POST /api/document-request/documents/confirm-issuance`
 
 - **Código Mirakl:** `DR75`
 - **Método HTTP:** `POST`
-- **Enlace Portal:** [Ver en Mirakl Developer](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/dr75)
+- **Enlace oficial portal:** [Ver en developer.mirakl.com](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/dr75)
+
+### Descripción y Especificación Técnica
+
+**Description:** For fees documents (FEES``, ONE_OFF_FEES``) issued externally, confirms the issuance details without uploading a document.
+
+**A maximum of 100 requests can be confirmed simultaneously.**
+
+### Parámetros de Petición
+
+| Parámetro | Ubicación | Obligatorio | Descripción |
+| :--- | :---: | :---: | :--- |
+| `shop_id` | `query` | No | Use this parameter when your user has access to several shops. If not specified, the shop_id from your default shop will be used. |
+
+### Códigos de Respuesta HTTP
+
+| Código | Descripción |
+| :---: | :--- |
+| `200` | OK |
+
+### Esquema del Payload de Respuesta JSON (`DR75_Response_200`)
+
+| Campo | Tipo | Descripción |
+| :--- | :---: | :--- |
+| `requests` | `array<DR75_Response_200_Requests>` | Details of the documents for each request as they were sent |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `requests.errors` | `array<DR75_Response_200_Requests_Errors>` | Error if the issuance confirmation failed for the corresponding document |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `requests.input` | `DR75_Response_200_Requests_Input` | Reminder of the input API request elements, to help understand possible error messages |
+
+### Ejemplo de Petición HTTP
+
+```http
+POST /api/document-request/documents/confirm-issuance
+Host: your-instance.mirakl.net
+Authorization: <TU_API_KEY>
+Accept: application/json
+```
 
 ---
 
-## `GET /api/invoices` — IV01 - List accounting documents
+## IV01 - List accounting documents
+
+### `GET /api/invoices`
 
 - **Código Mirakl:** `IV01`
 - **Método HTTP:** `GET`
-- **Enlace Portal:** [Ver en Mirakl Developer](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/iv01)
+- **Enlace oficial portal:** [Ver en developer.mirakl.com](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/iv01)
+
+### Descripción y Especificación Técnica
+
+**Description:** ⚠️ **Note:** When the Enhanced Seller Invoicing toggle is enabled, IV01 will contain no new data. Use the `SBC11` and `DR11` APIs instead.
+
+**Call Frequency:** Recommended usage: Once per day and as many times as there are invoice pages returnedMaximum usage: Once per day and as many times as there are invoice pages returned
+**Pagination:** This resource supports offset pagination (see documentation)
+
+**Sort fields:** `sort` field can have the following values:- **dateCreated** (Default) - Sort by creation date (asc by default)
+
+### Parámetros de Petición
+
+| Parámetro | Ubicación | Obligatorio | Descripción |
+| :--- | :---: | :---: | :--- |
+| `currency` | `query` | No | Currency code for filtering |
+| `end_date` | `query` | No | Creation date for filtering |
+| `invoice_id` | `query` | No | Invoice IDs for filtering. This parameter can be supplied multiple times or be a comma-separated list. |
+| `issuing_user_types` | `query` | No | A comma separated list of issuing user type for filtering. By default all types are returned |
+| `pay_out_psp_codes` | `query` | No | A comma-separated list of pay-out PSP codes for filtering. This parameter requires the Hybrid pay-out PSP feature to be enabled. |
+| `payment_status` | `query` | No | Accounting document payment state |
+| `seller_billing_cycle_id` | `query` | No | Seller billing cycle IDs for filtering. This parameter can be supplied multiple times or be a comma-separated list. |
+| `start_date` | `query` | No | Creation date for filtering |
+| `type` | `query` | No | Accounting document type for filtering. By default only invoices by the shop payment process are returned. |
+| `shop_id` | `query` | No | Use this parameter when your user has access to several shops. If not specified, the shop_id from your default shop will be used. |
+
+### Códigos de Respuesta HTTP
+
+| Código | Descripción |
+| :---: | :--- |
+| `200` | OK |
+
+### Esquema del Payload de Respuesta JSON (`IV01_Response_200`)
+
+| Campo | Tipo | Descripción |
+| :--- | :---: | :--- |
+| `invoices` | `array<IV01_Response_200_Invoices>` | Accounting documents |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.currency_iso_code` | `string` | The currency of the shop
+
+Enum: "AED"``, "ARS"``, "AUD"``, "BAM"``, "BGN"``, "BHD"``, "BRL"``, "CAD"``, "CHF"``, "CLP"``, "CNY"``, "COP"``, "CZK"``, "DKK"``, "EGP"``, "EUR"``, "GBP"``, "GEL"``, "GTQ"``, "HKD"``, "HRK"``, "HUF"``, "IDR"``, "ILS"``, "INR"``, "IQD"``, "JOD"``, "JPY"``, "KES"``, "KRW"``, "KWD"``, "LKR"``, "MAD"``, "MGA"``, "MXN"``, "MYR"``, "NGN"``, "NOK"``, "NZD"``, "OMR"``, "PEN"``, "PHP"``, "PKR"``, "PLN"``, "QAR"``, "RON"``, "RSD"``, "RUB"``, "SAR"``, "SEK"``, "SGD"``, "TND"``, "TRY"``, "THB"``, "TWD"``, "UAH"``, "USD"``, "UYU"``, "UZS"``, "VND"``, "ZAR"`` |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.date_created` | `string` | Accounting document creation date |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.details` | `array<IV01_Response_200_Invoices_Details>` | Accounting details |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.due_date` | `string` | Due date for the payment of the accounting document |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.id` | `string` | Accounting document identifier (use it for draft document) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.invoice_id` | `integer` | Accounting document identifier (present if the accounting document is issued) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.issue_date` | `string` | Issue date of an accounting document |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.issuing_user` | `IV01_Response_200_Invoices_IssuingUser` | Accounting document issuing user |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.pay_out_psp_code` | `string` | PSP code for Pay-out
+
+Enum: "NOT_SPECIFIED"``, "MANGOPAY"``, "MIRAKL_PAYOUT"``, "OPERATOR"`` |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.payment` | `IV01_Response_200_Invoices_Payment` | Accounting document payment details |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.shop_address` | `IV01_Response_200_Invoices_ShopAddress` | Shop address |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.shop_corporate_name` | `string` | Shop corporate name if it is a professional shop |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.shop_id` | `integer` | Shop id |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.shop_model` | `string` | Shop model
+
+Enum: "MARKETPLACE"``, "DROPSHIP"``, "ONE_CREDITOR"`` |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.shop_name` | `string` | Shop name |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.shop_operator_internal_id` | `string` | Operator internal id for the shop |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.shop_tax_number` | `string` | Shop tax number if it is a professional shop |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.state` | `string` | Accounting document state |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.total_amount_excl_taxes` | `number` | Total amount charged to the shop (excluding taxes) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.total_amount_incl_taxes` | `number` | Total amount charged to the shop (including taxes) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.total_charged_amount` | `number` | Use “total_amount_incl_taxes” attribute instead |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.total_taxes` | `array<IV01_Response_200_Invoices_TotalTaxes>` | Total taxes |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `invoices.type` | `string` | Accounting document type
+
+Enum: "ALL"``, "AUTO_INVOICE"``, "MANUAL_INVOICE"``, "MANUAL_CREDIT"`` |
+| `total_count` | `integer` | Accounting documents total count |
+
+### Ejemplo de Petición HTTP
+
+```http
+GET /api/invoices
+Host: your-instance.mirakl.net
+Authorization: <TU_API_KEY>
+Accept: application/json
+```
 
 ---
 
-## `GET /api/invoices/{accounting_document_id}` — IV02 - Download an accounting document
+## IV02 - Download an accounting document
+
+### `GET /api/invoices/{accounting_document_id}`
 
 - **Código Mirakl:** `IV02`
 - **Método HTTP:** `GET`
-- **Enlace Portal:** [Ver en Mirakl Developer](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/iv02)
+- **Enlace oficial portal:** [Ver en developer.mirakl.com](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/iv02)
+
+### Descripción y Especificación Técnica
+
+**Description:** ⚠️ **Note:** When the Enhanced Seller Invoicing toggle is enabled, the `DR73` API should be used. Only documents created prior to the toggle activation remain downloadable via this API.
+
+**Call Frequency:** Recommended usage: At each invoice downloadMaximum usage: At each invoice download
+
+### Parámetros de Petición
+
+| Parámetro | Ubicación | Obligatorio | Descripción |
+| :--- | :---: | :---: | :--- |
+| `accounting_document_id` | `path` | **Sí** | Accounting document identifier |
+| `shop_id` | `query` | No | Use this parameter when your user has access to several shops. If not specified, the shop_id from your default shop will be used. |
+
+### Códigos de Respuesta HTTP
+
+| Código | Descripción |
+| :---: | :--- |
+| `200` | OK |
+
+### Ejemplo de Petición HTTP
+
+```http
+GET /api/invoices/{accounting_document_id}
+Host: your-instance.mirakl.net
+Authorization: <TU_API_KEY>
+Accept: application/json
+```
 
 ---
 
-## `GET /api/seller-billing-cycles` — SBC11 - List seller billing cycles
+## SBC11 - List seller billing cycles
+
+### `GET /api/seller-billing-cycles`
 
 - **Código Mirakl:** `SBC11`
 - **Método HTTP:** `GET`
-- **Enlace Portal:** [Ver en Mirakl Developer](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/sbc11)
+- **Enlace oficial portal:** [Ver en developer.mirakl.com](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/sbc11)
+
+### Descripción y Especificación Técnica
+
+**Description:** This resource uses seek pagination. The maximum allowed value for parameter `limit` is `1000`.
+
+**Call Frequency:** Recommended usage: Once per day and as many times as there are billing cycle pages returnedMaximum usage: Once per day and as many times as there are billing cycle pages returned
+**Pagination:** This resource supports seek pagination (see documentation)
+
+**Sort fields:** `sort` field can have the following values:- **dateCreated** (Default) - Sort by creation date (asc by default)
+
+### Parámetros de Petición
+
+| Parámetro | Ubicación | Obligatorio | Descripción |
+| :--- | :---: | :---: | :--- |
+| `currency` | `query` | No | Currency for filtering. This parameter can be supplied multiple times. |
+| `end_date` | `query` | No | Creation date used as the maximum value for filtering (inclusive) |
+| `id` | `query` | No | Seller billing cycle IDs for filtering. This parameter can be supplied multiple times. |
+| `pay_out_psp_code` | `query` | No | A comma-separated list of pay-out PSP codes for filtering. This parameter requires the Hybrid pay-out PSP feature to be enabled. |
+| `pay_out_state` | `query` | No | Pay-out state for filtering. This parameter can be supplied multiple times. |
+| `start_date` | `query` | No | Creation date used as the minimum value for filtering (inclusive) |
+| `shop_id` | `query` | No | Use this parameter when your user has access to several shops. If not specified, the shop_id from your default shop will be used. |
+
+### Códigos de Respuesta HTTP
+
+| Código | Descripción |
+| :---: | :--- |
+| `200` | OK |
+
+### Esquema del Payload de Respuesta JSON (`SBC11_Response_200`)
+
+| Campo | Tipo | Descripción |
+| :--- | :---: | :--- |
+| `data` | `array<SBC11_Response_200_Data>` | Page of data |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.amount_transferred_to_operator` | `number` | Total amount to be transferred to the operator |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.amount_transferred_to_seller` | `number` | Total amount to be transferred to the seller |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.currency_iso_code` | `string` | The currency of the shop
+
+Enum: "AED"``, "ARS"``, "AUD"``, "BAM"``, "BGN"``, "BHD"``, "BRL"``, "CAD"``, "CHF"``, "CLP"``, "CNY"``, "COP"``, "CZK"``, "DKK"``, "EGP"``, "EUR"``, "GBP"``, "GEL"``, "GTQ"``, "HKD"``, "HRK"``, "HUF"``, "IDR"``, "ILS"``, "INR"``, "IQD"``, "JOD"``, "JPY"``, "KES"``, "KRW"``, "KWD"``, "LKR"``, "MAD"``, "MGA"``, "MXN"``, "MYR"``, "NGN"``, "NOK"``, "NZD"``, "OMR"``, "PEN"``, "PHP"``, "PKR"``, "PLN"``, "QAR"``, "RON"``, "RSD"``, "RUB"``, "SAR"``, "SEK"``, "SGD"``, "TND"``, "TRY"``, "THB"``, "TWD"``, "UAH"``, "USD"``, "UYU"``, "UZS"``, "VND"``, "ZAR"`` |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.date_created` | `string` | Seller billing cycle creation date |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.id` | `string` | Seller billing cycle identifier |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.pay_out` | `SBC11_Response_200_Data_PayOut` | Pay-out details |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.pay_out_psp_code` | `string` | PSP code for Pay-out
+
+Enum: "NOT_SPECIFIED"``, "MANGOPAY"``, "MIRAKL_PAYOUT"``, "OPERATOR"`` |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.payment_voucher_number` | `string` | The payment voucher number |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.shop` | `SBC11_Response_200_Data_Shop` | Shop information |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.summary` | `SBC11_Response_200_Data_Summary` | Financial summary of the billing cycle |
+| `next_page_token` | `string` | Token to access the next page. Absent if the current page is the last one. |
+| `previous_page_token` | `string` | Token to access the previous page. Absent if the current page is the first one. |
+
+### Ejemplo de Petición HTTP
+
+```http
+GET /api/seller-billing-cycles
+Host: your-instance.mirakl.net
+Authorization: <TU_API_KEY>
+Accept: application/json
+```
 
 ---
 
-## `GET /api/sellerpayment/transactions_logs` — TL02 - List transaction lines
+## TL02 - List transaction lines
+
+### `GET /api/sellerpayment/transactions_logs`
 
 - **Código Mirakl:** `TL02`
 - **Método HTTP:** `GET`
-- **Enlace Portal:** [Ver en Mirakl Developer](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/tl02)
+- **Enlace oficial portal:** [Ver en developer.mirakl.com](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/tl02)
+
+### Descripción y Especificación Técnica
+
+**Description:** This resource uses seek pagination. The maximum allowed value for parameter `limit` is `2000`.
+
+**Call Frequency:** Recommended usage: 20 times per dayMaximum usage: 20 times per min, 60 times per hour
+**Pagination:** This resource supports seek pagination (see documentation)
+
+**Sort fields:** `sort` field can have the following values:- **dateCreated** (Default) - Sort by creation date (desc by default)
+- **lastUpdated** - Sort by last updated date (Recommended) (desc by default)
+
+### Parámetros de Petición
+
+| Parámetro | Ubicación | Obligatorio | Descripción |
+| :--- | :---: | :---: | :--- |
+| `seller_billing_cycle_id` | `query` | No | Seller billing cycle IDs for filtering. This parameter can be supplied multiple times or be a comma-separated list. |
+| `date_created_from` | `query` | No | Creation date |
+| `date_created_to` | `query` | No | Creation date |
+| `transaction_date_from` | `query` | No | Transaction date |
+| `transaction_date_to` | `query` | No | Transaction date |
+| `last_updated_from` | `query` | No | Last updated date |
+| `payment_state` | `query` | No | Payment state. This parameter can be supplied multiple times. |
+| `transaction_type` | `query` | No | Transaction type. This parameter can be supplied multiple times. |
+| `accounting_document_number` | `query` | No | Accounting document number |
+| `order_id` | `query` | No | Order id. This parameter can be supplied multiple times. |
+| `order_line_id` | `query` | No | Order line id. This parameter can be supplied multiple times. |
+| `order_reference_for_customer` | `query` | No | A comma-separated list of order references for customer. |
+| `order_reference_for_seller` | `query` | No | A comma-separated list of order references for seller. |
+| `accounting_document_id` | `query` | No | Accounting document request id. This parameter filters on documents requests with these entity types: `SHOP_BILLING_CYCLE_PURCHASE_ORDER`, `FEES` or `ONE_OFF_FEES`. |
+| `shop_model` | `query` | No | Shop model. This parameter can be supplied multiple times. |
+| `pay_out_psp_codes` | `query` | No | A comma-separated list of pay-out PSP codes. This parameter requires the Hybrid pay-out PSP feature to be enabled. |
+| `other_reference` | `query` | No | An external reference for one-off transactions that are not tied to a Mirakl order. This parameter can be supplied multiple times. |
+| `shop_id` | `query` | No | Use this parameter when your user has access to several shops. If not specified, the shop_id from your default shop will be used. |
+
+### Códigos de Respuesta HTTP
+
+| Código | Descripción |
+| :---: | :--- |
+| `200` | OK |
+
+### Esquema del Payload de Respuesta JSON (`TL02_Response_200`)
+
+| Campo | Tipo | Descripción |
+| :--- | :---: | :--- |
+| `data` | `array<TL02_Response_200_Data>` | Page of data |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.accounting_document_creation_date` | `string` | The related accounting document creation date.
+
+This field is only available when the referenced accounting document is an automatic invoice or a manual document. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.accounting_document_id` | `string` | The related accounting document id.
+
+This field is only available when the referenced accounting document is a seller or purchase document request. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.accounting_document_number` | `string` | The related accounting document number.
+
+This field is only available when the referenced accounting document is:
+
+- an automatic invoice or a manual document,
+- an **issued** seller or purchase document request. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.amount` | `number` | The amount. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.amount_credited` | `number` | The amount credited. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.amount_debited` | `number` | The amount debited. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.balance` | `number` | The balance of the transaction. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.currency_iso_code` | `string` | The currency of the shop (iso format) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.date_created` | `string` | Creation date of the transaction line |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.entities` | `TL02_Response_200_Data_Entities` | Node containing additional information depending on type of the transaction and the domain. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.id` | `string` | Identifier of the transaction |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.last_updated` | `string` | Date of last update of the transaction line |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.pay_out_psp_code` | `string` | Pay-out PSP code associated with the transaction.
+
+Enum: "NOT_SPECIFIED"``, "MANGOPAY"``, "MIRAKL_PAYOUT"``, "OPERATOR"`` |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.payment_state` | `string` | The payment state of the transaction.
+
+Enum: "PENDING"``, "PAYABLE"``, "PAID"``, "NOT_APPLICABLE"``, "RESERVE"`` |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.psp_balance` | `number` | The Pay-out balance of the transaction. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.seller_billing_cycle_id` | `string` | The Seller Billing Cycle ID associated with the transaction. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `data.type` | `string` | Type of transaction (refund, transaction fee, etc ...)
+
+Enum: "MANUAL_CREDIT"``, "MANUAL_CREDIT_VAT"``, "MANUAL_INVOICE"``, "MANUAL_INVOICE_VAT"``, "INVOICEABLE_ONE_OFF_DEBIT"``, "INVOICEABLE_ONE_OFF_DEBIT_TAX"``, "INVOICEABLE_ONE_OFF_CREDIT"``, "INVOICEABLE_ONE_OFF_CREDIT_TAX"``, "INVOICEABLE_MIRAKL_ADS_DEBIT"``, "INVOICEABLE_MIRAKL_ADS_DEBIT_TAX"``, "INVOICEABLE_MIRAKL_ADS_CREDIT"``, "INVOICEABLE_MIRAKL_ADS_CREDIT_TAX"``, "ORDER_AMOUNT"``, "ORDER_AMOUNT_TAX"``, "ORDER_SHIPPING_AMOUNT"``, "ORDER_SHIPPING_AMOUNT_TAX"``, "COMMISSION_FEE"``, "COMMISSION_VAT"``, "REFUND_ORDER_AMOUNT"``, "REFUND_ORDER_AMOUNT_TAX"``, "REFUND_ORDER_SHIPPING_AMOUNT"``, "REFUND_ORDER_SHIPPING_AMOUNT_TAX"``, "REFUND_COMMISSION_FEE"``, "REFUND_COMMISSION_VAT"``, "SUBSCRIPTION_FEE"``, "SUBSCRIPTION_VAT"``, "OPERATOR_REMITTED_ORDER_AMOUNT_TAX"``, "OPERATOR_REMITTED_ORDER_SHIPPING_AMOUNT_TAX"``, "OPERATOR_REMITTED_REFUND_ORDER_AMOUNT_TAX"``, "OPERATOR_REMITTED_REFUND_ORDER_SHIPPING_AMOUNT_TAX"``, "OPERATOR_PAID_ORDER_SHIPPING_AMOUNT"``, "OPERATOR_PAID_ORDER_SHIPPING_AMOUNT_TAX"``, "OPERATOR_PAID_REFUND_ORDER_SHIPPING_AMOUNT"``, "OPERATOR_PAID_REFUND_ORDER_SHIPPING_AMOUNT_TAX"``, "PAYMENT"``, "PURCHASE_COMMISSION_FEE"``, "PURCHASE_SHIPPING_COMMISSION_FEE"``, "PURCHASE_ORDER_AMOUNT_TAX"``, "PURCHASE_ORDER_SHIPPING_AMOUNT_TAX"``, "REFUND_PURCHASE_COMMISSION_FEE"``, "REFUND_PURCHASE_SHIPPING_COMMISSION_FEE"``, "REFUND_PURCHASE_ORDER_AMOUNT_TAX"``, "REFUND_PURCHASE_ORDER_SHIPPING_AMOUNT_TAX"``, "ORDER_FEE_AMOUNT"``, "OPERATOR_REMITTED_ORDER_FEE_AMOUNT"``, "REFUND_ORDER_FEE_AMOUNT"``, "OPERATOR_REMITTED_REFUND_ORDER_FEE_AMOUNT"``, "PURCHASE_FEE_COMMISSION_FEE"``, "REFUND_PURCHASE_FEE_COMMISSION_FEE"``, "RESERVE_FUNDING"``, "RESERVE_SETTLEMENT"``, "SELLER_FEE_ON_ORDER"``, "SELLER_FEE_ON_ORDER_TAX"``, "SELLER_PENALTY_FEE"``, "SELLER_PENALTY_FEE_TAX"`` |
+| `next_page_token` | `string` | Token to access the next page. Absent if the current page is the last one. |
+| `previous_page_token` | `string` | Token to access the previous page. Absent if the current page is the first one. |
+
+### Ejemplo de Petición HTTP
+
+```http
+GET /api/sellerpayment/transactions_logs
+Host: your-instance.mirakl.net
+Authorization: <TU_API_KEY>
+Accept: application/json
+```
 
 ---
 
-## `POST /api/sellerpayment/transactions_logs/async` — TL03 - Export transaction lines JSON file asynchronously
+## TL03 - Export transaction lines JSON file asynchronously
+
+### `POST /api/sellerpayment/transactions_logs/async`
 
 - **Código Mirakl:** `TL03`
 - **Método HTTP:** `POST`
-- **Enlace Portal:** [Ver en Mirakl Developer](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/tl03)
+- **Enlace oficial portal:** [Ver en developer.mirakl.com](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/tl03)
+
+### Descripción y Especificación Técnica
+
+**Description:** The export is asynchronous. Export status can be retrieved by calling TL04.
+
+**Call Frequency:** Recommended usage:  once per dayMaximum usage:  once per day
+
+### Parámetros de Petición
+
+| Parámetro | Ubicación | Obligatorio | Descripción |
+| :--- | :---: | :---: | :--- |
+| `shop_id` | `query` | No | Use this parameter when your user has access to several shops. If not specified, the shop_id from your default shop will be used. |
+
+### Códigos de Respuesta HTTP
+
+| Código | Descripción |
+| :---: | :--- |
+| `200` | OK |
+
+### Esquema del Payload de Respuesta JSON (`TL03_Response_200`)
+
+| Campo | Tipo | Descripción |
+| :--- | :---: | :--- |
+| `tracking_id` | `string` | The asynchronous transaction log export id |
+
+### Ejemplo de Petición HTTP
+
+```http
+POST /api/sellerpayment/transactions_logs/async
+Host: your-instance.mirakl.net
+Authorization: <TU_API_KEY>
+Accept: application/json
+```
 
 ---
 
-## `GET /api/sellerpayment/transactions_logs/async/status/{tracking_id}` — TL04 - Poll the status of an asynchronous transaction log export (TL03)
+## TL04 - Poll the status of an asynchronous transaction log export (TL03)
+
+### `GET /api/sellerpayment/transactions_logs/async/status/{tracking_id}`
 
 - **Código Mirakl:** `TL04`
 - **Método HTTP:** `GET`
-- **Enlace Portal:** [Ver en Mirakl Developer](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/tl04)
+- **Enlace oficial portal:** [Ver en developer.mirakl.com](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/tl04)
+
+### Descripción y Especificación Técnica
+
+**Description:** Retrieve the status for an TL03 transaction log export.When the export is complete, the URLs to retrieve the files are returned.
+
+**Call Frequency:** Recommended usage: Once per minute until you get an error or a successMaximum usage: Every 10 seconds
+
+### Parámetros de Petición
+
+| Parámetro | Ubicación | Obligatorio | Descripción |
+| :--- | :---: | :---: | :--- |
+| `tracking_id` | `path` | **Sí** | The asynchronous transaction log export id |
+| `shop_id` | `query` | No | Use this parameter when your user has access to several shops. If not specified, the shop_id from your default shop will be used. |
+
+### Códigos de Respuesta HTTP
+
+| Código | Descripción |
+| :---: | :--- |
+| `200` | OK |
+
+### Esquema del Payload de Respuesta JSON (`TL04_Response_200`)
+
+| Campo | Tipo | Descripción |
+| :--- | :---: | :--- |
+| `error` | `TL04_Response_200_Error` | Specific error if the status is 'FAILED |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `error.code` | `string` | The error code |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `error.detail` | `string` | The error message |
+| `last_updated` | `string` | The last updated date of the export |
+| `status` | `string` | Current status of the export, can be 'PENDING', 'FAILED', 'CANCELED', or 'COMPLETED' |
+| `urls` | `array` | List of generated urls to call to download each generated chunks |
+
+### Ejemplo de Petición HTTP
+
+```http
+GET /api/sellerpayment/transactions_logs/async/status/{tracking_id}
+Host: your-instance.mirakl.net
+Authorization: <TU_API_KEY>
+Accept: application/json
+```
 
 ---
 
-## `GET /dynamic-url/The+URL+is+retrieved+from+TL04+output/TL05` — TL05 - Retrieve transaction logs files once asynchronous transaction logs export is complete (TL04)
+## TL05 - Retrieve transaction logs files once asynchronous transaction logs export is complete (TL04)
+
+### `GET /dynamic-url/The+URL+is+retrieved+from+TL04+output/TL05`
 
 - **Código Mirakl:** `TL05`
 - **Método HTTP:** `GET`
-- **Enlace Portal:** [Ver en Mirakl Developer](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/tl05)
+- **Enlace oficial portal:** [Ver en developer.mirakl.com](https://developer.mirakl.com/content/product/mmp/rest/seller/openapi3/invoicing-and-accounting/tl05)
+
+### Descripción y Especificación Técnica
+
+**Description:** Retrieve each chunk of an transaction logs export file via the URL generated once the asynchronous transaction logs export is complete
+
+### Parámetros de Petición
+
+| Parámetro | Ubicación | Obligatorio | Descripción |
+| :--- | :---: | :---: | :--- |
+| `tracking_id` | `path` | **Sí** | The asynchronous transaction log export id |
+| `file` | `query` | **Sí** | The asynchronous transaction log export chunk file |
+| `shop_id` | `query` | No | Use this parameter when your user has access to several shops. If not specified, the shop_id from your default shop will be used. |
+
+### Códigos de Respuesta HTTP
+
+| Código | Descripción |
+| :---: | :--- |
+| `200` | OK |
+
+### Esquema del Payload de Respuesta JSON (`TL05_Response_200_Ext_FileStructure`)
+
+| Campo | Tipo | Descripción |
+| :--- | :---: | :--- |
+| `accounting_document_creation_date` | `string` | The related accounting document creation date.
+
+This field is only available when the referenced accounting document is an automatic invoice or a manual document. |
+| `accounting_document_id` | `string` | The related accounting document id.
+
+This field is only available when the referenced accounting document is a seller or purchase document request. |
+| `accounting_document_number` | `string` | The related accounting document number.
+
+This field is only available when the referenced accounting document is:
+
+- an automatic invoice or a manual document,
+- an **issued** seller or purchase document request. |
+| `amount` | `number` | The amount. |
+| `amount_credited` | `number` | The amount credited. |
+| `amount_debited` | `number` | The amount debited. |
+| `balance` | `number` | The balance of the transaction. |
+| `currency_iso_code` | `string` | The currency of the shop (iso format) |
+| `date_created` | `string` | Creation date of the transaction line |
+| `entities` | `TL05_Response_200_Ext_FileStructure_Entities` | Node containing additional information depending on type of the transaction and the domain. |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `entities.channel` | `TL05_Response_200_Ext_FileStructure_Entities_Channel` | A node containing channel information |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `entities.debit` | `TL05_Response_200_Ext_FileStructure_Entities_Debit` | A node containing debit information if any |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `entities.domain` | `string` | The domain of the entities related to the transaction line (PRODUCT or SERVICE) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `entities.fee` | `TL05_Response_200_Ext_FileStructure_Entities_Fee` | A node containing seller additional fee information if any |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `entities.manual_accounting_document` | `TL05_Response_200_Ext_FileStructure_Entities_ManualAccountingDocument` | A node containing manual accounting document information if any |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `entities.one_off_item` | `TL05_Response_200_Ext_FileStructure_Entities_OneOffItem` | A node containing invoiceable one-off item information if any |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `entities.order` | `TL05_Response_200_Ext_FileStructure_Entities_Order` | A node containing order information if any |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `entities.order_fee` | `TL05_Response_200_Ext_FileStructure_Entities_OrderFee` | A node containing order fee information if any |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `entities.order_line` | `TL05_Response_200_Ext_FileStructure_Entities_OrderLine` | A node containing order line information if any |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `entities.order_tax` | `TL05_Response_200_Ext_FileStructure_Entities_OrderTax` | A node containing order tax information if any |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `entities.refund` | `TL05_Response_200_Ext_FileStructure_Entities_Refund` | A node containing refund information if any |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `entities.shipment` | `TL05_Response_200_Ext_FileStructure_Entities_Shipment` | A node containing shipment information if any |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `entities.shop_tax` | `TL05_Response_200_Ext_FileStructure_Entities_ShopTax` | A node containing shop tax information if any |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ `entities.transaction_info` | `TL05_Response_200_Ext_FileStructure_Entities_TransactionInfo` | A node containing transaction information if any |
+| `id` | `string` | Identifier of the transaction |
+| `last_updated` | `string` | Date of last update of the transaction line |
+| `pay_out_psp_code` | `string` | Pay-out PSP code associated with the transaction.
+
+Enum: "NOT_SPECIFIED"``, "MANGOPAY"``, "MIRAKL_PAYOUT"``, "OPERATOR"`` |
+| `payment_state` | `string` | The payment state of the transaction.
+
+Enum: "PENDING"``, "PAYABLE"``, "PAID"``, "NOT_APPLICABLE"``, "RESERVE"`` |
+| `psp_balance` | `number` | The Pay-out balance of the transaction. |
+| `seller_billing_cycle_id` | `string` | The Seller Billing Cycle ID associated with the transaction. |
+| `type` | `string` | Type of transaction (refund, transaction fee, etc ...)
+
+Enum: "MANUAL_CREDIT"``, "MANUAL_CREDIT_VAT"``, "MANUAL_INVOICE"``, "MANUAL_INVOICE_VAT"``, "INVOICEABLE_ONE_OFF_DEBIT"``, "INVOICEABLE_ONE_OFF_DEBIT_TAX"``, "INVOICEABLE_ONE_OFF_CREDIT"``, "INVOICEABLE_ONE_OFF_CREDIT_TAX"``, "INVOICEABLE_MIRAKL_ADS_DEBIT"``, "INVOICEABLE_MIRAKL_ADS_DEBIT_TAX"``, "INVOICEABLE_MIRAKL_ADS_CREDIT"``, "INVOICEABLE_MIRAKL_ADS_CREDIT_TAX"``, "ORDER_AMOUNT"``, "ORDER_AMOUNT_TAX"``, "ORDER_SHIPPING_AMOUNT"``, "ORDER_SHIPPING_AMOUNT_TAX"``, "COMMISSION_FEE"``, "COMMISSION_VAT"``, "REFUND_ORDER_AMOUNT"``, "REFUND_ORDER_AMOUNT_TAX"``, "REFUND_ORDER_SHIPPING_AMOUNT"``, "REFUND_ORDER_SHIPPING_AMOUNT_TAX"``, "REFUND_COMMISSION_FEE"``, "REFUND_COMMISSION_VAT"``, "SUBSCRIPTION_FEE"``, "SUBSCRIPTION_VAT"``, "OPERATOR_REMITTED_ORDER_AMOUNT_TAX"``, "OPERATOR_REMITTED_ORDER_SHIPPING_AMOUNT_TAX"``, "OPERATOR_REMITTED_REFUND_ORDER_AMOUNT_TAX"``, "OPERATOR_REMITTED_REFUND_ORDER_SHIPPING_AMOUNT_TAX"``, "OPERATOR_PAID_ORDER_SHIPPING_AMOUNT"``, "OPERATOR_PAID_ORDER_SHIPPING_AMOUNT_TAX"``, "OPERATOR_PAID_REFUND_ORDER_SHIPPING_AMOUNT"``, "OPERATOR_PAID_REFUND_ORDER_SHIPPING_AMOUNT_TAX"``, "PAYMENT"``, "PURCHASE_COMMISSION_FEE"``, "PURCHASE_SHIPPING_COMMISSION_FEE"``, "PURCHASE_ORDER_AMOUNT_TAX"``, "PURCHASE_ORDER_SHIPPING_AMOUNT_TAX"``, "REFUND_PURCHASE_COMMISSION_FEE"``, "REFUND_PURCHASE_SHIPPING_COMMISSION_FEE"``, "REFUND_PURCHASE_ORDER_AMOUNT_TAX"``, "REFUND_PURCHASE_ORDER_SHIPPING_AMOUNT_TAX"``, "ORDER_FEE_AMOUNT"``, "OPERATOR_REMITTED_ORDER_FEE_AMOUNT"``, "REFUND_ORDER_FEE_AMOUNT"``, "OPERATOR_REMITTED_REFUND_ORDER_FEE_AMOUNT"``, "PURCHASE_FEE_COMMISSION_FEE"``, "REFUND_PURCHASE_FEE_COMMISSION_FEE"``, "RESERVE_FUNDING"``, "RESERVE_SETTLEMENT"``, "SELLER_FEE_ON_ORDER"``, "SELLER_FEE_ON_ORDER_TAX"``, "SELLER_PENALTY_FEE"``, "SELLER_PENALTY_FEE_TAX"`` |
+
+### Ejemplo de Petición HTTP
+
+```http
+GET /dynamic-url/The+URL+is+retrieved+from+TL04+output/TL05
+Host: your-instance.mirakl.net
+Authorization: <TU_API_KEY>
+Accept: application/json
+```
 
 ---
 
