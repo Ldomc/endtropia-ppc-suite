@@ -17,6 +17,29 @@ const OFFICIAL_MIRAKL_STATES = [
   { code: 4, label: "4 — Reacondicionado: Correcto" },
 ];
 
+// Default baseline terms, including standard Movilines & refurbishing taxonomy terms
+const BASELINE_CONDITIONS = [
+  "Nuevo",
+  "Nuevo Sin Sello",
+  "Usado",
+  "Usado Premium (A+)",
+  "Como Nuevo",
+  "Nuevo europeo",
+  "Nuevo A",
+  "Sin sello",
+  "Sin Caja",
+  "Nuevos",
+  "Usado – como nuevo",
+  "Como nuevo ( solo abierto)",
+  "Perfecto estado",
+  "Estado Premium (A+)",
+  "Precinto abierto",
+  "Como nuevo",
+  "Excelente",
+  "Bueno",
+  "Correcto",
+];
+
 export async function GET(_request: NextRequest, context: RouteContext) {
   const { id: storeId } = await context.params;
   const auth = await requireStoreRole(storeId, ["owner", "admin", "viewer"]);
@@ -36,20 +59,19 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 
   const condAttr = config?.condition_attribute || "pa_estado";
 
-  // Scan products to discover distinct values
+  // Scan products to discover distinct values across the entire catalog (up to 5000 products)
   const { data: products } = await insforge.database
     .from("products")
     .select("attributes, condition")
     .eq("store_id", storeId)
-    .limit(500);
+    .limit(5000);
 
   const discovered = new Set<string>();
 
-  // Add default baseline terms
-  discovered.add("Nuevo");
-  discovered.add("Como nuevo");
-  discovered.add("Excelente");
-  discovered.add("Bueno");
+  // Add baseline terms
+  for (const term of BASELINE_CONDITIONS) {
+    discovered.add(term);
+  }
 
   if (products && Array.isArray(products)) {
     for (const prod of products) {
