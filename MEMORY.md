@@ -142,6 +142,9 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
     - **Blindaje de Hosting WooCommerce (Conector v3.5.1):** Candados atómicos de concurrencia en `wp_options` (`_et_lock_orders`, `_et_lock_catalog`) con HTTP 429 inmediato (<2ms), TTL huérfano de 90s, `@set_time_limit(60)`, transient caché de 5 min para `COUNT(1)` de catálogo y reducción de páginas a máx 100 refs (50 por defecto). Preservación íntegra de la atribución First/Last Touch en `capture_origin()`.
     - **Botón Doble Split Pill y Navegación Superior en Catálogo PIM:** Botón doble segmentado `[ ⚡ | 🗄️ ]` sin texto invasivo con tooltips accesibles para «Sincronizar cambios recientes (48h)» (`modified_after` en ~2s) y «Volcado completo» (reconstrucción página a página con barra de progreso). Incorporación de flechas de paginación `<` y `>` compactas en la barra superior junto al botón de sync, eliminación de subtítulo redundante y ampliación del modal de edición de producto a `max-w-4xl`.
     - **Periodo Activo "Este mes" por Defecto y Persistencia en `localStorage`:** Modificado el valor predeterminado global a `this_month` para visualizar siempre el mes activo. Integración de `periodStorage.ts` sincronizado con `localStorage` (`endtropia_active_period`) y propagación transparente de `period`, `start` y `end` a través de los enlaces de `AppSidebar` y `StoreSwitcher`, impidiendo que el rango se reinicie al navegar entre pestañas.
+25. **Detección Dinámica de Estados Acotada a Stock Vendible (`v0.7.2`):**
+    - Eliminadas listas estáticas precargadas del backend para mantener la pureza multi-tenant del SaaS.
+    - La ruta `/conditions` filtra productos con `stock_quantity > 0`, mostrando únicamente los valores de `pa_estado` que tienen unidades físicas vendibles y eliminando el ruido de estados huérfanos históricos de WooCommerce con 0 productos.
 
 ---
 
