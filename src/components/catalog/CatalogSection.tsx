@@ -1,7 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Loader2, RefreshCw } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, Loader2, RefreshCw, Zap, Database } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 import { CatalogFilterBar } from "./CatalogFilterBar";
 import { CatalogTable } from "./CatalogTable";
 import type { Product, ProductStatus } from "@/types/catalog";
@@ -51,7 +58,7 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
     loadProducts();
   }, [loadProducts]);
 
-  async function handleSyncCatalog() {
+  async function handleSyncCatalog(mode: "full" | "recent" = "recent") {
     setIsSyncing(true);
     setSyncFeedback(null);
     let currentPage = 1;
@@ -60,26 +67,22 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
     let totalInserted = 0;
     let totalUpdated = 0;
     let totalUnchanged = 0;
-    const limitPerPage = 200;
+    const limitPerPage = 100;
+    const modifiedAfter =
+      mode === "recent"
+        ? new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString().split("T")[0]
+        : undefined;
 
     try {
       while (currentPage <= expectedTotalPages) {
-        setSyncProgress({
-          current: currentPage,
-          total: expectedTotalPages,
-          processed: totalProcessed,
-        });
-
+        setSyncProgress({ current: currentPage, total: expectedTotalPages, processed: totalProcessed });
         const res = await fetch(`/api/stores/${storeId}/sync-catalog`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ startPage: currentPage, maxPages: 1, limitPerPage }),
+          body: JSON.stringify({ startPage: currentPage, maxPages: 1, limitPerPage, modifiedAfter }),
         });
         const data = await res.json();
-        if (!res.ok) {
-          const detailMsg = data.details ? `: ${data.details}` : "";
-          throw new Error(`${data.error || "Fallo en la sincronización"}${detailMsg}`);
-        }
+        if (!res.ok) throw new Error(`${data.error || "Fallo en la sincronización"}${data.details ? `: ${data.details}` : ""}`);
 
         expectedTotalPages = Math.max(expectedTotalPages, data.totalPages || 1);
         totalProcessed += data.totalProcessed || 0;
@@ -87,23 +90,19 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
         totalUpdated += data.updated || 0;
         totalUnchanged += data.unchanged || 0;
 
-        if (data.totalProcessed === 0 || !data.hasMore) {
-          break;
-        }
-
+        if (data.totalProcessed === 0 || !data.hasMore) break;
         currentPage++;
       }
 
-      setSyncFeedback({
-        ok: true,
-        message: `Sincronización completa: ${totalProcessed} productos procesados (${totalInserted} nuevos, ${totalUpdated} actualizados, ${totalUnchanged} sin cambios).`,
-      });
+      const summaryText =
+        mode === "recent" && totalProcessed === 0
+          ? "Sincronización rápida: no hay productos modificados en las últimas 48h."
+          : `Sincronización ${mode === "recent" ? "rápida" : "completa"}: ${totalProcessed} refs procesadas (${totalInserted} nuevos, ${totalUpdated} actualizados, ${totalUnchanged} sin cambios).`;
+
+      setSyncFeedback({ ok: true, message: summaryText });
       await loadProducts();
     } catch (err) {
-      setSyncFeedback({
-        ok: false,
-        message: err instanceof Error ? err.message : "Error al sincronizar con WooCommerce.",
-      });
+      setSyncFeedback({ ok: false, message: err instanceof Error ? err.message : "Error al sincronizar con WooCommerce." });
     } finally {
       setIsSyncing(false);
       setSyncProgress(null);
@@ -121,26 +120,21 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
         body: JSON.stringify(patch),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || "Error al actualizar y sincronizar el producto.");
-      }
+      if (!res.ok) throw new Error(data.error || "Error al actualizar y sincronizar el producto.");
       setProducts((prev) => prev.map((p) => (p.id === productId ? { ...p, ...data.product } : p)));
       return true;
     } catch (err) {
-      setSyncFeedback({
-        ok: false,
-        message: err instanceof Error ? err.message : "Error al actualizar y sincronizar el producto.",
-      });
+      setSyncFeedback({ ok: false, message: err instanceof Error ? err.message : "Error al actualizar el producto." });
       return false;
     }
   }
 
-  function handleResetFilters() {
+  const handleResetFilters = () => {
     setSearch("");
     setStatus("all");
     setStockStatus("all");
     setPage(1);
-  }
+  };
 
   return (
     <div className="space-y-4">
@@ -148,24 +142,47 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-bold tracking-tight text-foreground">Catálogo Maestro PIM</h1>
-            <span className="rounded-full bg-muted px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
-              {total} refs
-            </span>
+            <span className="rounded-full bg-muted px-2.5 py-0.5 font-mono text-xs text-muted-foreground">{total} refs</span>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Gestión centralizada de stock, precios y estados sincronizados con WooCommerce ({storeSlug}).
-          </p>
+          <p className="text-xs text-muted-foreground">Gestión centralizada de stock, precios y estados sincronizados con WooCommerce ({storeSlug}).</p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleSyncCatalog}
-          disabled={isSyncing}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground shadow-sm hover:opacity-90 focus:outline-none disabled:opacity-50"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? "animate-spin" : ""}`} />
-          {isSyncing ? "Sincronizando..." : "Sincronizar Catálogo"}
-        </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              disabled={isSyncing}
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground shadow-sm hover:opacity-90 focus:outline-none disabled:opacity-50 cursor-pointer"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? "animate-spin" : ""}`} />
+              <span>{isSyncing ? "Sincronizando..." : "Sincronizar Catálogo"}</span>
+              <ChevronDown className="h-3 w-3 ml-0.5 opacity-80" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-64 p-1.5 text-xs">
+            <DropdownMenuItem
+              onClick={() => handleSyncCatalog("recent")}
+              className="flex flex-col items-start gap-1 p-2 cursor-pointer rounded-md hover:bg-muted focus:bg-muted"
+            >
+              <div className="flex items-center gap-1.5 font-semibold text-foreground">
+                <Zap className="h-3.5 w-3.5 text-amber-500" />
+                <span>Cambios Recientes (48h)</span>
+              </div>
+              <span className="text-[11px] text-muted-foreground leading-snug">Rápido (~2 seg). Pide a WooCommerce solo productos modificados recientemente.</span>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator className="my-1 border-border/60" />
+            <DropdownMenuItem
+              onClick={() => handleSyncCatalog("full")}
+              className="flex flex-col items-start gap-1 p-2 cursor-pointer rounded-md hover:bg-muted focus:bg-muted"
+            >
+              <div className="flex items-center gap-1.5 font-semibold text-foreground">
+                <Database className="h-3.5 w-3.5 text-primary" />
+                <span>Volcado Completo</span>
+              </div>
+              <span className="text-[11px] text-muted-foreground leading-snug">Recorre todas las referencias página a página para reconstruir el catálogo desde cero.</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       {syncProgress && (
@@ -187,40 +204,19 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
       )}
 
       {syncFeedback && (
-        <div
-          className={`flex items-center justify-between rounded-lg p-3 text-xs ${
-            syncFeedback.ok
-              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-              : "bg-destructive/10 text-destructive"
-          }`}
-        >
+        <div className={`flex items-center justify-between rounded-lg p-3 text-xs ${syncFeedback.ok ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-destructive/10 text-destructive"}`}>
           <span>{syncFeedback.message}</span>
-          <button
-            type="button"
-            onClick={() => setSyncFeedback(null)}
-            className="text-[11px] underline hover:opacity-80"
-          >
-            Cerrar
-          </button>
+          <button type="button" onClick={() => setSyncFeedback(null)} className="text-[11px] underline hover:opacity-80">Cerrar</button>
         </div>
       )}
 
       <CatalogFilterBar
         search={search}
-        onSearchChange={(v) => {
-          setSearch(v);
-          setPage(1);
-        }}
+        onSearchChange={(v) => { setSearch(v); setPage(1); }}
         status={status}
-        onStatusChange={(v) => {
-          setStatus(v);
-          setPage(1);
-        }}
+        onStatusChange={(v) => { setStatus(v); setPage(1); }}
         stockStatus={stockStatus}
-        onStockStatusChange={(v) => {
-          setStockStatus(v);
-          setPage(1);
-        }}
+        onStockStatusChange={(v) => { setStockStatus(v); setPage(1); }}
         onReset={handleResetFilters}
       />
 
@@ -235,9 +231,7 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
 
       {totalPages > 1 && (
         <div className="flex items-center justify-between pt-2 text-xs text-muted-foreground">
-          <span>
-            Mostrando página {page} de {totalPages} ({total} productos)
-          </span>
+          <span>Mostrando página {page} de {totalPages} ({total} productos)</span>
           <div className="flex items-center gap-1">
             <button
               type="button"
@@ -245,8 +239,7 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
               disabled={page <= 1}
               className="inline-flex items-center rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground hover:bg-muted disabled:opacity-40"
             >
-              <ChevronLeft className="h-3.5 w-3.5" />
-              Anterior
+              <ChevronLeft className="h-3.5 w-3.5" /> Anterior
             </button>
             <button
               type="button"
@@ -254,8 +247,7 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
               disabled={page >= totalPages}
               className="inline-flex items-center rounded-md border border-border bg-background px-2 py-1 text-xs text-foreground hover:bg-muted disabled:opacity-40"
             >
-              Siguiente
-              <ChevronRight className="h-3.5 w-3.5" />
+              Siguiente <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>

@@ -11,7 +11,8 @@ const MAX_FEED_BYTES = 4 * 1024 * 1024;
 const syncCatalogBodySchema = z.object({
   startPage: z.coerce.number().int().min(1).default(1),
   maxPages: z.coerce.number().int().min(1).max(25).default(1),
-  limitPerPage: z.coerce.number().int().min(10).max(250).default(200),
+  limitPerPage: z.coerce.number().int().min(10).max(250).default(100),
+  modifiedAfter: z.string().trim().max(64).optional(),
 });
 
 interface RouteContext {
@@ -89,6 +90,9 @@ export async function POST(request: NextRequest, context: RouteContext) {
       );
       feedUrl.searchParams.set("page", String(page));
       feedUrl.searchParams.set("limit", String(parsedBody.data.limitPerPage));
+      if (parsedBody.data.modifiedAfter) {
+        feedUrl.searchParams.set("modified_after", parsedBody.data.modifiedAfter);
+      }
 
       const res = await fetch(feedUrl.toString(), {
         method: "GET",
