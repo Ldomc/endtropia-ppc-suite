@@ -5,10 +5,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 ## [0.7.1] — Filtro Universal de Categorías para Marketplaces, Ingesta Reactiva, Blindaje de CPU de Hosting (Conector v3.5.1) y Selector de Sincronización PIM
 
 ### Añadido y Mejorado
+- **Elevación UI de Catálogo Maestro PIM y Modal de Ficha (`CatalogSection.tsx` & `ProductDetailDialog.tsx`):**
+  - **Ampliación de Modal de Producto (`ProductDetailDialog.tsx`):** Aumentado el ancho a `max-w-4xl w-[95vw]` para mayor amplitud visual, permitiendo visualizar y editar cómodamente los campos generales, atributos dinámicos `pa_*`, categorías y EANs específicos por canal sin compresión visual.
+  - **Botón Doble Split Pill de Sincronización:** Reemplazado el menú dropdown por una pastilla segmentada ultraligera `[ ⚡ | 🗄️ ]` sin texto invasivo:
+    - Botón izquierdo (`Zap`, tooltip `Sincronizar cambios recientes (48h)`): sincronización rápida con `modifiedAfter` en ~2 segundos.
+    - Divisor vertical integrado.
+    - Botón derecho (`Database`, tooltip `Volcado completo de catálogo`): barrido completo página a página.
+    - Indicador de carga independiente con spinner (`Loader2`) y bloqueo reactivo durante la ejecución.
+  - **Paginación Superior Compacta:** Añadidas las flechas de navegación `[ < ] [ > ]` (Anterior y Siguiente) sin texto en la barra superior del catálogo, alineadas junto al botón doble de sincronización.
+  - **Limpieza de Cabecera:** Eliminado el subtítulo redundante de gestión centralizada para una vista más despejada y profesional.
 - **Selector de Sincronización de Catálogo Maestro PIM (`CatalogSection.tsx` & `sync-catalog`):**
-  - **Menú Desplegable de Sincronización:** Reemplazado el botón directo con un menú accesible (`DropdownMenu`) con dos modalidades de trabajo:
-    - **«⚡ Cambios Recientes (48h)»:** Sincronización ultrarrápida (~2 segundos). Envía `modifiedAfter` (timestamp calculado a 48h) para que el conector WooCommerce filtre con `p.post_modified_gmt >= %s`, sincronizando solo los cambios recientes sin recorrer 45+ páginas ni consumir CPU del servidor.
-    - **«📦 Volcado Completo»:** Recorrido íntegro página a página (lotes seguros de 100 productos) para reconstruir el catálogo desde cero.
   - **Parámetro `modifiedAfter` en Route Handler:** Validado con Zod en `POST /api/stores/[id]/sync-catalog` y trasladado dinámicamente como query parameter al feed de WooCommerce.
 - **Blindaje de CPU y Memoria en Hosting WooCommerce (Conector v3.5.1):**
   - **Candados Atómicos de Concurrencia (`_et_lock_orders`, `_et_lock_catalog`):** Implementados con `add_option()` de WordPress sobre el índice primario/único de `wp_options`. Si una segunda petición pesada entra mientras otra está activa, responde instantáneamente **HTTP 429 Too Many Requests con `Retry-After: 30` en < 2ms**, previniendo saturación de CPU y saturación de base de datos.

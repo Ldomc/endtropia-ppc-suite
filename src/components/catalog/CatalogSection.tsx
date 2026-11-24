@@ -1,24 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, ChevronDown, Loader2, RefreshCw, Zap, Database } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
+import { ChevronLeft, ChevronRight, Loader2, RefreshCw, Zap, Database } from "lucide-react";
 import { CatalogFilterBar } from "./CatalogFilterBar";
 import { CatalogTable } from "./CatalogTable";
 import type { Product, ProductStatus } from "@/types/catalog";
 
 interface CatalogSectionProps {
   storeId: string;
-  storeSlug: string;
+  storeSlug?: string;
 }
 
-export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
+export function CatalogSection({ storeId }: CatalogSectionProps) {
   const [products, setProducts] = useState<Product[]>([]);
   const [total, setTotal] = useState<number>(0);
   const [page, setPage] = useState<number>(1);
@@ -28,6 +21,7 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
   const [stockStatus, setStockStatus] = useState<string>("all");
   const [loading, setLoading] = useState<boolean>(true);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
+  const [syncingMode, setSyncingMode] = useState<"recent" | "full" | null>(null);
   const [syncProgress, setSyncProgress] = useState<{ current: number; total: number; processed: number } | null>(null);
   const [syncFeedback, setSyncFeedback] = useState<{ ok: boolean; message: string } | null>(null);
 
@@ -60,6 +54,7 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
 
   async function handleSyncCatalog(mode: "full" | "recent" = "recent") {
     setIsSyncing(true);
+    setSyncingMode(mode);
     setSyncFeedback(null);
     let currentPage = 1;
     let expectedTotalPages = 1;
@@ -105,6 +100,7 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
       setSyncFeedback({ ok: false, message: err instanceof Error ? err.message : "Error al sincronizar con WooCommerce." });
     } finally {
       setIsSyncing(false);
+      setSyncingMode(null);
       setSyncProgress(null);
     }
   }
@@ -138,51 +134,66 @@ export function CatalogSection({ storeId, storeSlug }: CatalogSectionProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold tracking-tight text-foreground">Catálogo Maestro PIM</h1>
-            <span className="rounded-full bg-muted px-2.5 py-0.5 font-mono text-xs text-muted-foreground">{total} refs</span>
-          </div>
-          <p className="text-xs text-muted-foreground">Gestión centralizada de stock, precios y estados sincronizados con WooCommerce ({storeSlug}).</p>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2">
+          <h1 className="text-xl font-bold tracking-tight text-foreground">Catálogo Maestro PIM</h1>
+          <span className="rounded-full bg-muted px-2.5 py-0.5 font-mono text-xs text-muted-foreground">{total} refs</span>
         </div>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
+        <div className="flex items-center gap-2 self-end sm:self-auto">
+          {/* Flechas de paginación superior sin texto */}
+          <div className="flex items-center gap-1">
             <button
               type="button"
-              disabled={isSyncing}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground shadow-sm hover:opacity-90 focus:outline-none disabled:opacity-50 cursor-pointer"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page <= 1}
+              title="Página anterior"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-foreground hover:bg-muted disabled:opacity-30 disabled:pointer-events-none transition-colors"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? "animate-spin" : ""}`} />
-              <span>{isSyncing ? "Sincronizando..." : "Sincronizar Catálogo"}</span>
-              <ChevronDown className="h-3 w-3 ml-0.5 opacity-80" />
+              <ChevronLeft className="h-4 w-4" />
             </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-64 p-1.5 text-xs">
-            <DropdownMenuItem
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={page >= totalPages}
+              title="Página siguiente"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-foreground hover:bg-muted disabled:opacity-30 disabled:pointer-events-none transition-colors"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          {/* Botón doble split: 48h (Zap) | Full (Database) */}
+          <div className="inline-flex items-center rounded-full bg-primary text-primary-foreground shadow-sm border border-primary/20">
+            <button
+              type="button"
               onClick={() => handleSyncCatalog("recent")}
-              className="flex flex-col items-start gap-1 p-2 cursor-pointer rounded-md hover:bg-muted focus:bg-muted"
+              disabled={isSyncing}
+              title="Sincronizar cambios recientes (48h)"
+              className="inline-flex h-8 w-9 items-center justify-center rounded-l-full hover:bg-primary-foreground/15 transition-colors disabled:opacity-50 cursor-pointer"
             >
-              <div className="flex items-center gap-1.5 font-semibold text-foreground">
-                <Zap className="h-3.5 w-3.5 text-amber-500" />
-                <span>Cambios Recientes (48h)</span>
-              </div>
-              <span className="text-[11px] text-muted-foreground leading-snug">Rápido (~2 seg). Pide a WooCommerce solo productos modificados recientemente.</span>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator className="my-1 border-border/60" />
-            <DropdownMenuItem
+              {isSyncing && syncingMode === "recent" ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Zap className="h-4 w-4" />
+              )}
+            </button>
+            <span className="h-4 w-px bg-primary-foreground/30" />
+            <button
+              type="button"
               onClick={() => handleSyncCatalog("full")}
-              className="flex flex-col items-start gap-1 p-2 cursor-pointer rounded-md hover:bg-muted focus:bg-muted"
+              disabled={isSyncing}
+              title="Volcado completo de catálogo"
+              className="inline-flex h-8 w-9 items-center justify-center rounded-r-full hover:bg-primary-foreground/15 transition-colors disabled:opacity-50 cursor-pointer"
             >
-              <div className="flex items-center gap-1.5 font-semibold text-foreground">
-                <Database className="h-3.5 w-3.5 text-primary" />
-                <span>Volcado Completo</span>
-              </div>
-              <span className="text-[11px] text-muted-foreground leading-snug">Recorre todas las referencias página a página para reconstruir el catálogo desde cero.</span>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+              {isSyncing && syncingMode === "full" ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Database className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+        </div>
       </div>
 
       {syncProgress && (

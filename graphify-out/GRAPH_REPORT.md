@@ -1,22 +1,22 @@
 # Graph Report - endtropia-hub  (2026-11-24)
 
 ## Corpus Check
-- 217 files · ~933,345 words
+- 217 files · ~933,506 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 3, .css 2, .example 1)
 
 ## Summary
-- 1273 nodes · 3328 edges · 82 communities (52 shown, 30 thin omitted)
+- 1273 nodes · 3319 edges · 85 communities (54 shown, 31 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 9 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4762c9bf`
+- Built from commit: `75bc22bf`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- lucide-react
+- react
 - getStoreMetricsData.ts
 - cn
 - SidebarPeriodSelector.tsx
@@ -65,15 +65,18 @@
 - type
 - assertSameOriginMutation
 - ChannelExpense
-- separator.tsx
-- utils.ts
+- @radix-ui/react-separator
+- login/page.tsx
+- OrdersTableRow.tsx
+- tailwindcss
+- @radix-ui/react-dropdown-menu
+- react-dom@^19.1.0
 - StoreGatewayCommissionsCard
 - schema.json
 - condition
 - conditionType
 - eans
 - fulfillmentType
-- NavTabs.tsx
 - colour
 - delivery
 - deliveryComment
@@ -104,41 +107,41 @@
 10. `requireStoreRole()` - 38 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `POST()` --indirect_call--> `sanitizeCatalogItem()`  [INFERRED]
-  src/app/api/stores/[id]/sync-catalog/route.ts → src/lib/catalog/productMappers.ts
-- `MemberRow` --references--> `StoreRole`  [EXTRACTED]
-  src/lib/stores/getAccessibleStores.ts → src/types/domain.ts
 - `BuildMiraklCsvResult` --references--> `SyncSummary`  [EXTRACTED]
   src/lib/marketplaces/mirakl/csvBuilder.ts → src/lib/marketplaces/mirakl/types.ts
-- `DropdownMenuSubTrigger` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/dropdown-menu.tsx → src/lib/utils.ts
-- `Separator` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/separator.tsx → src/lib/utils.ts
+- `handleSubmit()` --calls--> `slugifyStoreName()`  [EXTRACTED]
+  src/components/NewStoreDialog.tsx → src/lib/stores/pluginGenerator.ts
+- `GET()` --calls--> `createInsForgeServerClient()`  [EXTRACTED]
+  src/app/api/expenses/route.ts → src/lib/insforge/server.ts
+- `POST()` --indirect_call--> `sanitizeCatalogItem()`  [INFERRED]
+  src/app/api/stores/[id]/sync-catalog/route.ts → src/lib/catalog/productMappers.ts
+- `public.get_store_kpi_bundle()` --reads_from--> `public.orders`  [EXTRACTED]
+  migrations/20261118141322_scalability-rpcs.sql → migrations/20261118130920_multitenant-core.sql
 
 ## Import Cycles
 - None detected.
 
-## Communities (82 total, 30 thin omitted)
+## Communities (85 total, 31 thin omitted)
 
-### Community 0 - "lucide-react"
-Cohesion: 0.21
-Nodes (13): lucide-react, react, ExpenseDialog(), ExpenseForm(), PRESET_CHANNELS, FraudAndOrdersWorkspace(), FraudRadarSection(), OrdersTableRow() (+5 more)
+### Community 0 - "react"
+Cohesion: 0.13
+Nodes (20): react, AdvancedInsightsSection(), AdvancedInsightsSectionProps, InsightTab, CityDistributionSection(), ExpenseDialog(), ExpenseForm(), PRESET_CHANNELS (+12 more)
 
 ### Community 1 - "getStoreMetricsData.ts"
 Cohesion: 0.19
 Nodes (17): GET(), ordersQuerySchema, OperationsPage(), OperationsPageProps, filterExpensesByPeriod(), filterOrdersByPeriod(), getPeriodBounds(), getPreviousPeriodBounds() (+9 more)
 
 ### Community 2 - "cn"
-Cohesion: 0.17
-Nodes (20): Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, DropdownMenuSubContent, SelectContent (+12 more)
+Cohesion: 0.10
+Nodes (31): StoreSwitcher(), Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, DropdownMenuContent (+23 more)
 
 ### Community 3 - "SidebarPeriodSelector.tsx"
 Cohesion: 0.08
 Nodes (49): CommissionEditDialog(), CommissionEditDialogProps, DateRangeCalendar(), renderMonthGrid(), DateRangeCalendarProps, DOW_LABELS, isSameDay(), MONTH_NAMES (+41 more)
 
 ### Community 4 - "stores/page.tsx"
-Cohesion: 0.10
-Nodes (43): GET(), RouteContext, FraudAndOrdersWorkspaceProps, FraudRadarSectionProps, LEAD_OPTIONS, OrderCommercialTab(), OrderCommercialTabProps, ForensicPayload (+35 more)
+Cohesion: 0.11
+Nodes (39): GET(), RouteContext, LEAD_OPTIONS, OrderCommercialTab(), OrderCommercialTabProps, ForensicPayload, OrderForensicDialogProps, TabId (+31 more)
 
 ### Community 5 - "assertSafeExternalUrl"
 Cohesion: 0.20
@@ -161,8 +164,8 @@ Cohesion: 0.07
 Nodes (57): CityDistributionSectionProps, DeviceAnalyticsSection(), DeviceAnalyticsSectionProps, getDeviceMeta(), GatewayBentoOverview(), GatewayBentoOverviewProps, GatewayKpiHeader(), GatewayKpiHeaderProps (+49 more)
 
 ### Community 10 - "dependencies"
-Cohesion: 0.12
-Nodes (22): CatalogMobileCard(), CatalogMobileCardProps, CatalogTable(), CatalogTableProps, CatalogTableRow(), ProductDetailDialog(), ProductDetailDialogProps, AttributesTab() (+14 more)
+Cohesion: 0.10
+Nodes (25): CatalogFilterBar(), CatalogFilterBarProps, CatalogMobileCard(), CatalogMobileCardProps, CatalogSectionProps, CatalogTable(), CatalogTableProps, CatalogTableRow() (+17 more)
 
 ### Community 11 - "20261118130920_multitenant-core.sql"
 Cohesion: 0.12
@@ -174,19 +177,19 @@ Nodes (18): extractSecret(), normalizeBodyItems(), POST(), safeEqual(), POST(), 
 
 ### Community 13 - "dependencies"
 Cohesion: 0.08
-Nodes (24): dependencies, @astryxdesign/core@^0.7.16, @astryxdesign/theme-neutral@^0.7.16, class-variance-authority@^0.7.1, lucide-react@^0.511.0, next@^15.3.3, @radix-ui/react-dialog@^1.3.1, @radix-ui/react-dropdown-menu@^2.2.1 (+16 more)
+Nodes (24): dependencies, @astryxdesign/core@^0.7.16, class-variance-authority@^0.7.1, clsx@^2.1.1, lucide-react@^0.511.0, next@^15.3.3, @radix-ui/react-dialog@^1.3.1, @radix-ui/react-select@^2.4.1 (+16 more)
 
 ### Community 14 - "PlatformAttributionTable.tsx"
 Cohesion: 0.20
 Nodes (16): AttributionCrossFlowMatrix(), AttributionCrossFlowMatrixProps, AttributionDetailedTable(), AttributionExecutiveCallout(), AttributionExecutiveCalloutProps, OrderForensicDialog(), PlatformAttributionTable(), PlatformAttributionTableProps (+8 more)
 
 ### Community 15 - "package.json"
-Cohesion: 0.10
-Nodes (25): devDependencies, @astryxdesign/cli@^0.7.16, autoprefixer@^10.4.21, eslint@^9.27.0, eslint-config-next@^15.3.3, postcss@^8.5.3, tailwindcss@3.4.17, @types/node@^22.15.0 (+17 more)
+Cohesion: 0.12
+Nodes (22): devDependencies, @astryxdesign/cli@^0.7.16, autoprefixer@^10.4.21, eslint@^9.27.0, eslint-config-next@^15.3.3, postcss@^8.5.3, @types/node@^22.15.0, @types/react@^19.1.0 (+14 more)
 
 ### Community 16 - "stores/page.tsx"
-Cohesion: 0.10
-Nodes (15): StoresPage(), StoresPageProps, NewStoreDialog(), handleSubmit(), IntegrationSummary, StoreIntegrationCard(), StoreIntegrationCardProps, StoreMembersSection() (+7 more)
+Cohesion: 0.12
+Nodes (8): StoresPageProps, StoreIntegrationCard(), StoreMembersSection(), SyncOrdersButton(), SyncOrdersButtonProps, WebhookHealthBadge(), WebhookHealthBadgeProps, formatTimeAgo()
 
 ### Community 17 - "scripts"
 Cohesion: 0.10
@@ -213,12 +216,12 @@ Cohesion: 0.06
 Nodes (31): type, type, type, type, type, type, type, type (+23 more)
 
 ### Community 23 - "StoreMembersSection.tsx"
-Cohesion: 0.18
-Nodes (11): ClaimedInvite, MemberWithEmail, AdminDirectorySection(), AdminDirectorySectionProps, AdminStoreRow, AdminUserRow, MemberItem, PendingInvite (+3 more)
+Cohesion: 0.16
+Nodes (12): ClaimedInvite, MemberWithEmail, AdminDirectorySection(), AdminDirectorySectionProps, AdminStoreRow, AdminUserRow, MemberItem, PendingInvite (+4 more)
 
 ### Community 24 - "app/page.tsx"
-Cohesion: 0.05
-Nodes (56): @insforge/sdk@1.5.2, @insforge/sdk, AuthFormState, signInAction(), signInSchema, signOutAction(), AdminPage(), POST() (+48 more)
+Cohesion: 0.12
+Nodes (25): AdminPage(), CatalogPage(), CatalogPageProps, MarketplacesPage(), MarketplacesPageProps, HomePage(), HomePageProps, StoresPage() (+17 more)
 
 ### Community 25 - "20261118193320_custom-gateway-commissions.sql"
 Cohesion: 0.24
@@ -282,7 +285,7 @@ Nodes (6): CATEGORY_TITLES, StoreOption, UiModule, MODULE_REGISTRY, ModuleCatego
 
 ### Community 48 - "lucide-react"
 Cohesion: 0.16
-Nodes (18): MarketplacesPage(), MarketplacesPageProps, CategoryFilterCard(), ConditionMapperCard(), MarketplaceSection(), PcComponentesConfigCard(), PricingMarginCard(), SyncStatusCard() (+10 more)
+Nodes (18): lucide-react, CategoryFilterCard(), ConditionMapperCard(), MarketplaceSection(), PcComponentesConfigCard(), PricingMarginCard(), SyncStatusCard(), CategoryFilterCardProps (+10 more)
 
 ### Community 49 - "properties"
 Cohesion: 0.09
@@ -300,13 +303,21 @@ Nodes (25): zod, DELETE(), deleteQuerySchema, expenseUpsertSchema, GET(), POST()
 Cohesion: 0.40
 Nodes (6): ExpenseDialogProps, ExpenseFormProps, MultichannelPnLSectionProps, MultichannelPnLSummary, StoreDashboardData, ChannelExpense
 
-### Community 53 - "separator.tsx"
-Cohesion: 0.50
-Nodes (3): @radix-ui/react-separator@^1.2.0, @radix-ui/react-separator, Separator
+### Community 53 - "@radix-ui/react-separator"
+Cohesion: 0.20
+Nodes (6): @astryxdesign/theme-neutral@^0.7.16, @radix-ui/react-separator@^1.2.0, tailwind-merge@^3.7.0, @astryxdesign/theme-neutral, @radix-ui/react-separator, tailwind-merge
 
-### Community 56 - "utils.ts"
-Cohesion: 0.13
-Nodes (12): clsx@^2.1.1, @radix-ui/react-tabs@^1.2.1, @radix-ui/react-tooltip@^1.4.1, tailwind-merge@^3.7.0, clsx, @radix-ui/react-tabs, @radix-ui/react-tooltip, tailwind-merge (+4 more)
+### Community 54 - "login/page.tsx"
+Cohesion: 0.15
+Nodes (17): @insforge/sdk@1.5.2, @insforge/sdk, AuthFormState, signInAction(), signInSchema, signOutAction(), POST(), LoginPage() (+9 more)
+
+### Community 55 - "OrdersTableRow.tsx"
+Cohesion: 0.31
+Nodes (9): FraudAndOrdersWorkspace(), FraudAndOrdersWorkspaceProps, FraudRadarSection(), FraudRadarSectionProps, OrdersTableRow(), OrdersTableRowProps, OrdersTableSection(), StatusFilter (+1 more)
+
+### Community 56 - "tailwindcss"
+Cohesion: 0.50
+Nodes (3): tailwindcss@3.4.17, tailwindcss, config
 
 ### Community 62 - "StoreGatewayCommissionsCard"
 Cohesion: 0.47
@@ -331,22 +342,22 @@ Nodes (3): enum, type, fulfillmentType
 ## Knowledge Gaps
 - **7 isolated node(s):** `RFC-4180`, `RFC-4180`, `next/core-web-vitals`, `next/typescript`, `Endtropia Hub Scope and Permanent Exclusions` (+2 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 366 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **30 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **31 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `createInsForgeServerClient` to `lucide-react`, `getStoreMetricsData.ts`, `SidebarPeriodSelector.tsx`, `stores/page.tsx`, `assertSafeExternalUrl`, `domain.ts`, `dependencies`, `ingest/orders/route.ts`, `dependencies`, `package.json`, `stores/page.tsx`, `sync/route.ts`, `Badge`, `app/page.tsx`, `provision/route.ts`, `postcss.config.mjs`, `mirakl/types.ts`, `plugin-download/route.ts`, `lucide-react`, `assertSameOriginMutation`, `NavTabs.tsx`?**
+- **Why does `next` connect `createInsForgeServerClient` to `react`, `getStoreMetricsData.ts`, `cn`, `SidebarPeriodSelector.tsx`, `stores/page.tsx`, `assertSafeExternalUrl`, `domain.ts`, `dependencies`, `ingest/orders/route.ts`, `dependencies`, `package.json`, `stores/page.tsx`, `sync/route.ts`, `Badge`, `app/page.tsx`, `provision/route.ts`, `postcss.config.mjs`, `mirakl/types.ts`, `plugin-download/route.ts`, `lucide-react`, `assertSameOriginMutation`, `login/page.tsx`, `OrdersTableRow.tsx`?**
   _High betweenness centrality (0.104) - this node is a cross-community bridge._
 - **What connects `RFC-4180`, `RFC-4180`, `next/core-web-vitals` to the rest of the system?**
   _7 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `react` be split into smaller, more focused modules?**
+  _Cohesion score 0.12698412698412698 - nodes in this community are weakly interconnected._
+- **Why does `lucide-react` connect `lucide-react` to `react`, `cn`, `AttributionVisualCards.tsx`, `SidebarPeriodSelector.tsx`, `advancedAnalytics.ts`, `stores/page.tsx`, `domain.ts`, `dependencies`, `dependencies`, `PlatformAttributionTable.tsx`, `package.json`, `stores/page.tsx`, `StoreModulesManager.tsx`, `Badge`, `OrdersTableRow.tsx`, `login/page.tsx`, `StoreMembersSection.tsx`, `app/page.tsx`?**
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+- **Should `cn` be split into smaller, more focused modules?**
+  _Cohesion score 0.09830866807610994 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `react` to `cn`, `AttributionVisualCards.tsx`, `SidebarPeriodSelector.tsx`, `stores/page.tsx`, `domain.ts`, `dependencies`, `dependencies`, `PlatformAttributionTable.tsx`, `StoreModulesManager.tsx`, `package.json`, `lucide-react`, `stores/page.tsx`, `Badge`, `StoreMembersSection.tsx`, `login/page.tsx`, `OrdersTableRow.tsx`, `app/page.tsx`, `postcss.config.mjs`?**
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
 - **Should `SidebarPeriodSelector.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.08038075092543628 - nodes in this community are weakly interconnected._
-- **Why does `lucide-react` connect `lucide-react` to `cn`, `AttributionVisualCards.tsx`, `SidebarPeriodSelector.tsx`, `advancedAnalytics.ts`, `NavTabs.tsx`, `stores/page.tsx`, `domain.ts`, `dependencies`, `dependencies`, `PlatformAttributionTable.tsx`, `package.json`, `stores/page.tsx`, `StoreModulesManager.tsx`, `lucide-react`, `Badge`, `StoreMembersSection.tsx`, `app/page.tsx`?**
-  _High betweenness centrality (0.071) - this node is a cross-community bridge._
-- **Should `stores/page.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.09966329966329966 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `lucide-react` to `cn`, `AttributionVisualCards.tsx`, `SidebarPeriodSelector.tsx`, `stores/page.tsx`, `domain.ts`, `dependencies`, `dependencies`, `PlatformAttributionTable.tsx`, `StoreModulesManager.tsx`, `package.json`, `lucide-react`, `stores/page.tsx`, `Badge`, `separator.tsx`, `StoreMembersSection.tsx`, `app/page.tsx`, `utils.ts`, `postcss.config.mjs`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
-- **Should `cn` be split into smaller, more focused modules?**
-  _Cohesion score 0.1126984126984127 - nodes in this community are weakly interconnected._
