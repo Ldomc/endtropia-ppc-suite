@@ -14,6 +14,7 @@ export function SyncStatusCard({
   onTriggerSync,
   isSyncing,
   storeId,
+  channelKey = "pccomponentes",
 }: SyncStatusCardProps) {
   const isRunning = syncStatus === "running" || isSyncing;
 
@@ -177,7 +178,7 @@ export function SyncStatusCard({
           </div>
 
           <a
-            href={`/api/stores/${storeId}/marketplaces/pccomponentes/error-report`}
+            href={`/api/stores/${storeId}/marketplaces/${channelKey}/error-report`}
             download
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 text-white font-medium hover:bg-red-700 transition-colors shrink-0"
           >

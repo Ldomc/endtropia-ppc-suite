@@ -1,18 +1,24 @@
-// Endtropia Hub — Mirakl Error Report Download Route Handler
+// Endtropia Hub — Dynamic Marketplace Error Report Download Route Handler
 // Proxies OF03 rejection report without exposing Mirakl credentials to client
 
 import { NextResponse, type NextRequest } from "next/server";
 import { createInsForgeAdminClient, createInsForgeServerClient } from "@/lib/insforge/server";
 import { requireStoreRole } from "@/lib/stores/storeAuth";
+import { getMiraklChannel } from "@/lib/marketplaces/registry";
 import { MiraklMmpClient } from "@/lib/marketplaces/mirakl/client";
 import type { SyncSummary } from "@/lib/marketplaces/mirakl/types";
 
 interface RouteContext {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string; channel: string }>;
 }
 
 export async function GET(_request: NextRequest, context: RouteContext) {
-  const { id: storeId } = await context.params;
+  const { id: storeId, channel: rawChannel } = await context.params;
+  const channelDef = getMiraklChannel(rawChannel);
+  if (!channelDef) {
+    return NextResponse.json({ error: `Canal de marketplace no soportado: ${rawChannel}` }, { status: 404 });
+  }
+
   const auth = await requireStoreRole(storeId, ["owner", "admin", "viewer"]);
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
@@ -23,7 +29,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     .from("store_marketplace_configs")
     .select("environment, shop_id, last_sync_summary")
     .eq("store_id", storeId)
-    .eq("channel_key", "pccomponentes")
+    .eq("channel_key", channelDef.key)
     .maybeSingle();
 
   const summary = (config?.last_sync_summary as SyncSummary) || {};
@@ -38,7 +44,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     .from("store_marketplace_credentials")
     .select("api_key")
     .eq("store_id", storeId)
-    .eq("channel_key", "pccomponentes")
+    .eq("channel_key", channelDef.key)
     .maybeSingle();
 
   if (!cred?.api_key) {
@@ -47,6 +53,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 
   const client = new MiraklMmpClient({
     apiKey: cred.api_key.trim(),
+    channelKey: channelDef.key,
     environment: config?.environment ?? "test",
     shopId: config?.shop_id,
   });
@@ -57,7 +64,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
       status: 200,
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="pccomponentes-error-report-${importId}.csv"`,
+        "Content-Disposition": `attachment; filename="${channelDef.key}-error-report-${importId}.csv"`,
       },
     });
   } catch (err) {

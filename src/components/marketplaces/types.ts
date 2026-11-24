@@ -82,4 +82,5 @@ export interface SyncStatusCardProps {
   onTriggerSync: () => Promise<void>;
   isSyncing: boolean;
   storeId: string;
+  channelKey?: string;
 }

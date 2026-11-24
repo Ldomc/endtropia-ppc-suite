@@ -4,9 +4,10 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { createInsForgeAdminClient } from "@/lib/insforge/server";
+import { isMiraklChannelKey } from "@/lib/marketplaces/registry";
 import {
-  executePcComponentesSync,
-  refreshPcComponentesImportStatus,
+  executeMiraklChannelSync,
+  refreshMiraklImportStatus,
 } from "@/lib/marketplaces/mirakl/syncExecutor";
 
 const STALE_RUNNING_MS = 30 * 60 * 1000;
@@ -74,17 +75,18 @@ async function handleSyncCron(request: NextRequest) {
     if (!activeStoreIds.has(cfg.store_id)) continue;
     if (disabledModules.has(`${cfg.store_id}:channel_${cfg.channel_key}`)) continue;
 
-    if (cfg.channel_key === "pccomponentes") {
+    if (isMiraklChannelKey(cfg.channel_key)) {
+      const channelKey = cfg.channel_key;
       try {
         // Resolve any pending running import first via OF02 so unattended crons never deadlock
         if (cfg.last_sync_status === "running") {
-          const refreshed = await refreshPcComponentesImportStatus({ storeId: cfg.store_id, admin });
+          const refreshed = await refreshMiraklImportStatus({ storeId: cfg.store_id, channelKey, admin });
           const lastSyncMs = cfg.last_sync_at ? new Date(cfg.last_sync_at).getTime() : 0;
           const isStale = !lastSyncMs || Date.now() - lastSyncMs > STALE_RUNNING_MS;
           if (refreshed.status === "running" && !isStale) {
             results.push({
               storeId: cfg.store_id,
-              channel: cfg.channel_key,
+              channel: channelKey,
               status: "skipped",
               error: "Previous Mirakl import is still running",
             });
@@ -92,16 +94,16 @@ async function handleSyncCron(request: NextRequest) {
           }
         }
 
-        const syncRes = await executePcComponentesSync({ storeId: cfg.store_id, admin });
+        const syncRes = await executeMiraklChannelSync({ storeId: cfg.store_id, channelKey, admin });
         results.push(
           syncRes.ok
-            ? { storeId: cfg.store_id, channel: cfg.channel_key, status: "success", import_id: syncRes.import_id }
-            : { storeId: cfg.store_id, channel: cfg.channel_key, status: "failed", error: syncRes.error }
+            ? { storeId: cfg.store_id, channel: channelKey, status: "success", import_id: syncRes.import_id }
+            : { storeId: cfg.store_id, channel: channelKey, status: "failed", error: syncRes.error }
         );
       } catch (err) {
         results.push({
           storeId: cfg.store_id,
-          channel: cfg.channel_key,
+          channel: channelKey,
           status: "failed",
           error: err instanceof Error ? err.message : "Unexpected execution error",
         });

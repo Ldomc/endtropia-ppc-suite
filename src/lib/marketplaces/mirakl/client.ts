@@ -2,9 +2,11 @@
 // Communicates with Mirakl API (OF01 / OF02 / OF03) with strict timeout and secret isolation
 
 import type { MiraklEnvironment } from "./types.ts";
+import { getMiraklChannel, type MiraklChannelKey } from "../registry.ts";
 
 export interface MiraklClientOptions {
   apiKey: string;
+  channelKey?: MiraklChannelKey;
   environment?: MiraklEnvironment;
   baseUrlOverride?: string;
   shopId?: string | null;
@@ -47,10 +49,8 @@ export class MiraklMmpClient {
       this.baseUrl = options.baseUrlOverride.replace(/\/+$/, "");
     } else {
       const env = options.environment ?? "test";
-      this.baseUrl =
-        env === "prod"
-          ? "https://pccomponentes-marketplace.mirakl.net"
-          : "https://pccomponentes-eval.mirakl.net";
+      const channel = getMiraklChannel(options.channelKey ?? "pccomponentes");
+      this.baseUrl = channel ? channel.urls[env] : "https://pccomponentes-eval.mirakl.net";
     }
   }
 

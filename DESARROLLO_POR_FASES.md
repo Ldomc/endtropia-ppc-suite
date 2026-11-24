@@ -203,19 +203,24 @@ flowchart LR
    - Controles de margen (+X%), redondeo y stock de seguridad.
    - Botón reactivo "Publicar Ofertas Ahora" con feedback en tiempo real y visor de resumen de sincronización.
 
-### Criterios de Aceptación (DoD)
-- [ ] Tests unitarios nativos con `node --test` para precios (`pricing.test.ts`), cascada EAN (`eanWaterfall.test.ts`) y formateo CSV (`offerCsv.test.ts`).
-- [ ] RLS y seguridad de credenciales certificada (cero fugas de API key en payloads del navegador).
-- [ ] Todos los archivos en `src/` respetan estrictamente $\le 300$ líneas.
-- [ ] `npm run check` verde (typecheck, lint, tests, build).
+### Criterios de Aceptación (DoD) — Fase 5A + Bloque 0 Plug-and-Play
+- [x] Tests unitarios nativos con `node --test` para comisión neta (`pricing.test.ts`), cascada EAN (`eanWaterfall.test.ts`), formateo CSV + errores de estado (`offerCsv.test.ts`) y herencia jerárquica de categorías (`categoryTree.test.ts`).
+- [x] RLS y seguridad de credenciales certificada (cero fugas de API key en navegador, aislamiento `.eq("store_id", storeId)` en overrides/reservas, `timingSafeEqual` en cron).
+- [x] Desacople plug-and-play mediante `src/lib/marketplaces/registry.ts` y rutas dinámicas `/api/stores/[id]/marketplaces/[channel]/*`.
+- [x] Comisiones por categoría (Nuevo vs Reacondicionado) con cobertura de comisión neta (`PVP / (1 - %)`) y herencia Padre → Subcategorías.
+- [x] Endpoint cron automatizado `/api/cron/sync-marketplaces` listo para disparo periódico desde n8n con auto-recuperación `OF02`.
+- [x] Todos los archivos en `src/` respetan estrictamente $\le 300$ líneas y `npm run check` verde.
+- [ ] Validación operativa final con API Key real/eval de PcComponentes (tras activar `channel_pccomponentes` en `/admin` y ejecutar Volcado Completo `📦`).
 
 ---
 
-## 5. Fases Posteriores
+## 5. Fases Posteriores (Ejecución por Islas Independientes)
 
-* **Fase 5B — Expansión Mirakl (MediaMarkt, Worten, Carrefour) & Feeds FTP (KuantoKusta, Idealo):**
-  - Soporte de header `strike-price-type` para ofertas en MediaMarkt.
-  - Generador de feeds XML/CSV periódicos para Idealo y KuantoKusta con entrega FTP automatizada.
+* **Fase 5B — Expansión de Canales por Islas (1 isla / 1 conversación por bloque):**
+  - **Isla 5B-1 (MediaMarkt Mirakl):** Habilitar `mediamarkt` en `registry.ts` y añadir soporte de columnas `discount-price` / `strike-price-type` en `csvBuilder.ts` sin tocar PcComponentes.
+  - **Isla 5B-2 (Idealo Feed + Click Tracker):** Generador de feed URL `/api/feeds/idealo` y Click Tracker `/c/idealo/[storeSlug]/[productId]` con redirección `HTTP 307` y tabla `channel_clicks` para auditar la factura CPC (`0,31 €/clic`).
+  - **Isla 5B-3 (KuantoKusta Feed + FTP):** Generador de feed XML/CSV y entrega FTP con comisiones MKP/DUO y reglas por categoría.
+  - **Isla 5B-4 (Overrides por Producto en UI):** Pestaña *"Marketplaces"* dentro de `ProductDetailDialog.tsx` para editar `custom_title`, `custom_price`, `safety_stock` y `publish_status` por canal sobre `product_channel_overrides`.
 * **Fase 6 — Radar de Conciliación Semántica de Stock y Títulos:**
   - Detección automática de discrepancias de inventario entre WooCommerce y marketplaces.
   - Alertas en tiempo real por reservas temporales no consumidas (`stock_reservations`).

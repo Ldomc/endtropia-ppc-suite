@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.7.6] — Arquitectura Plug-and-Play por Islas (ChannelRegistry, Rutas `[channel]` y Contratos `README.md`)
+
+### Añadido y Refactorizado
+- **Registro Central de Canales Mirakl (`src/lib/marketplaces/registry.ts`):**
+  - Centraliza URLs (`test`/`prod`), `moduleKey`, prioridades de EAN por defecto, códigos oficiales de estado y prefijos de error para `pccomponentes`, `mediamarkt` y `worten`.
+  - Generalizados `MiraklMmpClient`, `syncExecutor.ts` (`executeMiraklChannelSync`, `refreshMiraklImportStatus`) y `/api/cron/sync-marketplaces` para operar sobre cualquier canal registrado sin código hardcodeado.
+- **Rutas API Dinámicas (`/api/stores/[id]/marketplaces/[channel]/*`):**
+  - Reemplazadas las 5 rutas fijas de `pccomponentes` por rutas dinámicas `[channel]` (`config`, `conditions`, `sync`, `status`, `error-report`) con validación 404 contra `registry.ts`. Actualizados `MarketplaceSection.tsx` y `SyncStatusCard.tsx`.
+- **Gobernanza y Memoria de Islas (`MEMORY.md`, `DESARROLLO_POR_FASES.md`, `src/lib/*/README.md`):**
+  - Compactado `MEMORY.md` a ficha ejecutiva rápida por islas; dividida Fase 5B en 4 islas independientes (`5B-1` MediaMarkt, `5B-2` Idealo + Click Tracker, `5B-3` KuantoKusta, `5B-4` Overrides UI).
+  - Generados contratos locales `README.md` en cada isla de `src/lib/` para reducir pérdida de contexto en agentes IA.
+
 ## [0.7.5] — Herencia Jerárquica de Categorías (Padre → Subcategorías) y Selector Limpio
 
 ### Añadido y Mejorado

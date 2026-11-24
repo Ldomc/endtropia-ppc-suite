@@ -38,8 +38,8 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
     try {
       setIsLoading(true);
       const [configRes, condRes] = await Promise.all([
-        fetch(`/api/stores/${storeId}/marketplaces/pccomponentes/config`),
-        fetch(`/api/stores/${storeId}/marketplaces/pccomponentes/conditions`),
+        fetch(`/api/stores/${storeId}/marketplaces/${selectedChannel}/config`),
+        fetch(`/api/stores/${storeId}/marketplaces/${selectedChannel}/conditions`),
       ]);
       if (configRes.ok) setConfig((await configRes.json()).config);
       if (condRes.ok) {
@@ -52,7 +52,7 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
     } finally {
       setIsLoading(false);
     }
-  }, [storeId]);
+  }, [storeId, selectedChannel]);
 
   useEffect(() => {
     fetchData();
@@ -63,7 +63,7 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
     if (config?.last_sync_status !== "running") return;
     const interval = setInterval(async () => {
       try {
-        const res = await fetch(`/api/stores/${storeId}/marketplaces/pccomponentes/status`);
+        const res = await fetch(`/api/stores/${storeId}/marketplaces/${selectedChannel}/status`);
         if (res.ok) {
           const data = await res.json();
           setConfig((prev) => (prev ? { ...prev, last_sync_status: data.status, last_sync_summary: data.summary } : prev));
@@ -72,7 +72,7 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
       } catch { /* silent */ }
     }, 10000);
     return () => clearInterval(interval);
-  }, [config?.last_sync_status, storeId]);
+  }, [config?.last_sync_status, storeId, selectedChannel]);
 
   const handleSave = async (patchToApply?: Partial<StoreMarketplaceConfigPublic> & { api_key?: string }) => {
     if (!config) return;
@@ -83,7 +83,7 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
     if (patchToApply) setConfig(updated);
 
     try {
-      const res = await fetch(`/api/stores/${storeId}/marketplaces/pccomponentes/config`, {
+      const res = await fetch(`/api/stores/${storeId}/marketplaces/${selectedChannel}/config`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(patchToApply ? { ...updated, api_key: patchToApply.api_key } : updated),
@@ -106,7 +106,7 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
     setIsSyncing(true);
     setErrorMessage(null);
     try {
-      const res = await fetch(`/api/stores/${storeId}/marketplaces/pccomponentes/sync`, { method: "POST" });
+      const res = await fetch(`/api/stores/${storeId}/marketplaces/${selectedChannel}/sync`, { method: "POST" });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Falló la sincronización con PcComponentes.");
       setConfig((prev) =>
@@ -204,6 +204,7 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
             onTriggerSync={handleTriggerSync}
             isSyncing={isSyncing}
             storeId={storeId}
+            channelKey={selectedChannel}
           />
 
           {/* 2. CREDENCIALES & ENTORNO (COLLAPSIBLE) */}

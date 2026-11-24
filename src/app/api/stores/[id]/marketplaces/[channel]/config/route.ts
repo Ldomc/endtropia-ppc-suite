@@ -1,15 +1,16 @@
-// Endtropia Hub — PcComponentes Config Route Handler
-// Manages commercial marketplace configuration and securely isolated credentials
+// Endtropia Hub — Dynamic Marketplace Channel Config Route Handler
+// Manages commercial configuration and securely isolated credentials for any registered Mirakl channel
 
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { assertSameOriginMutation } from "@/lib/auth/requestGuards";
 import { createInsForgeAdminClient, createInsForgeServerClient } from "@/lib/insforge/server";
 import { requireStoreRole } from "@/lib/stores/storeAuth";
+import { getMiraklChannel } from "@/lib/marketplaces/registry";
 import { marketplaceConfigSchema, type StoreMarketplaceConfigPublic } from "@/lib/marketplaces/mirakl/types";
 
 interface RouteContext {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string; channel: string }>;
 }
 
 const updateConfigBodySchema = marketplaceConfigSchema.partial().extend({
@@ -17,7 +18,12 @@ const updateConfigBodySchema = marketplaceConfigSchema.partial().extend({
 });
 
 export async function GET(_request: NextRequest, context: RouteContext) {
-  const { id: storeId } = await context.params;
+  const { id: storeId, channel: rawChannel } = await context.params;
+  const channelDef = getMiraklChannel(rawChannel);
+  if (!channelDef) {
+    return NextResponse.json({ error: `Canal de marketplace no soportado: ${rawChannel}` }, { status: 404 });
+  }
+
   const auth = await requireStoreRole(storeId, ["owner", "admin", "viewer"]);
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
@@ -28,20 +34,19 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     .from("store_marketplace_configs")
     .select("*")
     .eq("store_id", storeId)
-    .eq("channel_key", "pccomponentes")
+    .eq("channel_key", channelDef.key)
     .maybeSingle();
 
   if (configError) {
     return NextResponse.json({ error: "Error al leer configuración de marketplace." }, { status: 500 });
   }
 
-  // Check credential existence via admin client without exposing full key
   const admin = createInsForgeAdminClient();
   const { data: credData } = await admin.database
     .from("store_marketplace_credentials")
     .select("api_key")
     .eq("store_id", storeId)
-    .eq("channel_key", "pccomponentes")
+    .eq("channel_key", channelDef.key)
     .maybeSingle();
 
   const rawKey = credData?.api_key || null;
@@ -50,18 +55,13 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 
   const publicConfig: StoreMarketplaceConfigPublic = {
     store_id: storeId,
-    channel_key: "pccomponentes",
+    channel_key: channelDef.key,
     enabled: configData?.enabled ?? false,
     environment: configData?.environment ?? "test",
     shop_id: configData?.shop_id ?? null,
     condition_attribute: configData?.condition_attribute ?? "pa_estado",
-    condition_mappings: configData?.condition_mappings ?? {
-      Nuevo: 11,
-      "Como nuevo": 1,
-      Excelente: 2,
-      Bueno: 3,
-    },
-    ean_priority: configData?.ean_priority ?? ["ean_pccomponentes", "ean", "global_unique_id"],
+    condition_mappings: configData?.condition_mappings ?? channelDef.defaultConditionMappings,
+    ean_priority: configData?.ean_priority ?? channelDef.defaultEanPriority,
     require_valid_ean: configData?.require_valid_ean ?? true,
     category_filter_mode: configData?.category_filter_mode ?? "all",
     selected_categories: Array.isArray(configData?.selected_categories) ? configData.selected_categories : [],
@@ -87,7 +87,12 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: csrf.error }, { status: csrf.status });
   }
 
-  const { id: storeId } = await context.params;
+  const { id: storeId, channel: rawChannel } = await context.params;
+  const channelDef = getMiraklChannel(rawChannel);
+  if (!channelDef) {
+    return NextResponse.json({ error: `Canal de marketplace no soportado: ${rawChannel}` }, { status: 404 });
+  }
+
   const auth = await requireStoreRole(storeId, ["owner", "admin"]);
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
@@ -103,13 +108,11 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   }
 
   const { api_key, ...configFields } = parsed.data;
-
-  // 1. Upsert public configuration
   const insforge = await createInsForgeServerClient();
   const upsertPayload = {
     store_id: storeId,
-    channel_key: "pccomponentes",
     ...configFields,
+    channel_key: channelDef.key,
     updated_at: new Date().toISOString(),
   };
 
@@ -118,24 +121,21 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     .upsert(upsertPayload, { onConflict: "store_id,channel_key" });
 
   if (upsertError) {
-    console.error("[marketplace-config] upsert error:", upsertError.message);
+    console.error(`[marketplace-config:${channelDef.key}] upsert error:`, upsertError.message);
     return NextResponse.json({ error: "No se pudo guardar la configuración." }, { status: 500 });
   }
 
-  // 2. If API Key was provided, upsert into store_marketplace_credentials
-  if (api_key !== undefined) {
+  if (api_key !== undefined && api_key.trim().length > 0) {
     const admin = createInsForgeAdminClient();
-    if (api_key.trim().length > 0) {
-      await admin.database.from("store_marketplace_credentials").upsert(
-        {
-          store_id: storeId,
-          channel_key: "pccomponentes",
-          api_key: api_key.trim(),
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "store_id,channel_key" }
-      );
-    }
+    await admin.database.from("store_marketplace_credentials").upsert(
+      {
+        store_id: storeId,
+        channel_key: channelDef.key,
+        api_key: api_key.trim(),
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "store_id,channel_key" }
+    );
   }
 
   return NextResponse.json({ ok: true, message: "Configuración guardada correctamente." });

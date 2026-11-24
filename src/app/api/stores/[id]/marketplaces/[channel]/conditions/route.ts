@@ -1,42 +1,38 @@
-// Endtropia Hub — Condition Mapper Route Handler
-// Scans active in-stock store products (paginated) to detect condition terms and provides Mirakl codes
+// Endtropia Hub — Dynamic Marketplace Condition Mapper Route Handler
+// Scans active in-stock products (paginated) and returns official Mirakl codes for the channel
 
 import { NextResponse, type NextRequest } from "next/server";
 import { createInsForgeServerClient } from "@/lib/insforge/server";
 import { requireStoreRole } from "@/lib/stores/storeAuth";
+import { getMiraklChannel } from "@/lib/marketplaces/registry";
 
 interface RouteContext {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string; channel: string }>;
 }
 
-const OFFICIAL_MIRAKL_STATES = [
-  { code: 11, label: "11 — Nuevo (Brand New)" },
-  { code: 1, label: "1 — Reacondicionado: Como nuevo" },
-  { code: 2, label: "2 — Reacondicionado: Muy bueno / Excelente" },
-  { code: 3, label: "3 — Reacondicionado: Bueno" },
-  { code: 4, label: "4 — Reacondicionado: Correcto" },
-];
-
 export async function GET(_request: NextRequest, context: RouteContext) {
-  const { id: storeId } = await context.params;
+  const { id: storeId, channel: rawChannel } = await context.params;
+  const channelDef = getMiraklChannel(rawChannel);
+  if (!channelDef) {
+    return NextResponse.json({ error: `Canal de marketplace no soportado: ${rawChannel}` }, { status: 404 });
+  }
+
   const auth = await requireStoreRole(storeId, ["owner", "admin", "viewer"]);
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
   const insforge = await createInsForgeServerClient();
-
   const { data: config } = await insforge.database
     .from("store_marketplace_configs")
     .select("condition_attribute")
     .eq("store_id", storeId)
-    .eq("channel_key", "pccomponentes")
+    .eq("channel_key", channelDef.key)
     .maybeSingle();
 
   const condAttr = config?.condition_attribute || "pa_estado";
   const discovered = new Set<string>(["Nuevo"]);
 
-  // Paginate across all active in-stock products to avoid PostgREST row caps
   const PAGE_SIZE = 1000;
   for (let from = 0; ; from += PAGE_SIZE) {
     const { data: products, error } = await insforge.database
@@ -64,7 +60,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   return NextResponse.json(
     {
       detectedConditions: Array.from(discovered),
-      officialMiraklStates: OFFICIAL_MIRAKL_STATES,
+      officialMiraklStates: channelDef.officialStates,
       conditionAttribute: condAttr,
     },
     { headers: { "Cache-Control": "no-store" } }
