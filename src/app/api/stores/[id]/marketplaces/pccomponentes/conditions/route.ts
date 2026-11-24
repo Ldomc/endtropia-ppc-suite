@@ -39,7 +39,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   // Scan only products with active stock to avoid cluttering with legacy or out-of-stock terms
   const { data: products } = await insforge.database
     .from("products")
-    .select("attributes, condition")
+    .select("attributes")
     .eq("store_id", storeId)
     .gt("stock_quantity", 0)
     .limit(5000);
@@ -52,7 +52,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   if (products && Array.isArray(products)) {
     for (const prod of products) {
       const attrs = (prod.attributes as Record<string, unknown>) || {};
-      const val = attrs[condAttr] ?? attrs.pa_estado ?? prod.condition;
+      const val = attrs[condAttr] ?? attrs.pa_estado;
       if (val != null) {
         const strVal = String(val).trim();
         if (strVal.length > 0) {
