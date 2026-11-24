@@ -6,6 +6,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
 ### Añadido y Mejorado
 - **Elevación UI de Catálogo Maestro PIM y Modal de Ficha (`CatalogSection.tsx` & `ProductDetailDialog.tsx`):**
+  - **Corrección en API de Productos (`GET /api/stores/[id]/products`):** Incorporadas las columnas `attributes`, `description`, `short_description`, `brand`, `version` y `last_sync_error` en la selección de base de datos. Corregido el problema donde la ficha del producto mostraba 0 atributos y sin categorías porque el endpoint de consulta del catálogo no proyectaba el campo JSONB `attributes` hacia el frontend.
   - **Ampliación de Modal de Producto (`ProductDetailDialog.tsx`):** Aumentado el ancho a `max-w-4xl w-[95vw]` para mayor amplitud visual, permitiendo visualizar y editar cómodamente los campos generales, atributos dinámicos `pa_*`, categorías y EANs específicos por canal sin compresión visual.
   - **Botón Doble Split Pill de Sincronización:** Reemplazado el menú dropdown por una pastilla segmentada ultraligera `[ ⚡ | 🗄️ ]` sin texto invasivo:
     - Botón izquierdo (`Zap`, tooltip `Sincronizar cambios recientes (48h)`): sincronización rápida con `modifiedAfter` en ~2 segundos.

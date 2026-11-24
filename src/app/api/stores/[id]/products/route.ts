@@ -26,7 +26,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
   let query = client.database
     .from("products")
     .select(
-      "id, store_id, woo_product_id, sku, ean, title, slug, product_url, regular_price, sale_price, stock_quantity, stock_status, status, condition, product_type, parent_id, image_url, sync_status, last_synced_at, updated_at",
+      "id, store_id, woo_product_id, sku, ean, title, slug, product_url, description, short_description, brand, attributes, regular_price, sale_price, stock_quantity, stock_status, status, condition, product_type, parent_id, image_url, sync_status, last_sync_error, version, last_synced_at, updated_at",
       { count: "exact" }
     )
     .eq("store_id", storeId);
