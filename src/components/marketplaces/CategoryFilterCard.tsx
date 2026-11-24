@@ -5,6 +5,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { Filter, Search, Check, ChevronDown, ChevronUp, Layers, CheckSquare, Square } from "lucide-react";
+import { formatCategoryBreadcrumb } from "@/lib/marketplaces/mirakl/categoryTree";
 import type { CategoryFilterCardProps, StoreCategoryItem } from "./types";
 
 export function CategoryFilterCard({
@@ -19,6 +20,7 @@ export function CategoryFilterCard({
   const [categories, setCategories] = useState<StoreCategoryItem[]>([]);
   const [isLoadingCats, setIsLoadingCats] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [showSubcategories, setShowSubcategories] = useState(false);
 
   useEffect(() => {
     if (!isOpen || categories.length > 0) return;
@@ -45,13 +47,27 @@ export function CategoryFilterCard({
     };
   }, [isOpen, storeId, categories.length]);
 
+  const categoryById = useMemo(
+    () => new Map(categories.map((c) => [String(c.id), c])),
+    [categories]
+  );
+
   const filteredCategories = useMemo(() => {
-    if (!searchQuery.trim()) return categories;
     const q = searchQuery.toLowerCase().trim();
+    if (q) {
+      return categories.filter(
+        (c) => c.name.toLowerCase().includes(q) || c.slug.toLowerCase().includes(q) || String(c.id).includes(q)
+      );
+    }
+    if (showSubcategories) return categories;
     return categories.filter(
-      (c) => c.name.toLowerCase().includes(q) || c.slug.toLowerCase().includes(q) || String(c.id).includes(q)
+      (c) =>
+        !c.parent_id ||
+        c.parent_id === 0 ||
+        !categoryById.has(String(c.parent_id)) ||
+        selectedCategories.includes(String(c.id))
     );
-  }, [categories, searchQuery]);
+  }, [categories, searchQuery, showSubcategories, categoryById, selectedCategories]);
 
   const isSelected = (id: number | string) => selectedCategories.includes(String(id));
 
@@ -94,7 +110,7 @@ export function CategoryFilterCard({
             )}
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Elige qué familias de productos se exportan a PcComponentes (por ID de categoría o slug).
+            Elige qué familias de productos se exportan (marcar o excluir una categoría padre aplica automáticamente a sus subcategorías).
           </p>
         </div>
 
@@ -170,7 +186,16 @@ export function CategoryFilterCard({
                     Categorías de la tienda ({selectedCategories.length} de {categories.length} seleccionadas)
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <label className="inline-flex items-center gap-1 text-[11px] text-muted-foreground cursor-pointer select-none mr-1">
+                    <input
+                      type="checkbox"
+                      checked={showSubcategories}
+                      onChange={(e) => setShowSubcategories(e.target.checked)}
+                      className="h-3 w-3 rounded border-border text-primary"
+                    />
+                    Ver subcategorías
+                  </label>
                   <button
                     type="button"
                     onClick={selectAllFiltered}
@@ -215,6 +240,8 @@ export function CategoryFilterCard({
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                     {filteredCategories.map((cat) => {
                       const checked = isSelected(cat.id);
+                      const isSub = cat.parent_id != null && cat.parent_id !== 0 && categoryById.has(String(cat.parent_id));
+                      const displayLabel = isSub ? formatCategoryBreadcrumb(cat, categoryById) : cat.name;
                       return (
                         <button
                           key={cat.id}
@@ -227,7 +254,7 @@ export function CategoryFilterCard({
                           }`}
                         >
                           <div className="truncate mr-2">
-                            <span className="block truncate">{cat.name}</span>
+                            <span className="block truncate" title={displayLabel}>{displayLabel}</span>
                             <span className="text-[10px] text-muted-foreground block truncate">ID: {cat.id}</span>
                           </div>
                           <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded text-muted-foreground shrink-0">

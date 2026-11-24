@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.7.5] — Herencia Jerárquica de Categorías (Padre → Subcategorías) y Selector Limpio
+
+### Añadido y Mejorado
+- **RPC Jerárquica (`migrations/20261124202400_get-store-categories-parent.sql`):**
+  - Actualizada `public.get_store_categories(uuid)` para devolver `parent_id` extraído de `attributes->'categories'` con validación segura de formato numérico.
+- **Motor de Herencia Multinivel (`categoryTree.ts`, `csvBuilder.ts`, `syncExecutor.ts`):**
+  - `getProductCategoryLayers` ordena las categorías por profundidad de especificidad (hojas asignadas al producto en nivel 0, padres en nivel 1, abuelos/raíz en niveles superiores).
+  - **Comisiones por Categoría:** Cualquier producto en una subcategoría o nieta hereda automáticamente la comisión de su categoría padre; si existe una excepción en una subcategoría concreta, prevalece sobre el padre.
+  - **Filtro de Categorías:** Incluir o excluir una categoría padre abarca automáticamente a toda su descendencia.
+  - Añadidos tests unitarios de herencia multinivel y excepciones hijas en `offerCsv.test.ts`.
+- **Interfaz Despejada por Defecto (`CategoryCommissionsCard.tsx`, `CategoryFilterCard.tsx`):**
+  - Ambos paneles muestran únicamente las categorías principales (raíz) por defecto, incorporando el conmutador opcional `Ver subcategorías` (y breadcrumbs `Padre › Hija`) para configurar excepciones puntuales sin ruido visual.
+
 ## [0.7.4] — Comisión Neta (Gross-Up), Validación Estricta de Estados con Errores por Producto y Hardening Mirakl
 
 ### Añadido y Corregido

@@ -2,6 +2,7 @@
 // Shared orchestrator for manual triggers (UI), status polling (OF02), and cron jobs
 
 import type { createInsForgeAdminClient } from "@/lib/insforge/server";
+import type { StoreCategoryNode } from "./categoryTree";
 import { MiraklMmpClient } from "./client";
 import {
   buildMiraklOfferCsv,
@@ -181,7 +182,7 @@ export async function executePcComponentesSync(params: {
   const apiKey = credRes.data.api_key.trim();
   const nowIso = new Date().toISOString();
 
-  const [products, overridesRes, reservationsRes] = await Promise.all([
+  const [products, overridesRes, reservationsRes, categoriesRes] = await Promise.all([
     fetchAllStoreProducts(admin, storeId),
     admin.database
       .from("product_channel_overrides")
@@ -194,6 +195,7 @@ export async function executePcComponentesSync(params: {
       .eq("store_id", storeId)
       .eq("status", "reserved")
       .gt("expires_at", nowIso),
+    admin.database.rpc("get_store_categories", { p_store_id: storeId }),
   ]);
 
   if (overridesRes.error) {
@@ -213,11 +215,14 @@ export async function executePcComponentesSync(params: {
     reservationsMap[r.product_id] = (reservationsMap[r.product_id] || 0) + Number(r.quantity || 0);
   }
 
+  const storeCategories = (Array.isArray(categoriesRes.data) ? categoriesRes.data : []) as StoreCategoryNode[];
+
   const { csv, summary, rowCount, exportedProductIds, productErrors } = buildMiraklOfferCsv({
     products,
     overrides: overridesMap,
     activeReservations: reservationsMap,
     config,
+    storeCategories,
   });
 
   await persistProductSyncFeedback(admin, storeId, exportedProductIds, productErrors);

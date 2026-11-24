@@ -51,6 +51,7 @@ export interface StoreCategoryItem {
   id: number;
   name: string;
   slug: string;
+  parent_id?: number;
   product_count?: number;
 }
 

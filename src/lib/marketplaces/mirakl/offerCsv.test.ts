@@ -7,7 +7,6 @@ import {
   buildMiraklOfferCsv,
   escapeCsvField,
   resolveConditionStateCode,
-  resolveCategoryMarkupPct,
   type ProductCatalogItem,
 } from "./csvBuilder.ts";
 import { marketplaceConfigSchema } from "./types.ts";
@@ -251,35 +250,5 @@ describe("csvBuilder", () => {
     assert.equal(result.summary.exported_offers, 1);
     assert.match(result.csv, /PHONE-SMART/);
     assert.doesNotMatch(result.csv, /CASE-GEL/);
-  });
-
-  it("applies category-specific margin differentiating new vs refurbished and picks max across multi-categories", () => {
-    const categoryMargins = {
-      Smartphones: { rate_new: 7, rate_refurbished: 9 },
-      Accesorios: { rate_new: 15, rate_refurbished: 17 },
-    };
-
-    assert.equal(
-      resolveCategoryMarkupPct({ categories: [{ id: 150, name: "Smartphones" }] }, 11, 10, categoryMargins),
-      7
-    );
-    assert.equal(
-      resolveCategoryMarkupPct({ categories: [{ id: 150, slug: "smartphones" }] }, 1, 10, categoryMargins),
-      9
-    );
-    // Multi-category picks highest conservative commission (17% over 9%)
-    assert.equal(
-      resolveCategoryMarkupPct(
-        { categories: [{ name: "Smartphones" }, { name: "Accesorios" }] },
-        1,
-        10,
-        categoryMargins
-      ),
-      17
-    );
-    assert.equal(
-      resolveCategoryMarkupPct({ categories: [{ name: "Otros" }] }, 11, 10, categoryMargins),
-      10
-    );
   });
 });

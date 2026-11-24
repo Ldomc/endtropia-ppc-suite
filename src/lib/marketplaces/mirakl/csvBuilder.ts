@@ -4,6 +4,12 @@
 import type { CategoryMarginRule, MarketplaceConfigInput, SyncSummary } from "./types.ts";
 import { calculateOfferPrice } from "./pricing.ts";
 import { resolveOfferEan } from "./eanWaterfall.ts";
+import {
+  buildCategoryHierarchyIndex,
+  getProductCategoryLayers,
+  type CategoryHierarchyIndex,
+  type StoreCategoryNode,
+} from "./categoryTree.ts";
 
 export interface ProductCatalogItem {
   id: string;
@@ -38,6 +44,7 @@ export interface BuildMiraklCsvParams {
   overrides?: Record<string, ChannelOverrideItem>;
   activeReservations?: Record<string, number>;
   config: MarketplaceConfigInput;
+  storeCategories?: StoreCategoryNode[];
 }
 
 export interface BuildMiraklCsvResult {
@@ -97,72 +104,66 @@ export function resolveConditionStateCode(
   };
 }
 
-function extractCategoryIdentifiers(productAttrs: Record<string, unknown>): string[] {
-  const rawCats = productAttrs.categories;
-  if (!Array.isArray(rawCats) || rawCats.length === 0) return [];
-  const identifiers: string[] = [];
-  for (const c of rawCats) {
-    if (typeof c === "string" || typeof c === "number") {
-      const s = String(c).toLowerCase().trim();
-      if (s) identifiers.push(s);
-    } else if (c && typeof c === "object") {
-      const obj = c as { id?: number | string; slug?: string; name?: string };
-      if (obj.id != null) identifiers.push(String(obj.id).toLowerCase().trim());
-      if (obj.slug != null) identifiers.push(String(obj.slug).toLowerCase().trim());
-      if (obj.name != null) identifiers.push(String(obj.name).toLowerCase().trim());
-    }
-  }
-  return identifiers;
-}
-
 /**
- * Resolves category-specific commission % based on category and condition (new vs refurbished).
- * Picks the highest matching rate if a product spans multiple categories; falls back to default.
+ * Resolves category-specific commission % with hierarchical specificity:
+ * leaf/child rules take priority over parent/ancestor rules. Falls back to default.
  */
 export function resolveCategoryMarkupPct(
   productAttrs: Record<string, unknown>,
   stateCode: number,
   defaultMarkup: number,
-  categoryMargins?: Record<string, CategoryMarginRule>
+  categoryMargins?: Record<string, CategoryMarginRule>,
+  hierarchyIndex?: CategoryHierarchyIndex
 ): number {
   if (!categoryMargins || Object.keys(categoryMargins).length === 0) return defaultMarkup;
-  const identifiers = new Set(extractCategoryIdentifiers(productAttrs));
-  if (identifiers.size === 0) return defaultMarkup;
+  const layers = getProductCategoryLayers(productAttrs, hierarchyIndex);
+  if (layers.length === 0) return defaultMarkup;
 
-  let highestRate: number | null = null;
-  for (const [key, rule] of Object.entries(categoryMargins)) {
-    if (!identifiers.has(key.trim().toLowerCase())) continue;
-    const rate =
-      stateCode === 11
-        ? rule.rate_new
-        : rule.rate_refurbished != null
-        ? rule.rate_refurbished
-        : rule.rate_new;
-    if (highestRate === null || rate > highestRate) {
-      highestRate = rate;
+  for (const layerIdentifiers of layers) {
+    let highestAtDepth: number | null = null;
+    for (const [key, rule] of Object.entries(categoryMargins)) {
+      if (!layerIdentifiers.has(key.trim().toLowerCase())) continue;
+      const rate =
+        stateCode === 11
+          ? rule.rate_new
+          : rule.rate_refurbished != null
+          ? rule.rate_refurbished
+          : rule.rate_new;
+      if (highestAtDepth === null || rate > highestAtDepth) {
+        highestAtDepth = rate;
+      }
     }
+    if (highestAtDepth !== null) return highestAtDepth;
   }
 
-  return highestRate ?? defaultMarkup;
+  return defaultMarkup;
 }
 
-/** Evaluates whether a product matches the category filter (all vs include vs exclude). */
+/** Evaluates whether a product (including parent category inheritance) matches the category filter. */
 export function isProductInCategoryFilter(
   productAttrs: Record<string, unknown>,
   mode: "all" | "include" | "exclude" = "all",
-  selectedCategories: string[] = []
+  selectedCategories: string[] = [],
+  hierarchyIndex?: CategoryHierarchyIndex
 ): boolean {
   if (mode === "all" || !selectedCategories || selectedCategories.length === 0) return true;
-  const identifiers = new Set(extractCategoryIdentifiers(productAttrs));
-  if (identifiers.size === 0) return mode === "exclude";
+  const layers = getProductCategoryLayers(productAttrs, hierarchyIndex);
+  if (layers.length === 0) return mode === "exclude";
 
-  const hasMatch = selectedCategories.some((sel) => identifiers.has(String(sel).toLowerCase().trim()));
+  const allIdentifiers = new Set<string>();
+  for (const layer of layers) {
+    for (const id of layer) allIdentifiers.add(id);
+  }
+
+  const hasMatch = selectedCategories.some((sel) => allIdentifiers.has(String(sel).trim().toLowerCase()));
   return mode === "include" ? hasMatch : !hasMatch;
 }
 
 /** Builds standard Mirakl MMP Seller offer CSV. */
 export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCsvResult {
-  const { products, overrides = {}, activeReservations = {}, config } = params;
+  const { products, overrides = {}, activeReservations = {}, config, storeCategories = [] } = params;
+  const hierarchyIndex =
+    storeCategories.length > 0 ? buildCategoryHierarchyIndex(storeCategories) : undefined;
   const header = "sku;product-id;product-id-type;price;quantity;state-code;update-delete;leadtime-to-ship\r\n";
   const rows: string[] = [];
   const exportedProductIds: string[] = [];
@@ -183,7 +184,14 @@ export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCs
       skippedVariableParents++;
       continue;
     }
-    if (!isProductInCategoryFilter(product.attributes, config.category_filter_mode, config.selected_categories)) {
+    if (
+      !isProductInCategoryFilter(
+        product.attributes,
+        config.category_filter_mode,
+        config.selected_categories,
+        hierarchyIndex
+      )
+    ) {
       skippedCategoryFilter++;
       continue;
     }
@@ -220,7 +228,8 @@ export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCs
       product.attributes,
       condRes.stateCode,
       config.price_markup_pct,
-      categoryMargins
+      categoryMargins,
+      hierarchyIndex
     );
     const price = calculateOfferPrice({
       regularPrice: product.regular_price,

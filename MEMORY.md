@@ -151,6 +151,10 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
     - `syncExecutor.ts` paginado en lotes de 1.000, con aislamiento `.eq("store_id", storeId)` en `product_channel_overrides` (columnas reales `publish_status`, `custom_price`, `safety_stock`) y `stock_reservations`, y verificación de `stores.active` + `store_modules`.
     - `/api/cron/sync-marketplaces` autenticado con `timingSafeEqual` en cabecera (`CRON_SECRET`) y auto-recuperación de imports `running` vía `OF02` / TTL 30 min.
     - Planificado para Fase 5B: Click Tracker en servidor `/c/idealo/[storeSlug]/[productId]` con redirección 307 para auditoría y reconciliación de facturación de Idealo.
+27. **Herencia Jerárquica de Categorías Padre → Subcategorías (`v0.7.5`):**
+    - Migración `20261124202400_get-store-categories-parent.sql` expone `parent_id` en `get_store_categories`.
+    - `categoryTree.ts` + `csvBuilder.ts` aplican herencia automática hacia abajo tanto en **Comisiones por Categoría** (prevaleciendo la excepción de subcategoría si existe) como en **Filtro de Categorías**.
+    - `CategoryCommissionsCard.tsx` y `CategoryFilterCard.tsx` muestran solo categorías raíz por defecto con opción desplegable `Ver subcategorías`.
 
 ---
 
