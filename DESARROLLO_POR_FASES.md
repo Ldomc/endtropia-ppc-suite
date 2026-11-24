@@ -221,6 +221,9 @@ flowchart LR
   - **Isla 5B-2 (Idealo Feed + Click Tracker):** Generador de feed URL `/api/feeds/idealo` y Click Tracker `/c/idealo/[storeSlug]/[productId]` con redirección `HTTP 307` y tabla `channel_clicks` para auditar la factura CPC (`0,31 €/clic`).
   - **Isla 5B-3 (KuantoKusta Feed + FTP):** Generador de feed XML/CSV y entrega FTP con comisiones MKP/DUO y reglas por categoría.
   - **Isla 5B-4 (Overrides por Producto en UI):** Pestaña *"Marketplaces"* dentro de `ProductDetailDialog.tsx` para editar `custom_title`, `custom_price`, `safety_stock` y `publish_status` por canal sobre `product_channel_overrides`.
+* **Fase 5C — Escalado Masivo de Canales (Plug-and-Play por Familia):**
+  - **Familia Mirakl MMP (`M10`, registro en `registry.ts`):** Worten, Carrefour, Fnac, PhoneHouse, El Corte Inglés, Conforama, Decathlon, Pixmania (reutilizando 100% el motor `OF01`/`OF02`/`OF03`, herencia de categorías y comisión neta).
+  - **Familia APIs Propias (`M12+`, 1 adaptador aislado por canal):** BackMarket, Amazon (SP-API), Temu, AliExpress, Shein, Wallapop.
 * **Fase 6 — Radar de Conciliación Semántica de Stock y Títulos:**
   - Detección automática de discrepancias de inventario entre WooCommerce y marketplaces.
   - Alertas en tiempo real por reservas temporales no consumidas (`stock_reservations`).

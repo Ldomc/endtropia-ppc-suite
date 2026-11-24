@@ -54,6 +54,9 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
 * **Fases 0, 1, 2, 3 (+3B), 4:** Completadas.
 * **Fase 5A (Motor Mirakl, Piloto PcComponentes, Bloque 0 Plug-and-Play):** Código completo (`v0.7.6`). **Único pendiente operativo:** activar `channel_pccomponentes` en `/admin`, ejecutar Volcado Completo (`📦`) de Movilines y validar 1 subida real con API Key de PcComponentes.
 * **Fase 5B (4 Islas Independientes):** `5B-1` MediaMarkt · `5B-2` Idealo + Click Tracker · `5B-3` KuantoKusta FTP · `5B-4` Pestaña Marketplaces en `ProductDetailDialog`.
+* **Fase 5C (Escalado por Familias):**
+  - **Mirakl (`M10` vía `registry.ts`):** Worten, Carrefour, Fnac, PhoneHouse, El Corte Inglés, Conforama, Decathlon, Pixmania.
+  - **APIs Propias (`M12+`):** BackMarket, Amazon (SP-API), Temu, AliExpress, Shein, Wallapop.
 * **Fases 6 y 7:** Radar de Conciliación de Stock y Centro Unificado de Incidencias.
 
 ---
