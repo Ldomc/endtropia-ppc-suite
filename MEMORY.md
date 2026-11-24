@@ -145,10 +145,11 @@ Memoria viva de arquitectura, decisiones técnicas, estado actual y preguntas ab
 25. **Detección Dinámica de Estados Acotada a Stock Vendible (`v0.7.2`):**
     - Eliminadas listas estáticas precargadas del backend para mantener la pureza multi-tenant del SaaS.
     - La ruta `/conditions` filtra productos con `stock_quantity > 0`, mostrando únicamente los valores de `pa_estado` que tienen unidades físicas vendibles y eliminando el ruido de estados huérfanos históricos de WooCommerce con 0 productos.
-26. **Comisiones por Categoría (Nuevo vs Reacondicionado) y Scheduler Cron Multitienda (`v0.7.3`):**
-    - Componente UI `CategoryCommissionsCard.tsx` que permite a cada cliente introducir el `% Nuevo` y `% Reacondicionado` sobre sus propias categorías de WooCommerce, con fallback al margen general si la categoría no tiene regla específica.
-    - Motor de precios `resolveCategoryMarkupPct` en `csvBuilder.ts` que discrimina automáticamente si el producto es Nuevo (código Mirakl 11) o Reacondicionado (códigos 1 a 4).
-    - Desacople del sincronizador en `syncExecutor.ts` para compartir ejecución entre el botón manual de la UI y el endpoint automatizado `POST /api/cron/sync-marketplaces` (protegido con `CRON_SECRET` para llamadas periódicas desde n8n/Vercel Cron).
+26. **Comisiones por Categoría (Nuevo vs Reacondicionado) y Scheduler Cron Multitienda (`v0.7.3` + Hardening `v0.7.4`):**
+    - Componente UI `CategoryCommissionsCard.tsx` para definir `% Nuevo` y `% Reacondicionado` sobre las categorías de WooCommerce del cliente, aplicando la fórmula de **comisión neta** `PVP / (1 - comisión / 100)` (`pricing.ts`, tope 95%) para no perder margen frente al marketplace.
+    - Validación estricta de estados en `csvBuilder.ts`: un producto con `pa_estado` vacío o sin mapear se omite del CSV (nunca cae a `11 - Nuevo`) y graba el motivo `[PcComponentes] ...` en `products.last_sync_error` para visibilidad directa en `/catalog` y `SyncStatusCard.tsx`.
+    - `syncExecutor.ts` paginado en lotes de 1.000, con aislamiento `.eq("store_id", storeId)` en `product_channel_overrides` (columnas reales `publish_status`, `custom_price`, `safety_stock`) y `stock_reservations`, y verificación de `stores.active` + `store_modules`.
+    - `/api/cron/sync-marketplaces` autenticado con `timingSafeEqual` en cabecera (`CRON_SECRET`) y auto-recuperación de imports `running` vía `OF02` / TTL 30 min.
     - Planificado para Fase 5B: Click Tracker en servidor `/c/idealo/[storeSlug]/[productId]` con redirección 307 para auditoría y reconciliación de facturación de Idealo.
 
 ---

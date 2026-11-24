@@ -43,9 +43,11 @@ export function calculateOfferPrice(params: CalculatePriceParams): string {
     return "0.00";
   }
 
-  // 3. Apply percentage markup
-  const safeMarkup = Math.max(0, markupPct);
-  const rawPrice = basePrice * (1 + safeMarkup / 100);
+  // 3. Apply net commission gross-up: PVP / (1 - pct / 100)
+  // Covers the full marketplace commission so the merchant nets basePrice after Mirakl fees.
+  const safeCommission = Math.min(95, Math.max(0, markupPct));
+  const rawPrice =
+    safeCommission === 0 ? basePrice : basePrice / (1 - safeCommission / 100);
 
   // 4. Apply commercial rounding strategy
   let finalPrice: number;

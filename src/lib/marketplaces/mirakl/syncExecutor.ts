@@ -1,5 +1,5 @@
 // Endtropia Hub — Mirakl Offer Sync Executor
-// Shared orchestrator for manual triggers (UI) and automated cron jobs (n8n / Vercel Cron)
+// Shared orchestrator for manual triggers (UI), status polling (OF02), and cron jobs
 
 import type { createInsForgeAdminClient } from "@/lib/insforge/server";
 import { MiraklMmpClient } from "./client";
@@ -7,8 +7,11 @@ import {
   buildMiraklOfferCsv,
   type ChannelOverrideItem,
   type ProductCatalogItem,
+  type ProductCsvError,
 } from "./csvBuilder";
-import { marketplaceConfigSchema, type SyncSummary } from "./types";
+import { marketplaceConfigSchema, type SyncStatus, type SyncSummary } from "./types";
+
+type AdminClient = ReturnType<typeof createInsForgeAdminClient>;
 
 export interface SyncExecutionResult {
   ok: boolean;
@@ -18,141 +21,236 @@ export interface SyncExecutionResult {
   statusCode?: number;
 }
 
+const PCC_ERROR_PREFIX = "[PcComponentes] ";
+
+async function fetchAllStoreProducts(admin: AdminClient, storeId: string): Promise<ProductCatalogItem[]> {
+  const PAGE_SIZE = 1000;
+  const all: ProductCatalogItem[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await admin.database
+      .from("products")
+      .select("id, woo_product_id, sku, ean, title, product_type, regular_price, sale_price, stock_quantity, stock_status, status, attributes")
+      .eq("store_id", storeId)
+      .order("id", { ascending: true })
+      .range(from, from + PAGE_SIZE - 1);
+    if (error) throw new Error(`Error al cargar productos: ${error.message}`);
+    const batch = (data as unknown as ProductCatalogItem[]) || [];
+    all.push(...batch);
+    if (batch.length < PAGE_SIZE) break;
+  }
+  return all;
+}
+
+async function persistProductSyncFeedback(
+  admin: AdminClient,
+  storeId: string,
+  exportedIds: string[],
+  productErrors: ProductCsvError[]
+) {
+  // Clear prior PcComponentes-specific errors on products that exported cleanly
+  for (let i = 0; i < exportedIds.length; i += 200) {
+    const chunk = exportedIds.slice(i, i + 200);
+    await admin.database
+      .from("products")
+      .update({ sync_status: "synced", last_sync_error: null })
+      .eq("store_id", storeId)
+      .like("last_sync_error", `${PCC_ERROR_PREFIX}%`)
+      .in("id", chunk);
+  }
+
+  // Group errors by reason to update products in minimal batch roundtrips
+  const byReason = new Map<string, string[]>();
+  for (const err of productErrors) {
+    const ids = byReason.get(err.reason) || [];
+    ids.push(err.productId);
+    byReason.set(err.reason, ids);
+  }
+  for (const [reason, ids] of byReason.entries()) {
+    for (let i = 0; i < ids.length; i += 200) {
+      await admin.database
+        .from("products")
+        .update({ sync_status: "error", last_sync_error: `${PCC_ERROR_PREFIX}${reason}` })
+        .eq("store_id", storeId)
+        .in("id", ids.slice(i, i + 200));
+    }
+  }
+}
+
+/** Polls Mirakl OF02 for a running import and persists updated state via admin client. */
+export async function refreshPcComponentesImportStatus(params: {
+  storeId: string;
+  admin: AdminClient;
+}): Promise<{ status: SyncStatus; last_sync_at: string | null; summary: SyncSummary }> {
+  const { storeId, admin } = params;
+  const { data: config } = await admin.database
+    .from("store_marketplace_configs")
+    .select("environment, shop_id, last_sync_status, last_sync_summary, last_sync_at")
+    .eq("store_id", storeId)
+    .eq("channel_key", "pccomponentes")
+    .maybeSingle();
+
+  if (!config) return { status: "idle", last_sync_at: null, summary: {} };
+
+  const currentSummary = (config.last_sync_summary as SyncSummary) || {};
+  const status = (config.last_sync_status as SyncStatus) || "idle";
+  const importId = currentSummary.import_id;
+
+  if (status !== "running" || !importId) {
+    return { status, last_sync_at: config.last_sync_at, summary: currentSummary };
+  }
+
+  const { data: cred } = await admin.database
+    .from("store_marketplace_credentials")
+    .select("api_key")
+    .eq("store_id", storeId)
+    .eq("channel_key", "pccomponentes")
+    .maybeSingle();
+
+  if (!cred?.api_key) {
+    return { status, last_sync_at: config.last_sync_at, summary: currentSummary };
+  }
+
+  const client = new MiraklMmpClient({
+    apiKey: cred.api_key.trim(),
+    environment: config.environment ?? "test",
+    shopId: config.shop_id,
+  });
+
+  try {
+    const of02 = await client.getImportStatus(importId);
+    let nextStatus: SyncStatus = status;
+    if (of02.status === "COMPLETE") {
+      nextStatus = of02.lines_in_success > 0 ? "success" : "failed";
+    } else if (of02.status === "FAILED") {
+      nextStatus = "failed";
+    }
+
+    const updatedSummary: SyncSummary = {
+      ...currentSummary,
+      status: of02.status,
+      lines_read: of02.lines_read,
+      lines_in_success: of02.lines_in_success,
+      lines_in_error: of02.lines_in_error,
+      error_report_available: of02.has_error_report,
+    };
+
+    if (nextStatus !== status || of02.lines_read !== currentSummary.lines_read) {
+      await admin.database
+        .from("store_marketplace_configs")
+        .update({
+          last_sync_status: nextStatus,
+          last_sync_summary: updatedSummary,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("store_id", storeId)
+        .eq("channel_key", "pccomponentes");
+    }
+
+    return { status: nextStatus, last_sync_at: config.last_sync_at, summary: updatedSummary };
+  } catch (err) {
+    console.error("[mirakl-status] OF02 poll error:", err);
+    return { status, last_sync_at: config.last_sync_at, summary: currentSummary };
+  }
+}
+
 export async function executePcComponentesSync(params: {
   storeId: string;
-  admin: ReturnType<typeof createInsForgeAdminClient>;
+  admin: AdminClient;
 }): Promise<SyncExecutionResult> {
   const { storeId, admin } = params;
   const startTime = Date.now();
 
-  // 1. Fetch config and API key
-  const [configRes, credRes] = await Promise.all([
-    admin.database
-      .from("store_marketplace_configs")
-      .select("*")
-      .eq("store_id", storeId)
-      .eq("channel_key", "pccomponentes")
-      .maybeSingle(),
-    admin.database
-      .from("store_marketplace_credentials")
-      .select("api_key")
-      .eq("store_id", storeId)
-      .eq("channel_key", "pccomponentes")
-      .maybeSingle(),
+  const [storeRes, moduleRes, configRes, credRes] = await Promise.all([
+    admin.database.from("stores").select("active").eq("id", storeId).maybeSingle(),
+    admin.database.from("store_modules").select("enabled").eq("store_id", storeId).eq("module_key", "channel_pccomponentes").maybeSingle(),
+    admin.database.from("store_marketplace_configs").select("*").eq("store_id", storeId).eq("channel_key", "pccomponentes").maybeSingle(),
+    admin.database.from("store_marketplace_credentials").select("api_key").eq("store_id", storeId).eq("channel_key", "pccomponentes").maybeSingle(),
   ]);
 
+  if (!storeRes.data?.active) {
+    return { ok: false, error: "La tienda está inactiva.", statusCode: 403 };
+  }
+  if (moduleRes.data && !moduleRes.data.enabled) {
+    return { ok: false, error: "El módulo PcComponentes está desactivado para esta tienda. Actívalo en /admin.", statusCode: 403 };
+  }
   if (!credRes.data?.api_key || credRes.data.api_key.trim().length === 0) {
-    return {
-      ok: false,
-      error: "Falta configurar la clave API de Mirakl para PcComponentes en Ajustes.",
-      statusCode: 400,
-    };
+    return { ok: false, error: "Falta configurar la clave API de Mirakl para PcComponentes en Ajustes.", statusCode: 400 };
   }
 
   const config = marketplaceConfigSchema.parse(configRes.data ?? {});
   const apiKey = credRes.data.api_key.trim();
-
-  // 2. Fetch products, channel overrides, and active reservations
   const nowIso = new Date().toISOString();
-  const [productsRes, overridesRes, reservationsRes] = await Promise.all([
-    admin.database
-      .from("products")
-      .select(
-        "id, woo_product_id, sku, ean, title, product_type, regular_price, sale_price, stock_quantity, stock_status, status, attributes"
-      )
-      .eq("store_id", storeId)
-      .limit(5000),
+
+  const [products, overridesRes, reservationsRes] = await Promise.all([
+    fetchAllStoreProducts(admin, storeId),
     admin.database
       .from("product_channel_overrides")
-      .select("product_id, custom_sku, custom_price, safety_stock, status")
+      .select("product_id, custom_price, safety_stock, publish_status")
+      .eq("store_id", storeId)
       .eq("channel_key", "pccomponentes"),
     admin.database
       .from("stock_reservations")
       .select("product_id, quantity")
+      .eq("store_id", storeId)
       .eq("status", "reserved")
       .gt("expires_at", nowIso),
   ]);
 
-  if (productsRes.error) {
-    return {
-      ok: false,
-      error: "No se pudieron cargar los productos de la tienda.",
-      statusCode: 500,
-    };
+  if (overridesRes.error) {
+    return { ok: false, error: `Error al cargar overrides: ${overridesRes.error.message}`, statusCode: 500 };
+  }
+  if (reservationsRes.error) {
+    return { ok: false, error: `Error al cargar reservas: ${reservationsRes.error.message}`, statusCode: 500 };
   }
 
-  const products = (productsRes.data as unknown as ProductCatalogItem[]) || [];
-
   const overridesMap: Record<string, ChannelOverrideItem> = {};
-  if (overridesRes.data) {
-    for (const row of overridesRes.data as unknown as ChannelOverrideItem[]) {
-      overridesMap[row.product_id] = row;
-    }
+  for (const row of (overridesRes.data as unknown as ChannelOverrideItem[]) || []) {
+    overridesMap[row.product_id] = row;
   }
 
   const reservationsMap: Record<string, number> = {};
-  if (reservationsRes.data) {
-    for (const r of reservationsRes.data as Array<{ product_id: string; quantity: number }>) {
-      reservationsMap[r.product_id] = (reservationsMap[r.product_id] || 0) + Number(r.quantity || 0);
-    }
+  for (const r of (reservationsRes.data as Array<{ product_id: string; quantity: number }>) || []) {
+    reservationsMap[r.product_id] = (reservationsMap[r.product_id] || 0) + Number(r.quantity || 0);
   }
 
-  // 3. Build Mirakl Offer CSV with category margins and inventory safety
-  const { csv, summary, rowCount } = buildMiraklOfferCsv({
+  const { csv, summary, rowCount, exportedProductIds, productErrors } = buildMiraklOfferCsv({
     products,
     overrides: overridesMap,
     activeReservations: reservationsMap,
     config,
   });
 
+  await persistProductSyncFeedback(admin, storeId, exportedProductIds, productErrors);
+
   if (rowCount === 0) {
     return {
       ok: false,
-      error:
-        "No se generaron ofertas válidas. Comprueba que los productos tengan EAN válido o desactiva la validación estricta de EAN.",
+      error: "No se generaron ofertas válidas. Revisa los errores en productos (EAN, estado sin mapear o precio).",
       summary,
       statusCode: 400,
     };
   }
 
-  // 4. Upload to Mirakl MMP OF01
-  const client = new MiraklMmpClient({
-    apiKey,
-    environment: config.environment,
-    shopId: config.shop_id,
-  });
+  const client = new MiraklMmpClient({ apiKey, environment: config.environment, shopId: config.shop_id });
 
   let importId: number;
   try {
-    const uploadRes = await client.uploadOffersCsv(csv, "NORMAL");
-    importId = uploadRes.import_id;
+    importId = (await client.uploadOffersCsv(csv, "NORMAL")).import_id;
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Error desconocido al comunicar con Mirakl";
     await admin.database
       .from("store_marketplace_configs")
       .update({
         last_sync_status: "failed",
-        last_sync_summary: { error: msg, duration_ms: Date.now() - startTime },
+        last_sync_summary: { ...summary, error: msg, duration_ms: Date.now() - startTime },
         updated_at: new Date().toISOString(),
       })
       .eq("store_id", storeId)
       .eq("channel_key", "pccomponentes");
-
-    return {
-      ok: false,
-      error: msg,
-      statusCode: 502,
-    };
+    return { ok: false, error: msg, statusCode: 502 };
   }
 
-  // 5. Update sync state in database
-  const durationMs = Date.now() - startTime;
-  const syncSummary: SyncSummary = {
-    ...summary,
-    import_id: importId,
-    duration_ms: durationMs,
-  };
-
+  const syncSummary: SyncSummary = { ...summary, import_id: importId, duration_ms: Date.now() - startTime };
   await admin.database
     .from("store_marketplace_configs")
     .update({
@@ -164,9 +262,5 @@ export async function executePcComponentesSync(params: {
     .eq("store_id", storeId)
     .eq("channel_key", "pccomponentes");
 
-  return {
-    ok: true,
-    import_id: importId,
-    summary: syncSummary,
-  };
+  return { ok: true, import_id: importId, summary: syncSummary };
 }

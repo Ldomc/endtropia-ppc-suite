@@ -112,10 +112,10 @@ export function CategoryCommissionsCard({
           <div className="flex items-start gap-2.5 rounded-lg bg-primary/5 border border-primary/20 p-3 text-xs text-muted-foreground">
             <HelpCircle className="h-4 w-4 text-primary shrink-0 mt-0.5" />
             <div>
-              <p className="font-medium text-foreground">Regla de aplicación inteligente</p>
+              <p className="font-medium text-foreground">Cobertura íntegra de comisión neta</p>
               <p className="mt-0.5 text-[11px]">
-                Los productos de una categoría configurada usarán su % según sean nuevos (Mirakl 11) o reacondicionados (Mirakl 1 a 4). 
-                Cualquier categoría sin regla específica usará el margen general de la tienda (<strong>+{defaultMarkupPct}%</strong>).
+                Se aplica <code>PVP / (1 - %)</code> según si el producto es nuevo (Mirakl 11) o reacondicionado (Mirakl 1 a 4) para no perder margen. 
+                Sin regla específica, aplica el defecto (<strong>{defaultMarkupPct}%</strong>).
               </p>
             </div>
           </div>
@@ -157,7 +157,7 @@ export function CategoryCommissionsCard({
                   type="number"
                   step="0.1"
                   min="0"
-                  max="100"
+                  max="95"
                   disabled={disabled}
                   value={newRate}
                   onChange={(e) => setNewRate(Number(e.target.value))}
@@ -176,7 +176,7 @@ export function CategoryCommissionsCard({
                   type="number"
                   step="0.1"
                   min="0"
-                  max="100"
+                  max="95"
                   disabled={disabled}
                   value={refurbRate}
                   onChange={(e) => setRefurbRate(Number(e.target.value))}
@@ -230,7 +230,7 @@ export function CategoryCommissionsCard({
                             type="number"
                             step="0.1"
                             min="0"
-                            max="100"
+                            max="95"
                             disabled={disabled}
                             value={rule.rate_new}
                             onChange={(e) =>
@@ -248,7 +248,7 @@ export function CategoryCommissionsCard({
                             type="number"
                             step="0.1"
                             min="0"
-                            max="100"
+                            max="95"
                             disabled={disabled}
                             value={rule.rate_refurbished ?? rule.rate_new}
                             onChange={(e) =>

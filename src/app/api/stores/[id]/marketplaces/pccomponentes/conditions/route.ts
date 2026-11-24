@@ -1,5 +1,5 @@
 // Endtropia Hub — Condition Mapper Route Handler
-// Scans store products to detect real condition terms and provides official Mirakl codes
+// Scans active in-stock store products (paginated) to detect condition terms and provides Mirakl codes
 
 import { NextResponse, type NextRequest } from "next/server";
 import { createInsForgeServerClient } from "@/lib/insforge/server";
@@ -26,7 +26,6 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 
   const insforge = await createInsForgeServerClient();
 
-  // Read condition attribute name from config if exists
   const { data: config } = await insforge.database
     .from("store_marketplace_configs")
     .select("condition_attribute")
@@ -35,31 +34,31 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     .maybeSingle();
 
   const condAttr = config?.condition_attribute || "pa_estado";
+  const discovered = new Set<string>(["Nuevo"]);
 
-  // Scan only products with active stock to avoid cluttering with legacy or out-of-stock terms
-  const { data: products } = await insforge.database
-    .from("products")
-    .select("attributes")
-    .eq("store_id", storeId)
-    .gt("stock_quantity", 0)
-    .limit(5000);
+  // Paginate across all active in-stock products to avoid PostgREST row caps
+  const PAGE_SIZE = 1000;
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data: products, error } = await insforge.database
+      .from("products")
+      .select("attributes")
+      .eq("store_id", storeId)
+      .gt("stock_quantity", 0)
+      .order("id", { ascending: true })
+      .range(from, from + PAGE_SIZE - 1);
 
-  const discovered = new Set<string>();
+    if (error || !products || !Array.isArray(products)) break;
 
-  // Baseline fallback
-  discovered.add("Nuevo");
-
-  if (products && Array.isArray(products)) {
     for (const prod of products) {
       const attrs = (prod.attributes as Record<string, unknown>) || {};
       const val = attrs[condAttr] ?? attrs.pa_estado;
       if (val != null) {
         const strVal = String(val).trim();
-        if (strVal.length > 0) {
-          discovered.add(strVal);
-        }
+        if (strVal.length > 0) discovered.add(strVal);
       }
     }
+
+    if (products.length < PAGE_SIZE) break;
   }
 
   return NextResponse.json(

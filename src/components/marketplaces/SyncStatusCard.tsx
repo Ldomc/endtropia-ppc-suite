@@ -112,7 +112,7 @@ export function SyncStatusCard({
       </div>
 
       {/* Summary Metrics Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div className="p-3 rounded-lg border border-border/70 bg-card">
           <span className="text-[11px] text-muted-foreground font-medium">Ofertas Exportadas</span>
           <div className="text-lg font-bold text-foreground mt-0.5 font-mono">
@@ -140,7 +140,31 @@ export function SyncStatusCard({
             {summary.skipped_invalid_ean ?? 0}
           </div>
         </div>
+
+        <div className="p-3 rounded-lg border border-border/70 bg-card">
+          <span className="text-[11px] text-muted-foreground font-medium">Estado sin mapear</span>
+          <div className="text-lg font-bold text-red-600 dark:text-red-400 mt-0.5 font-mono">
+            {summary.skipped_unmapped_condition ?? 0}
+          </div>
+        </div>
       </div>
+
+      {/* Product-level validation sample (e.g. unmapped conditions / price <= 0) */}
+      {summary.error_sample && summary.error_sample.length > 0 && (
+        <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3.5 text-xs space-y-2">
+          <div className="flex items-center gap-2 font-semibold text-amber-700 dark:text-amber-400">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>Productos omitidos antes del envío (también visibles en Catálogo):</span>
+          </div>
+          <ul className="space-y-1 max-h-36 overflow-y-auto text-[11px] text-muted-foreground font-mono">
+            {summary.error_sample.map((item, idx) => (
+              <li key={`${item.sku ?? "row"}-${idx}`}>
+                <span className="text-foreground font-semibold">{item.sku || "SKU"}</span>: {item.error}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* Error report download if errors exist */}
       {(summary.lines_in_error ?? 0) > 0 && (

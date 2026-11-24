@@ -1,28 +1,36 @@
 // Endtropia Hub — Automated Marketplace Sync Cron Route Handler
-// Triggered by external schedulers (e.g. n8n, Vercel Cron, GitHub Actions)
-// Supports GET and POST with secret token verification (x-cron-secret / Bearer / ?secret=)
+// Triggered by external schedulers (e.g. n8n, Vercel Cron) via header secret only
 
+import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { createInsForgeAdminClient } from "@/lib/insforge/server";
-import { executePcComponentesSync } from "@/lib/marketplaces/mirakl/syncExecutor";
+import {
+  executePcComponentesSync,
+  refreshPcComponentesImportStatus,
+} from "@/lib/marketplaces/mirakl/syncExecutor";
+
+const STALE_RUNNING_MS = 30 * 60 * 1000;
+
+function safeEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return timingSafeEqual(bufA, bufB);
+}
 
 function verifyCronSecret(request: NextRequest): boolean {
-  const configuredSecret = process.env.CRON_SECRET || process.env.CRON_API_KEY;
+  const configuredSecret = (process.env.CRON_SECRET || process.env.CRON_API_KEY || "").trim();
   if (!configuredSecret) {
-    // In production, CRON_SECRET is required.
     return process.env.NODE_ENV !== "production";
   }
 
   const authHeader = request.headers.get("authorization");
   if (authHeader && authHeader.startsWith("Bearer ")) {
-    if (authHeader.slice(7).trim() === configuredSecret) return true;
+    if (safeEqual(authHeader.slice(7).trim(), configuredSecret)) return true;
   }
 
   const customHeader = request.headers.get("x-cron-secret");
-  if (customHeader && customHeader.trim() === configuredSecret) return true;
-
-  const querySecret = request.nextUrl.searchParams.get("secret");
-  if (querySecret && querySecret.trim() === configuredSecret) return true;
+  if (customHeader && safeEqual(customHeader.trim(), configuredSecret)) return true;
 
   return false;
 }
@@ -34,15 +42,25 @@ async function handleSyncCron(request: NextRequest) {
 
   const admin = createInsForgeAdminClient();
 
-  // Find all active stores that have marketplace channels enabled
-  const { data: activeConfigs, error: cfgError } = await admin.database
-    .from("store_marketplace_configs")
-    .select("store_id, channel_key, last_sync_status, last_sync_at")
-    .eq("enabled", true);
+  const [configsRes, activeStoresRes, modulesRes] = await Promise.all([
+    admin.database
+      .from("store_marketplace_configs")
+      .select("store_id, channel_key, last_sync_status, last_sync_at")
+      .eq("enabled", true),
+    admin.database.from("stores").select("id").eq("active", true),
+    admin.database.from("store_modules").select("store_id, module_key, enabled"),
+  ]);
 
-  if (cfgError || !activeConfigs) {
+  if (configsRes.error || !configsRes.data) {
     return NextResponse.json({ error: "Failed to load enabled marketplace configs." }, { status: 500 });
   }
+
+  const activeStoreIds = new Set((activeStoresRes.data || []).map((s: { id: string }) => s.id));
+  const disabledModules = new Set(
+    (modulesRes.data || [])
+      .filter((m: { enabled: boolean }) => !m.enabled)
+      .map((m: { store_id: string; module_key: string }) => `${m.store_id}:${m.module_key}`)
+  );
 
   const results: Array<{
     storeId: string;
@@ -52,36 +70,34 @@ async function handleSyncCron(request: NextRequest) {
     error?: string;
   }> = [];
 
-  for (const cfg of activeConfigs) {
-    // Avoid re-triggering if a sync is currently running
-    if (cfg.last_sync_status === "running") {
-      results.push({
-        storeId: cfg.store_id,
-        channel: cfg.channel_key,
-        status: "skipped",
-        error: "Previous sync is currently in progress",
-      });
-      continue;
-    }
+  for (const cfg of configsRes.data) {
+    if (!activeStoreIds.has(cfg.store_id)) continue;
+    if (disabledModules.has(`${cfg.store_id}:channel_${cfg.channel_key}`)) continue;
 
     if (cfg.channel_key === "pccomponentes") {
       try {
-        const syncRes = await executePcComponentesSync({ storeId: cfg.store_id, admin });
-        if (syncRes.ok) {
-          results.push({
-            storeId: cfg.store_id,
-            channel: cfg.channel_key,
-            status: "success",
-            import_id: syncRes.import_id,
-          });
-        } else {
-          results.push({
-            storeId: cfg.store_id,
-            channel: cfg.channel_key,
-            status: "failed",
-            error: syncRes.error,
-          });
+        // Resolve any pending running import first via OF02 so unattended crons never deadlock
+        if (cfg.last_sync_status === "running") {
+          const refreshed = await refreshPcComponentesImportStatus({ storeId: cfg.store_id, admin });
+          const lastSyncMs = cfg.last_sync_at ? new Date(cfg.last_sync_at).getTime() : 0;
+          const isStale = !lastSyncMs || Date.now() - lastSyncMs > STALE_RUNNING_MS;
+          if (refreshed.status === "running" && !isStale) {
+            results.push({
+              storeId: cfg.store_id,
+              channel: cfg.channel_key,
+              status: "skipped",
+              error: "Previous Mirakl import is still running",
+            });
+            continue;
+          }
         }
+
+        const syncRes = await executePcComponentesSync({ storeId: cfg.store_id, admin });
+        results.push(
+          syncRes.ok
+            ? { storeId: cfg.store_id, channel: cfg.channel_key, status: "success", import_id: syncRes.import_id }
+            : { storeId: cfg.store_id, channel: cfg.channel_key, status: "failed", error: syncRes.error }
+        );
       } catch (err) {
         results.push({
           storeId: cfg.store_id,
@@ -96,7 +112,7 @@ async function handleSyncCron(request: NextRequest) {
   return NextResponse.json({
     ok: true,
     timestamp: new Date().toISOString(),
-    total_eligible: activeConfigs.length,
+    total_eligible: configsRes.data.length,
     processed: results.length,
     results,
   });

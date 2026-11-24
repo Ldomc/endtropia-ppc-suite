@@ -16,8 +16,8 @@ export const syncStatusSchema = z.enum(["idle", "running", "success", "failed"])
 export type SyncStatus = z.infer<typeof syncStatusSchema>;
 
 export const categoryMarginRuleSchema = z.object({
-  rate_new: z.coerce.number().min(0).max(100),
-  rate_refurbished: z.coerce.number().min(0).max(100).optional(),
+  rate_new: z.coerce.number().min(0).max(95),
+  rate_refurbished: z.coerce.number().min(0).max(95).optional(),
 });
 export type CategoryMarginRule = z.infer<typeof categoryMarginRuleSchema>;
 
@@ -30,6 +30,7 @@ export interface SyncSummary {
   skipped_invalid_ean?: number;
   skipped_category_filter?: number;
   skipped_unmapped_condition?: number;
+  skipped_invalid_price?: number;
   lines_read?: number;
   lines_in_success?: number;
   lines_in_error?: number;
@@ -54,7 +55,7 @@ export const marketplaceConfigSchema = z.object({
   require_valid_ean: z.boolean().default(true),
   category_filter_mode: z.enum(["all", "include", "exclude"]).default("all"),
   selected_categories: z.array(z.string()).default([]),
-  price_markup_pct: z.coerce.number().min(0).max(500).default(10.0),
+  price_markup_pct: z.coerce.number().min(0).max(95).default(10.0),
   price_strategy: priceStrategySchema.default("prefer_sale"),
   round_strategy: roundStrategySchema.default("exact"),
   min_stock_threshold: z.coerce.number().int().min(0).default(1),

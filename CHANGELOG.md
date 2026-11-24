@@ -2,6 +2,35 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.7.4] — Comisión Neta (Gross-Up), Validación Estricta de Estados con Errores por Producto y Hardening Mirakl
+
+### Añadido y Corregido
+- **Fórmula de Cobertura Íntegra de Comisión Neta (`pricing.ts`, `PricingMarginCard.tsx`, `CategoryCommissionsCard.tsx`):**
+  - Actualizado el cálculo de precio a `PVP / (1 - comisión / 100)` con tope de seguridad del `95%` (`max(95)` en Zod e inputs), garantizando que tras la comisión del marketplace la tienda reciba el PVP neto íntegro.
+- **Omisión Segura de Estados Sin Mapear y Trazabilidad en Producto (`csvBuilder.ts`, `syncExecutor.ts`, `SyncStatusCard.tsx`):**
+  - Eliminado el fallback silencioso a `11 (Nuevo)` cuando un producto tiene `pa_estado` vacío o sin equivalencia en `condition_mappings`. Ahora el producto se omite del CSV (`skipped_unmapped_condition`), se registra el motivo exacto en `products.sync_status = 'error'` y `products.last_sync_error` (`[PcComponentes] ...` visible en `/catalog` y su ficha), y se muestra una muestra en `SyncStatusCard.tsx`.
+  - Al corregirse o mapearse el estado, los errores `[PcComponentes]` previos se limpian en lote sin tocar errores de WooCommerce.
+  - Omitidos también productos con precio calculado `<= 0.00 €` (`skipped_invalid_price`).
+- **Correcciones de Multi-Tenant, RLS y Paginación (`syncExecutor.ts`, `status/route.ts`, `conditions/route.ts`, `cron/sync-marketplaces/route.ts`):**
+  - Corregido el mapeo de columnas de `product_channel_overrides` (`publish_status` en lugar de `status`/`custom_sku`) y añadido filtro estricto `.eq("store_id", storeId)` en overrides y reservas bajo `admin`.
+  - Paginación determinista `.range(...)` en bloques de 1.000 para catálogo completo sin cortes de límite de filas.
+  - Verificación de `stores.active = true` y módulo `channel_pccomponentes` en `store_modules`.
+  - Actualización de estado `OF02` en `status/route.ts` movida a cliente `admin` tras validar rol para no fallar silenciosamente bajo RLS cuando consulta un `viewer`.
+  - Auto-recuperación en `/api/cron/sync-marketplaces`: antes de omitir una tienda marcada como `running`, consulta `OF02` en Mirakl (y caduca bloqueos de más de 30 minutos). Autenticación con `crypto.timingSafeEqual` solo por cabecera HTTP.
+
+## [0.7.3] — Comisiones por Categoría (Nuevo vs Reacondicionado) y Endpoint Cron para n8n
+
+### Añadido
+- **Comisiones por Categoría Editables por Tienda (`CategoryCommissionsCard.tsx`, `csvBuilder.ts`, `types.ts`):**
+  - Configuración visual en `/marketplaces` sobre las categorías reales de WooCommerce de cada tienda (`% Nuevo` para código Mirakl `11` vs `% Reacondicionado` para códigos `1–4`), con fallback al porcentaje por defecto y selección del mayor porcentaje si un producto pertenece a varias categorías.
+- **Endpoint Cron Multitienda (`/api/cron/sync-marketplaces`):**
+  - Ruta automatizada `GET`/`POST` protegida por `CRON_SECRET` para disparo periódico desde n8n o Vercel Cron sobre todas las tiendas activas.
+
+## [0.7.2] — Detección Dinámica de `pa_estado` sobre Stock Activo
+
+### Mejorado
+- **`GET /api/stores/[id]/marketplaces/pccomponentes/conditions`:** Eliminadas listas precargadas específicas de tienda y el fallback técnico a `products.condition` (`"new"`). Escanea únicamente productos con `stock_quantity > 0`.
+
 ## [0.7.1] — Filtro Universal de Categorías para Marketplaces, Ingesta Reactiva, Blindaje de CPU de Hosting (Conector v3.5.1) y Selector de Sincronización PIM
 
 ### Añadido y Mejorado

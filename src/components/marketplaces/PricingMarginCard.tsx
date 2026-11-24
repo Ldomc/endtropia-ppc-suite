@@ -61,17 +61,17 @@ export function PricingMarginCard({
 
       {isOpen && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-1">
-          {/* Price Markup % */}
+          {/* Price Commission % */}
           <div className="space-y-2">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-              Margen / Incremento en PcComponentes (%)
+              Comisión Neta por Defecto (%)
             </label>
             <div className="relative">
               <input
                 type="number"
                 step="0.1"
                 min="0"
-                max="200"
+                max="95"
                 disabled={disabled}
                 value={priceMarkupPct}
                 onChange={(e) => onChange({ price_markup_pct: Number(e.target.value) })}
@@ -80,7 +80,7 @@ export function PricingMarginCard({
               <span className="absolute right-3 top-2 text-xs text-muted-foreground">%</span>
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Añade este porcentaje sobre el PVP para cubrir comisiones de marketplace y portes.
+              Cubre la comisión al completo (<code>PVP / (1 - %)</code>) para recibir neto el importe de tu tienda.
             </p>
           </div>
 
@@ -96,7 +96,7 @@ export function PricingMarginCard({
               className="w-full rounded-lg border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
             >
               <option value="prefer_sale">
-                Si existe precio oferta +XX%; si no existe, al regular (Recomendado)
+                Si existe precio oferta, aplicar sobre oferta; si no, sobre regular (Recomendado)
               </option>
               <option value="regular_only">
                 Siempre calcular sobre Precio Regular (ignorar rebajas WC)
