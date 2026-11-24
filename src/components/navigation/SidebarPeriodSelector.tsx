@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Calendar as CalendarIcon, X } from "lucide-react";
@@ -23,6 +23,7 @@ import {
   toIsoDate,
 } from "@/lib/metrics/dateRangeUtils";
 import { getPeriodBounds, parsePeriodKey } from "@/lib/metrics/periods";
+import { loadPeriodPreference, savePeriodPreference } from "@/lib/metrics/periodStorage";
 import type { PeriodKey } from "@/types/domain";
 
 interface SidebarPeriodSelectorProps {
@@ -65,19 +66,35 @@ export function SidebarPeriodSelector({
       : activePeriod === "90d" ? "Últimos 90 días"
       : activePeriod === "this_year" ? "Este año"
       : activePeriod === "all" ? "Histórico" : "Personalizado";
-
     const s = b.start ?? (activePeriod === "all" ? new Date(2024, 0, 1) : new Date(now.getFullYear(), 0, 1));
     const e = b.end ?? now;
     const sub = activePeriod === "this_month"
       ? `${SPANISH_MONTHS[now.getMonth()]} ${now.getFullYear()}`
       : `${formatRangeText(s, e)} · ${countDays(s, e)} días`;
-
     return { currentBounds: { start: s, end: e }, resolvedLabel: label, rangeSubtitle: sub };
   }, [activePeriod, customStart, customEnd]);
 
   function getTargetPath(): string {
     return pathname === "/operations" ? "/operations" : "/";
   }
+
+  useEffect(() => {
+    const periodInUrl = searchParams.get("period");
+    if (!periodInUrl) {
+      const stored = loadPeriodPreference();
+      if (stored && (stored.period !== "this_month" || stored.start || stored.end)) {
+        const p = new URLSearchParams(searchParams.toString());
+        p.set("store", storeSlug);
+        p.set("period", stored.period);
+        if (stored.start) p.set("start", stored.start);
+        if (stored.end) p.set("end", stored.end);
+        const target = pathname === "/operations" ? "/operations" : "/";
+        router.replace(`${target}?${p.toString()}`);
+      }
+    } else {
+      savePeriodPreference({ period: activePeriod, start: customStart || undefined, end: customEnd || undefined });
+    }
+  }, [searchParams, activePeriod, customStart, customEnd, storeSlug, router, pathname]);
 
   function buildHref(key: PeriodKey): string {
     const p = new URLSearchParams(searchParams.toString());
@@ -100,32 +117,30 @@ export function SidebarPeriodSelector({
 
   function handleSelectDate(dt: Date) {
     if (!draftStart || draftEnd) {
-      setDraftStart(dt);
-      setDraftEnd(null);
-      setHoverDate(null);
+      setDraftStart(dt); setDraftEnd(null); setHoverDate(null);
     } else {
-      if (dt < draftStart) {
-        setDraftEnd(draftStart);
-        setDraftStart(dt);
-      } else {
-        setDraftEnd(dt);
-      }
+      if (dt < draftStart) { setDraftEnd(draftStart); setDraftStart(dt); }
+      else { setDraftEnd(dt); }
       setHoverDate(null);
     }
   }
 
   function applySelection(start: Date, end: Date) {
     setDialogOpen(false);
+    const sIso = toIsoDate(start);
+    const eIso = toIsoDate(end);
+    savePeriodPreference({ period: "custom", start: sIso, end: eIso });
     const p = new URLSearchParams(searchParams.toString());
     p.set("store", storeSlug);
     p.set("period", "custom");
-    p.set("start", toIsoDate(start));
-    p.set("end", toIsoDate(end));
+    p.set("start", sIso);
+    p.set("end", eIso);
     router.push(`${getTargetPath()}?${p.toString()}`);
   }
 
   function applyPresetKey(key: PeriodKey) {
     setDialogOpen(false);
+    savePeriodPreference({ period: key });
     const p = new URLSearchParams(searchParams.toString());
     p.set("store", storeSlug);
     p.set("period", key);
@@ -141,15 +156,9 @@ export function SidebarPeriodSelector({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <CalendarIcon className="h-4 w-4 text-primary" />
-              <DialogTitle className="text-sm font-bold text-foreground">
-                Seleccionar Periodo de Auditoría
-              </DialogTitle>
+              <DialogTitle className="text-sm font-bold text-foreground">Seleccionar Periodo de Auditoría</DialogTitle>
             </div>
-            <button
-              type="button"
-              onClick={() => setDialogOpen(false)}
-              className="rounded-lg p-1 text-muted-foreground hover:bg-muted"
-            >
+            <button type="button" onClick={() => setDialogOpen(false)} className="rounded-lg p-1 text-muted-foreground hover:bg-muted">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -166,7 +175,6 @@ export function SidebarPeriodSelector({
             onSelectPreset={applyPresetKey}
             onSelectRange={applySelection}
           />
-
           <div className="flex-1 p-5 bg-background flex flex-col justify-between">
             <DateRangeCalendar
               viewDate={viewDate}
@@ -192,9 +200,7 @@ export function SidebarPeriodSelector({
             )}
           </div>
           <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-            <Button type="button" variant="outline" size="sm" onClick={() => setDialogOpen(false)}>
-              Cancelar
-            </Button>
+            <Button type="button" variant="outline" size="sm" onClick={() => setDialogOpen(false)}>Cancelar</Button>
             <Button
               type="button"
               size="sm"
@@ -248,16 +254,9 @@ export function SidebarPeriodSelector({
       <div className="space-y-1.5 px-3 py-2 rounded-xl border border-border/80 bg-muted/30">
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-            <CalendarIcon className="h-3 w-3" />
-            Periodo
+            <CalendarIcon className="h-3 w-3" /> Periodo
           </span>
-          <button
-            type="button"
-            onClick={openDialog}
-            className="text-[10px] text-primary hover:underline font-medium"
-          >
-            Personalizar
-          </button>
+          <button type="button" onClick={openDialog} className="text-[10px] text-primary hover:underline font-medium">Personalizar</button>
         </div>
 
         <button
@@ -266,12 +265,8 @@ export function SidebarPeriodSelector({
           className="w-full flex items-center justify-between text-left rounded-lg bg-card border border-border/60 px-2.5 py-1.5 hover:border-primary/40 transition-colors shadow-2xs"
         >
           <div className="min-w-0 flex-1">
-            <span className="text-xs font-semibold text-foreground block truncate">
-              {resolvedLabel}
-            </span>
-            <span className="text-[10px] font-mono text-muted-foreground block truncate">
-              {rangeSubtitle}
-            </span>
+            <span className="text-xs font-semibold text-foreground block truncate">{resolvedLabel}</span>
+            <span className="text-[10px] font-mono text-muted-foreground block truncate">{rangeSubtitle}</span>
           </div>
           <CalendarIcon className="h-3.5 w-3.5 text-muted-foreground shrink-0 ml-1.5" />
         </button>
@@ -281,6 +276,7 @@ export function SidebarPeriodSelector({
             <Link
               key={preset.key}
               href={buildHref(preset.key)}
+              onClick={() => savePeriodPreference({ period: preset.key })}
               className={`rounded-md py-1 text-center text-[10px] font-medium transition-colors ${
                 activePeriod === preset.key
                   ? "bg-primary text-primary-foreground font-semibold shadow-2xs"

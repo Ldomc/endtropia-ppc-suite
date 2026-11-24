@@ -1,8 +1,8 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useMemo } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   LogOut,
   PanelLeftClose,
@@ -39,7 +39,19 @@ export function AppSidebar({
   onToggleCollapse,
 }: AppSidebarProps) {
   const pathname = usePathname();
-  const storeQuery = activeStore ? `?store=${encodeURIComponent(activeStore.slug)}` : "";
+  const searchParams = useSearchParams();
+  const storeQuery = useMemo(() => {
+    if (!activeStore) return "";
+    const p = new URLSearchParams();
+    p.set("store", activeStore.slug);
+    const period = searchParams.get("period");
+    if (period) p.set("period", period);
+    const start = searchParams.get("start");
+    if (start) p.set("start", start);
+    const end = searchParams.get("end");
+    if (end) p.set("end", end);
+    return `?${p.toString()}`;
+  }, [activeStore, searchParams]);
   const navGroups = buildNavGroups(pathname, storeQuery, user);
 
   // Desktop Collapsed View (w-16)

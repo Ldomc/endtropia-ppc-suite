@@ -132,9 +132,9 @@
     "semantic_hash": "d4832baeb3be03978981b87b9ebc41b2"
   },
   "CHANGELOG.md": {
-    "mtime": 1795527689.8373923,
-    "seen": 1795527734.6179998,
-    "ast_hash": "249b1c3ca219441fe57f637f72b075dc",
+    "mtime": 1795528720.4087222,
+    "seen": 1795528726.7233086,
+    "ast_hash": "e16fe2035f109d68547a283d0e90e46d",
     "semantic_hash": ""
   },
   "DESARROLLO_POR_FASES.md": {
@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "MEMORY.md": {
-    "mtime": 1795527723.9295404,
-    "seen": 1795527734.618514,
-    "ast_hash": "da30ee28d30fc42f69976d9fbb334461",
+    "mtime": 1795528500.5324893,
+    "seen": 1795528726.7237556,
+    "ast_hash": "baf6dfdaa0148b051d908ca1c68c172f",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1008,14 +1008,14 @@
     "semantic_hash": ""
   },
   "src/app/api/stores/[id]/products/route.ts": {
-    "mtime": 1795267459.5019667,
-    "seen": 1795267775.9912362,
-    "ast_hash": "9b5ca2e48243bccba5c845dcd25dfe04",
-    "semantic_hash": "9b5ca2e48243bccba5c845dcd25dfe04"
+    "mtime": 1795528679.897302,
+    "seen": 1795528726.6905417,
+    "ast_hash": "271f2296a767fc669af46554a416e011",
+    "semantic_hash": ""
   },
   "src/app/api/stores/[id]/sync-catalog/route.ts": {
-    "mtime": 1795527441.0067544,
-    "seen": 1795527734.570555,
+    "mtime": 1795527804.9127004,
+    "seen": 1795528351.0271902,
     "ast_hash": "7a1e1dfcd511cb3279296628de1694ec",
     "semantic_hash": ""
   },
@@ -1038,9 +1038,9 @@
     "semantic_hash": ""
   },
   "src/components/catalog/CatalogSection.tsx": {
-    "mtime": 1795527558.0841033,
-    "seen": 1795527734.5888336,
-    "ast_hash": "fe16e1018163c76c0457fadd030036f5",
+    "mtime": 1795528500.7013602,
+    "seen": 1795528726.702169,
+    "ast_hash": "e4c08286f80911c38ea77a01cb09ad7b",
     "semantic_hash": ""
   },
   "src/components/catalog/CatalogTable.tsx": {
@@ -1284,9 +1284,9 @@
     "semantic_hash": ""
   },
   "src/components/catalog/ProductDetailDialog.tsx": {
-    "mtime": 1795292178.3778152,
-    "seen": 1795296880.9823587,
-    "ast_hash": "554bad68ccbdcd2eea73fdade92cfcae",
+    "mtime": 1795528501.075473,
+    "seen": 1795528726.7023604,
+    "ast_hash": "38503256526d0039c8979e48bc931480",
     "semantic_hash": ""
   },
   "src/components/catalog/ProductDetailTabs.tsx": {

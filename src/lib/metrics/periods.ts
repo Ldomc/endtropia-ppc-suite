@@ -11,8 +11,10 @@ export const VALID_PERIODS: readonly PeriodKey[] = [
   "custom",
 ];
 
+export const DEFAULT_PERIOD: PeriodKey = "this_month";
+
 export function parsePeriodKey(raw?: string | null): PeriodKey {
-  return VALID_PERIODS.includes(raw as PeriodKey) ? (raw as PeriodKey) : "30d";
+  return VALID_PERIODS.includes(raw as PeriodKey) ? (raw as PeriodKey) : DEFAULT_PERIOD;
 }
 
 export function getPeriodBounds(

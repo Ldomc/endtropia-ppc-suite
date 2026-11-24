@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Check, ChevronsUpDown, Plus, Store as StoreIcon } from "lucide-react";
 import {
   DropdownMenu,
@@ -22,6 +22,7 @@ interface StoreSwitcherProps {
 export function StoreSwitcher({ stores, activeSlug, collapsed = false }: StoreSwitcherProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   if (stores.length === 0) {
     if (collapsed) {
@@ -46,9 +47,11 @@ export function StoreSwitcher({ stores, activeSlug, collapsed = false }: StoreSw
     stores.find((s) => s.slug === activeSlug) ?? stores[0] ?? null;
 
   function handleSelect(slug: string) {
-    const validPaths = ["/stores", "/operations", "/catalog", "/admin"];
+    const validPaths = ["/stores", "/operations", "/catalog", "/marketplaces", "/admin"];
     const targetPath = validPaths.includes(pathname) ? pathname : "/";
-    router.push(`${targetPath}?store=${encodeURIComponent(slug)}`);
+    const p = new URLSearchParams(searchParams.toString());
+    p.set("store", slug);
+    router.push(`${targetPath}?${p.toString()}`);
   }
 
   return (

@@ -23,6 +23,7 @@ import {
   toIsoDate,
 } from "@/lib/metrics/dateRangeUtils";
 import { getPeriodBounds } from "@/lib/metrics/periods";
+import { savePeriodPreference } from "@/lib/metrics/periodStorage";
 import type { PeriodKey } from "@/types/domain";
 
 interface PeriodFilterBarProps {
@@ -117,26 +118,21 @@ export function PeriodFilterBar({
 
   function applySelection(start: Date, end: Date) {
     setDialogOpen(false);
-    const query = new URLSearchParams({
-      store: storeSlug,
-      period: "custom",
-      start: toIsoDate(start),
-      end: toIsoDate(end),
-    });
+    const sIso = toIsoDate(start);
+    const eIso = toIsoDate(end);
+    savePeriodPreference({ period: "custom", start: sIso, end: eIso });
+    const query = new URLSearchParams({ store: storeSlug, period: "custom", start: sIso, end: eIso });
     router.push(`${basePath}?${query.toString()}`);
   }
 
   function applyPresetKey(key: PeriodKey) {
     setDialogOpen(false);
-    const query = new URLSearchParams({
-      store: storeSlug,
-      period: key,
-    });
+    savePeriodPreference({ period: key });
+    const query = new URLSearchParams({ store: storeSlug, period: key });
     router.push(`${basePath}?${query.toString()}`);
   }
 
-  const draftDays =
-    draftStart && draftEnd ? countDays(draftStart, draftEnd) : null;
+  const draftDays = draftStart && draftEnd ? countDays(draftStart, draftEnd) : null;
 
   return (
     <div className="space-y-1.5">
@@ -151,6 +147,7 @@ export function PeriodFilterBar({
               <Link
                 key={option.key}
                 href={`${basePath}?store=${encodeURIComponent(storeSlug)}&period=${option.key}`}
+                onClick={() => savePeriodPreference({ period: option.key })}
                 className={`relative inline-flex items-center justify-center rounded-lg px-3 py-1 text-xs font-medium transition-all duration-150 ${
                   isActive
                     ? "bg-indigo-600 text-white shadow-xs font-semibold"
@@ -182,23 +179,18 @@ export function PeriodFilterBar({
 
       <div className="flex flex-wrap items-center gap-2 px-1 text-[11px] text-muted-foreground">
         <span className="font-semibold text-foreground">{resolvedLabel}:</span>
-        <span className="font-mono">
-          {formatRangeText(currentBounds.start, currentBounds.end)}
-        </span>
+        <span className="font-mono">{formatRangeText(currentBounds.start, currentBounds.end)}</span>
         <span>·</span>
-        <span className="font-mono font-medium text-foreground">
-          {countDays(currentBounds.start, currentBounds.end)} días
-        </span>
+        <span className="font-mono font-medium text-foreground">{countDays(currentBounds.start, currentBounds.end)} días</span>
         {isNonDefaultActive ? (
           <button
             type="button"
-            onClick={() =>
-              router.push(
-                `${basePath}?store=${encodeURIComponent(storeSlug)}&period=30d`
-              )
-            }
+            onClick={() => {
+              savePeriodPreference({ period: "this_month" });
+              router.push(`${basePath}?store=${encodeURIComponent(storeSlug)}&period=this_month`);
+            }}
             className="ml-1 inline-flex items-center gap-1 rounded border border-border/60 bg-muted/60 px-1.5 py-0.5 text-[10px] text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            title="Restablecer a 30 días"
+            title="Restablecer a Este mes"
           >
             <X className="h-2.5 w-2.5" />
             <span>Restablecer</span>

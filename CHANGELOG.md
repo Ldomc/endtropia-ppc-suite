@@ -5,6 +5,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 ## [0.7.1] — Filtro Universal de Categorías para Marketplaces, Ingesta Reactiva, Blindaje de CPU de Hosting (Conector v3.5.1) y Selector de Sincronización PIM
 
 ### Añadido y Mejorado
+- **Persistencia de Periodo en `localStorage` y Cambio a "Este mes" por Defecto (`periodStorage.ts`, `periods.ts`, `AppSidebar.tsx`):**
+  - **Predeterminado "Este mes":** Modificado `DEFAULT_PERIOD` en `periods.ts` de `"30d"` a `"this_month"`, de modo que al ingresar a la plataforma o abrir cualquier tienda se presenten directamente los datos del mes activo en curso.
+  - **Módulo de Almacenamiento Persistente (`periodStorage.ts`):** Implementadas las utilidades cliente `savePeriodPreference` y `loadPeriodPreference` con clave `endtropia_active_period` en `localStorage` (tolerante a navegación privada y cuotas de almacenamiento).
+  - **Propagación entre Pestañas (`AppSidebar.tsx` & `StoreSwitcher.tsx`):** Los enlaces de navegación del sidebar y del selector de tiendas ahora preservan `period`, `start` y `end` en la query string (`navQuery`), permitiendo conmutar entre *Rendimiento*, *Operaciones*, *Catálogo* y *Marketplaces* sin que el filtro de fechas se reinicie.
+  - **Auto-Restauración Reactiva (`SidebarPeriodSelector.tsx`):** Al cargar una ruta sin parámetro `?period=...`, lee automáticamente `localStorage` y restaura el rango guardado.
+  - **Restablecimiento Inteligente (`PeriodFilterBar.tsx`):** El botón de restablecer ahora devuelve el estado a `this_month` con tooltip «Restablecer a Este mes».
 - **Elevación UI de Catálogo Maestro PIM y Modal de Ficha (`CatalogSection.tsx` & `ProductDetailDialog.tsx`):**
   - **Corrección en API de Productos (`GET /api/stores/[id]/products`):** Incorporadas las columnas `attributes`, `description`, `short_description`, `brand`, `version` y `last_sync_error` en la selección de base de datos. Corregido el problema donde la ficha del producto mostraba 0 atributos y sin categorías porque el endpoint de consulta del catálogo no proyectaba el campo JSONB `attributes` hacia el frontend.
   - **Ampliación de Modal de Producto (`ProductDetailDialog.tsx`):** Aumentado el ancho a `max-w-4xl w-[95vw]` para mayor amplitud visual, permitiendo visualizar y editar cómodamente los campos generales, atributos dinámicos `pa_*`, categorías y EANs específicos por canal sin compresión visual.

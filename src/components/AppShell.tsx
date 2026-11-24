@@ -30,15 +30,17 @@ export function AppShell({
   return (
     <div className="min-h-screen bg-background text-foreground antialiased selection:bg-indigo-500/20">
       {/* Persistent Desktop Sidebar & Mobile Drawer */}
-      <AppSidebar
-        user={user}
-        stores={stores}
-        activeStore={activeStore}
-        isOpenMobile={isMobileOpen}
-        onCloseMobile={() => setIsMobileOpen(false)}
-        isCollapsed={isCollapsed}
-        onToggleCollapse={() => setIsCollapsed((prev) => !prev)}
-      />
+      <Suspense fallback={null}>
+        <AppSidebar
+          user={user}
+          stores={stores}
+          activeStore={activeStore}
+          isOpenMobile={isMobileOpen}
+          onCloseMobile={() => setIsMobileOpen(false)}
+          isCollapsed={isCollapsed}
+          onToggleCollapse={() => setIsCollapsed((prev) => !prev)}
+        />
+      </Suspense>
 
       {/* Main Layout Area: offset by sidebar width on desktop */}
       <div

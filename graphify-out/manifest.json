@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "src/components/AppShell.tsx": {
-    "mtime": 1795282266.034859,
-    "seen": 1795282343.378543,
-    "ast_hash": "daaad75a3b969e923fd96925c53c4a81",
+    "mtime": 1795529450.0920684,
+    "seen": 1795529822.2825003,
+    "ast_hash": "c7781bcb0f551f684e62084bc99c5ec2",
     "semantic_hash": ""
   },
   "src/components/LoginForm.tsx": {
@@ -72,9 +72,9 @@
     "semantic_hash": "6cfea843a8fe49c7cf0e9d34cc557d51"
   },
   "src/components/StoreSwitcher.tsx": {
-    "mtime": 1795281360.795274,
-    "seen": 1795281442.7105176,
-    "ast_hash": "d0aa806ef4689004f3d659e35db9fcbb",
+    "mtime": 1795529671.9083536,
+    "seen": 1795529822.2904325,
+    "ast_hash": "7d20c023d8bf3f5b7641ba4b88cbe33d",
     "semantic_hash": ""
   },
   "src/lib/auth/redirects.test.ts": {
@@ -132,9 +132,9 @@
     "semantic_hash": "d4832baeb3be03978981b87b9ebc41b2"
   },
   "CHANGELOG.md": {
-    "mtime": 1795528720.4087222,
-    "seen": 1795528726.7233086,
-    "ast_hash": "e16fe2035f109d68547a283d0e90e46d",
+    "mtime": 1795529804.8913944,
+    "seen": 1795529822.3141508,
+    "ast_hash": "8e928cc4890fcadf3865fcdc7a2618be",
     "semantic_hash": ""
   },
   "DESARROLLO_POR_FASES.md": {
@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "MEMORY.md": {
-    "mtime": 1795528500.5324893,
-    "seen": 1795528726.7237556,
-    "ast_hash": "baf6dfdaa0148b051d908ca1c68c172f",
+    "mtime": 1795529813.754349,
+    "seen": 1795529822.3145163,
+    "ast_hash": "934017dc95af61b7c9165411c73e982d",
     "semantic_hash": ""
   },
   "README.md": {
@@ -204,10 +204,10 @@
     "semantic_hash": "14a76e1a12b934cbe8370eeeb222f617"
   },
   "src/components/PeriodFilterBar.tsx": {
-    "mtime": 1795264683.185512,
-    "seen": 1795267775.9948416,
-    "ast_hash": "ef35589c74ad0f9e3b03406a740b2362",
-    "semantic_hash": "ef35589c74ad0f9e3b03406a740b2362"
+    "mtime": 1795529632.168708,
+    "seen": 1795529822.287451,
+    "ast_hash": "bc1c7066790ce714d7b2ad03576d9c55",
+    "semantic_hash": ""
   },
   "src/components/PlatformAttributionTable.tsx": {
     "mtime": 1795174097.0539992,
@@ -258,10 +258,10 @@
     "semantic_hash": "8798e4312d0455a446445c3a2f82d695"
   },
   "src/lib/metrics/periods.ts": {
-    "mtime": 1795088647.582925,
-    "seen": 1795267776.0030782,
-    "ast_hash": "c37ae32a938c7cfb5ce58df265eff3d7",
-    "semantic_hash": "c37ae32a938c7cfb5ce58df265eff3d7"
+    "mtime": 1795529405.3372872,
+    "seen": 1795529822.3100028,
+    "ast_hash": "f8be403c9905184e0a3c08f4a2a6f5c4",
+    "semantic_hash": ""
   },
   "src/lib/stores/getStoreMetricsData.ts": {
     "mtime": 1795282266.999542,
@@ -1008,8 +1008,8 @@
     "semantic_hash": ""
   },
   "src/app/api/stores/[id]/products/route.ts": {
-    "mtime": 1795528679.897302,
-    "seen": 1795528726.6905417,
+    "mtime": 1795528979.822971,
+    "seen": 1795529822.2785678,
     "ast_hash": "271f2296a767fc669af46554a416e011",
     "semantic_hash": ""
   },
@@ -1200,9 +1200,9 @@
     "semantic_hash": ""
   },
   "src/components/navigation/AppSidebar.tsx": {
-    "mtime": 1795281994.902056,
-    "seen": 1795282343.3913715,
-    "ast_hash": "520e72cfa09bda2b8f50e22052b7e6d5",
+    "mtime": 1795529461.5250683,
+    "seen": 1795529822.296555,
+    "ast_hash": "245ff9097a696d0f6bafe44e15f0554a",
     "semantic_hash": ""
   },
   "src/components/navigation/navConfig.ts": {
@@ -1230,9 +1230,9 @@
     "semantic_hash": ""
   },
   "src/components/navigation/SidebarPeriodSelector.tsx": {
-    "mtime": 1795294653.4652936,
-    "seen": 1795296880.9831758,
-    "ast_hash": "2b68b774cd39f434c3f92a49172ab04b",
+    "mtime": 1795529681.9867053,
+    "seen": 1795529822.2965586,
+    "ast_hash": "b301988ef227ed41539d3b3e9736543b",
     "semantic_hash": ""
   },
   "migrations/20261121212027_phase5a-mirakl-pccomponentes.sql": {
@@ -1449,6 +1449,12 @@
     "mtime": 1795302449.674704,
     "seen": 1795524781.330273,
     "ast_hash": "dfd9f9d0958a6f0599931b2443dc6fd2",
+    "semantic_hash": ""
+  },
+  "src/lib/metrics/periodStorage.ts": {
+    "mtime": 1795529410.1717663,
+    "seen": 1795529822.3099983,
+    "ast_hash": "19ad11915262fde2a764ac0832197653",
     "semantic_hash": ""
   },
   "package-lock.json": {
