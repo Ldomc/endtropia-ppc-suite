@@ -64,6 +64,16 @@ export interface CategoryFilterCardProps {
   onToggle?: () => void;
 }
 
+export interface CategoryCommissionsCardProps {
+  categoryMargins: Record<string, { rate_new: number; rate_refurbished?: number }>;
+  defaultMarkupPct: number;
+  storeId: string;
+  onChange: (margins: Record<string, { rate_new: number; rate_refurbished?: number }>) => void;
+  disabled?: boolean;
+  isOpen?: boolean;
+  onToggle?: () => void;
+}
+
 export interface SyncStatusCardProps {
   syncStatus: "idle" | "running" | "success" | "failed";
   lastSyncAt: string | null;

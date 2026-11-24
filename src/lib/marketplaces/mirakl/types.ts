@@ -15,6 +15,12 @@ export type RoundStrategy = z.infer<typeof roundStrategySchema>;
 export const syncStatusSchema = z.enum(["idle", "running", "success", "failed"]);
 export type SyncStatus = z.infer<typeof syncStatusSchema>;
 
+export const categoryMarginRuleSchema = z.object({
+  rate_new: z.coerce.number().min(0).max(100),
+  rate_refurbished: z.coerce.number().min(0).max(100).optional(),
+});
+export type CategoryMarginRule = z.infer<typeof categoryMarginRuleSchema>;
+
 export interface SyncSummary {
   import_id?: number;
   status?: string;

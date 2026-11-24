@@ -7,6 +7,7 @@ import {
   buildMiraklOfferCsv,
   escapeCsvField,
   resolveConditionStateCode,
+  resolveCategoryMarkupPct,
   type ProductCatalogItem,
 } from "./csvBuilder.ts";
 import { marketplaceConfigSchema } from "./types.ts";
@@ -179,5 +180,39 @@ describe("csvBuilder", () => {
     assert.equal(result.summary.exported_offers, 1);
     assert.match(result.csv, /PHONE-SMART/);
     assert.doesNotMatch(result.csv, /CASE-GEL/);
+  });
+
+  it("applies category-specific margin differentiating new (code 11) vs refurbished", () => {
+    const categoryMargins = {
+      Smartphones: { rate_new: 7, rate_refurbished: 9 },
+      Accesorios: { rate_new: 15, rate_refurbished: 17 },
+    };
+
+    // Product in Smartphones with stateCode 11 (Nuevo) -> 7%
+    const rateNew = resolveCategoryMarkupPct(
+      { categories: [{ name: "Smartphones" }] },
+      11,
+      10,
+      categoryMargins
+    );
+    assert.equal(rateNew, 7);
+
+    // Product in Smartphones with stateCode 1 (Reacondicionado) -> 9%
+    const rateRefurb = resolveCategoryMarkupPct(
+      { categories: [{ name: "Smartphones" }] },
+      1,
+      10,
+      categoryMargins
+    );
+    assert.equal(rateRefurb, 9);
+
+    // Product in unconfigured category -> fallback to 10%
+    const rateFallback = resolveCategoryMarkupPct(
+      { categories: [{ name: "Otros" }] },
+      11,
+      10,
+      categoryMargins
+    );
+    assert.equal(rateFallback, 10);
   });
 });

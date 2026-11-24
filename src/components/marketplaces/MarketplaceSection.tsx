@@ -11,6 +11,7 @@ import { PcComponentesConfigCard } from "./PcComponentesConfigCard";
 import { CategoryFilterCard } from "./CategoryFilterCard";
 import { ConditionMapperCard } from "./ConditionMapperCard";
 import { PricingMarginCard } from "./PricingMarginCard";
+import { CategoryCommissionsCard } from "./CategoryCommissionsCard";
 import { SyncStatusCard } from "./SyncStatusCard";
 import type { ConditionOption, MarketplaceSectionProps } from "./types";
 import type { StoreMarketplaceConfigPublic, SyncSummary } from "@/lib/marketplaces/mirakl/types";
@@ -31,6 +32,7 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
   const [isFilterOpen, setIsFilterOpen] = usePersistentState<boolean>("et_mkp_catfilter_open", false);
   const [isConditionsOpen, setIsConditionsOpen] = usePersistentState<boolean>("et_mkp_conds_open", false);
   const [isPricingOpen, setIsPricingOpen] = usePersistentState<boolean>("et_mkp_pricing_open", false);
+  const [isCatCommissionsOpen, setIsCatCommissionsOpen] = usePersistentState<boolean>("et_mkp_catcomm_open", false);
 
   const fetchData = useCallback(async () => {
     try {
@@ -262,6 +264,26 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
             disabled={isSaving}
             isOpen={isPricingOpen}
             onToggle={() => setIsPricingOpen((prev) => !prev)}
+          />
+
+          {/* 5. COMISIONES POR CATEGORÍA (COLLAPSIBLE) */}
+          <CategoryCommissionsCard
+            categoryMargins={(config.extra_settings?.category_margins as Record<string, { rate_new: number; rate_refurbished?: number }>) || {}}
+            defaultMarkupPct={config.price_markup_pct}
+            storeId={storeId}
+            onChange={(categoryMargins) =>
+              setConfig((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      extra_settings: { ...(prev.extra_settings || {}), category_margins: categoryMargins },
+                    }
+                  : prev
+              )
+            }
+            disabled={isSaving}
+            isOpen={isCatCommissionsOpen}
+            onToggle={() => setIsCatCommissionsOpen((prev) => !prev)}
           />
         </div>
       )}

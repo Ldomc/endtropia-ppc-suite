@@ -1,7 +1,7 @@
 // Endtropia Hub — Mirakl MMP Offer CSV Builder
 // Formats semicolon-delimited RFC 4180 CSV with inventory safety, category filtering and price rules
 
-import type { MarketplaceConfigInput, SyncSummary } from "./types.ts";
+import type { CategoryMarginRule, MarketplaceConfigInput, SyncSummary } from "./types.ts";
 import { calculateOfferPrice } from "./pricing.ts";
 import { resolveOfferEan } from "./eanWaterfall.ts";
 
@@ -74,6 +74,54 @@ export function resolveConditionStateCode(
   }
 
   return mappings.Nuevo ?? 11;
+}
+
+/**
+ * Resolves category-specific markup % based on product category and condition (new vs refurbished).
+ * Falls back to default store markup if no rule matches.
+ */
+export function resolveCategoryMarkupPct(
+  productAttrs: Record<string, unknown>,
+  stateCode: number,
+  defaultMarkup: number,
+  categoryMargins?: Record<string, CategoryMarginRule>
+): number {
+  if (!categoryMargins || Object.keys(categoryMargins).length === 0) {
+    return defaultMarkup;
+  }
+
+  const rawCats = productAttrs.categories;
+  if (!Array.isArray(rawCats) || rawCats.length === 0) {
+    return defaultMarkup;
+  }
+
+  for (const c of rawCats) {
+    let catKey = "";
+    if (typeof c === "string" || typeof c === "number") {
+      catKey = String(c).trim();
+    } else if (c && typeof c === "object") {
+      const obj = c as { id?: number | string; slug?: string; name?: string };
+      catKey = String(obj.name || obj.slug || obj.id || "").trim();
+    }
+
+    if (!catKey) continue;
+
+    const lower = catKey.toLowerCase();
+    const matchedEntry = Object.entries(categoryMargins).find(
+      ([k]) => k.trim().toLowerCase() === lower
+    );
+
+    if (matchedEntry) {
+      const rule = matchedEntry[1];
+      // State code 11 is Brand New in Mirakl; 1, 2, 3, 4 are Refurbished
+      if (stateCode === 11) {
+        return rule.rate_new;
+      }
+      return rule.rate_refurbished != null ? rule.rate_refurbished : rule.rate_new;
+    }
+  }
+
+  return defaultMarkup;
 }
 
 /**
@@ -183,12 +231,22 @@ export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCs
       quantity = 0;
     }
 
-    // 7. Calculate Price
+    // 7. Calculate Price (with category-specific margin for new vs refurbished)
+    const categoryMargins = config.extra_settings?.category_margins as
+      | Record<string, CategoryMarginRule>
+      | undefined;
+    const effectiveMarkup = resolveCategoryMarkupPct(
+      product.attributes,
+      stateCode,
+      config.price_markup_pct,
+      categoryMargins
+    );
+
     const price = calculateOfferPrice({
       regularPrice: product.regular_price,
       salePrice: product.sale_price,
       priceStrategy: config.price_strategy,
-      markupPct: config.price_markup_pct,
+      markupPct: effectiveMarkup,
       roundStrategy: config.round_strategy,
       overridePrice: override?.custom_price,
     });
