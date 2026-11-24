@@ -63,6 +63,8 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     },
     ean_priority: configData?.ean_priority ?? ["ean_pccomponentes", "ean", "global_unique_id"],
     require_valid_ean: configData?.require_valid_ean ?? true,
+    category_filter_mode: configData?.category_filter_mode ?? "all",
+    selected_categories: Array.isArray(configData?.selected_categories) ? configData.selected_categories : [],
     price_markup_pct: configData?.price_markup_pct ?? 10.0,
     price_strategy: configData?.price_strategy ?? "prefer_sale",
     round_strategy: configData?.round_strategy ?? "exact",

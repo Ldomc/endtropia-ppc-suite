@@ -22,6 +22,7 @@ export interface SyncSummary {
   exported_offers?: number;
   skipped_variable_parents?: number;
   skipped_invalid_ean?: number;
+  skipped_category_filter?: number;
   skipped_unmapped_condition?: number;
   lines_read?: number;
   lines_in_success?: number;
@@ -45,6 +46,8 @@ export const marketplaceConfigSchema = z.object({
   }),
   ean_priority: z.array(z.string()).default(["ean_pccomponentes", "ean", "global_unique_id"]),
   require_valid_ean: z.boolean().default(true),
+  category_filter_mode: z.enum(["all", "include", "exclude"]).default("all"),
+  selected_categories: z.array(z.string()).default([]),
   price_markup_pct: z.coerce.number().min(0).max(500).default(10.0),
   price_strategy: priceStrategySchema.default("prefer_sale"),
   round_strategy: roundStrategySchema.default("exact"),

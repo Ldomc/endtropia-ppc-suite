@@ -8,6 +8,7 @@ import { ShoppingBag, Save, CheckCircle2, AlertCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { usePersistentState } from "@/lib/hooks/usePersistentState";
 import { PcComponentesConfigCard } from "./PcComponentesConfigCard";
+import { CategoryFilterCard } from "./CategoryFilterCard";
 import { ConditionMapperCard } from "./ConditionMapperCard";
 import { PricingMarginCard } from "./PricingMarginCard";
 import { SyncStatusCard } from "./SyncStatusCard";
@@ -27,6 +28,7 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
 
   // Accordion state persisted in localStorage
   const [isCredsOpen, setIsCredsOpen] = usePersistentState<boolean>("et_mkp_creds_open", false);
+  const [isFilterOpen, setIsFilterOpen] = usePersistentState<boolean>("et_mkp_catfilter_open", false);
   const [isConditionsOpen, setIsConditionsOpen] = usePersistentState<boolean>("et_mkp_conds_open", false);
   const [isPricingOpen, setIsPricingOpen] = usePersistentState<boolean>("et_mkp_pricing_open", false);
 
@@ -211,7 +213,18 @@ export function MarketplaceSection({ storeId }: MarketplaceSectionProps) {
             onToggle={() => setIsCredsOpen((prev) => !prev)}
           />
 
-          {/* 3. MAPEO DE ESTADOS Y CONDICIONES (COLLAPSIBLE) */}
+          {/* 3. FILTRO DE CATEGORÍAS (COLLAPSIBLE) */}
+          <CategoryFilterCard
+            categoryFilterMode={config.category_filter_mode}
+            selectedCategories={config.selected_categories}
+            onChange={(patch) => setConfig((prev) => (prev ? { ...prev, ...patch } : prev))}
+            storeId={storeId}
+            disabled={isSaving}
+            isOpen={isFilterOpen}
+            onToggle={() => setIsFilterOpen((prev) => !prev)}
+          />
+
+          {/* 4. MAPEO DE ESTADOS Y CONDICIONES (COLLAPSIBLE) */}
           <ConditionMapperCard
             conditionAttribute={config.condition_attribute}
             conditionMappings={config.condition_mappings}

@@ -47,6 +47,23 @@ export interface PricingMarginCardProps {
   onToggle?: () => void;
 }
 
+export interface StoreCategoryItem {
+  id: number;
+  name: string;
+  slug: string;
+  product_count?: number;
+}
+
+export interface CategoryFilterCardProps {
+  categoryFilterMode: "all" | "include" | "exclude";
+  selectedCategories: string[];
+  onChange: (patch: { category_filter_mode?: "all" | "include" | "exclude"; selected_categories?: string[] }) => void;
+  storeId: string;
+  disabled?: boolean;
+  isOpen?: boolean;
+  onToggle?: () => void;
+}
+
 export interface SyncStatusCardProps {
   syncStatus: "idle" | "running" | "success" | "failed";
   lastSyncAt: string | null;

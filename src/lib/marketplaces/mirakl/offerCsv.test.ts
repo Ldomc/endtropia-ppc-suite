@@ -130,4 +130,54 @@ describe("csvBuilder", () => {
     // Quantity should be published as 0 to shut off sales without deleting listing
     assert.match(lines[1] ?? "", /;0;11;update;1/);
   });
+
+  it("filters products by category when category_filter_mode is include", () => {
+    const products: ProductCatalogItem[] = [
+      {
+        id: "p1",
+        woo_product_id: 401,
+        sku: "PHONE-SMART",
+        ean: "8431234567890",
+        title: "Smartphone Pro",
+        product_type: "simple",
+        regular_price: 600,
+        sale_price: null,
+        stock_quantity: 4,
+        stock_status: "instock",
+        status: "publish",
+        attributes: {
+          categories: [{ id: 150, name: "Smartphones", slug: "smartphones" }],
+        },
+      },
+      {
+        id: "p2",
+        woo_product_id: 402,
+        sku: "CASE-GEL",
+        ean: "8431234567891",
+        title: "Funda de Gel",
+        product_type: "simple",
+        regular_price: 10,
+        sale_price: null,
+        stock_quantity: 20,
+        stock_status: "instock",
+        status: "publish",
+        attributes: {
+          categories: [{ id: 99, name: "Accesorios", slug: "accesorios" }],
+        },
+      },
+    ];
+
+    // Filter to only include category 150 / smartphones
+    const cfg = {
+      ...defaultConfig,
+      category_filter_mode: "include" as const,
+      selected_categories: ["150"],
+    };
+
+    const result = buildMiraklOfferCsv({ products, config: cfg });
+    assert.equal(result.summary.skipped_category_filter, 1);
+    assert.equal(result.summary.exported_offers, 1);
+    assert.match(result.csv, /PHONE-SMART/);
+    assert.doesNotMatch(result.csv, /CASE-GEL/);
+  });
 });

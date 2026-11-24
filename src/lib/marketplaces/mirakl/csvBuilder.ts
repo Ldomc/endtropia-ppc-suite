@@ -1,5 +1,5 @@
 // Endtropia Hub — Mirakl MMP Offer CSV Builder
-// Formats semicolon-delimited RFC 4180 CSV with inventory safety and price rules
+// Formats semicolon-delimited RFC 4180 CSV with inventory safety, category filtering and price rules
 
 import type { MarketplaceConfigInput, SyncSummary } from "./types.ts";
 import { calculateOfferPrice } from "./pricing.ts";
@@ -73,8 +73,40 @@ export function resolveConditionStateCode(
     return mappings[strKey];
   }
 
-  // Fallback to 11 ("Nuevo") if no mapping or empty
   return mappings.Nuevo ?? 11;
+}
+
+/**
+ * Evaluates whether a product matches the category filter (all vs include vs exclude).
+ */
+export function isProductInCategoryFilter(
+  productAttrs: Record<string, unknown>,
+  mode: "all" | "include" | "exclude" = "all",
+  selectedCategories: string[] = []
+): boolean {
+  if (mode === "all" || !selectedCategories || selectedCategories.length === 0) {
+    return true;
+  }
+
+  const rawCats = productAttrs.categories;
+  if (!Array.isArray(rawCats) || rawCats.length === 0) {
+    return mode === "exclude";
+  }
+
+  const identifiers = new Set<string>();
+  for (const c of rawCats) {
+    if (typeof c === "string" || typeof c === "number") {
+      identifiers.add(String(c).toLowerCase().trim());
+    } else if (c && typeof c === "object") {
+      const obj = c as { id?: number | string; slug?: string; name?: string };
+      if (obj.id != null) identifiers.add(String(obj.id).toLowerCase().trim());
+      if (obj.slug != null) identifiers.add(String(obj.slug).toLowerCase().trim());
+      if (obj.name != null) identifiers.add(String(obj.name).toLowerCase().trim());
+    }
+  }
+
+  const hasMatch = selectedCategories.some((sel) => identifiers.has(String(sel).toLowerCase().trim()));
+  return mode === "include" ? hasMatch : !hasMatch;
 }
 
 /**
@@ -88,6 +120,7 @@ export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCs
 
   let skippedVariableParents = 0;
   let skippedInvalidEan = 0;
+  let skippedCategoryFilter = 0;
 
   for (const product of products) {
     // 1. Mirakl MMP does not accept abstract parent variable products
@@ -96,7 +129,19 @@ export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCs
       continue;
     }
 
-    // 2. Resolve EAN waterfall
+    // 2. Category filtering
+    if (
+      !isProductInCategoryFilter(
+        product.attributes,
+        config.category_filter_mode,
+        config.selected_categories
+      )
+    ) {
+      skippedCategoryFilter++;
+      continue;
+    }
+
+    // 3. Resolve EAN waterfall
     const eanResult = resolveOfferEan({
       productEan: product.ean,
       attributes: product.attributes,
@@ -114,22 +159,21 @@ export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCs
     const productId = eanResult.ean || String(product.woo_product_id);
     const override = overrides[product.id];
 
-    // 3. Resolve SKU
+    // 4. Resolve SKU
     const offerSku = override?.custom_sku || product.sku || `WC-${product.woo_product_id}`;
 
-    // 4. Resolve Condition / State Code
+    // 5. Resolve Condition / State Code
     const stateCode = resolveConditionStateCode(
       product.attributes,
       config.condition_attribute,
       config.condition_mappings
     );
 
-    // 5. Prevent Overselling (Subtract Active Reservations and Safety Stock)
+    // 6. Prevent Overselling (Subtract Active Reservations and Safety Stock)
     const reservations = activeReservations[product.id] || 0;
     const safetyStock = override?.safety_stock || 0;
     const availableStock = Math.max(0, product.stock_quantity - reservations - safetyStock);
 
-    // If below threshold or paused/draft/outofstock, publish with quantity = 0
     let quantity = availableStock;
     const isExcluded = override?.status === "paused" || override?.status === "excluded";
     const isDraft = product.status !== "publish";
@@ -139,7 +183,7 @@ export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCs
       quantity = 0;
     }
 
-    // 6. Calculate Price
+    // 7. Calculate Price
     const price = calculateOfferPrice({
       regularPrice: product.regular_price,
       salePrice: product.sale_price,
@@ -149,7 +193,7 @@ export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCs
       overridePrice: override?.custom_price,
     });
 
-    // 7. Format CSV row
+    // 8. Format CSV row
     const leadtime = config.leadtime_to_ship || 1;
     const row = [
       escapeCsvField(offerSku),
@@ -172,6 +216,7 @@ export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCs
     exported_offers: rows.length,
     skipped_variable_parents: skippedVariableParents,
     skipped_invalid_ean: skippedInvalidEan,
+    skipped_category_filter: skippedCategoryFilter,
   };
 
   return {

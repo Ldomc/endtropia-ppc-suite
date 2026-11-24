@@ -2,6 +2,34 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.7.1] — Filtro Universal de Categorías para Marketplaces, Ingesta Reactiva y Blindaje de CPU de Hosting (Conector v3.5.1)
+
+### Añadido y Mejorado
+- **Blindaje de CPU y Memoria en Hosting WooCommerce (Conector v3.5.1):**
+  - **Candados Atómicos de Concurrencia (`_et_lock_orders`, `_et_lock_catalog`):** Implementados con `add_option()` de WordPress sobre el índice primario/único de `wp_options`. Si una segunda petición pesada entra mientras otra está activa, responde instantáneamente **HTTP 429 Too Many Requests con `Retry-After: 30` en < 2ms**, previniendo saturación de CPU y saturación de base de datos.
+  - **Candado Huérfano Auto-Expirable (TTL 90s):** Si un proceso PHP es interrumpido abruptamente, el candado expira y se libera automáticamente a los 90 segundos.
+  - **Liberación Garantizada (`try / finally`):** Asegura que el candado siempre se libera independientemente del resultado de la petición.
+  - **Tope de Tiempo de Ejecución:** `@set_time_limit(60);` al inicio de cada feed para cortar procesos colgados.
+  - **Caché Transient del `COUNT(1)` (5 min):** El costoso `COUNT(1)` del catálogo se almacena en caché transient por 5 minutos indexado por hash del `$where`, evitando ejecutar escaneos masivos idénticos en cada página de paginación.
+  - **Paginación Segura:** Reducido el tamaño máximo de lote de 250 a 100 elementos (50 por defecto) para eliminar picos de memoria en PHP-FPM.
+  - **Filtro Incremental `modified_after` en `orders_feed`:** Soporte para consultar exclusivamente pedidos modificados desde una fecha/hora dada sin recorrer históricos.
+  - **Concatenación de Atributos Múltiples:** Corregida la resolución de términos repetidos bajo la misma taxonomía `pa_*` en `catalog_feed` para evitar sobrescrituras.
+- **Filtro Universal de Categorías para Marketplaces:**
+  - **Migración `20261124123736_add-marketplace-category-filter.sql`:** Incorpora las columnas `category_filter_mode` (`'all'`, `'include'`, `'exclude'`) y `selected_categories` (`text[]`) a la tabla `store_marketplace_configs`.
+  - **Migración `20261124124242_get-store-categories.sql`:** Función RPC `public.get_store_categories(p_store_id uuid)` con `SECURITY DEFINER` para consultar y agregar de forma atómica e indexada las categorías de catálogo y sus conteos de productos desde `attributes->'categories'`.
+  - **Endpoint `GET /api/stores/[id]/categories`:** Retorna el árbol plano de categorías y total de referencias asociadas de la tienda con verificación estricta de roles (`requireStoreRole`).
+  - **Motor de Filtrado Mirakl (`csvBuilder.ts`):** `isProductInCategoryFilter` discrimina ofertas según ID de categoría, slug o nombre. Los productos excluidos se cuantifican en la métrica `skipped_category_filter` del resumen de sincronización. Test unitario en `offerCsv.test.ts`.
+  - **Componente UI `CategoryFilterCard.tsx`:** Tarjeta plegable con estado persistente en `localStorage` (`usePersistentState`), selector de modo (Todo el catálogo / Solo seleccionadas / Excluir seleccionadas), barra de búsqueda en vivo, botones de selección masiva y contador de productos.
+- **Ingesta Reactiva de Productos y Stock (Push Webhook):**
+  - **Endpoint `POST /api/ingest/products`:** Recibe eventos en tiempo real de creación, actualización o cambio de stock de productos desde WooCommerce. Autenticación con comparación temporal segura (`safeEqual`) contra `woo_feed_secret` o `webhook_secret`.
+  - **Protección Anti-Bucles:** Detección de cabecera `X-Sync-Origin: hub` para ignorar ecos de sincronización originados en el Hub.
+  - **Procesamiento de Lote:** Validación con Zod (`incomingProductSchema`), sanitización con `sanitizeCatalogItem` y actualización atómica vía RPC `upsert_products_batch`.
+  - **Suite de Pruebas Unitaria:** `src/lib/ingest/productsIngest.test.ts` con cobertura de payloads unitarios, lotes, envolturas de objeto y preservación de categorías.
+- **Conector WooCommerce v3.5.0 (`wordpress/endtropia-woo-connector.php`):**
+  - Hooks activos: `woocommerce_new_product`, `woocommerce_update_product`, `woocommerce_product_set_stock`, `woocommerce_variation_set_stock` y `woocommerce_trash_product`.
+  - Despacho no bloqueante (`blocking => false`) a `/api/ingest/products`.
+  - Plantilla comprimida base64 en `src/lib/stores/connectorTemplate.ts` actualizada a v3.5.0.
+
 ## [0.7.0] — Fase 5A: Motor Mirakl MMP & Piloto PcComponentes (Ofertas, Mapeo de Estados y Blindaje de Secretos)
 
 ### Añadido y Mejorado
