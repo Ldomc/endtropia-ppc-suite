@@ -218,7 +218,7 @@ flowchart LR
 
 * **Fase 5B — Expansión de Canales por Islas (1 isla / 1 conversación por bloque):**
   - **Isla 5B-1 (MediaMarkt Mirakl):** Habilitar `mediamarkt` en `registry.ts` y añadir soporte de columnas `discount-price` / `strike-price-type` en `csvBuilder.ts` sin tocar PcComponentes.
-  - **Isla 5B-2 (Idealo Feed + Click Tracker) `[COMPLETADA — v0.7.7]`:** Generador de feed XML `/api/feeds/idealo` (protección opcional por token rotatable) y Click Tracker `/c/idealo/[storeSlug]/[productId]` con redirección `HTTP 307` no bloqueante (`after()`), anti-Open-Redirect y tabla `channel_clicks` para auditar la factura CPC (tarifa configurable por tienda, default `0,31 €/clic`).
+  - **Isla 5B-2 (Idealo Feed + Click Tracker) `[COMPLETADA — v0.7.9]`:** Generador de feed XML protegido con Capability URL `/api/feeds/idealo/<slug>_<hash32>.xml`, mapeador dinámico de `pa_estado` + recorte de título tras `" - "`, Click Tracker `/c/idealo/[storeSlug]/[productId]` (`HTTP 307` no bloqueante vía `after()`, anti-Open-Redirect) y Auditoría Forense CPC 100% en PostgreSQL (`get_channel_click_audit`, fuga stock 0, ráfagas click-fraud, desglose diario, ROAS/sangradores y CSV).
   - **Isla 5B-3 (KuantoKusta Feed + FTP):** Generador de feed XML/CSV y entrega FTP con comisiones MKP/DUO y reglas por categoría.
   - **Isla 5B-4 (Overrides por Producto en UI):** Pestaña *"Marketplaces"* dentro de `ProductDetailDialog.tsx` para editar `custom_title`, `custom_price`, `safety_stock` y `publish_status` por canal sobre `product_channel_overrides`.
 * **Fase 5C — Escalado Masivo de Canales (Plug-and-Play por Familia):**
