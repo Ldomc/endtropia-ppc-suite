@@ -75,6 +75,9 @@ export interface IdealoFeedStats {
   skippedInvalidPrice: number;
 }
 
+export type IdealoRefererSource = "idealo" | "direct" | "external";
+export type IdealoDeviceType = "mobile" | "desktop" | "tablet" | "bot";
+
 export interface IdealoClickRow {
   id: string;
   product_id: string | null;
@@ -82,6 +85,11 @@ export interface IdealoClickRow {
   cpc_eur: number;
   is_bot: boolean;
   is_duplicate: boolean;
+  is_suspicious_burst?: boolean;
+  stock_at_click?: number | null;
+  price_at_click?: number | null;
+  referer_source?: IdealoRefererSource | null;
+  device_type?: IdealoDeviceType | null;
   clicked_at: string;
   product_title?: string | null;
 }
@@ -94,6 +102,20 @@ export interface IdealoTopProductClick {
   billableClicks: number;
   botClicks: number;
   duplicateClicks: number;
+  burstClicks: number;
+  outOfStockClicks: number;
+  estimatedCostEur: number;
+  ordersCount: number;
+  revenueEur: number;
+  isBleeder: boolean;
+}
+
+export interface IdealoDailyClickRow {
+  day: string;
+  totalClicks: number;
+  billableClicks: number;
+  invalidClicks: number;
+  outOfStockClicks: number;
   estimatedCostEur: number;
 }
 
@@ -102,11 +124,23 @@ export interface IdealoClickAuditSummary {
   billableClicks: number;
   botClicks: number;
   duplicateClicks: number;
+  suspiciousBurstClicks: number;
+  suspiciousBurstCostEur: number;
+  outOfStockClicks: number;
+  outOfStockCostEur: number;
+  idealoRefererClicks: number;
+  nonIdealoRefererClicks: number;
+  mobileClicks: number;
+  desktopClicks: number;
   estimatedCostEur: number;
   grossCostEur: number;
   avgCpcEur: number;
+  attributedOrders: number;
+  attributedRevenueEur: number;
+  bleederCount: number;
   totalProducts: number;
   topProducts: IdealoTopProductClick[];
+  dailyBreakdown: IdealoDailyClickRow[];
 }
 
 export function parseIdealoExtraSettings(raw: unknown): IdealoExtraSettings {

@@ -9,7 +9,7 @@ Registro modular de canales Mirakl (`pccomponentes`, `mediamarkt`, `worten`), c�
 - `mirakl/eanWaterfall.ts`: resolución prioritaria de EAN y validación GTIN regex (`8/12/13/14` dígitos).
 - `mirakl/csvBuilder.ts`: generador RFC 4180 (`;`, CRLF), exclusión de padres variables, resta de reservas + safety stock y omisión estricta de estados sin mapear o precio `<= 0`.
 - `mirakl/client.ts` & `mirakl/syncExecutor.ts`: cliente HTTP Mirakl y orquestador compartido (manual UI, polling `OF02` y cron).
-- `idealo/types.ts`, `idealo/feedBuilder.ts`, `idealo/feedServer.ts` & `idealo/clickTracker.ts` *(Isla 5B-2)*: generador XML Idealo con mapeo estricto case-insensitive de `pa_estado`, Capability URL `/api/feeds/idealo/<slug>_<hash32>.xml`, auditoría CPC vía RPC PostgreSQL (`get_channel_click_audit`) y exportación CSV.
+- `idealo/types.ts`, `idealo/feedBuilder.ts`, `idealo/feedServer.ts` & `idealo/clickTracker.ts` *(Isla 5B-2)*: generador XML Idealo con mapeo estricto case-insensitive de `pa_estado`, Capability URL `/api/feeds/idealo/<slug>_<hash32>.xml`, auditoría forense CPC vía RPC (`stock_at_click`, ráfagas IP, origen Idealo, desglose diario, ROAS/sangradores) y exportación CSV.
 
 ## Tablas BD / Endpoints conectados
 - Tablas/RPCs: `store_marketplace_configs`, `store_marketplace_credentials` (`REVOKE ALL`), `channel_clicks`, `get_channel_click_audit()`, `products`, `product_channel_overrides`, `stock_reservations`, `store_modules`.

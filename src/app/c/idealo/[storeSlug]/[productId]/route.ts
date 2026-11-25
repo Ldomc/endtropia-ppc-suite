@@ -1,9 +1,15 @@
 // Endtropia Hub — Idealo CPC Click Tracker (/c/idealo/[storeSlug]/[productId])
-// Instant HTTP 307 redirect with anti-Open-Redirect validation and non-blocking click logging via after()
+// Instant HTTP 307 redirect with anti-Open-Redirect validation and forensic click logging via after()
 
 import { after, NextResponse, type NextRequest } from "next/server";
 import { createInsForgeAdminClient } from "@/lib/insforge/server";
-import { buildSafeRedirectUrl, hashClickIp, isLikelyBot } from "@/lib/marketplaces/idealo/clickTracker";
+import {
+  buildSafeRedirectUrl,
+  classifyRefererSource,
+  detectDeviceType,
+  hashClickIp,
+  isLikelyBot,
+} from "@/lib/marketplaces/idealo/clickTracker";
 import { parseIdealoExtraSettings } from "@/lib/marketplaces/idealo/types";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +20,8 @@ interface RouteContext {
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DEDUP_WINDOW_MS = 5 * 60 * 1000;
+const BURST_WINDOW_MS = 10 * 60 * 1000;
+const BURST_THRESHOLD = 5;
 
 function extractClientIp(request: NextRequest): string | null {
   const xff = request.headers.get("x-forwarded-for");
@@ -45,17 +53,13 @@ export async function GET(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: "Tienda no encontrada." }, { status: 404 });
   }
 
+  const cols = "id, woo_product_id, sku, product_url, stock_quantity, regular_price, sale_price";
   const productQuery = UUID_REGEX.test(cleanProductId)
-    ? admin.database
-        .from("products")
-        .select("id, woo_product_id, sku, product_url")
-        .eq("store_id", store.id)
-        .eq("id", cleanProductId)
-        .maybeSingle()
+    ? admin.database.from("products").select(cols).eq("store_id", store.id).eq("id", cleanProductId).maybeSingle()
     : /^\d+$/.test(cleanProductId)
       ? admin.database
           .from("products")
-          .select("id, woo_product_id, sku, product_url")
+          .select(cols)
           .eq("store_id", store.id)
           .eq("woo_product_id", Number(cleanProductId))
           .maybeSingle()
@@ -98,23 +102,45 @@ export async function GET(request: NextRequest, context: RouteContext) {
   const referer = request.headers.get("referer");
   const clientIp = extractClientIp(request);
   const isBot = isLikelyBot(userAgent, request.method);
+  const refererSource = classifyRefererSource(referer);
+  const deviceType = detectDeviceType(userAgent, isBot);
   const ipHash = hashClickIp(clientIp, process.env.INSFORGE_API_KEY || store.id);
+  const stockAtClick = typeof product.stock_quantity === "number" ? product.stock_quantity : Number(product.stock_quantity) || 0;
+  const saleNum = product.sale_price != null ? Number(product.sale_price) : null;
+  const regNum = Number(product.regular_price) || 0;
+  const priceAtClick = saleNum != null && saleNum > 0 && saleNum < regNum ? saleNum : regNum;
 
-  // Non-blocking audit persistence after sending 307 redirect
+  // Non-blocking forensic persistence after sending HTTP 307 redirect
   after(async () => {
     try {
       let isDuplicate = false;
+      let isSuspiciousBurst = false;
+
       if (!isBot && ipHash) {
-        const sinceIso = new Date(Date.now() - DEDUP_WINDOW_MS).toISOString();
-        const { data: recent } = await admin.database
-          .from("channel_clicks")
-          .select("id")
-          .eq("store_id", store.id)
-          .eq("product_id", product.id)
-          .eq("ip_hash", ipHash)
-          .gte("clicked_at", sinceIso)
-          .limit(1);
-        isDuplicate = Array.isArray(recent) && recent.length > 0;
+        const nowMs = Date.now();
+        const dedupSince = new Date(nowMs - DEDUP_WINDOW_MS).toISOString();
+        const burstSince = new Date(nowMs - BURST_WINDOW_MS).toISOString();
+
+        const [recentSameProd, recentAnyProd] = await Promise.all([
+          admin.database
+            .from("channel_clicks")
+            .select("id")
+            .eq("store_id", store.id)
+            .eq("product_id", product.id)
+            .eq("ip_hash", ipHash)
+            .gte("clicked_at", dedupSince)
+            .limit(1),
+          admin.database
+            .from("channel_clicks")
+            .select("id")
+            .eq("store_id", store.id)
+            .eq("ip_hash", ipHash)
+            .gte("clicked_at", burstSince)
+            .limit(BURST_THRESHOLD),
+        ]);
+
+        isDuplicate = Array.isArray(recentSameProd.data) && recentSameProd.data.length > 0;
+        isSuspiciousBurst = !isDuplicate && Array.isArray(recentAnyProd.data) && recentAnyProd.data.length >= BURST_THRESHOLD;
       }
 
       await admin.database.from("channel_clicks").insert({
@@ -126,8 +152,13 @@ export async function GET(request: NextRequest, context: RouteContext) {
         ip_hash: ipHash,
         user_agent: userAgent ? userAgent.slice(0, 256) : null,
         referer: referer ? referer.slice(0, 256) : null,
+        referer_source: refererSource,
+        device_type: deviceType,
+        stock_at_click: stockAtClick,
+        price_at_click: priceAtClick,
         is_bot: isBot,
         is_duplicate: isDuplicate,
+        is_suspicious_burst: isSuspiciousBurst,
       });
     } catch (err) {
       console.error("[idealo-click-tracker] insert error:", err);
@@ -136,8 +167,6 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
   return NextResponse.redirect(safeTargetUrl, {
     status: 307,
-    headers: {
-      "Cache-Control": "no-store, no-cache, must-revalidate",
-    },
+    headers: { "Cache-Control": "no-store, no-cache, must-revalidate" },
   });
 }

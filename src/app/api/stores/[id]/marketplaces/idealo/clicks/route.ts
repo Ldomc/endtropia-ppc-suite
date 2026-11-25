@@ -1,5 +1,5 @@
-// Endtropia Hub — Scalable Idealo CPC Click Audit API (/api/stores/[id]/marketplaces/idealo/clicks)
-// Aggregates clicks 100% in PostgreSQL via get_channel_click_audit RPC with server pagination & CSV export
+// Endtropia Hub — Forensic Idealo CPC Click Audit API (/api/stores/[id]/marketplaces/idealo/clicks)
+// Aggregates forensic KPIs, daily breakdown, SKU ROAS & bleeders 100% in PostgreSQL RPC + CSV export
 
 import { NextResponse, type NextRequest } from "next/server";
 import { createInsForgeServerClient } from "@/lib/insforge/server";
@@ -17,11 +17,23 @@ const EMPTY_SUMMARY: IdealoClickAuditSummary = {
   billableClicks: 0,
   botClicks: 0,
   duplicateClicks: 0,
+  suspiciousBurstClicks: 0,
+  suspiciousBurstCostEur: 0,
+  outOfStockClicks: 0,
+  outOfStockCostEur: 0,
+  idealoRefererClicks: 0,
+  nonIdealoRefererClicks: 0,
+  mobileClicks: 0,
+  desktopClicks: 0,
   estimatedCostEur: 0,
   grossCostEur: 0,
   avgCpcEur: 0,
+  attributedOrders: 0,
+  attributedRevenueEur: 0,
+  bleederCount: 0,
   totalProducts: 0,
   topProducts: [],
+  dailyBreakdown: [],
 };
 
 export async function GET(request: NextRequest, context: RouteContext) {
@@ -36,6 +48,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
   const customStart = sp.get("start");
   const customEnd = sp.get("end");
   const search = sp.get("search")?.trim() || null;
+  const bleedersOnly = sp.get("bleedersOnly") === "1" || sp.get("bleedersOnly") === "true";
   const format = sp.get("format")?.trim().toLowerCase() || "json";
 
   const page = Math.max(1, Number.parseInt(sp.get("page") || "1", 10) || 1);
@@ -51,6 +64,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
     p_start: start ? start.toISOString() : null,
     p_end: end ? end.toISOString() : null,
     p_search: search,
+    p_bleeders_only: bleedersOnly,
     p_limit: pageSize,
     p_offset: offset,
   });
@@ -67,12 +81,11 @@ export async function GET(request: NextRequest, context: RouteContext) {
 
   if (format === "csv") {
     const csv = buildClickAuditCsv(summary.topProducts);
-    const filename = `idealo-clics-${period}.csv`;
     return new NextResponse(csv, {
       status: 200,
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Content-Disposition": `attachment; filename="idealo-auditoria-${period}.csv"`,
         "Cache-Control": "no-store",
       },
     });

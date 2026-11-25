@@ -1,23 +1,24 @@
 "use client";
 
-// Endtropia Hub — Scalable Idealo CPC Click Audit Card
-// Synced with global sidebar date range (?period=&start=&end=), server-paginated via Postgres RPC + CSV export
+// Endtropia Hub — Forensic Idealo CPC Click Audit Card
+// Synced with sidebar calendar, shows billable CPC, invalid traffic/click-fraud bursts, stock-0 leakage, ROAS & CSV
 
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
-  Bot,
+  AlertOctagon,
   Calendar,
-  ChevronLeft,
-  ChevronRight,
-  Copy,
   Download,
   Euro,
+  Globe,
+  Monitor,
   MousePointerClick,
   RefreshCw,
-  Search,
+  ShieldAlert,
+  Smartphone,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { IdealoAuditTables } from "./IdealoAuditTables";
 import type { IdealoClickAuditSummary } from "@/lib/marketplaces/idealo/types";
 
 interface IdealoClickAuditCardProps {
@@ -44,13 +45,14 @@ export function IdealoClickAuditCard({ storeId, cpcEur }: IdealoClickAuditCardPr
   const customStart = searchParams.get("start") || "";
   const customEnd = searchParams.get("end") || "";
 
+  const [activeTab, setActiveTab] = useState<"products" | "daily">("products");
   const [page, setPage] = useState(1);
+  const [bleedersOnly, setBleedersOnly] = useState(false);
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [summary, setSummary] = useState<IdealoClickAuditSummary | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Debounce search input and reset to page 1 when filters/date range change
   useEffect(() => {
     const timer = setTimeout(() => {
       setSearchQuery(searchInput.trim());
@@ -61,7 +63,7 @@ export function IdealoClickAuditCard({ storeId, cpcEur }: IdealoClickAuditCardPr
 
   useEffect(() => {
     setPage(1);
-  }, [period, customStart, customEnd, storeId]);
+  }, [period, customStart, customEnd, storeId, bleedersOnly]);
 
   const buildQueryString = useCallback(
     (extra?: Record<string, string>) => {
@@ -69,12 +71,13 @@ export function IdealoClickAuditCard({ storeId, cpcEur }: IdealoClickAuditCardPr
       if (customStart) qs.set("start", customStart);
       if (customEnd) qs.set("end", customEnd);
       if (searchQuery) qs.set("search", searchQuery);
+      if (bleedersOnly) qs.set("bleedersOnly", "1");
       if (extra) {
         for (const [k, v] of Object.entries(extra)) qs.set(k, v);
       }
       return qs.toString();
     },
-    [period, customStart, customEnd, searchQuery]
+    [period, customStart, customEnd, searchQuery, bleedersOnly]
   );
 
   const loadClicks = useCallback(async () => {
@@ -98,21 +101,22 @@ export function IdealoClickAuditCard({ storeId, cpcEur }: IdealoClickAuditCardPr
   const fmtEur = (n: number) =>
     new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(n);
 
-  const totalProducts = summary?.totalProducts ?? 0;
-  const totalPages = Math.max(1, Math.ceil(totalProducts / PAGE_SIZE));
   const periodLabel =
     period === "custom" && customStart && customEnd
       ? `${customStart} → ${customEnd}`
       : PERIOD_NAMES[period] || "Este mes";
 
   const csvHref = `/api/stores/${storeId}/marketplaces/idealo/clicks?${buildQueryString({ format: "csv" })}`;
+  const invalidTotal = (summary?.botClicks ?? 0) + (summary?.duplicateClicks ?? 0) + (summary?.suspiciousBurstClicks ?? 0);
+  const channelRoas =
+    summary && summary.estimatedCostEur > 0 ? summary.attributedRevenueEur / summary.estimatedCostEur : 0;
 
   return (
     <div className="rounded-xl border border-border/70 bg-card p-5 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <MousePointerClick className="h-4 w-4 text-primary" />
-          <h2 className="text-sm font-semibold text-foreground">Auditoría de Clics CPC</h2>
+          <h2 className="text-sm font-semibold text-foreground">Auditoría Forense de Clics CPC</h2>
           <Badge variant="outline" className="text-[11px] gap-1">
             <Calendar className="h-3 w-3" />
             {periodLabel}
@@ -142,7 +146,7 @@ export function IdealoClickAuditCard({ storeId, cpcEur }: IdealoClickAuditCardPr
         </div>
       </div>
 
-      {/* KPI Grid (Computed 100% in PostgreSQL — no 5k cap) */}
+      {/* 4 Executive Forensic KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="rounded-lg border border-border/60 bg-background/60 p-3">
           <div className="text-[11px] text-muted-foreground flex items-center gap-1">
@@ -160,111 +164,78 @@ export function IdealoClickAuditCard({ storeId, cpcEur }: IdealoClickAuditCardPr
         <div className="rounded-lg border border-border/60 bg-background/60 p-3">
           <div className="text-[11px] text-muted-foreground flex items-center gap-1">
             <Euro className="h-3.5 w-3.5 text-primary" />
-            Coste CPC estimado
+            Coste CPC · ROAS Canal
           </div>
           <div className="text-xl font-bold text-foreground mt-1">
             {isLoading ? "—" : fmtEur(summary?.estimatedCostEur ?? 0)}
           </div>
           <div className="text-[11px] text-muted-foreground">
-            Bruto sin filtro: {fmtEur(summary?.grossCostEur ?? 0)}
+            {summary?.attributedOrders ?? 0} ped. · {fmtEur(summary?.attributedRevenueEur ?? 0)}
+            {channelRoas > 0 ? ` (${channelRoas.toFixed(1)}x)` : ""}
           </div>
         </div>
 
         <div className="rounded-lg border border-border/60 bg-background/60 p-3">
           <div className="text-[11px] text-muted-foreground flex items-center gap-1">
-            <Bot className="h-3.5 w-3.5 text-amber-500" />
-            Bots filtrados
+            <ShieldAlert className="h-3.5 w-3.5 text-red-500" />
+            Tráfico inválido filtrado
           </div>
           <div className="text-xl font-bold text-foreground mt-1">
-            {isLoading ? "—" : (summary?.botClicks ?? 0).toLocaleString("es-ES")}
+            {isLoading ? "—" : invalidTotal.toLocaleString("es-ES")}
           </div>
-          <div className="text-[11px] text-muted-foreground">Crawlers / previews / HEAD</div>
+          <div className="text-[11px] text-muted-foreground">
+            Bots: {summary?.botClicks ?? 0} · Dup: {summary?.duplicateClicks ?? 0} · Ráfagas: {summary?.suspiciousBurstClicks ?? 0}
+          </div>
         </div>
 
         <div className="rounded-lg border border-border/60 bg-background/60 p-3">
           <div className="text-[11px] text-muted-foreground flex items-center gap-1">
-            <Copy className="h-3.5 w-3.5 text-sky-500" />
-            Duplicados (&lt;5m)
+            <AlertOctagon className="h-3.5 w-3.5 text-amber-500" />
+            Fuga en Stock 0
           </div>
-          <div className="text-xl font-bold text-foreground mt-1">
-            {isLoading ? "—" : (summary?.duplicateClicks ?? 0).toLocaleString("es-ES")}
+          <div className="text-xl font-bold text-amber-600 dark:text-amber-400 mt-1">
+            {isLoading ? "—" : fmtEur(summary?.outOfStockCostEur ?? 0)}
           </div>
-          <div className="text-[11px] text-muted-foreground">Misma IP + producto</div>
+          <div className="text-[11px] text-muted-foreground">
+            {(summary?.outOfStockClicks ?? 0).toLocaleString("es-ES")} clics a productos agotados
+          </div>
         </div>
       </div>
 
-      {/* Search + Pagination Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="h-3.5 w-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Buscar producto o SKU..."
-            className="w-full rounded-lg border border-border/70 bg-background pl-8 pr-3 py-1.5 text-xs"
-          />
-        </div>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span>
-            {totalProducts.toLocaleString("es-ES")} productos · Pág. {page} de {totalPages}
-          </span>
-          <button
-            type="button"
-            disabled={page <= 1 || isLoading}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="p-1 rounded-md border border-border/70 hover:bg-muted disabled:opacity-40"
-            title="Página anterior"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            disabled={page >= totalPages || isLoading}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="p-1 rounded-md border border-border/70 hover:bg-muted disabled:opacity-40"
-            title="Página siguiente"
-          >
-            <ChevronRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
+      {/* Forensic Signals Strip: Referer Origin & Device Split */}
+      <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground bg-muted/30 border border-border/50 rounded-lg px-3 py-2">
+        <span className="inline-flex items-center gap-1">
+          <Globe className="h-3.5 w-3.5 text-primary" />
+          Origen Idealo real: <strong className="text-foreground">{(summary?.idealoRefererClicks ?? 0).toLocaleString("es-ES")}</strong>
+          <span>· Directo/Ext: {(summary?.nonIdealoRefererClicks ?? 0).toLocaleString("es-ES")}</span>
+        </span>
+        <span className="opacity-40">|</span>
+        <span className="inline-flex items-center gap-1">
+          <Smartphone className="h-3.5 w-3.5" />
+          Móvil: <strong className="text-foreground">{(summary?.mobileClicks ?? 0).toLocaleString("es-ES")}</strong>
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <Monitor className="h-3.5 w-3.5" />
+          Desktop: <strong className="text-foreground">{(summary?.desktopClicks ?? 0).toLocaleString("es-ES")}</strong>
+        </span>
       </div>
 
-      {/* Server-paginated product table */}
-      {summary && summary.topProducts.length > 0 ? (
-        <div className="overflow-x-auto border border-border/60 rounded-lg">
-          <table className="w-full text-xs">
-            <thead className="bg-muted/50 text-muted-foreground">
-              <tr>
-                <th className="text-left px-3 py-2 font-medium">Producto</th>
-                <th className="text-left px-3 py-2 font-medium">SKU</th>
-                <th className="text-right px-3 py-2 font-medium">Facturables</th>
-                <th className="text-right px-3 py-2 font-medium">Bots/Dup</th>
-                <th className="text-right px-3 py-2 font-medium">Coste est.</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/50">
-              {summary.topProducts.map((p) => (
-                <tr key={`${p.productId ?? p.sku}`} className="hover:bg-muted/20">
-                  <td className="px-3 py-2 font-medium text-foreground max-w-[280px] truncate">{p.title}</td>
-                  <td className="px-3 py-2 font-mono text-muted-foreground">{p.sku}</td>
-                  <td className="px-3 py-2 text-right font-semibold">{p.billableClicks.toLocaleString("es-ES")}</td>
-                  <td className="px-3 py-2 text-right text-muted-foreground">{(p.botClicks + p.duplicateClicks).toLocaleString("es-ES")}</td>
-                  <td className="px-3 py-2 text-right font-semibold text-primary">{fmtEur(p.estimatedCostEur)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div className="text-xs text-muted-foreground text-center py-4 border border-dashed border-border/70 rounded-lg">
-          {isLoading
-            ? "Cargando auditoría de clics..."
-            : searchQuery
-              ? `No hay clics que coincidan con "${searchQuery}" en este periodo.`
-              : "Aún no se han registrado clics a través del Click Tracker en este periodo."}
-        </div>
-      )}
+      <IdealoAuditTables
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        products={summary?.topProducts ?? []}
+        dailyBreakdown={summary?.dailyBreakdown ?? []}
+        totalProducts={summary?.totalProducts ?? 0}
+        bleederCount={summary?.bleederCount ?? 0}
+        bleedersOnly={bleedersOnly}
+        onToggleBleeders={setBleedersOnly}
+        searchInput={searchInput}
+        onSearchChange={setSearchInput}
+        page={page}
+        pageSize={PAGE_SIZE}
+        onPageChange={setPage}
+        isLoading={isLoading}
+      />
     </div>
   );
 }

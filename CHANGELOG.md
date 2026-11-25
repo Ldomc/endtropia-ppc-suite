@@ -2,6 +2,16 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.7.9] — Auditoría Forense CPC de Idealo (Fuga Stock 0, Ráfagas Click-Fraud, Desglose Diario y ROAS/Sangradores)
+
+### Añadido y Mejorado
+- **Migración InsForge (`20261125175434_phase5b2-idealo-forensic-audit.sql`):**
+  - Añadidas columnas forenses a `public.channel_clicks`: `stock_at_click`, `price_at_click`, `referer_source` (`idealo`/`direct`/`external`), `device_type` (`mobile`/`desktop`/`tablet`/`bot`) e `is_suspicious_burst` con índice `idx_channel_clicks_ip_burst`.
+  - Actualizada la RPC `public.get_channel_click_audit(...)` para calcular en PostgreSQL: fuga de presupuesto en productos con stock 0, ráfagas sospechosas por IP (`>= 5` clics en 10 min en cualquier producto), origen real Idealo vs directo/externo, desglose diario (`Europe/Madrid`) y cruce automático con pedidos cobrados (`processing`/`completed`) de `public.orders` para ROAS por SKU y detección de **Productos Sangradores** (`>= 30` clics o `>= 10 €` y `0` ventas).
+- **Click Tracker & UI (`route.ts`, `clickTracker.ts`, `IdealoClickAuditCard.tsx`, `IdealoAuditTables.tsx`):**
+  - Captura no bloqueante vía `after()` de `stock_at_click`, `price_at_click`, `referer_source`, `device_type` y ráfagas IP sin añadir latencia al `HTTP 307`.
+  - Panel de auditoría enriquecido con 4 KPIs forenses, pestaña **Por producto** (con filtro *Solo sangradores*, buscador y paginación), pestaña **Desglose diario** para cuadrar facturas y **Exportar CSV** ampliado con Stock 0, Ráfagas, Pedidos, Ventas y ROAS.
+
 ## [0.7.8] — Hardening SaaS de Isla 5B-2 (Capability URL hash32, RPC PostgreSQL escalable y Mapeador `pa_estado` limpio)
 
 ### Mejorado y Corregido
