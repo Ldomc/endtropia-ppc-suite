@@ -1,27 +1,28 @@
-// Endtropia Hub — Idealo CPC Click Audit API (/api/stores/[id]/marketplaces/idealo/clicks)
-// Returns billable vs bot/duplicate click counts, estimated CPC cost, and top clicked products
+// Endtropia Hub — Scalable Idealo CPC Click Audit API (/api/stores/[id]/marketplaces/idealo/clicks)
+// Aggregates clicks 100% in PostgreSQL via get_channel_click_audit RPC with server pagination & CSV export
 
 import { NextResponse, type NextRequest } from "next/server";
 import { createInsForgeServerClient } from "@/lib/insforge/server";
 import { requireStoreRole } from "@/lib/stores/storeAuth";
-import { aggregateClickAudit } from "@/lib/marketplaces/idealo/clickTracker";
-import type { IdealoClickRow } from "@/lib/marketplaces/idealo/types";
+import { getPeriodBounds, parsePeriodKey } from "@/lib/metrics/periods";
+import { buildClickAuditCsv } from "@/lib/marketplaces/idealo/clickTracker";
+import type { IdealoClickAuditSummary } from "@/lib/marketplaces/idealo/types";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
 }
 
-function resolveStartDate(period: string): Date {
-  const now = new Date();
-  if (period === "7d") {
-    return new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-  }
-  if (period === "30d") {
-    return new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-  }
-  // Default: this_month (consistent with Endtropia Hub global default)
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 0, 0));
-}
+const EMPTY_SUMMARY: IdealoClickAuditSummary = {
+  totalClicks: 0,
+  billableClicks: 0,
+  botClicks: 0,
+  duplicateClicks: 0,
+  estimatedCostEur: 0,
+  grossCostEur: 0,
+  avgCpcEur: 0,
+  totalProducts: 0,
+  topProducts: [],
+};
 
 export async function GET(request: NextRequest, context: RouteContext) {
   const { id: storeId } = await context.params;
@@ -30,52 +31,60 @@ export async function GET(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const period = request.nextUrl.searchParams.get("period") || "this_month";
-  const startDate = resolveStartDate(period);
+  const sp = request.nextUrl.searchParams;
+  const period = parsePeriodKey(sp.get("period"));
+  const customStart = sp.get("start");
+  const customEnd = sp.get("end");
+  const search = sp.get("search")?.trim() || null;
+  const format = sp.get("format")?.trim().toLowerCase() || "json";
+
+  const page = Math.max(1, Number.parseInt(sp.get("page") || "1", 10) || 1);
+  const pageSize = format === "csv" ? 5000 : Math.min(100, Math.max(5, Number.parseInt(sp.get("pageSize") || "25", 10) || 25));
+  const offset = format === "csv" ? 0 : (page - 1) * pageSize;
+
+  const { start, end } = getPeriodBounds(period, new Date(), customStart, customEnd);
 
   const insforge = await createInsForgeServerClient();
-  // ponytail: caps click audit query at 5000 rows per window; migrate to SQL RPC aggregation if a store exceeds 5k clicks/month
-  const { data: clicks, error } = await insforge.database
-    .from("channel_clicks")
-    .select("id, product_id, sku, cpc_eur, is_bot, is_duplicate, clicked_at")
-    .eq("store_id", storeId)
-    .eq("channel_key", "idealo")
-    .gte("clicked_at", startDate.toISOString())
-    .order("clicked_at", { ascending: false })
-    .limit(5000);
+  const { data, error } = await insforge.database.rpc("get_channel_click_audit", {
+    p_store_id: storeId,
+    p_channel_key: "idealo",
+    p_start: start ? start.toISOString() : null,
+    p_end: end ? end.toISOString() : null,
+    p_search: search,
+    p_limit: pageSize,
+    p_offset: offset,
+  });
 
   if (error) {
+    console.error("[idealo-clicks] RPC error:", error.message);
     return NextResponse.json({ error: "Error al consultar auditoría de clics." }, { status: 500 });
   }
 
-  const rawRows = (clicks as IdealoClickRow[] | null) || [];
-  const productIds = Array.from(
-    new Set(rawRows.map((r) => r.product_id).filter((id): id is string => Boolean(id)))
-  );
+  const summary: IdealoClickAuditSummary = {
+    ...EMPTY_SUMMARY,
+    ...((data as Partial<IdealoClickAuditSummary> | null) || {}),
+  };
 
-  const titleById = new Map<string, string>();
-  if (productIds.length > 0) {
-    const { data: prods } = await insforge.database
-      .from("products")
-      .select("id, title")
-      .eq("store_id", storeId)
-      .in("id", productIds.slice(0, 200));
-    for (const p of (prods as Array<{ id: string; title: string }> | null) || []) {
-      titleById.set(p.id, p.title);
-    }
+  if (format === "csv") {
+    const csv = buildClickAuditCsv(summary.topProducts);
+    const filename = `idealo-clics-${period}.csv`;
+    return new NextResponse(csv, {
+      status: 200,
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Cache-Control": "no-store",
+      },
+    });
   }
-
-  const enriched: IdealoClickRow[] = rawRows.map((r) => ({
-    ...r,
-    product_title: r.product_id ? titleById.get(r.product_id) ?? null : null,
-  }));
-
-  const summary = aggregateClickAudit(enriched);
 
   return NextResponse.json(
     {
       period,
-      since: startDate.toISOString(),
+      start: start ? start.toISOString() : null,
+      end: end ? end.toISOString() : null,
+      page,
+      pageSize,
       summary,
     },
     { headers: { "Cache-Control": "no-store" } }

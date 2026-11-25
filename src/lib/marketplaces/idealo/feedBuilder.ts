@@ -1,5 +1,5 @@
 // Endtropia Hub — Idealo XML Feed Builder
-// Generates UTF-8 XML matching Idealo's expected <products><product> schema
+// Generates UTF-8 XML matching Idealo's <products><product> schema with strict condition mapping
 
 import { resolveOfferEan } from "../mirakl/eanWaterfall.ts";
 import {
@@ -9,7 +9,7 @@ import {
   type StoreCategoryNode,
 } from "../mirakl/categoryTree.ts";
 import {
-  DEFAULT_IDEALO_CONDITION_MAPPINGS,
+  findConditionRuleCaseInsensitive,
   type IdealoConditionRule,
   type IdealoConfigInput,
   type IdealoFeedStats,
@@ -120,21 +120,12 @@ function resolveIdealoCondition(
   attrs: Record<string, unknown>,
   conditionAttr: string,
   mappings: Record<string, IdealoConditionRule>
-): IdealoConditionRule {
+): IdealoConditionRule | null {
   const rawVal = attrs[conditionAttr] ?? attrs.pa_estado ?? attrs.condition;
   const key = String(rawVal ?? "").trim();
-  const fallback: IdealoConditionRule = { conditionType: "NEW", condition: "", exclude: false, stripTitleAfterDash: false };
-  if (!key) return fallback;
-
-  const activeMap = Object.keys(mappings).length > 0 ? mappings : DEFAULT_IDEALO_CONDITION_MAPPINGS;
-  const exact = activeMap[key];
-  if (exact) return exact;
-
-  const lower = key.toLowerCase();
-  const ciMatch = Object.entries(activeMap).find(([k]) => k.trim().toLowerCase() === lower);
-  if (ciMatch) return ciMatch[1];
-
-  return fallback;
+  if (!key) return null;
+  const found = findConditionRuleCaseInsensitive(mappings, key);
+  return found ? found.rule : null;
 }
 
 function formatShippingCost(finalPrice: number, threshold: number, shippingCost: number): string {
@@ -176,7 +167,8 @@ export function buildIdealoXmlFeed(params: BuildIdealoXmlParams): BuildIdealoXml
 
   const stats: IdealoFeedStats = {
     total: products.length, exported: 0, skippedVariable: 0, skippedOutOfStock: 0,
-    skippedCategory: 0, skippedExcludedCondition: 0, skippedEan: 0, skippedNoUrl: 0, skippedInvalidPrice: 0,
+    skippedCategory: 0, skippedUnmappedCondition: 0, skippedExcludedCondition: 0,
+    skippedEan: 0, skippedNoUrl: 0, skippedInvalidPrice: 0,
   };
 
   const productXmlBlocks: string[] = [];
@@ -209,6 +201,16 @@ export function buildIdealoXmlFeed(params: BuildIdealoXmlParams): BuildIdealoXml
       continue;
     }
 
+    const conditionRule = resolveIdealoCondition(attrs, config.condition_attribute, extra.condition_mappings_idealo);
+    if (!conditionRule) {
+      stats.skippedUnmappedCondition += 1;
+      continue;
+    }
+    if (conditionRule.exclude) {
+      stats.skippedExcludedCondition += 1;
+      continue;
+    }
+
     const fallbackUrl = cleanStoreBase ? `${cleanStoreBase}/?p=${product.woo_product_id}` : "";
     const resolvedProductUrl = (product.product_url || "").trim() || fallbackUrl;
     if (!resolvedProductUrl) {
@@ -231,15 +233,8 @@ export function buildIdealoXmlFeed(params: BuildIdealoXmlParams): BuildIdealoXml
     const saleNum = override?.custom_price != null ? null : product.sale_price != null ? Number(product.sale_price) : null;
     const effectiveSale = saleNum != null && saleNum > 0 && saleNum < regularNum ? saleNum : null;
     const finalPrice = effectiveSale ?? regularNum;
-
     if (finalPrice <= 0) {
       stats.skippedInvalidPrice += 1;
-      continue;
-    }
-
-    const conditionRule = resolveIdealoCondition(attrs, config.condition_attribute, extra.condition_mappings_idealo);
-    if (conditionRule.exclude) {
-      stats.skippedExcludedCondition += 1;
       continue;
     }
 
@@ -288,12 +283,8 @@ export function buildIdealoXmlFeed(params: BuildIdealoXmlParams): BuildIdealoXml
     stats.exported += 1;
   }
 
-  const xml = [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    "<products>",
-    ...productXmlBlocks,
-    "</products>",
-  ].join("\n");
-
-  return { xml, stats };
+  return {
+    xml: ['<?xml version="1.0" encoding="UTF-8"?>', "<products>", ...productXmlBlocks, "</products>"].join("\n"),
+    stats,
+  };
 }

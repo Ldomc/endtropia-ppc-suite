@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1795617770.3088844,
-    "seen": 1795617883.1338372,
-    "ast_hash": "e9e539fe2dd372dbddf86ef5b6ca5ae1",
+    "mtime": 1795627011.4658637,
+    "seen": 1795627159.9107566,
+    "ast_hash": "8f18b6e44525c6dbef2f95b146e51d02",
     "semantic_hash": ""
   },
   "DESARROLLO_POR_FASES.md": {
@@ -1524,9 +1524,9 @@
     "semantic_hash": ""
   },
   "src/lib/marketplaces/README.md": {
-    "mtime": 1795617768.4920812,
-    "seen": 1795617883.1474743,
-    "ast_hash": "306820b7f37d693628633e83a5f259a0",
+    "mtime": 1795627112.5060837,
+    "seen": 1795627159.91765,
+    "ast_hash": "c10694a10503b58204f08c30fa9f33f5",
     "semantic_hash": ""
   },
   "src/lib/metrics/README.md": {
@@ -1548,21 +1548,21 @@
     "semantic_hash": ""
   },
   "src/app/api/feeds/idealo/route.ts": {
-    "mtime": 1795617726.8864903,
-    "seen": 1795617883.054267,
-    "ast_hash": "a1d0eea6be76a699c7aa8229b5b95b08",
+    "mtime": 1795627110.4685953,
+    "seen": 1795627159.8658183,
+    "ast_hash": "47fb90821c50c35209a97d82f544bd07",
     "semantic_hash": ""
   },
   "src/app/api/stores/[id]/marketplaces/idealo/clicks/route.ts": {
-    "mtime": 1795605487.273292,
-    "seen": 1795605802.7843075,
-    "ast_hash": "4672c5db2de1443656203dc9655c6dbf",
+    "mtime": 1795627110.9327362,
+    "seen": 1795627159.8689427,
+    "ast_hash": "122e560b5beefe20ef37f7d24b5835be",
     "semantic_hash": ""
   },
   "src/app/api/stores/[id]/marketplaces/idealo/config/route.ts": {
-    "mtime": 1795617725.6594822,
-    "seen": 1795617883.060839,
-    "ast_hash": "1614e0a31ff04389e2f4dcd7c2877388",
+    "mtime": 1795627111.1811287,
+    "seen": 1795627159.8691921,
+    "ast_hash": "4028cf8a603c1609e406998374f85c71",
     "semantic_hash": ""
   },
   "src/app/c/idealo/[storeSlug]/[productId]/route.ts": {
@@ -1572,45 +1572,45 @@
     "semantic_hash": ""
   },
   "src/components/marketplaces/IdealoChannelPanel.tsx": {
-    "mtime": 1795617767.5292838,
-    "seen": 1795617883.0928476,
-    "ast_hash": "03e8de6f86890573fbc4240ae706574a",
+    "mtime": 1795627111.5965047,
+    "seen": 1795627159.886945,
+    "ast_hash": "6e2faaee52f0e5684dab6dc61f2b43d2",
     "semantic_hash": ""
   },
   "src/components/marketplaces/IdealoClickAuditCard.tsx": {
-    "mtime": 1795605546.8071952,
-    "seen": 1795605802.8096411,
-    "ast_hash": "2d3cc70fe62535b30a154d01ed6dabeb",
+    "mtime": 1795627111.8463013,
+    "seen": 1795627159.8869486,
+    "ast_hash": "47d342325a782386b17e0aa206127850",
     "semantic_hash": ""
   },
   "src/lib/marketplaces/idealo/clickTracker.test.ts": {
-    "mtime": 1795605422.4665751,
-    "seen": 1795605802.8245373,
-    "ast_hash": "2cc69d9a5e7eb2069b2699fe99c6bc4a",
+    "mtime": 1795627112.7073214,
+    "seen": 1795627159.900529,
+    "ast_hash": "8a756ccdfe502448ee06368483c322b0",
     "semantic_hash": ""
   },
   "src/lib/marketplaces/idealo/clickTracker.ts": {
-    "mtime": 1795605823.1561804,
-    "seen": 1795606365.4202075,
-    "ast_hash": "5564c3cbee6ca85765aea2c1270e1ddd",
+    "mtime": 1795627112.9915276,
+    "seen": 1795627159.9005318,
+    "ast_hash": "aae6a8b12a66377e0b7bf3834df2f898",
     "semantic_hash": ""
   },
   "src/lib/marketplaces/idealo/feedBuilder.test.ts": {
-    "mtime": 1795617722.0328069,
-    "seen": 1795617883.113834,
-    "ast_hash": "8d380a1dacb52fe2349588c50a23fa0c",
+    "mtime": 1795627113.262579,
+    "seen": 1795627159.9005349,
+    "ast_hash": "e620dec71a7a78b73a452428eb3b0427",
     "semantic_hash": ""
   },
   "src/lib/marketplaces/idealo/feedBuilder.ts": {
-    "mtime": 1795617794.6968036,
-    "seen": 1795617883.1138391,
-    "ast_hash": "ff70de0efd29233b7c2dc6855678d546",
+    "mtime": 1795627113.697857,
+    "seen": 1795627159.9005375,
+    "ast_hash": "2b9a193266080ace8e64c487400f17b6",
     "semantic_hash": ""
   },
   "src/lib/marketplaces/idealo/types.ts": {
-    "mtime": 1795617667.6889422,
-    "seen": 1795617883.1138427,
-    "ast_hash": "e4109f5e7d9a4eb5fc13ecc44b42747d",
+    "mtime": 1795627114.123992,
+    "seen": 1795627159.9005454,
+    "ast_hash": "7e914b7198d035ffe5223ed0ce3b1f2f",
     "semantic_hash": ""
   },
   "src/app/api/stores/[id]/marketplaces/idealo/conditions/route.ts": {
@@ -1620,9 +1620,27 @@
     "semantic_hash": ""
   },
   "src/components/marketplaces/IdealoConditionMapperCard.tsx": {
-    "mtime": 1795617728.5638912,
-    "seen": 1795617883.0932333,
-    "ast_hash": "6a81a64a26279d0fbfb8dfb8324ef7d6",
+    "mtime": 1795627112.114371,
+    "seen": 1795627159.8869524,
+    "ast_hash": "9ad283d6c7f17e15c62baef08112f9c6",
+    "semantic_hash": ""
+  },
+  "migrations/20261125171330_phase5b2-idealo-click-audit-rpc.sql": {
+    "mtime": 1795626896.7685628,
+    "seen": 1795627159.8619802,
+    "ast_hash": "94781746f33e14a307c126b7757e9337",
+    "semantic_hash": ""
+  },
+  "src/app/api/feeds/idealo/[feedFile]/route.ts": {
+    "mtime": 1795626899.564992,
+    "seen": 1795627159.8658142,
+    "ast_hash": "d6029e299ba5c34ce586ba394adad3dd",
+    "semantic_hash": ""
+  },
+  "src/lib/marketplaces/idealo/feedServer.ts": {
+    "mtime": 1795626897.920784,
+    "seen": 1795627159.9005423,
+    "ast_hash": "201597ccf60df4d1fb34aefd4330994b",
     "semantic_hash": ""
   },
   "package-lock.json": {

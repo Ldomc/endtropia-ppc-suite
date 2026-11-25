@@ -1,5 +1,5 @@
 // Endtropia Hub — Idealo Channel Config API (/api/stores/[id]/marketplaces/idealo/config)
-// Manages Idealo XML feed settings, configurable CPC, and optional rotatable feed token
+// Auto-provisions a mandatory 32-char hex capability token per store and manages feed/CPC settings
 
 import { randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
@@ -21,8 +21,8 @@ const putBodySchema = idealoConfigInputSchema.partial().extend({
   regenerate_feed_token: z.boolean().optional(),
 });
 
-function generateFeedToken(): string {
-  return randomBytes(24).toString("base64url");
+function generateFeedHash32(): string {
+  return randomBytes(16).toString("hex");
 }
 
 export async function GET(_request: NextRequest, context: RouteContext) {
@@ -61,8 +61,23 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: "Error al cargar configuración de Idealo." }, { status: 500 });
   }
 
-  const rawToken = (credRes.data?.api_key || "").trim();
-  const canRevealToken = auth.role === "owner" || auth.role === "admin";
+  let rawToken = (credRes.data?.api_key || "").trim();
+  const canManage = auth.role === "owner" || auth.role === "admin";
+
+  // Auto-provision mandatory 32-char capability hash on first visit by owner/admin
+  if (!rawToken && canManage) {
+    rawToken = generateFeedHash32();
+    await admin.database.from("store_marketplace_credentials").upsert(
+      {
+        store_id: storeId,
+        channel_key: "idealo",
+        api_key: rawToken,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "store_id,channel_key" }
+    );
+  }
+
   const extra = parseIdealoExtraSettings(cfgRes.data?.extra_settings);
 
   const config: IdealoConfigPublic = {
@@ -78,9 +93,9 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     category_filter_mode: cfgRes.data?.category_filter_mode ?? "all",
     selected_categories: Array.isArray(cfgRes.data?.selected_categories) ? cfgRes.data.selected_categories : [],
     min_stock_threshold: cfgRes.data?.min_stock_threshold ?? 1,
-    extra_settings: extra,
+    extra_settings: { ...extra, require_feed_token: true },
     has_feed_token: rawToken.length > 0,
-    feed_token: canRevealToken && rawToken.length > 0 ? rawToken : null,
+    feed_token: canManage && rawToken.length > 0 ? rawToken : null,
   };
 
   return NextResponse.json({ config }, { headers: { "Cache-Control": "no-store" } });
@@ -111,11 +126,14 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   const insforge = await createInsForgeServerClient();
   const admin = createInsForgeAdminClient();
 
+  const safeExtra = fields.extra_settings ? { ...fields.extra_settings, require_feed_token: true } : undefined;
+
   const { error: upsertError } = await insforge.database.from("store_marketplace_configs").upsert(
     {
       store_id: storeId,
       channel_key: "idealo",
       ...fields,
+      ...(safeExtra ? { extra_settings: safeExtra } : {}),
       updated_at: new Date().toISOString(),
     },
     { onConflict: "store_id,channel_key" }
@@ -126,29 +144,25 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: "No se pudo guardar la configuración de Idealo." }, { status: 500 });
   }
 
-  // Generate/rotate feed_token if requested or when protection is turned on without an existing token
-  let rotatedToken: string | null = null;
-  const needsTokenCheck = Boolean(regenerate_feed_token || fields.extra_settings?.require_feed_token);
-  if (needsTokenCheck) {
-    const { data: existingCred } = await admin.database
-      .from("store_marketplace_credentials")
-      .select("api_key")
-      .eq("store_id", storeId)
-      .eq("channel_key", "idealo")
-      .maybeSingle();
+  const { data: existingCred } = await admin.database
+    .from("store_marketplace_credentials")
+    .select("api_key")
+    .eq("store_id", storeId)
+    .eq("channel_key", "idealo")
+    .maybeSingle();
 
-    if (regenerate_feed_token || !existingCred?.api_key) {
-      rotatedToken = generateFeedToken();
-      await admin.database.from("store_marketplace_credentials").upsert(
-        {
-          store_id: storeId,
-          channel_key: "idealo",
-          api_key: rotatedToken,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "store_id,channel_key" }
-      );
-    }
+  let rotatedToken: string | null = null;
+  if (regenerate_feed_token || !existingCred?.api_key) {
+    rotatedToken = generateFeedHash32();
+    await admin.database.from("store_marketplace_credentials").upsert(
+      {
+        store_id: storeId,
+        channel_key: "idealo",
+        api_key: rotatedToken,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "store_id,channel_key" }
+    );
   }
 
   return NextResponse.json({

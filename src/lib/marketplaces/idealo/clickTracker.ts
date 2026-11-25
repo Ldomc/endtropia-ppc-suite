@@ -1,5 +1,5 @@
-// Endtropia Hub — Idealo Click Tracker & CPC Audit Pure Utilities
-// Bot detection, privacy-preserving IP hashing, anti-Open-Redirect validation, and CPC aggregation
+// Endtropia Hub — Idealo Click Tracker, Capability URL & CPC Audit Pure Utilities
+// Bot detection, IP hashing, anti-Open-Redirect validation, capability URL parser, and CSV export
 
 import { createHash } from "node:crypto";
 import type { IdealoClickAuditSummary, IdealoClickRow, IdealoTopProductClick } from "./types.ts";
@@ -35,6 +35,25 @@ export function normalizeHostname(rawUrlOrDomain: string | null | undefined): st
   }
 }
 
+/**
+ * Parses a capability feed filename "<storeSlug>_<hash32>.xml" into slug and opaque token.
+ * Rejects malformed slugs or weak/short tokens to block tenant enumeration.
+ */
+export function parseIdealoFeedFilename(rawSegment: string): { storeSlug: string; token: string } | null {
+  const clean = rawSegment.trim();
+  if (!clean.toLowerCase().endsWith(".xml")) return null;
+  const stem = clean.slice(0, -4);
+  const sepIdx = stem.indexOf("_");
+  if (sepIdx <= 0) return null;
+
+  const storeSlug = stem.slice(0, sepIdx).toLowerCase();
+  const token = stem.slice(sepIdx + 1);
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(storeSlug)) return null;
+  if (!/^[a-zA-Z0-9_-]{24,64}$/.test(token)) return null;
+
+  return { storeSlug, token };
+}
+
 export interface SafeRedirectParams {
   productUrl: string | null | undefined;
   allowedDomains: Array<string | null | undefined>;
@@ -59,9 +78,7 @@ export function buildSafeRedirectUrl(params: SafeRedirectParams): string | null 
     return null;
   }
 
-  if (target.protocol !== "https:" && target.protocol !== "http:") {
-    return null;
-  }
+  if (target.protocol !== "https:" && target.protocol !== "http:") return null;
 
   const targetHost = target.hostname.toLowerCase().replace(/^www\./, "");
   const allowedHosts = params.allowedDomains
@@ -70,17 +87,13 @@ export function buildSafeRedirectUrl(params: SafeRedirectParams): string | null 
 
   if (allowedHosts.length === 0) return null;
 
-  const isAllowed = allowedHosts.some(
-    (allowed) => targetHost === allowed || targetHost.endsWith(`.${allowed}`)
-  );
+  const isAllowed = allowedHosts.some((allowed) => targetHost === allowed || targetHost.endsWith(`.${allowed}`));
   if (!isAllowed) return null;
 
   target.searchParams.set("utm_source", params.utmSource || "idealo");
   target.searchParams.set("utm_medium", params.utmMedium || "cpc");
   target.searchParams.set("utm_campaign", params.utmCampaign || "idealo");
-  if (params.utmContent) {
-    target.searchParams.set("utm_content", params.utmContent);
-  }
+  if (params.utmContent) target.searchParams.set("utm_content", params.utmContent);
 
   return target.toString();
 }
@@ -133,26 +146,41 @@ export function aggregateClickAudit(rows: IdealoClickRow[]): IdealoClickAuditSum
     byProduct.set(key, current);
   }
 
-  const topProducts = Array.from(byProduct.values())
+  const allProducts = Array.from(byProduct.values())
     .sort((a, b) => b.billableClicks - a.billableClicks || b.totalClicks - a.totalClicks)
-    .slice(0, 15)
-    .map((p) => ({
-      ...p,
-      estimatedCostEur: Math.round(p.estimatedCostEur * 100) / 100,
-    }));
-
-  const roundedEstimated = Math.round(estimatedCostEur * 100) / 100;
-  const roundedGross = Math.round(grossCostEur * 100) / 100;
-  const avgCpcEur = billableClicks > 0 ? Math.round((estimatedCostEur / billableClicks) * 10000) / 10000 : 0;
+    .map((p) => ({ ...p, estimatedCostEur: Math.round(p.estimatedCostEur * 100) / 100 }));
 
   return {
     totalClicks,
     billableClicks,
     botClicks,
     duplicateClicks,
-    estimatedCostEur: roundedEstimated,
-    grossCostEur: roundedGross,
-    avgCpcEur,
-    topProducts,
+    estimatedCostEur: Math.round(estimatedCostEur * 100) / 100,
+    grossCostEur: Math.round(grossCostEur * 100) / 100,
+    avgCpcEur: billableClicks > 0 ? Math.round((estimatedCostEur / billableClicks) * 10000) / 10000 : 0,
+    totalProducts: allProducts.length,
+    topProducts: allProducts.slice(0, 25),
   };
+}
+
+function escapeCsvCell(val: string | number): string {
+  const s = String(val);
+  return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+/** Builds semicolon-delimited UTF-8 CSV for auditing Idealo CPC clicks against monthly invoices. */
+export function buildClickAuditCsv(products: IdealoTopProductClick[]): string {
+  const header = "Producto;SKU;Clics Brutos;Clics Facturables;Bots;Duplicados;Coste Estimado EUR";
+  const lines = products.map((p) =>
+    [
+      escapeCsvCell(p.title),
+      escapeCsvCell(p.sku),
+      p.totalClicks,
+      p.billableClicks,
+      p.botClicks,
+      p.duplicateClicks,
+      p.estimatedCostEur.toFixed(2),
+    ].join(";")
+  );
+  return `\uFEFF${[header, ...lines].join("\r\n")}`;
 }

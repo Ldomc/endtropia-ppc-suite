@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.7.8] — Hardening SaaS de Isla 5B-2 (Capability URL hash32, RPC PostgreSQL escalable y Mapeador `pa_estado` limpio)
+
+### Mejorado y Corregido
+- **Mapeador de Estados `pa_estado` sin estados fantasma (`types.ts`, `feedBuilder.ts`, `IdealoConditionMapperCard.tsx`):**
+  - Eliminada la precarga hardcodeada de 8 estados en `DEFAULT_IDEALO_CONDITION_MAPPINGS` (ahora `{}`), evitando duplicados por mayúsculas/minúsculas (`Como nuevo` vs `Como Nuevo`).
+  - Matching estrictamente insensible a mayúsculas/minúsculas; estados sin mapear se marcan en ámbar y se omiten del XML (cero fallback silencioso a `NEW`). Botón para limpiar estados obsoletos en 1 clic.
+- **Auditoría CPC 100% en PostgreSQL (`20261125171330_phase5b2-idealo-click-audit-rpc.sql`, `clicks/route.ts`, `IdealoClickAuditCard.tsx`):**
+  - Nueva RPC `public.get_channel_click_audit(...)` con `SECURITY DEFINER` + `has_store_role` que agrega KPIs y agrupa productos sobre índice sin tope de 5.000 filas (preparada para > 4.000 €/mes en Idealo).
+  - Sincronizada con el calendario global del Sidebar (`?period=&start=&end=`), buscador por producto/SKU, paginación servidor (25/página) y botón **Exportar CSV** (`format=csv`).
+- **Seguridad SaaS Anti-Enumeración (`feedServer.ts`, `/api/feeds/idealo/[feedFile]`, `config/route.ts`, `IdealoChannelPanel.tsx`):**
+  - Capability URL obligatoria `/api/feeds/idealo/<storeSlug>_<hash32>.xml` con hash criptográfico de 32 chars hex auto-provisionado en `store_marketplace_credentials`, validación `timingSafeEqual` (401 uniforme anti-enumeración) y botón **Rotar URL** con confirmación.
+
 ## [0.7.7] — Isla 5B-2: Idealo Feed XML URL + Click Tracker CPC Configurable
 
 ### Añadido

@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { aggregateClickAudit, buildSafeRedirectUrl, hashClickIp, isLikelyBot } from "./clickTracker.ts";
+import {
+  aggregateClickAudit,
+  buildClickAuditCsv,
+  buildSafeRedirectUrl,
+  hashClickIp,
+  isLikelyBot,
+  parseIdealoFeedFilename,
+} from "./clickTracker.ts";
 
 test("isLikelyBot detects crawlers, previews, empty UAs and HEAD requests", () => {
   assert.equal(isLikelyBot("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"), true);
@@ -23,6 +30,16 @@ test("hashClickIp returns deterministic 32-char hash and null for empty IP", () 
   assert.equal(hashClickIp("", "salt-a"), null);
 });
 
+test("parseIdealoFeedFilename parses <slug>_<hash32>.xml and rejects weak/malformed paths", () => {
+  const ok = parseIdealoFeedFilename("movilines_a1b2c3d4e5f60718293a4b5c6d7e8f90.xml");
+  assert.deepEqual(ok, { storeSlug: "movilines", token: "a1b2c3d4e5f60718293a4b5c6d7e8f90" });
+
+  assert.equal(parseIdealoFeedFilename("movilines.xml"), null);
+  assert.equal(parseIdealoFeedFilename("movilines_short.xml"), null);
+  assert.equal(parseIdealoFeedFilename("movilines_a1b2c3d4e5f60718293a4b5c6d7e8f90"), null);
+  assert.equal(parseIdealoFeedFilename("../evil_a1b2c3d4e5f60718293a4b5c6d7e8f90.xml"), null);
+});
+
 test("buildSafeRedirectUrl blocks open redirects and appends UTMs cleanly", () => {
   const safe = buildSafeRedirectUrl({
     productUrl: "https://www.zomvy.com/producto/iphone-16?color=negro",
@@ -37,19 +54,14 @@ test("buildSafeRedirectUrl blocks open redirects and appends UTMs cleanly", () =
     "https://www.zomvy.com/producto/iphone-16?color=negro&utm_source=idealo&utm_medium=cpc&utm_campaign=idealo&utm_content=SKU-16"
   );
 
-  // Open redirect attempt to foreign host
-  const blocked = buildSafeRedirectUrl({
-    productUrl: "https://evil.example.com/phishing",
-    allowedDomains: ["zomvy.com"],
-  });
-  assert.equal(blocked, null);
-
-  // Non-http protocol
-  const jsProto = buildSafeRedirectUrl({
-    productUrl: "javascript:alert(1)",
-    allowedDomains: ["zomvy.com"],
-  });
-  assert.equal(jsProto, null);
+  assert.equal(
+    buildSafeRedirectUrl({ productUrl: "https://evil.example.com/phishing", allowedDomains: ["zomvy.com"] }),
+    null
+  );
+  assert.equal(
+    buildSafeRedirectUrl({ productUrl: "javascript:alert(1)", allowedDomains: ["zomvy.com"] }),
+    null
+  );
 });
 
 test("aggregateClickAudit separates billable clicks, bots, duplicates and historical CPC snapshots", () => {
@@ -66,8 +78,9 @@ test("aggregateClickAudit separates billable clicks, bots, duplicates and histor
   assert.equal(summary.duplicateClicks, 1);
   assert.equal(summary.estimatedCostEur, 0.66);
   assert.equal(summary.grossCostEur, 1.28);
-  assert.equal(summary.topProducts.length, 2);
-  assert.equal(summary.topProducts[0]?.sku, "SKU1");
-  assert.equal(summary.topProducts[0]?.billableClicks, 1);
-  assert.equal(summary.topProducts[0]?.estimatedCostEur, 0.31);
+  assert.equal(summary.totalProducts, 2);
+
+  const csv = buildClickAuditCsv(summary.topProducts);
+  assert.match(csv, /^﻿Producto;SKU;Clics Brutos;Clics Facturables;Bots;Duplicados;Coste Estimado EUR/);
+  assert.match(csv, /iPhone 16;SKU1;3;1;1;1;0\.31/);
 });

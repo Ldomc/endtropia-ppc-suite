@@ -1,11 +1,12 @@
 "use client";
 
-// Endtropia Hub — Idealo (CPC) Channel Configuration & Feed URL Panel
-// Manages XML feed URL, optional rotatable token, configurable CPC, condition mapping, and category filter
+// Endtropia Hub — Idealo (CPC) Channel Configuration & Capability Feed URL Panel
+// Manages mandatory hash32 XML feed URL, configurable CPC, dynamic condition mapping, and category filter
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, CheckCircle2, Copy, ExternalLink, Link2, RefreshCw, Save, Shield, AlertCircle, AlertTriangle } from "lucide-react";
+import { Check, CheckCircle2, Copy, ExternalLink, Link2, RefreshCw, Save, ShieldCheck, AlertCircle, AlertTriangle } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { usePersistentState } from "@/lib/hooks/usePersistentState";
 import { CategoryFilterCard } from "./CategoryFilterCard";
 import { IdealoClickAuditCard } from "./IdealoClickAuditCard";
@@ -66,7 +67,7 @@ export function IdealoChannelPanel({ storeId, storeSlug }: IdealoChannelPanelPro
           category_filter_mode: config.category_filter_mode,
           selected_categories: config.selected_categories,
           min_stock_threshold: config.min_stock_threshold,
-          extra_settings: config.extra_settings,
+          extra_settings: { ...config.extra_settings, require_feed_token: true },
           regenerate_feed_token: opts?.regenerateToken ?? false,
         }),
       });
@@ -94,18 +95,25 @@ export function IdealoChannelPanel({ storeId, storeSlug }: IdealoChannelPanelPro
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const extra = config.extra_settings;
-  const feedUrl = `${origin}/api/feeds/idealo?store=${encodeURIComponent(storeSlug)}${
-    extra.require_feed_token && config.feed_token ? `&token=${encodeURIComponent(config.feed_token)}` : ""
-  }`;
+  const feedUrl = config.feed_token
+    ? `${origin}/api/feeds/idealo/${encodeURIComponent(storeSlug)}_${encodeURIComponent(config.feed_token)}.xml`
+    : "Solo propietarios/admins pueden ver la URL privada del feed.";
 
   const updateExtra = (patch: Partial<IdealoConfigPublic["extra_settings"]>) => {
     setConfig((prev) => (prev ? { ...prev, extra_settings: { ...prev.extra_settings, ...patch } } : prev));
   };
 
   const handleCopyUrl = async () => {
+    if (!config.feed_token) return;
     await navigator.clipboard.writeText(feedUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleRotateUrl = () => {
+    if (window.confirm("¿Rotar la URL segura del feed? La URL anterior dejará de funcionar y tendrás que pegar la nueva en Idealo.")) {
+      handleSave({ regenerateToken: true });
+    }
   };
 
   const inputCls = "w-full rounded-lg border border-border/70 bg-background px-3 py-2 text-xs";
@@ -137,9 +145,12 @@ export function IdealoChannelPanel({ storeId, storeSlug }: IdealoChannelPanelPro
 
       <div className="rounded-xl border border-border/70 bg-card p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link2 className="h-4 w-4 text-primary" />
-            <h2 className="text-sm font-semibold text-foreground">Feed XML Idealo &amp; Protección</h2>
+            <h2 className="text-sm font-semibold text-foreground">Feed XML Idealo (URL Privada)</h2>
+            <Badge variant="outline" className="text-[11px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 gap-1">
+              <ShieldCheck className="h-3 w-3" /> Protegida (hash32)
+            </Badge>
           </div>
 
           <div className="flex items-center gap-3">
@@ -161,39 +172,33 @@ export function IdealoChannelPanel({ storeId, storeSlug }: IdealoChannelPanelPro
 
         <div className="flex flex-col sm:flex-row gap-2">
           <input type="text" readOnly value={feedUrl} className="flex-1 rounded-lg border border-border/70 bg-muted/40 px-3 py-2 text-xs font-mono text-foreground" />
-          <button type="button" onClick={handleCopyUrl} className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border/70 bg-background text-xs font-medium hover:bg-muted transition-colors">
+          <button type="button" disabled={!config.feed_token} onClick={handleCopyUrl} className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border/70 bg-background text-xs font-medium hover:bg-muted disabled:opacity-40 transition-colors">
             {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? "Copiada" : "Copiar URL"}
           </button>
-          <a href={feedUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border/70 bg-background text-xs font-medium hover:bg-muted transition-colors">
-            <ExternalLink className="h-3.5 w-3.5" />
-            Probar XML
-          </a>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border/50 text-xs">
-          <div className="flex flex-wrap items-center gap-4">
-            <label className="inline-flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" checked={extra.require_feed_token} onChange={(e) => updateExtra({ require_feed_token: e.target.checked })} className="rounded border-border" />
-              <Shield className="h-3.5 w-3.5 text-muted-foreground" />
-              Proteger URL con token secreto
-            </label>
-            <label className="inline-flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" checked={extra.use_click_tracker} onChange={(e) => updateExtra({ use_click_tracker: e.target.checked })} className="rounded border-border" />
-              Usar Click Tracker (/c/idealo/...)
-            </label>
-            <label className="inline-flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" checked={extra.strip_title_after_dash} onChange={(e) => updateExtra({ strip_title_after_dash: e.target.checked })} className="rounded border-border" />
-              Cortar todos los títulos tras &quot; - &quot;
-            </label>
-          </div>
-
-          {extra.require_feed_token && (
-            <button type="button" disabled={isSaving} onClick={() => handleSave({ regenerateToken: true })} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border/70 text-xs font-medium hover:bg-muted transition-colors">
-              <RefreshCw className="h-3 w-3" />
-              {config.has_feed_token ? "Rotar token" : "Generar token"}
+          {config.feed_token && (
+            <a href={feedUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border/70 bg-background text-xs font-medium hover:bg-muted transition-colors">
+              <ExternalLink className="h-3.5 w-3.5" />
+              Probar XML
+            </a>
+          )}
+          {config.feed_token && (
+            <button type="button" disabled={isSaving} onClick={handleRotateUrl} className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border/70 bg-background text-xs font-medium hover:bg-muted disabled:opacity-40 transition-colors">
+              <RefreshCw className="h-3.5 w-3.5" />
+              Rotar URL
             </button>
           )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-5 pt-2 border-t border-border/50 text-xs">
+          <label className="inline-flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={extra.use_click_tracker} onChange={(e) => updateExtra({ use_click_tracker: e.target.checked })} className="rounded border-border" />
+            Usar Click Tracker (/c/idealo/...)
+          </label>
+          <label className="inline-flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={extra.strip_title_after_dash} onChange={(e) => updateExtra({ strip_title_after_dash: e.target.checked })} className="rounded border-border" />
+            Cortar todos los títulos tras &quot; - &quot;
+          </label>
         </div>
       </div>
 
@@ -239,9 +244,7 @@ export function IdealoChannelPanel({ storeId, storeSlug }: IdealoChannelPanelPro
         detectedConditions={detectedConditions}
         mappings={extra.condition_mappings_idealo}
         onAttributeChange={(attr) => setConfig((prev) => (prev ? { ...prev, condition_attribute: attr } : prev))}
-        onRuleChange={(term, rule) =>
-          updateExtra({ condition_mappings_idealo: { ...extra.condition_mappings_idealo, [term]: rule } })
-        }
+        onMappingsChange={(nextMappings) => updateExtra({ condition_mappings_idealo: nextMappings })}
         disabled={isSaving}
         isOpen={isCondsOpen}
         onToggle={() => setIsCondsOpen((prev) => !prev)}

@@ -1,5 +1,5 @@
 // Endtropia Hub — Idealo (CPC) Domain Types & Validation Schemas
-// Strict Zod schemas for Idealo XML feed configuration and CPC click auditing
+// Strict Zod schemas for Idealo XML feed configuration and scalable CPC click auditing
 
 import { z } from "zod";
 
@@ -24,31 +24,19 @@ export const idealoConditionRuleSchema = z.object({
 });
 export type IdealoConditionRule = z.infer<typeof idealoConditionRuleSchema>;
 
-export const DEFAULT_IDEALO_CONDITION_MAPPINGS: Record<string, IdealoConditionRule> = {
-  Nuevo: { conditionType: "NEW", condition: "", exclude: false, stripTitleAfterDash: true },
-  "Como nuevo": { conditionType: "NEW", condition: "", exclude: false, stripTitleAfterDash: true },
-  Premium: { conditionType: "REFURBISHED", condition: "EXCELLENT", exclude: false, stripTitleAfterDash: false },
-  Excelente: { conditionType: "AS_NEW", condition: "EXCELLENT", exclude: false, stripTitleAfterDash: false },
-  "Muy bueno": { conditionType: "REFURBISHED", condition: "VERY_GOOD", exclude: false, stripTitleAfterDash: false },
-  Bueno: { conditionType: "AS_NEW", condition: "VERY_GOOD", exclude: false, stripTitleAfterDash: false },
-  Correcto: { conditionType: "REFURBISHED", condition: "ACCEPTABLE", exclude: false, stripTitleAfterDash: false },
-  Usado: { conditionType: "USED", condition: "EXCELLENT", exclude: false, stripTitleAfterDash: false },
-};
-
 export const idealoExtraSettingsSchema = z.object({
   cpc_eur: z.coerce.number().min(0).max(50).default(0.31),
   delivery_time: z.string().trim().min(1).max(64).default("24/48h"),
   shipping_cost_eur: z.coerce.number().min(0).max(500).default(7.44),
   free_shipping_threshold_eur: z.coerce.number().min(0).max(100000).default(100),
-  require_feed_token: z.boolean().default(false),
+  require_feed_token: z.boolean().default(true),
   use_click_tracker: z.boolean().default(true),
   strip_title_after_dash: z.boolean().default(false),
   utm_source: z.string().trim().min(1).max(64).default("idealo"),
   utm_medium: z.string().trim().min(1).max(64).default("cpc"),
   utm_campaign: z.string().trim().min(1).max(64).default("idealo"),
-  condition_mappings_idealo: z
-    .record(z.string(), idealoConditionRuleSchema)
-    .default(DEFAULT_IDEALO_CONDITION_MAPPINGS),
+  // Zero hardcoded store-specific defaults; mappings come strictly from detected pa_estado terms
+  condition_mappings_idealo: z.record(z.string(), idealoConditionRuleSchema).default({}),
 });
 
 export type IdealoExtraSettings = z.infer<typeof idealoExtraSettingsSchema>;
@@ -80,6 +68,7 @@ export interface IdealoFeedStats {
   skippedVariable: number;
   skippedOutOfStock: number;
   skippedCategory: number;
+  skippedUnmappedCondition: number;
   skippedExcludedCondition: number;
   skippedEan: number;
   skippedNoUrl: number;
@@ -116,10 +105,26 @@ export interface IdealoClickAuditSummary {
   estimatedCostEur: number;
   grossCostEur: number;
   avgCpcEur: number;
+  totalProducts: number;
   topProducts: IdealoTopProductClick[];
 }
 
 export function parseIdealoExtraSettings(raw: unknown): IdealoExtraSettings {
   const parsed = idealoExtraSettingsSchema.safeParse(raw ?? {});
   return parsed.success ? parsed.data : idealoExtraSettingsSchema.parse({});
+}
+
+/** Case-insensitive lookup for a store's condition term inside condition_mappings_idealo. */
+export function findConditionRuleCaseInsensitive(
+  mappings: Record<string, IdealoConditionRule>,
+  term: string
+): { key: string; rule: IdealoConditionRule } | null {
+  const exact = mappings[term];
+  if (exact) return { key: term, rule: exact };
+  const target = term.trim().toLowerCase();
+  if (!target) return null;
+  for (const [k, rule] of Object.entries(mappings)) {
+    if (k.trim().toLowerCase() === target) return { key: k, rule };
+  }
+  return null;
 }

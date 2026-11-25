@@ -9,17 +9,17 @@ Registro modular de canales Mirakl (`pccomponentes`, `mediamarkt`, `worten`), c�
 - `mirakl/eanWaterfall.ts`: resolución prioritaria de EAN y validación GTIN regex (`8/12/13/14` dígitos).
 - `mirakl/csvBuilder.ts`: generador RFC 4180 (`;`, CRLF), exclusión de padres variables, resta de reservas + safety stock y omisión estricta de estados sin mapear o precio `<= 0`.
 - `mirakl/client.ts` & `mirakl/syncExecutor.ts`: cliente HTTP Mirakl y orquestador compartido (manual UI, polling `OF02` y cron).
-- `idealo/types.ts`, `idealo/feedBuilder.ts` & `idealo/clickTracker.ts` *(Isla 5B-2)*: generador de feed XML Idealo (`<products><product>`), protección opcional por token, detección de bots/duplicados, anti-Open-Redirect y agregación de auditoría CPC configurable (default `0,31 €`).
+- `idealo/types.ts`, `idealo/feedBuilder.ts`, `idealo/feedServer.ts` & `idealo/clickTracker.ts` *(Isla 5B-2)*: generador XML Idealo con mapeo estricto case-insensitive de `pa_estado`, Capability URL `/api/feeds/idealo/<slug>_<hash32>.xml`, auditoría CPC vía RPC PostgreSQL (`get_channel_click_audit`) y exportación CSV.
 
 ## Tablas BD / Endpoints conectados
-- Tablas: `store_marketplace_configs`, `store_marketplace_credentials` (`REVOKE ALL`), `channel_clicks`, `products`, `product_channel_overrides`, `stock_reservations`, `store_modules`.
+- Tablas/RPCs: `store_marketplace_configs`, `store_marketplace_credentials` (`REVOKE ALL`), `channel_clicks`, `get_channel_click_audit()`, `products`, `product_channel_overrides`, `stock_reservations`, `store_modules`.
 - Rutas Mirakl: `/api/stores/[id]/marketplaces/[channel]/{config,conditions,sync,status,error-report}`, `/api/cron/sync-marketplaces`.
-- Rutas Idealo: `/api/feeds/idealo`, `/c/idealo/[storeSlug]/[productId]`, `/api/stores/[id]/marketplaces/idealo/{config,conditions,clicks}`.
+- Rutas Idealo: `/api/feeds/idealo/[feedFile]`, `/c/idealo/[storeSlug]/[productId]`, `/api/stores/[id]/marketplaces/idealo/{config,conditions,clicks}`.
 
 ## Invariantes (NO romper)
-- Claves API y `feed_token` solo en `store_marketplace_credentials` vía `createAdminClient()`.
+- Claves API y `feed_token` (hash32 obligatorio anti-enumeración) solo en `store_marketplace_credentials` vía `createAdminClient()`.
 - Queries bajo `admin` siempre filtradas con `.eq("store_id", storeId)`.
-- Un `pa_estado` vacío o sin mapear en Mirakl **nunca** cae a `11 (Nuevo)`: se omite y graba el motivo en `products.last_sync_error`.
+- Un `pa_estado` vacío o sin mapear (Mirakl e Idealo) **nunca** cae a `Nuevo`/`NEW`: se omite del feed.
 - El Click Tracker `/c/idealo/[storeSlug]/[productId]` valida el host destino contra `stores.domain` / `woo_base_url` (anti-Open-Redirect) y persiste en `channel_clicks` vía `after()` sin bloquear el `HTTP 307`.
 
 ## Tests nativos

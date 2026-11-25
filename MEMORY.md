@@ -29,7 +29,7 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
 | **M04 Antifraude & CRM** | `src/lib/fraud/` | `orders`, `find_order_forensic_candidates()` | Activa |
 | **M05 Catálogo PIM** | `src/lib/catalog/`, `src/lib/ingest/` | `products`, `product_channel_overrides`, `stock_reservations`, `upsert_products_batch()`, `get_store_categories()` | Activa |
 | **M10 Mirakl Plug&Play** | `src/lib/marketplaces/` (`registry.ts`, `mirakl/`), `/api/stores/[id]/marketplaces/[channel]/*`, `/api/cron/sync-marketplaces` | `store_marketplace_configs`, `store_marketplace_credentials` (aislada `REVOKE ALL`) | Piloto PcC listo |
-| **M11 Comparadores** | `src/lib/marketplaces/idealo/`, `/api/feeds/idealo`, `/c/idealo/[storeSlug]/[productId]` | `channel_clicks`, `store_marketplace_configs`, `store_marketplace_credentials` | 5B-2 Idealo listo |
+| **M11 Comparadores** | `src/lib/marketplaces/idealo/`, `/api/feeds/idealo/[feedFile]`, `/c/idealo/[storeSlug]/[productId]` | `channel_clicks`, `get_channel_click_audit()`, `store_marketplace_configs`, `store_marketplace_credentials` | 5B-2 Idealo listo |
 
 ---
 
@@ -53,7 +53,7 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
 
 * **Fases 0, 1, 2, 3 (+3B), 4:** Completadas.
 * **Fase 5A (Motor Mirakl, Piloto PcComponentes, Bloque 0 Plug-and-Play):** Código completo (`v0.7.6`). **Único pendiente operativo:** activar `channel_pccomponentes` en `/admin`, ejecutar Volcado Completo (`📦`) de Movilines y validar 1 subida real con API Key de PcComponentes.
-* **Fase 5B (4 Islas Independientes):** `5B-1` MediaMarkt (pendiente) · **`5B-2` Idealo XML Feed + Click Tracker CPC (`v0.7.7`, completada)** · `5B-3` KuantoKusta FTP (pendiente) · `5B-4` Pestaña Marketplaces en `ProductDetailDialog` (pendiente).
+* **Fase 5B (4 Islas Independientes):** `5B-1` MediaMarkt (pendiente) · **`5B-2` Idealo XML Feed + Click Tracker CPC (`v0.7.8`, completada)** · `5B-3` KuantoKusta FTP (pendiente) · `5B-4` Pestaña Marketplaces en `ProductDetailDialog` (pendiente).
 * **Fase 5C (Escalado por Familias):**
   - **Mirakl (`M10` vía `registry.ts`):** Worten, Carrefour, Fnac, PhoneHouse, El Corte Inglés, Conforama, Decathlon, Pixmania.
   - **APIs Propias (`M12+`):** BackMarket, Amazon (SP-API), Temu, AliExpress, Shein, Wallapop.
