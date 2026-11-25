@@ -9,7 +9,8 @@ Antes de escribir código, leer en este orden exacto:
 2. `MEMORY.md` (estado actual, decisiones tomadas y preguntas abiertas)
 3. `CHANGELOG.md` (historial de cambios por fase)
 4. `graphify-out/GRAPH_REPORT.md` + consultar dependencias con `graphify query "<consulta>"`
-5. `DESARROLLO_POR_FASES.md` — **ejecutar SOLO la Fase N solicitada. Nunca avanzar a la Fase N+1.**
+5. `DESARROLLO_POR_FASES.md` — **ejecutar SOLO la Fase/Isla solicitada. Nunca avanzar a la siguiente.**
+6. El contrato local `src/lib/<isla>/README.md` de la isla en la que vas a trabajar (si existe).
 
 Si algún requisito del documento es ambiguo, anotarlo en `MEMORY.md` (sección *Preguntas abiertas*) y preguntar al usuario; nunca inventar reglas de negocio.
 
@@ -63,11 +64,15 @@ Plataforma SaaS **multitienda** (actualmente 2 tiendas iniciales, diseñada para
 
 ---
 
-## 6. Cierre Obligatorio de Cada Fase
+## 6. Cierre Obligatorio y Estándar de Documentación
 
-Al finalizar la Fase N (antes de responder al usuario):
+Al finalizar cada Fase o Isla (antes de responder al usuario):
 1. Ejecutar `npm run check` (`typecheck` + `lint` + `test:core` + `build` con salida `0`).
 2. Ejecutar revisión `/ponytail-review` y verificar que ningún archivo en `src/` supera las 300 líneas.
 3. Actualizar el grafo `/graphify` (`graphify-out/GRAPH_REPORT.md` y `graphify-out/graph.json`).
-4. Actualizar `CHANGELOG.md` y `MEMORY.md`.
-5. Resumir qué se hizo, resultados de verificación y qué queda abierto. **Detenerse sin avanzar a la fase siguiente.**
+4. **Actualizar la documentación según el rol exacto de cada archivo (nunca mezclar):**
+   - **`CHANGELOG.md`:** Historial detallado versión por versión (qué archivos, migraciones, endpoints y tests cambiaron).
+   - **`MEMORY.md`:** Mantenerlo **corto y ejecutivo** (mapa de islas, invariantes vigentes y preguntas abiertas; jamás copiar el diario del `CHANGELOG.md`).
+   - **`DESARROLLO_POR_FASES.md`:** Marcar los criterios completados (`[x]`) y reflejar nuevas decisiones de roadmap o alcance.
+   - **`src/lib/<isla>/README.md` (≤ 50 líneas):** Crear o actualizar el contrato local de la isla tocada con 5 bloques fijos: *Propósito*, *Archivos clave*, *Tablas/RPCs/Endpoints*, *Invariantes (NO romper)* y *Comando `node --test`*.
+5. Resumir qué se hizo, resultados de verificación y qué queda abierto. **Detenerse sin avanzar a la fase/isla siguiente.**
