@@ -14,7 +14,7 @@ Registro modular de canales Mirakl (`pccomponentes`, `mediamarkt`, `worten`), c√
 ## Tablas BD / Endpoints conectados
 - Tablas: `store_marketplace_configs`, `store_marketplace_credentials` (`REVOKE ALL`), `channel_clicks`, `products`, `product_channel_overrides`, `stock_reservations`, `store_modules`.
 - Rutas Mirakl: `/api/stores/[id]/marketplaces/[channel]/{config,conditions,sync,status,error-report}`, `/api/cron/sync-marketplaces`.
-- Rutas Idealo: `/api/feeds/idealo`, `/c/idealo/[storeSlug]/[productId]`, `/api/stores/[id]/marketplaces/idealo/{config,clicks}`.
+- Rutas Idealo: `/api/feeds/idealo`, `/c/idealo/[storeSlug]/[productId]`, `/api/stores/[id]/marketplaces/idealo/{config,conditions,clicks}`.
 
 ## Invariantes (NO romper)
 - Claves API y `feed_token` solo en `store_marketplace_credentials` v√≠a `createAdminClient()`.

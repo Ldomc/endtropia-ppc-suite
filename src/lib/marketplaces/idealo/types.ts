@@ -19,18 +19,20 @@ export type IdealoConditionGrade = z.infer<typeof idealoConditionGradeSchema>;
 export const idealoConditionRuleSchema = z.object({
   conditionType: idealoConditionTypeSchema,
   condition: idealoConditionGradeSchema.default(""),
+  exclude: z.boolean().default(false),
+  stripTitleAfterDash: z.boolean().default(false),
 });
 export type IdealoConditionRule = z.infer<typeof idealoConditionRuleSchema>;
 
 export const DEFAULT_IDEALO_CONDITION_MAPPINGS: Record<string, IdealoConditionRule> = {
-  Nuevo: { conditionType: "NEW", condition: "" },
-  "Como nuevo": { conditionType: "REFURBISHED", condition: "EXCELLENT" },
-  Premium: { conditionType: "REFURBISHED", condition: "EXCELLENT" },
-  Excelente: { conditionType: "REFURBISHED", condition: "EXCELLENT" },
-  "Muy bueno": { conditionType: "REFURBISHED", condition: "VERY_GOOD" },
-  Bueno: { conditionType: "REFURBISHED", condition: "GOOD" },
-  Correcto: { conditionType: "REFURBISHED", condition: "ACCEPTABLE" },
-  Usado: { conditionType: "USED", condition: "EXCELLENT" },
+  Nuevo: { conditionType: "NEW", condition: "", exclude: false, stripTitleAfterDash: true },
+  "Como nuevo": { conditionType: "NEW", condition: "", exclude: false, stripTitleAfterDash: true },
+  Premium: { conditionType: "REFURBISHED", condition: "EXCELLENT", exclude: false, stripTitleAfterDash: false },
+  Excelente: { conditionType: "AS_NEW", condition: "EXCELLENT", exclude: false, stripTitleAfterDash: false },
+  "Muy bueno": { conditionType: "REFURBISHED", condition: "VERY_GOOD", exclude: false, stripTitleAfterDash: false },
+  Bueno: { conditionType: "AS_NEW", condition: "VERY_GOOD", exclude: false, stripTitleAfterDash: false },
+  Correcto: { conditionType: "REFURBISHED", condition: "ACCEPTABLE", exclude: false, stripTitleAfterDash: false },
+  Usado: { conditionType: "USED", condition: "EXCELLENT", exclude: false, stripTitleAfterDash: false },
 };
 
 export const idealoExtraSettingsSchema = z.object({
@@ -40,6 +42,7 @@ export const idealoExtraSettingsSchema = z.object({
   free_shipping_threshold_eur: z.coerce.number().min(0).max(100000).default(100),
   require_feed_token: z.boolean().default(false),
   use_click_tracker: z.boolean().default(true),
+  strip_title_after_dash: z.boolean().default(false),
   utm_source: z.string().trim().min(1).max(64).default("idealo"),
   utm_medium: z.string().trim().min(1).max(64).default("cpc"),
   utm_campaign: z.string().trim().min(1).max(64).default("idealo"),
@@ -66,6 +69,7 @@ export type IdealoConfigInput = z.infer<typeof idealoConfigInputSchema>;
 export interface IdealoConfigPublic extends IdealoConfigInput {
   store_id: string;
   store_slug: string;
+  module_enabled: boolean;
   has_feed_token: boolean;
   feed_token: string | null;
 }
@@ -76,6 +80,7 @@ export interface IdealoFeedStats {
   skippedVariable: number;
   skippedOutOfStock: number;
   skippedCategory: number;
+  skippedExcludedCondition: number;
   skippedEan: number;
   skippedNoUrl: number;
   skippedInvalidPrice: number;

@@ -89,8 +89,17 @@ export async function GET(request: NextRequest) {
       .maybeSingle(),
   ]);
 
-  if (!modRes.data?.enabled || !cfgRes.data?.enabled) {
-    return NextResponse.json({ error: "Feed de Idealo no habilitado para esta tienda." }, { status: 404 });
+  if (!modRes.data?.enabled) {
+    return NextResponse.json(
+      { error: "Módulo marketplace_idealo desactivado en /admin para esta tienda." },
+      { status: 404 }
+    );
+  }
+  if (!cfgRes.data?.enabled) {
+    return NextResponse.json(
+      { error: "Feed de Idealo pausado en /marketplaces (activa 'Feed activo' y guarda)." },
+      { status: 404 }
+    );
   }
 
   const extra = parseIdealoExtraSettings(cfgRes.data.extra_settings);

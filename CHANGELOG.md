@@ -15,10 +15,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 - **Endpoints y Middleware:**
   - `GET /api/feeds/idealo?store=<slug>[&token=<secret>]`: Sirve el XML en tiempo real con protección por `feed_token` opcional (encendible/apagable y rotatable con `timingSafeEqual`).
   - `GET /c/idealo/[storeSlug]/[productId]`: Redirección instantánea `HTTP 307` hacia WooCommerce con registro no bloqueante en `channel_clicks` mediante `after()` de Next.js 15 y deduplicación en ventana de 5 minutos.
-  - `GET/PUT /api/stores/[id]/marketplaces/idealo/config` y `GET /api/stores/[id]/marketplaces/idealo/clicks`.
+  - `GET/PUT /api/stores/[id]/marketplaces/idealo/config`, `GET /api/stores/[id]/marketplaces/idealo/conditions` (detección dinámica de `pa_estado` en stock > 0) y `GET /api/stores/[id]/marketplaces/idealo/clicks`.
   - Excluidas rutas públicas `/c/` y `/api/feeds/` del `matcher` de `src/middleware.ts` para 0ms de overhead de sesión.
 - **UI en `/marketplaces`:**
-  - Nueva pestaña **Idealo (CPC)** con `IdealoChannelPanel.tsx` (URL copiable, switch de protección con token rotatable, CPC configurable, envío gratis por umbral, stock mínimo y filtro de categorías) y `IdealoClickAuditCard.tsx` (auditoría de clics facturables vs bots/duplicados y top productos).
+  - Nueva pestaña **Idealo (CPC)** con `IdealoChannelPanel.tsx` (URL copiable, banner de aviso si `marketplace_idealo` está desactivado en `/admin`, switch de protección con token rotatable, CPC configurable, recorte de título tras ` - `, envío gratis por umbral, stock mínimo y filtro de categorías), `IdealoConditionMapperCard.tsx` (mapeo dinámico de `pa_estado` → `conditionType`/`condition`, recorte por estado y exclusión) y `IdealoClickAuditCard.tsx` (auditoría de clics facturables vs bots/duplicados y top productos).
 
 ## [0.7.6] — Arquitectura Plug-and-Play por Islas (ChannelRegistry, Rutas `[channel]` y Contratos `README.md`)
 

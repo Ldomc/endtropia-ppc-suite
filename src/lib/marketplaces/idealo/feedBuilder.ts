@@ -59,10 +59,9 @@ export interface BuildIdealoXmlResult {
   stats: IdealoFeedStats;
 }
 
-/** Escapes XML special chars and strips invalid XML 1.0 control characters. */
 export function escapeXml(raw: unknown): string {
-  const str = String(raw ?? "").replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "");
-  return str
+  return String(raw ?? "")
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -70,15 +69,21 @@ export function escapeXml(raw: unknown): string {
     .replace(/'/g, "&apos;");
 }
 
-/** Strips HTML tags and normalizes whitespace for clean feed descriptions. */
+export function sanitizeIdealoUrl(raw: string | null | undefined): string {
+  if (!raw) return "";
+  return raw.replace(/\0/g, "").replace(/\\/g, "/").replace(/;/g, "").replace(/%2F/gi, "/").trim();
+}
+
+export function formatIdealoTitle(rawTitle: string, stripAfterDash: boolean): string {
+  const clean = rawTitle.trim();
+  if (!stripAfterDash) return clean;
+  const idx = clean.indexOf(" - ");
+  return idx > 0 ? clean.slice(0, idx).trim() : clean;
+}
+
 export function stripHtml(raw: string | null | undefined): string {
   if (!raw) return "";
-  return raw
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/\s+/g, " ")
-    .trim();
+  return raw.replace(/<[^>]*>/g, " ").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/\s+/g, " ").trim();
 }
 
 function isProductInCategoryFilter(
@@ -118,7 +123,8 @@ function resolveIdealoCondition(
 ): IdealoConditionRule {
   const rawVal = attrs[conditionAttr] ?? attrs.pa_estado ?? attrs.condition;
   const key = String(rawVal ?? "").trim();
-  if (!key) return { conditionType: "NEW", condition: "" };
+  const fallback: IdealoConditionRule = { conditionType: "NEW", condition: "", exclude: false, stripTitleAfterDash: false };
+  if (!key) return fallback;
 
   const activeMap = Object.keys(mappings).length > 0 ? mappings : DEFAULT_IDEALO_CONDITION_MAPPINGS;
   const exact = activeMap[key];
@@ -128,7 +134,7 @@ function resolveIdealoCondition(
   const ciMatch = Object.entries(activeMap).find(([k]) => k.trim().toLowerCase() === lower);
   if (ciMatch) return ciMatch[1];
 
-  return { conditionType: "NEW", condition: "" };
+  return fallback;
 }
 
 function formatShippingCost(finalPrice: number, threshold: number, shippingCost: number): string {
@@ -169,14 +175,8 @@ export function buildIdealoXmlFeed(params: BuildIdealoXmlParams): BuildIdealoXml
   const hierarchyIndex = storeCategories.length > 0 ? buildCategoryHierarchyIndex(storeCategories) : undefined;
 
   const stats: IdealoFeedStats = {
-    total: products.length,
-    exported: 0,
-    skippedVariable: 0,
-    skippedOutOfStock: 0,
-    skippedCategory: 0,
-    skippedEan: 0,
-    skippedNoUrl: 0,
-    skippedInvalidPrice: 0,
+    total: products.length, exported: 0, skippedVariable: 0, skippedOutOfStock: 0,
+    skippedCategory: 0, skippedExcludedCondition: 0, skippedEan: 0, skippedNoUrl: 0, skippedInvalidPrice: 0,
   };
 
   const productXmlBlocks: string[] = [];
@@ -237,17 +237,25 @@ export function buildIdealoXmlFeed(params: BuildIdealoXmlParams): BuildIdealoXml
       continue;
     }
 
-    const link = extra.use_click_tracker
-      ? `${cleanAppBase}/c/idealo/${encodeURIComponent(storeSlug)}/${encodeURIComponent(product.id)}`
-      : buildDirectLinkWithUtms(resolvedProductUrl, {
-          source: extra.utm_source,
-          medium: extra.utm_medium,
-          campaign: extra.utm_campaign,
-        });
-
     const conditionRule = resolveIdealoCondition(attrs, config.condition_attribute, extra.condition_mappings_idealo);
+    if (conditionRule.exclude) {
+      stats.skippedExcludedCondition += 1;
+      continue;
+    }
+
+    const link = sanitizeIdealoUrl(
+      extra.use_click_tracker
+        ? `${cleanAppBase}/c/idealo/${encodeURIComponent(storeSlug)}/${encodeURIComponent(product.id)}`
+        : buildDirectLinkWithUtms(resolvedProductUrl, {
+            source: extra.utm_source,
+            medium: extra.utm_medium,
+            campaign: extra.utm_campaign,
+          })
+    );
+
     const deliveryCosts = formatShippingCost(finalPrice, extra.free_shipping_threshold_eur, extra.shipping_cost_eur);
-    const title = (override?.custom_title || product.title || "").trim();
+    const shouldStripDash = Boolean(extra.strip_title_after_dash || conditionRule.stripTitleAfterDash);
+    const title = formatIdealoTitle(override?.custom_title || product.title || "", shouldStripDash);
     const description = stripHtml(product.description || product.short_description);
     const categoriesPath = formatCategoryPath(attrs);
     const brand = (product.brand || String(attrs.pa_marca ?? attrs.brand ?? "")).trim();
@@ -260,7 +268,7 @@ export function buildIdealoXmlFeed(params: BuildIdealoXmlParams): BuildIdealoXml
         `    <title>${escapeXml(title)}</title>`,
         `    <description>${escapeXml(description)}</description>`,
         `    <link>${escapeXml(link)}</link>`,
-        `    <image_link>${escapeXml(product.image_url || "")}</image_link>`,
+        `    <image_link>${escapeXml(sanitizeIdealoUrl(product.image_url))}</image_link>`,
         `    <price>${escapeXml(`${regularNum.toFixed(2)} EUR`)}</price>`,
         `    <sales_price>${escapeXml(effectiveSale != null ? effectiveSale.toFixed(2) : "")}</sales_price>`,
         `    <categories>${escapeXml(categoriesPath)}</categories>`,

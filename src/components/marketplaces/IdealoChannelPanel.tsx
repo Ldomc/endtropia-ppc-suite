@@ -1,13 +1,15 @@
 "use client";
 
 // Endtropia Hub — Idealo (CPC) Channel Configuration & Feed URL Panel
-// Manages XML feed URL, optional rotatable token, configurable CPC, shipping threshold, and category filter
+// Manages XML feed URL, optional rotatable token, configurable CPC, condition mapping, and category filter
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, CheckCircle2, Copy, ExternalLink, Link2, RefreshCw, Save, Shield, AlertCircle } from "lucide-react";
+import Link from "next/link";
+import { Check, CheckCircle2, Copy, ExternalLink, Link2, RefreshCw, Save, Shield, AlertCircle, AlertTriangle } from "lucide-react";
 import { usePersistentState } from "@/lib/hooks/usePersistentState";
 import { CategoryFilterCard } from "./CategoryFilterCard";
 import { IdealoClickAuditCard } from "./IdealoClickAuditCard";
+import { IdealoConditionMapperCard } from "./IdealoConditionMapperCard";
 import type { IdealoConfigPublic } from "@/lib/marketplaces/idealo/types";
 
 interface IdealoChannelPanelProps {
@@ -17,19 +19,25 @@ interface IdealoChannelPanelProps {
 
 export function IdealoChannelPanel({ storeId, storeSlug }: IdealoChannelPanelProps) {
   const [config, setConfig] = useState<IdealoConfigPublic | null>(null);
+  const [detectedConditions, setDetectedConditions] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [copied, setCopied] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isFilterOpen, setIsFilterOpen] = usePersistentState<boolean>("et_idealo_catfilter_open", false);
+  const [isCondsOpen, setIsCondsOpen] = usePersistentState<boolean>("et_idealo_conds_open", true);
 
   const fetchConfig = useCallback(async () => {
     setIsLoading(true);
     try {
-      const res = await fetch(`/api/stores/${storeId}/marketplaces/idealo/config`);
-      if (res.ok) setConfig((await res.json()).config as IdealoConfigPublic);
+      const [cfgRes, condRes] = await Promise.all([
+        fetch(`/api/stores/${storeId}/marketplaces/idealo/config`),
+        fetch(`/api/stores/${storeId}/marketplaces/idealo/conditions`),
+      ]);
+      if (cfgRes.ok) setConfig((await cfgRes.json()).config as IdealoConfigPublic);
       else setErrorMessage("No se pudo cargar la configuración de Idealo.");
+      if (condRes.ok) setDetectedConditions((await condRes.json()).detectedConditions ?? []);
     } catch {
       setErrorMessage("Error de red al cargar Idealo.");
     } finally {
@@ -104,6 +112,20 @@ export function IdealoChannelPanel({ storeId, storeSlug }: IdealoChannelPanelPro
 
   return (
     <div className="space-y-6">
+      {!config.module_enabled && (
+        <div className="p-3.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>
+              El módulo <strong>Idealo (CPC)</strong> está desactivado en Gobernanza Global. Actívalo en Super Admin para que el Feed XML responda.
+            </span>
+          </div>
+          <Link href="/admin" className="font-semibold underline hover:opacity-80">
+            Ir a /admin →
+          </Link>
+        </div>
+      )}
+
       {errorMessage && (
         <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400 flex items-center gap-2">
           <AlertCircle className="h-4 w-4 shrink-0" />
@@ -122,12 +144,7 @@ export function IdealoChannelPanel({ storeId, storeSlug }: IdealoChannelPanelPro
 
           <div className="flex items-center gap-3">
             <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
-              <input
-                type="checkbox"
-                checked={config.enabled}
-                onChange={(e) => setConfig({ ...config, enabled: e.target.checked })}
-                className="rounded border-border"
-              />
+              <input type="checkbox" checked={config.enabled} onChange={(e) => setConfig({ ...config, enabled: e.target.checked })} className="rounded border-border" />
               Feed activo
             </label>
             {saveSuccess && (
@@ -135,12 +152,7 @@ export function IdealoChannelPanel({ storeId, storeSlug }: IdealoChannelPanelPro
                 <CheckCircle2 className="h-3.5 w-3.5" /> Guardado
               </span>
             )}
-            <button
-              type="button"
-              disabled={isSaving}
-              onClick={() => handleSave()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 disabled:opacity-50 transition-colors"
-            >
+            <button type="button" disabled={isSaving} onClick={() => handleSave()} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 disabled:opacity-50 transition-colors">
               <Save className="h-3.5 w-3.5" />
               {isSaving ? "Guardando..." : "Guardar Idealo"}
             </button>
@@ -148,26 +160,12 @@ export function IdealoChannelPanel({ storeId, storeSlug }: IdealoChannelPanelPro
         </div>
 
         <div className="flex flex-col sm:flex-row gap-2">
-          <input
-            type="text"
-            readOnly
-            value={feedUrl}
-            className="flex-1 rounded-lg border border-border/70 bg-muted/40 px-3 py-2 text-xs font-mono text-foreground"
-          />
-          <button
-            type="button"
-            onClick={handleCopyUrl}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border/70 bg-background text-xs font-medium hover:bg-muted transition-colors"
-          >
+          <input type="text" readOnly value={feedUrl} className="flex-1 rounded-lg border border-border/70 bg-muted/40 px-3 py-2 text-xs font-mono text-foreground" />
+          <button type="button" onClick={handleCopyUrl} className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border/70 bg-background text-xs font-medium hover:bg-muted transition-colors">
             {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? "Copiada" : "Copiar URL"}
           </button>
-          <a
-            href={feedUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border/70 bg-background text-xs font-medium hover:bg-muted transition-colors"
-          >
+          <a href={feedUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border/70 bg-background text-xs font-medium hover:bg-muted transition-colors">
             <ExternalLink className="h-3.5 w-3.5" />
             Probar XML
           </a>
@@ -176,34 +174,22 @@ export function IdealoChannelPanel({ storeId, storeSlug }: IdealoChannelPanelPro
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border/50 text-xs">
           <div className="flex flex-wrap items-center gap-4">
             <label className="inline-flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={extra.require_feed_token}
-                onChange={(e) => updateExtra({ require_feed_token: e.target.checked })}
-                className="rounded border-border"
-              />
+              <input type="checkbox" checked={extra.require_feed_token} onChange={(e) => updateExtra({ require_feed_token: e.target.checked })} className="rounded border-border" />
               <Shield className="h-3.5 w-3.5 text-muted-foreground" />
               Proteger URL con token secreto
             </label>
-
             <label className="inline-flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={extra.use_click_tracker}
-                onChange={(e) => updateExtra({ use_click_tracker: e.target.checked })}
-                className="rounded border-border"
-              />
+              <input type="checkbox" checked={extra.use_click_tracker} onChange={(e) => updateExtra({ use_click_tracker: e.target.checked })} className="rounded border-border" />
               Usar Click Tracker (/c/idealo/...)
+            </label>
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" checked={extra.strip_title_after_dash} onChange={(e) => updateExtra({ strip_title_after_dash: e.target.checked })} className="rounded border-border" />
+              Cortar todos los títulos tras &quot; - &quot;
             </label>
           </div>
 
           {extra.require_feed_token && (
-            <button
-              type="button"
-              disabled={isSaving}
-              onClick={() => handleSave({ regenerateToken: true })}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border/70 text-xs font-medium hover:bg-muted transition-colors"
-            >
+            <button type="button" disabled={isSaving} onClick={() => handleSave({ regenerateToken: true })} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border/70 text-xs font-medium hover:bg-muted transition-colors">
               <RefreshCw className="h-3 w-3" />
               {config.has_feed_token ? "Rotar token" : "Generar token"}
             </button>
@@ -247,6 +233,19 @@ export function IdealoChannelPanel({ storeId, storeSlug }: IdealoChannelPanelPro
           </label>
         </div>
       </div>
+
+      <IdealoConditionMapperCard
+        conditionAttribute={config.condition_attribute}
+        detectedConditions={detectedConditions}
+        mappings={extra.condition_mappings_idealo}
+        onAttributeChange={(attr) => setConfig((prev) => (prev ? { ...prev, condition_attribute: attr } : prev))}
+        onRuleChange={(term, rule) =>
+          updateExtra({ condition_mappings_idealo: { ...extra.condition_mappings_idealo, [term]: rule } })
+        }
+        disabled={isSaving}
+        isOpen={isCondsOpen}
+        onToggle={() => setIsCondsOpen((prev) => !prev)}
+      />
 
       <CategoryFilterCard
         categoryFilterMode={config.category_filter_mode}

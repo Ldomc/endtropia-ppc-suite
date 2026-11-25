@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildIdealoXmlFeed, escapeXml, stripHtml, type IdealoProductItem } from "./feedBuilder.ts";
+import {
+  buildIdealoXmlFeed,
+  escapeXml,
+  formatIdealoTitle,
+  sanitizeIdealoUrl,
+  stripHtml,
+  type IdealoProductItem,
+} from "./feedBuilder.ts";
 import { idealoConfigInputSchema } from "./types.ts";
 
 function makeProduct(overrides: Partial<IdealoProductItem> = {}): IdealoProductItem {
@@ -52,19 +59,22 @@ test("buildIdealoXmlFeed generates expected XML with Click Tracker URL and free 
     id: "prod-2",
     woo_product_id: 1002,
     sku: "CASE-01",
+    title: "iPhone 16 128GB - Reacondicionado Excelente",
     regular_price: 49.9,
     sale_price: null,
-    attributes: { pa_estado: "Como nuevo", categories: [{ id: 15, name: "Smartphones", slug: "smartphones" }] },
+    attributes: { pa_estado: "Excelente", categories: [{ id: 15, name: "Smartphones", slug: "smartphones" }] },
   });
 
   const result = buildIdealoXmlFeed({
     storeSlug: "zomvy",
     appBaseUrl: "https://hub.endtropia.com/",
-    products: [makeProduct(), cheapProduct],
+    products: [makeProduct({ title: "Samsung Galaxy S25 256GB - Precintado" }), cheapProduct],
     config,
   });
 
   assert.equal(result.stats.exported, 2);
+  assert.match(result.xml, /<title>Samsung Galaxy S25 256GB<\/title>/);
+  assert.match(result.xml, /<title>iPhone 16 128GB - Reacondicionado Excelente<\/title>/);
   assert.match(result.xml, /<link>https:\/\/hub\.endtropia\.com\/c\/idealo\/zomvy\/prod-1<\/link>/);
   assert.match(result.xml, /<price>799\.00 EUR<\/price>/);
   assert.match(result.xml, /<sales_price>699\.00<\/sales_price>/);
@@ -72,8 +82,39 @@ test("buildIdealoXmlFeed generates expected XML with Click Tracker URL and free 
   assert.match(result.xml, /<Ean_2>8806091234567<\/Ean_2>/);
   assert.match(result.xml, /<deliveryCosts>0<\/deliveryCosts>/);
   assert.match(result.xml, /<deliveryCosts>7\.44<\/deliveryCosts>/);
-  assert.match(result.xml, /<conditionType>REFURBISHED<\/conditionType>/);
+  assert.match(result.xml, /<conditionType>AS_NEW<\/conditionType>/);
   assert.match(result.xml, /<condition>EXCELLENT<\/condition>/);
+});
+
+test("sanitizeIdealoUrl strips forbidden Idealo URL chars and formatIdealoTitle trims after dash", () => {
+  assert.equal(sanitizeIdealoUrl("https://zomvy.com/img;1\\a%2Fb\0.jpg"), "https://zomvy.com/img1/a/b.jpg");
+  assert.equal(formatIdealoTitle("iPhone 17 Pro - Reacondicionado", true), "iPhone 17 Pro");
+  assert.equal(formatIdealoTitle("iPhone 17 Pro - Reacondicionado", false), "iPhone 17 Pro - Reacondicionado");
+});
+
+test("buildIdealoXmlFeed excludes states marked with exclude=true", () => {
+  const config = idealoConfigInputSchema.parse({
+    enabled: true,
+    extra_settings: {
+      condition_mappings_idealo: {
+        Nuevo: { conditionType: "NEW", condition: "", exclude: false, stripTitleAfterDash: true },
+        Aceptable: { conditionType: "USED", condition: "ACCEPTABLE", exclude: true, stripTitleAfterDash: false },
+      },
+    },
+  });
+
+  const result = buildIdealoXmlFeed({
+    storeSlug: "zomvy",
+    appBaseUrl: "https://hub.endtropia.com",
+    products: [
+      makeProduct({ id: "p-ok", attributes: { pa_estado: "Nuevo" } }),
+      makeProduct({ id: "p-skip", attributes: { pa_estado: "Aceptable" } }),
+    ],
+    config,
+  });
+
+  assert.equal(result.stats.exported, 1);
+  assert.equal(result.stats.skippedExcludedCondition, 1);
 });
 
 test("buildIdealoXmlFeed excludes variable parents, out-of-stock, reservations and excluded categories", () => {

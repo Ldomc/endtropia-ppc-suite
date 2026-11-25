@@ -35,8 +35,14 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   const insforge = await createInsForgeServerClient();
   const admin = createInsForgeAdminClient();
 
-  const [storeRes, cfgRes, credRes] = await Promise.all([
+  const [storeRes, modRes, cfgRes, credRes] = await Promise.all([
     insforge.database.from("stores").select("slug").eq("id", storeId).maybeSingle(),
+    insforge.database
+      .from("store_modules")
+      .select("enabled")
+      .eq("store_id", storeId)
+      .eq("module_key", "marketplace_idealo")
+      .maybeSingle(),
     insforge.database
       .from("store_marketplace_configs")
       .select("*")
@@ -62,6 +68,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   const config: IdealoConfigPublic = {
     store_id: storeId,
     store_slug: storeRes.data.slug,
+    module_enabled: Boolean(modRes.data?.enabled),
     enabled: cfgRes.data?.enabled ?? false,
     condition_attribute: cfgRes.data?.condition_attribute ?? "pa_estado",
     ean_priority: Array.isArray(cfgRes.data?.ean_priority)
