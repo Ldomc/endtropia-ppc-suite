@@ -2,6 +2,24 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.7.7] — Isla 5B-2: Idealo Feed XML URL + Click Tracker CPC Configurable
+
+### Añadido
+- **Migración InsForge (`20261125111547_phase5b2-idealo-clicks.sql`):**
+  - Creada tabla `public.channel_clicks` con RLS estricto (`REVOKE ALL`, `GRANT SELECT` a miembros de tienda vía `has_store_role`), trigger de inmutabilidad `store_id`, snapshot histórico de `cpc_eur` (default `0.3100`), `ip_hash` SHA-256, `is_bot` e `is_duplicate`, más índices de consulta y deduplicación.
+  - Seed idempotente de `marketplace_idealo` en `public.store_modules`.
+- **Dominio Puro Idealo (`src/lib/marketplaces/idealo/`):**
+  - `feedBuilder.ts`: Generador de feed XML UTF-8 compatible con el esquema real `<products><product>` de Idealo (precios regular/oferta, umbral dinámico de envío gratis, stock neto restando `stock_reservations`, herencia jerárquica de categorías, EAN prioritario `ean_idealo` + fallback `Ean_2`, mapeo `conditionType`/`condition`).
+  - `clickTracker.ts`: Detección de bots/previews/`HEAD`, hash de IP sin PII, validación anti-Open-Redirect contra dominios autorizados de la tienda e inyección limpia de UTMs, y agregador de auditoría CPC (`billableClicks`, `botClicks`, `duplicateClicks`, `estimatedCostEur`, `topProducts`).
+  - Suites nativas `feedBuilder.test.ts` y `clickTracker.test.ts` integradas en `npm run test:core`.
+- **Endpoints y Middleware:**
+  - `GET /api/feeds/idealo?store=<slug>[&token=<secret>]`: Sirve el XML en tiempo real con protección por `feed_token` opcional (encendible/apagable y rotatable con `timingSafeEqual`).
+  - `GET /c/idealo/[storeSlug]/[productId]`: Redirección instantánea `HTTP 307` hacia WooCommerce con registro no bloqueante en `channel_clicks` mediante `after()` de Next.js 15 y deduplicación en ventana de 5 minutos.
+  - `GET/PUT /api/stores/[id]/marketplaces/idealo/config` y `GET /api/stores/[id]/marketplaces/idealo/clicks`.
+  - Excluidas rutas públicas `/c/` y `/api/feeds/` del `matcher` de `src/middleware.ts` para 0ms de overhead de sesión.
+- **UI en `/marketplaces`:**
+  - Nueva pestaña **Idealo (CPC)** con `IdealoChannelPanel.tsx` (URL copiable, switch de protección con token rotatable, CPC configurable, envío gratis por umbral, stock mínimo y filtro de categorías) y `IdealoClickAuditCard.tsx` (auditoría de clics facturables vs bots/duplicados y top productos).
+
 ## [0.7.6] — Arquitectura Plug-and-Play por Islas (ChannelRegistry, Rutas `[channel]` y Contratos `README.md`)
 
 ### Añadido y Refactorizado

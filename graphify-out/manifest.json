@@ -18,9 +18,9 @@
     "semantic_hash": "45481d6c3a309a35b27bcc0b644ef238"
   },
   "package.json": {
-    "mtime": 1795552243.1997325,
-    "seen": 1795552264.9016058,
-    "ast_hash": "66ac66b4482076d8777f4b772da79791",
+    "mtime": 1795605648.122248,
+    "seen": 1795605802.7762084,
+    "ast_hash": "fae7273f7f49b447b3bfc6824dd08f36",
     "semantic_hash": ""
   },
   "postcss.config.mjs": {
@@ -102,10 +102,10 @@
     "semantic_hash": ""
   },
   "src/middleware.ts": {
-    "mtime": 1795016629.8993654,
-    "seen": 1795020142.1172223,
-    "ast_hash": "93ea0d590d86a688f22180e361cbef15",
-    "semantic_hash": "93ea0d590d86a688f22180e361cbef15"
+    "mtime": 1795605649.107975,
+    "seen": 1795605802.8373508,
+    "ast_hash": "438a05ce2d1270a8d8a644a56a43c329",
+    "semantic_hash": ""
   },
   "src/types/domain.ts": {
     "mtime": 1795084672.8239346,
@@ -132,21 +132,21 @@
     "semantic_hash": "d4832baeb3be03978981b87b9ebc41b2"
   },
   "CHANGELOG.md": {
-    "mtime": 1795553654.430769,
-    "seen": 1795553770.4160717,
-    "ast_hash": "dc6f524c3b7df222680ab5beceda6f6b",
+    "mtime": 1795605676.3848245,
+    "seen": 1795605802.838683,
+    "ast_hash": "102330bfbab79a25e5abb7c76bca4366",
     "semantic_hash": ""
   },
   "DESARROLLO_POR_FASES.md": {
-    "mtime": 1795553652.9309707,
-    "seen": 1795553770.416075,
-    "ast_hash": "cafe16048872bb671e7defb86d09d92c",
+    "mtime": 1795554463.4383545,
+    "seen": 1795605802.8386862,
+    "ast_hash": "e7ab3637eb854556ed94c32348c3059d",
     "semantic_hash": ""
   },
   "MEMORY.md": {
-    "mtime": 1795553651.4878232,
-    "seen": 1795553770.4163702,
-    "ast_hash": "510ec76769d48f2b6ad69eaeebdaccc4",
+    "mtime": 1795605679.1254582,
+    "seen": 1795605802.8389788,
+    "ast_hash": "8c9802d7bb188209320cb884d75b03bd",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1272,9 +1272,9 @@
     "semantic_hash": ""
   },
   "src/components/marketplaces/MarketplaceSection.tsx": {
-    "mtime": 1795553609.1485171,
-    "seen": 1795553770.3909085,
-    "ast_hash": "ce9aacd462e151a485586f8a9d41c55e",
+    "mtime": 1795605707.1252224,
+    "seen": 1795605802.809646,
+    "ast_hash": "2c85ca0fe4b1454188e72a14a1cdd436",
     "semantic_hash": ""
   },
   "src/components/marketplaces/PcComponentesConfigCard.tsx": {
@@ -1290,8 +1290,8 @@
     "semantic_hash": ""
   },
   "src/components/marketplaces/SyncStatusCard.tsx": {
-    "mtime": 1795553613.1376388,
-    "seen": 1795553770.3914595,
+    "mtime": 1795553808.5395584,
+    "seen": 1795605802.8103917,
     "ast_hash": "09a72384d9000a607f8733b423f41f8a",
     "semantic_hash": ""
   },
@@ -1302,8 +1302,8 @@
     "semantic_hash": ""
   },
   "src/lib/marketplaces/mirakl/client.ts": {
-    "mtime": 1795553534.293629,
-    "seen": 1795553770.4045491,
+    "mtime": 1795553809.0403638,
+    "seen": 1795605802.825242,
     "ast_hash": "f4d9981db37797d6f466f40ebd8ae4ae",
     "semantic_hash": ""
   },
@@ -1428,8 +1428,8 @@
     "semantic_hash": ""
   },
   "src/app/api/cron/sync-marketplaces/route.ts": {
-    "mtime": 1795553539.9335628,
-    "seen": 1795553770.3664804,
+    "mtime": 1795553807.9036674,
+    "seen": 1795605802.779345,
     "ast_hash": "f7e86a0f5c3b48db2799a4973af0d8c1",
     "semantic_hash": ""
   },
@@ -1440,8 +1440,8 @@
     "semantic_hash": ""
   },
   "src/lib/marketplaces/mirakl/syncExecutor.ts": {
-    "mtime": 1795553536.2215376,
-    "seen": 1795553770.4061303,
+    "mtime": 1795553809.1280103,
+    "seen": 1795605802.8274343,
     "ast_hash": "0ad3d000fc8c60586099f2f3eb464d39",
     "semantic_hash": ""
   },
@@ -1524,9 +1524,9 @@
     "semantic_hash": ""
   },
   "src/lib/marketplaces/README.md": {
-    "mtime": 1795553741.31761,
-    "seen": 1795553770.4220319,
-    "ast_hash": "29458979a400e1fce1419f9c238c4958",
+    "mtime": 1795605675.4173784,
+    "seen": 1795605802.84578,
+    "ast_hash": "c3a0b74d0b3c202bd58c62665de0c943",
     "semantic_hash": ""
   },
   "src/lib/metrics/README.md": {
@@ -1539,6 +1539,78 @@
     "mtime": 1795553744.360515,
     "seen": 1795553770.4220364,
     "ast_hash": "8199277dfd632660fdf613537457cde5",
+    "semantic_hash": ""
+  },
+  "migrations/20261125111547_phase5b2-idealo-clicks.sql": {
+    "mtime": 1795605480.0925965,
+    "seen": 1795605802.7758799,
+    "ast_hash": "6a7dbc64e972a539480ccaa33eb8ca2b",
+    "semantic_hash": ""
+  },
+  "src/app/api/feeds/idealo/route.ts": {
+    "mtime": 1795605482.6720521,
+    "seen": 1795605802.7796662,
+    "ast_hash": "d646f33a6d7d6120754d0def2b08c1e1",
+    "semantic_hash": ""
+  },
+  "src/app/api/stores/[id]/marketplaces/idealo/clicks/route.ts": {
+    "mtime": 1795605487.273292,
+    "seen": 1795605802.7843075,
+    "ast_hash": "4672c5db2de1443656203dc9655c6dbf",
+    "semantic_hash": ""
+  },
+  "src/app/api/stores/[id]/marketplaces/idealo/config/route.ts": {
+    "mtime": 1795605486.2281766,
+    "seen": 1795605802.7843113,
+    "ast_hash": "6cc238ff67e5da6acbd92f5deb72eddf",
+    "semantic_hash": ""
+  },
+  "src/app/c/idealo/[storeSlug]/[productId]/route.ts": {
+    "mtime": 1795605484.3803341,
+    "seen": 1795605802.7868962,
+    "ast_hash": "32bbef6fd0dcfd120d8f2c53c0c45f1b",
+    "semantic_hash": ""
+  },
+  "src/components/marketplaces/IdealoChannelPanel.tsx": {
+    "mtime": 1795605672.8634946,
+    "seen": 1795605802.809636,
+    "ast_hash": "335e63735b1c39ca69561f5d846fb242",
+    "semantic_hash": ""
+  },
+  "src/components/marketplaces/IdealoClickAuditCard.tsx": {
+    "mtime": 1795605546.8071952,
+    "seen": 1795605802.8096411,
+    "ast_hash": "2d3cc70fe62535b30a154d01ed6dabeb",
+    "semantic_hash": ""
+  },
+  "src/lib/marketplaces/idealo/clickTracker.test.ts": {
+    "mtime": 1795605422.4665751,
+    "seen": 1795605802.8245373,
+    "ast_hash": "2cc69d9a5e7eb2069b2699fe99c6bc4a",
+    "semantic_hash": ""
+  },
+  "src/lib/marketplaces/idealo/clickTracker.ts": {
+    "mtime": 1795605419.39492,
+    "seen": 1795605802.8245409,
+    "ast_hash": "6bdb5b23a42fae29889d4b6c2f5bea75",
+    "semantic_hash": ""
+  },
+  "src/lib/marketplaces/idealo/feedBuilder.test.ts": {
+    "mtime": 1795605420.7164054,
+    "seen": 1795605802.824544,
+    "ast_hash": "52de4e233bd3c0fb3dde5cb087621086",
+    "semantic_hash": ""
+  },
+  "src/lib/marketplaces/idealo/feedBuilder.ts": {
+    "mtime": 1795605418.2821274,
+    "seen": 1795605802.8245468,
+    "ast_hash": "7e62a1bae27fe1e08cc9bd3cd53e3fb6",
+    "semantic_hash": ""
+  },
+  "src/lib/marketplaces/idealo/types.ts": {
+    "mtime": 1795605417.0338082,
+    "seen": 1795605802.8245492,
+    "ast_hash": "a7f0c93d36dd972ac99cb0706fb7b5dd",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -1,0 +1,262 @@
+"use client";
+
+// Endtropia Hub — Idealo (CPC) Channel Configuration & Feed URL Panel
+// Manages XML feed URL, optional rotatable token, configurable CPC, shipping threshold, and category filter
+
+import { useCallback, useEffect, useState } from "react";
+import { Check, CheckCircle2, Copy, ExternalLink, Link2, RefreshCw, Save, Shield, AlertCircle } from "lucide-react";
+import { usePersistentState } from "@/lib/hooks/usePersistentState";
+import { CategoryFilterCard } from "./CategoryFilterCard";
+import { IdealoClickAuditCard } from "./IdealoClickAuditCard";
+import type { IdealoConfigPublic } from "@/lib/marketplaces/idealo/types";
+
+interface IdealoChannelPanelProps {
+  storeId: string;
+  storeSlug: string;
+}
+
+export function IdealoChannelPanel({ storeId, storeSlug }: IdealoChannelPanelProps) {
+  const [config, setConfig] = useState<IdealoConfigPublic | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isFilterOpen, setIsFilterOpen] = usePersistentState<boolean>("et_idealo_catfilter_open", false);
+
+  const fetchConfig = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const res = await fetch(`/api/stores/${storeId}/marketplaces/idealo/config`);
+      if (res.ok) setConfig((await res.json()).config as IdealoConfigPublic);
+      else setErrorMessage("No se pudo cargar la configuración de Idealo.");
+    } catch {
+      setErrorMessage("Error de red al cargar Idealo.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [storeId]);
+
+  useEffect(() => {
+    fetchConfig();
+  }, [fetchConfig]);
+
+  const handleSave = async (opts?: { regenerateToken?: boolean }) => {
+    if (!config) return;
+    setIsSaving(true);
+    setSaveSuccess(false);
+    setErrorMessage(null);
+    try {
+      const res = await fetch(`/api/stores/${storeId}/marketplaces/idealo/config`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          enabled: config.enabled,
+          condition_attribute: config.condition_attribute,
+          ean_priority: config.ean_priority,
+          require_valid_ean: config.require_valid_ean,
+          category_filter_mode: config.category_filter_mode,
+          selected_categories: config.selected_categories,
+          min_stock_threshold: config.min_stock_threshold,
+          extra_settings: config.extra_settings,
+          regenerate_feed_token: opts?.regenerateToken ?? false,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || "Error al guardar configuración de Idealo.");
+      }
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3000);
+      await fetchConfig();
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : "Error al guardar.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (isLoading || !config) {
+    return (
+      <div className="rounded-xl border border-border/70 bg-card p-10 text-center text-xs text-muted-foreground animate-pulse">
+        Cargando configuración de Idealo...
+      </div>
+    );
+  }
+
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const extra = config.extra_settings;
+  const feedUrl = `${origin}/api/feeds/idealo?store=${encodeURIComponent(storeSlug)}${
+    extra.require_feed_token && config.feed_token ? `&token=${encodeURIComponent(config.feed_token)}` : ""
+  }`;
+
+  const updateExtra = (patch: Partial<IdealoConfigPublic["extra_settings"]>) => {
+    setConfig((prev) => (prev ? { ...prev, extra_settings: { ...prev.extra_settings, ...patch } } : prev));
+  };
+
+  const handleCopyUrl = async () => {
+    await navigator.clipboard.writeText(feedUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const inputCls = "w-full rounded-lg border border-border/70 bg-background px-3 py-2 text-xs";
+
+  return (
+    <div className="space-y-6">
+      {errorMessage && (
+        <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400 flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+
+      <IdealoClickAuditCard storeId={storeId} cpcEur={extra.cpc_eur} />
+
+      <div className="rounded-xl border border-border/70 bg-card p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Link2 className="h-4 w-4 text-primary" />
+            <h2 className="text-sm font-semibold text-foreground">Feed XML Idealo &amp; Protección</h2>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
+              <input
+                type="checkbox"
+                checked={config.enabled}
+                onChange={(e) => setConfig({ ...config, enabled: e.target.checked })}
+                className="rounded border-border"
+              />
+              Feed activo
+            </label>
+            {saveSuccess && (
+              <span className="text-xs text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-medium">
+                <CheckCircle2 className="h-3.5 w-3.5" /> Guardado
+              </span>
+            )}
+            <button
+              type="button"
+              disabled={isSaving}
+              onClick={() => handleSave()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 disabled:opacity-50 transition-colors"
+            >
+              <Save className="h-3.5 w-3.5" />
+              {isSaving ? "Guardando..." : "Guardar Idealo"}
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-2">
+          <input
+            type="text"
+            readOnly
+            value={feedUrl}
+            className="flex-1 rounded-lg border border-border/70 bg-muted/40 px-3 py-2 text-xs font-mono text-foreground"
+          />
+          <button
+            type="button"
+            onClick={handleCopyUrl}
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border/70 bg-background text-xs font-medium hover:bg-muted transition-colors"
+          >
+            {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? "Copiada" : "Copiar URL"}
+          </button>
+          <a
+            href={feedUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border/70 bg-background text-xs font-medium hover:bg-muted transition-colors"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            Probar XML
+          </a>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border/50 text-xs">
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={extra.require_feed_token}
+                onChange={(e) => updateExtra({ require_feed_token: e.target.checked })}
+                className="rounded border-border"
+              />
+              <Shield className="h-3.5 w-3.5 text-muted-foreground" />
+              Proteger URL con token secreto
+            </label>
+
+            <label className="inline-flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={extra.use_click_tracker}
+                onChange={(e) => updateExtra({ use_click_tracker: e.target.checked })}
+                className="rounded border-border"
+              />
+              Usar Click Tracker (/c/idealo/...)
+            </label>
+          </div>
+
+          {extra.require_feed_token && (
+            <button
+              type="button"
+              disabled={isSaving}
+              onClick={() => handleSave({ regenerateToken: true })}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border/70 text-xs font-medium hover:bg-muted transition-colors"
+            >
+              <RefreshCw className="h-3 w-3" />
+              {config.has_feed_token ? "Rotar token" : "Generar token"}
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-border/70 bg-card p-5 space-y-4">
+        <h2 className="text-sm font-semibold text-foreground">Reglas CPC, Envío y Stock</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <label className="space-y-1">
+            <span className="text-muted-foreground font-medium">Coste por Clic — CPC (€)</span>
+            <input type="number" step="0.01" min="0" max="50" value={extra.cpc_eur} onChange={(e) => updateExtra({ cpc_eur: Number(e.target.value) })} className={inputCls} />
+          </label>
+          <label className="space-y-1">
+            <span className="text-muted-foreground font-medium">Envío estándar (€)</span>
+            <input type="number" step="0.01" min="0" value={extra.shipping_cost_eur} onChange={(e) => updateExtra({ shipping_cost_eur: Number(e.target.value) })} className={inputCls} />
+          </label>
+          <label className="space-y-1">
+            <span className="text-muted-foreground font-medium">Envío gratis desde (€)</span>
+            <input type="number" step="1" min="0" value={extra.free_shipping_threshold_eur} onChange={(e) => updateExtra({ free_shipping_threshold_eur: Number(e.target.value) })} className={inputCls} />
+          </label>
+          <label className="space-y-1">
+            <span className="text-muted-foreground font-medium">Plazo de entrega</span>
+            <input type="text" value={extra.delivery_time} onChange={(e) => updateExtra({ delivery_time: e.target.value })} className={inputCls} />
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs pt-2 border-t border-border/50">
+          <label className="space-y-1">
+            <span className="text-muted-foreground font-medium">Stock mínimo para publicar</span>
+            <input type="number" min="1" value={config.min_stock_threshold} onChange={(e) => setConfig({ ...config, min_stock_threshold: Math.max(1, Number(e.target.value) || 1) })} className={inputCls} />
+          </label>
+          <label className="space-y-1">
+            <span className="text-muted-foreground font-medium">UTM Campaign</span>
+            <input type="text" value={extra.utm_campaign} onChange={(e) => updateExtra({ utm_campaign: e.target.value })} className={inputCls} />
+          </label>
+          <label className="inline-flex items-center gap-2 self-end pb-2 cursor-pointer">
+            <input type="checkbox" checked={config.require_valid_ean} onChange={(e) => setConfig({ ...config, require_valid_ean: e.target.checked })} className="rounded border-border" />
+            Exigir EAN válido (8/12/13/14 dígitos)
+          </label>
+        </div>
+      </div>
+
+      <CategoryFilterCard
+        categoryFilterMode={config.category_filter_mode}
+        selectedCategories={config.selected_categories}
+        onChange={(patch) => setConfig((prev) => (prev ? { ...prev, ...patch } : prev))}
+        storeId={storeId}
+        disabled={isSaving}
+        isOpen={isFilterOpen}
+        onToggle={() => setIsFilterOpen((prev) => !prev)}
+      />
+    </div>
+  );
+}
