@@ -250,3 +250,38 @@ test("respects per-channel autoAccept=false, injectWoo=false and wooInitialStatu
   assert.equal(summary.wooSynced, 1);
   assert.equal(injectedStatus, "on-hold");
 });
+
+test("skips manual_resolved permanently, marks RPC errors as failed without Telegram spam, and forwards updatedStocks", async () => {
+  let acceptCalls = 0;
+  let telegramCalls = 0;
+  let committedPayload: { ref: string; stocks?: Array<{ woo_product_id: number; stock_quantity: number }> } | null = null;
+  const savedRows = new Map<string, UpsertOrderStatePayload>();
+  const existing = new Map<string, ExistingMarketplaceOrderState>([
+    ["ORD-MANUAL", { external_order_id: "ORD-MANUAL", sync_status: "manual_resolved", woo_order_id: null, accepted_at: null, alert_sent_at: null }],
+  ]);
+  const adapter: MarketplaceOrderAdapter = {
+    channelKey: "pccomponentes", channelLabel: "PcComponentes",
+    fetchRecentOrders: async () => [makePendingOrder("ORD-MANUAL", "SKU-A", 1), makePendingOrder("ORD-RPC-ERR", "SKU-A", 1), makeShippingOrder("ORD-COMMIT", "SKU-A", true)],
+    acceptOrder: async () => { acceptCalls += 1; },
+  };
+  const summary = await processChannelOrdersCore(adapter, {
+    storeName: "Movilines",
+    findProductForLine: () => ({ id: "p1", woo_product_id: 55, sku: "SKU-A", title: "Prod", product_type: "simple" }),
+    getExistingOrders: async () => existing,
+    upsertOrderState: async (row) => { savedRows.set(row.external_order_id, row); },
+    reserveStock: async () => ({ ok: false, error: "RPC reserve_stock falló: connection reset" }),
+    releaseReservations: async () => {},
+    commitReservations: async (ref, updatedStocks) => { committedPayload = { ref, stocks: updatedStocks }; },
+    injectWooOrder: async () => ({ wooOrderId: 910, duplicate: false, updatedStocks: [{ woo_product_id: 55, stock_quantity: 2 }] }),
+    sendTelegramAlert: async () => { telegramCalls += 1; return true; },
+  });
+  assert.equal(acceptCalls, 0);
+  assert.equal(telegramCalls, 0);
+  assert.equal(summary.skipped, 1);
+  assert.equal(summary.failed, 1);
+  assert.equal(summary.wooSynced, 1);
+  assert.equal(summary.items[0]?.outcome, "skipped_manual_resolved");
+  assert.equal(savedRows.has("ORD-MANUAL"), false);
+  assert.equal(savedRows.get("ORD-RPC-ERR")?.sync_status, "failed");
+  assert.deepEqual(committedPayload, { ref: "ORD-COMMIT", stocks: [{ woo_product_id: 55, stock_quantity: 2 }] });
+});

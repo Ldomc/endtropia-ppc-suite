@@ -133,6 +133,9 @@ async function processSingleOrder(
   if (existing && (existing.sync_status === "woo_synced" || existing.woo_order_id != null)) {
     return itemResult("skipped_already_synced", { wooOrderId: existing.woo_order_id ?? undefined });
   }
+  if (existing?.sync_status === "manual_resolved") {
+    return itemResult("skipped_manual_resolved");
+  }
   if (order.action === "ignore") return itemResult("skipped_ignored");
 
   if (order.action === "pending_acceptance") {
@@ -170,6 +173,18 @@ async function processSingleOrder(
     const reservation = await deps.reserveStock(order.externalOrderId, reserveItems);
     if (!reservation.ok) {
       const shortages = reservation.shortages ?? [];
+      const isStockShortage =
+        reservation.error === "insufficient_stock" ||
+        reservation.error === "safety_stock_buffer" ||
+        shortages.length > 0;
+      if (!isStockShortage) {
+        const msg = reservation.error || "Error técnico al reservar stock";
+        await deps.upsertOrderState({
+          ...baseRow, sync_status: "failed", accepted_at: existing?.accepted_at ?? null,
+          alert_sent_at: existing?.alert_sent_at ?? null, last_error: msg.slice(0, 400),
+        });
+        return itemResult("failed", { error: msg });
+      }
       const alertSentAt = await notifyShortageOnce(order, shortages, existing, deps);
       await deps.upsertOrderState({
         ...baseRow, sync_status: "insufficient_stock", accepted_at: existing?.accepted_at ?? null,
@@ -219,7 +234,7 @@ async function processSingleOrder(
       accepted_at: existing?.accepted_at ?? nowIso, woo_synced_at: nowIso,
       alert_sent_at: existing?.alert_sent_at ?? null, last_error: null,
     });
-    await deps.commitReservations(order.externalOrderId);
+    await deps.commitReservations(order.externalOrderId, injected.updatedStocks);
     return itemResult("woo_synced", { wooOrderId: injected.wooOrderId });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Error creando pedido en WooCommerce";

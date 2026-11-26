@@ -3,7 +3,7 @@
 // Endtropia Hub — Marketplace Orders Engine Configuration Tab (Phase 6A)
 // Per-channel toggles (auto_accept / inject_woo), safety stock buffer, reservation TTL, Woo status & Telegram/Cron links
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bell, Check, Copy, Save, ShieldCheck, SlidersHorizontal, Terminal } from "lucide-react";
 import {
@@ -38,6 +38,10 @@ export function OrdersConfigTab({
 }: OrdersConfigTabProps) {
   const [draft, setDraft] = useState<OrderAutoAcceptSettings>(() => structuredClone(settings));
   const [copiedCron, setCopiedCron] = useState(false);
+
+  useEffect(() => {
+    setDraft(structuredClone(settings));
+  }, [settings]);
 
   const toggleChannelRule = (channelKey: string, field: "auto_accept" | "inject_woo") =>
     setDraft((prev) => ({
@@ -217,7 +221,7 @@ export function OrdersConfigTab({
               <option value="on-hold">En espera (on-hold)</option>
             </select>
             <span className="text-[11px] text-muted-foreground block">
-              {wooConnected ? "Conector WooCommerce conectado (requiere v3.6.0)." : "Falta configurar WooCommerce en /stores."}
+              {wooConnected ? "Conector WooCommerce conectado (requiere v3.6.1)." : "Falta configurar WooCommerce en /stores."}
             </span>
           </label>
         </div>

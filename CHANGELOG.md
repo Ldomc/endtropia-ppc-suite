@@ -2,6 +2,21 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.9.1] — Hardening de Isla 6A: Stock Atómico al Comitear, Protección `manual_resolved`, Conector WP v3.6.1 y Paginación KMS
+
+### Corregido y Mejorado
+- **Migración InsForge (`migrations/20261126192239_harden-phase6a-orders-atomic-stock.sql`):**
+  - Endurecida `public.reserve_stock_for_marketplace_order(...)` adquiriendo el bloqueo `ORDER BY id FOR UPDATE` en `products` **antes** del check de idempotencia `v_existing` (y `ON CONFLICT DO NOTHING` al insertar), eliminando colisiones `23505` en ejecuciones solapadas cron/manual.
+  - Nueva RPC atómica server-only `public.commit_marketplace_order_reservations(...)` (`REVOKE ALL` a clientes): al pasar reservas de `reserved` a `committed`, sincroniza en la misma transacción `products.stock_quantity` / `stock_status` con `updated_stocks` devuelto por WooCommerce (o decrementa el stock comprometido como fallback), cerrando la ventana de sobreventa mientras llega el webhook asíncrono de WP.
+- **Motor de Pedidos y Adaptadores (`orderEngineCore.ts`, `orderEngine.ts`, `wooOrderInjector.ts`, `wooPayloadBuilder.ts`, `kuantoKustaAdapter.ts`, `types.ts`, `orders/route.ts`):**
+  - Los pedidos marcados como `manual_resolved` ahora se omiten de forma permanente (`skipped_manual_resolved`), evitando que el siguiente cron los sobrescriba o auto-acepte; al marcarlos resueltos vía `PATCH`, se liberan sus reservas activas.
+  - Los errores técnicos del RPC de reserva se clasifican como `failed` (sin disparar alertas falsas de falta de stock en Telegram).
+  - Añadido meta `_shipping_nif` (paridad con flujo n8n MediaMarkt) y paginación multipágina (`page = 1..5`, 100/página con deduplicación) en `KuantoKustaOrderAdapter`.
+- **Conector WooCommerce v3.6.1 (`wordpress/endtropia-woo-connector.php`, `connectorTemplate.ts`) y UI (`OrdersConfigTab.tsx`):**
+  - `order_create` ahora usa `$order->calculate_totals(true)` (paridad 100% con `POST /wp-json/wc/v3/orders` del flujo n8n respetando clases fiscales IVA/REBU del producto), sustituye la función deprecada `wc_reduce_order_stock()` por `wc_maybe_reduce_stock_levels()` y devuelve `updated_stocks` post-venta.
+  - `OrdersConfigTab.tsx` resincroniza el `draft` al actualizarse `settings` tras guardar.
+- **Tests Nativos:** Nuevas pruebas de regresión en `orderEngineCore.test.ts` y `pluginGenerator.test.ts` (145/145 verdes).
+
 ## [0.9.0] — Fase 6 · Isla 6A: Motor Unificado de Pedidos & Auto-Aceptación de Marketplaces (`order_auto_accept`)
 
 ### Añadido y Mejorado

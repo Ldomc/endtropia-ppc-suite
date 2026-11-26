@@ -82,7 +82,10 @@ test("endtropia-woo-connector template captures and propagates raw click_id toke
   assert.ok(php.includes("'click_id'             => $click_id ?: null"));
   assert.ok(php.includes("'click_id_type'        => $click_id_type ?: null"));
 
-  // 5. Includes idempotent marketplace order-create endpoint (v3.6.0)
+  // 5. Includes idempotent marketplace order-create endpoint (v3.6.1)
   assert.ok(php.includes("register_rest_route('endtropia/v1', '/order-create'"));
   assert.ok(php.includes("_et_marketplace_order_id"));
+  assert.ok(php.includes("calculate_totals(true)"));
+  assert.ok(php.includes("wc_maybe_reduce_stock_levels"));
+  assert.ok(php.includes("updated_stocks"));
 });

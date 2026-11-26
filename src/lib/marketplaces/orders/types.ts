@@ -111,6 +111,7 @@ export interface OrderProcessItemResult {
     | "woo_synced"
     | "insufficient_stock"
     | "skipped_already_synced"
+    | "skipped_manual_resolved"
     | "skipped_incomplete_address"
     | "skipped_disabled_rule"
     | "skipped_ignored"
@@ -207,6 +208,11 @@ export interface UpsertOrderStatePayload {
   last_error: string | null;
 }
 
+export interface WooUpdatedStockItem {
+  woo_product_id: number;
+  stock_quantity: number;
+}
+
 export interface OrderEngineDeps {
   storeName: string;
   findProductForLine: (line: NormalizedOrderLine) => PimProductMatch | null;
@@ -217,7 +223,9 @@ export interface OrderEngineDeps {
     items: Array<{ product_id: string; quantity: number }>
   ) => Promise<ReserveStockResult>;
   releaseReservations: (orderReference: string) => Promise<void>;
-  commitReservations: (orderReference: string) => Promise<void>;
-  injectWooOrder: (payload: WooCreateOrderPayload) => Promise<{ wooOrderId: number; duplicate: boolean }>;
+  commitReservations: (orderReference: string, updatedStocks?: WooUpdatedStockItem[]) => Promise<void>;
+  injectWooOrder: (
+    payload: WooCreateOrderPayload
+  ) => Promise<{ wooOrderId: number; duplicate: boolean; updatedStocks?: WooUpdatedStockItem[] }>;
   sendTelegramAlert: (htmlText: string) => Promise<boolean>;
 }

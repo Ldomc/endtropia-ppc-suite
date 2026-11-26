@@ -263,8 +263,15 @@ export async function processStoreMarketplaceOrders(params: {
         releaseReservations: async (orderReference) => {
           await admin.database.from("stock_reservations").update({ status: "released" }).eq("store_id", storeId).eq("channel_key", chKey).eq("order_reference", orderReference).eq("status", "reserved");
         },
-        commitReservations: async (orderReference) => {
-          await admin.database.from("stock_reservations").update({ status: "committed" }).eq("store_id", storeId).eq("channel_key", chKey).eq("order_reference", orderReference).eq("status", "reserved");
+        commitReservations: async (orderReference, updatedStocks) => {
+          const { error } = await admin.database.rpc("commit_marketplace_order_reservations", {
+            p_store_id: storeId, p_channel_key: chKey, p_order_reference: orderReference,
+            p_updated_stocks: updatedStocks && updatedStocks.length > 0 ? updatedStocks : null,
+          });
+          if (error) {
+            console.error(`[orders:${chKey}] commit_marketplace_order_reservations fallback:`, error.message);
+            await admin.database.from("stock_reservations").update({ status: "committed" }).eq("store_id", storeId).eq("channel_key", chKey).eq("order_reference", orderReference).eq("status", "reserved");
+          }
         },
         injectWooOrder: async (payload) => {
           if (!integration?.woo_base_url || !integration.woo_feed_secret) {

@@ -230,9 +230,19 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     .update({ sync_status: "manual_resolved", updated_at: new Date().toISOString() })
     .eq("store_id", storeId)
     .eq("id", parsed.data.id)
-    .select("id, sync_status")
+    .select("id, sync_status, channel_key, external_order_id")
     .maybeSingle();
 
   if (error || !data) return NextResponse.json({ error: "No se pudo actualizar el pedido." }, { status: 404 });
-  return NextResponse.json({ ok: true, order: data });
+
+  // Release any active reservation held by this manually resolved order
+  await admin.database
+    .from("stock_reservations")
+    .update({ status: "released" })
+    .eq("store_id", storeId)
+    .eq("channel_key", data.channel_key)
+    .eq("order_reference", data.external_order_id)
+    .eq("status", "reserved");
+
+  return NextResponse.json({ ok: true, order: { id: data.id, sync_status: data.sync_status } });
 }

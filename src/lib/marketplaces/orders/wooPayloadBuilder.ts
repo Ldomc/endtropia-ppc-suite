@@ -21,6 +21,7 @@ export function buildWooCreateOrderPayload(
   const metaData: Array<{ key: string; value: string }> = [
     { key: "billing_nif", value: order.customerNif },
     { key: "_billing_nif", value: order.customerNif },
+    { key: "_shipping_nif", value: order.customerNif },
     { key: "_wc_billing/apg/nif", value: order.customerNif },
     { key: "_source_market", value: order.channelKey },
     { key: "_et_marketplace_order_id", value: order.externalOrderId },

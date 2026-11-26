@@ -2,11 +2,12 @@
 // Uses SSRF guard + x-feed-secret + X-Sync-Origin: hub (zero Woo REST ck_/cs_ keys required)
 
 import { assertSafeExternalUrl } from "@/lib/stores/urlSafety";
-import type { WooCreateOrderPayload } from "./types";
+import type { WooCreateOrderPayload, WooUpdatedStockItem } from "./types";
 
 export interface WooOrderInjectResult {
   wooOrderId: number;
   duplicate: boolean;
+  updatedStocks?: WooUpdatedStockItem[];
 }
 
 export async function injectOrderIntoWooCommerce(params: {
@@ -47,6 +48,7 @@ export async function injectOrderIntoWooCommerce(params: {
     success?: boolean;
     order_id?: number | string;
     duplicate?: boolean;
+    updated_stocks?: Array<{ woo_product_id?: unknown; stock_quantity?: unknown }>;
     error?: string;
   };
 
@@ -55,7 +57,16 @@ export async function injectOrderIntoWooCommerce(params: {
     throw new Error(json.error || "WooCommerce no devolvió un order_id válido.");
   }
 
-  return { wooOrderId, duplicate: Boolean(json.duplicate) };
+  const updatedStocks: WooUpdatedStockItem[] = Array.isArray(json.updated_stocks)
+    ? json.updated_stocks
+        .map((s) => ({
+          woo_product_id: Number(s?.woo_product_id ?? 0),
+          stock_quantity: Math.max(0, Math.floor(Number(s?.stock_quantity ?? 0))),
+        }))
+        .filter((s) => Number.isInteger(s.woo_product_id) && s.woo_product_id > 0 && Number.isFinite(s.stock_quantity))
+    : [];
+
+  return { wooOrderId, duplicate: Boolean(json.duplicate), updatedStocks };
 }
 
 /** Sends an optional Telegram alert using per-store bot token (fallback to global TELEGRAM_BOT_TOKEN). */
