@@ -1,22 +1,28 @@
-import { cookies } from "next/headers";
-import { createAdminClient } from "@insforge/sdk";
-import { createServerClient } from "@insforge/sdk/ssr";
+// Endtropia Hub — Server & Admin Database Client Factory (PostgreSQL 16 + Native Auth)
+// Preserves createInsForgeServerClient / createInsForgeAdminClient exports for zero-churn island compatibility
 
-export async function createInsForgeServerClient() {
-  return createServerClient({
-    cookies: await cookies(),
-  });
+import { createDatabaseClient, type DatabaseClient } from "@/lib/db/queryBuilder";
+import { getCurrentSessionUser, type SessionUser } from "@/lib/auth/session";
+
+export interface ServerClient {
+  auth: {
+    getCurrentUser: () => Promise<{ data: { user: SessionUser | null }; error: null }>;
+  };
+  database: DatabaseClient;
 }
 
-export function createInsForgeAdminClient() {
-  const baseUrl = process.env.NEXT_PUBLIC_INSFORGE_URL;
-  const apiKey = process.env.INSFORGE_API_KEY;
+export async function createInsForgeServerClient(): Promise<ServerClient> {
+  const user = await getCurrentSessionUser();
+  return {
+    auth: {
+      getCurrentUser: async () => ({ data: { user }, error: null }),
+    },
+    database: createDatabaseClient({ role: "authenticated", userId: user?.id ?? null }),
+  };
+}
 
-  if (!baseUrl || !apiKey) {
-    throw new Error(
-      "Missing NEXT_PUBLIC_INSFORGE_URL or INSFORGE_API_KEY for server admin client."
-    );
-  }
-
-  return createAdminClient({ baseUrl, apiKey });
+export function createInsForgeAdminClient(): { database: DatabaseClient } {
+  return {
+    database: createDatabaseClient({ role: "admin" }),
+  };
 }

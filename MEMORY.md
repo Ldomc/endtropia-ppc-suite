@@ -9,11 +9,11 @@ Mapa ejecutivo de arquitectura, islas activas, invariantes y bloqueos vigentes.
 
 | Concepto | Valor |
 | :--- | :--- |
-| **Proyecto InsForge** | `Endtropia-Hub` (`9fae47ac-6857-4261-b53c-2e0c6b5d19d4`, app key `6v8a37cs`, `eu-central`) |
-| **Base URL** | `https://6v8a37cs.eu-central.insforge.app` |
-| **Runtime** | Next.js 15 App Router (raíz `src/`), TypeScript estricto, Tailwind 3.4, Zod, `@insforge/sdk/ssr`, `@astryxdesign/core` |
+| **Base de Datos** | PostgreSQL 16 Self-Hosted (`hub-endtropia-db`, esquema `auth` + `public` vía `DATABASE_URL`, migraciones con `npm run db:migrate`) |
+| **Auth & Cliente BD** | Sesiones SSR nativas (`et_session` `httpOnly` en `auth.sessions`, hashing `scrypt`) + capa SQL `src/lib/db/` (`pg`, RLS por transacción) |
+| **Runtime** | Next.js 15 App Router (raíz `src/`), TypeScript estricto, Tailwind 3.4, Zod, `@astryxdesign/core` |
 | **Tests & Check** | `npm run check` (`tsc --noEmit` + `next lint` + `node --test` nativo + `next build`) |
-| **Gobernanza** | ≤ 300 líneas/archivo en `src/`; Ponytail estricto; 0 Google Ads; 0 Supabase |
+| **Gobernanza** | ≤ 300 líneas/archivo en `src/`; Ponytail estricto; 0 Google Ads; 0 Supabase; 0 InsForge SDK |
 
 ---
 
@@ -23,7 +23,8 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
 
 | Isla | Código | Tablas BD / RPCs | Estado |
 | :--- | :--- | :--- | :---: |
-| **M01 Auth & RLS** | `src/lib/auth/`, `src/lib/insforge/` | `stores`, `store_members`, `platform_admins`, `store_invitations`, `has_store_role()` | Activa |
+| **M00 Capa SQL & RLS** | `src/lib/db/` (`pool.ts`, `queryBuilder.ts`, `queryExecutor.ts`, `sqlCompiler.ts`) | `auth.uid()`, `public.*`, `npm run db:migrate` (`_schema_migrations`) | Activa (`v0.10.0`) |
+| **M01 Auth & RLS** | `src/lib/auth/`, `src/lib/insforge/` (factory alias) | `auth.users`, `auth.sessions`, `stores`, `store_members`, `platform_admins`, `store_invitations`, `has_store_role()` | Activa (`v0.10.0`) |
 | **M02 Tiendas & Onboarding** | `src/lib/stores/`, `wordpress/endtropia-woo-connector.php` (v3.6.1) | `store_integrations` (aislada `REVOKE ALL`, incluye `telegram_bot_token` opcional), `store_modules` | Activa |
 | **M03 Métricas & P&L** | `src/lib/metrics/` | `orders`, `channel_expenses`, `get_store_kpi_bundle()`, `get_store_advanced_insights()` | Activa |
 | **M04 Antifraude & CRM** | `src/lib/fraud/` | `orders`, `find_order_forensic_candidates()` | Activa |

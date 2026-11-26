@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.10.0] — Migración Completa a PostgreSQL 16 Self-Hosted y Auth SSR Nativa (Cero Dependencia InsForge)
+
+### Añadido y Migrado
+- **Bootstrap PostgreSQL 16 & Runner de Migraciones (`migrations/00000000000000_postgres16-bootstrap.sql`, `scripts/db-migrate.mjs`, `package.json` `db:migrate`):**
+  - Creado esquema nativo `auth` (`auth.users`, `auth.sessions`, `auth.uid()` leyendo `current_setting('app.current_user_id', true)`), roles `anon`/`authenticated` `NOLOGIN`, función `system.update_updated_at()` y tabla idempotente `public._schema_migrations`.
+  - Aplicadas las 27 migraciones SQL (bootstrap + 26 migraciones históricas) sobre PostgreSQL 16 self-hosted (`hub-endtropia-db`).
+- **Isla M00 — Capa SQL Nativa & RLS (`src/lib/db/`):**
+  - `pool.ts`: singleton `pg.Pool` con parsers PostgREST (OIDs 1184/1114/1700/20) y `runWithDbMode()` (`BEGIN; SET LOCAL ROLE authenticated; set_config('app.current_user_id', ...); COMMIT`).
+  - `sqlCompiler.ts`, `queryExecutor.ts`, `queryBuilder.ts`: compilador SQL parametrizado y builder compatible `{ data, error, count }` (`.from()`, `.rpc()`, `.or()`, `.not("in")`, `.upsert()`, `.single()`, `.maybeSingle()`).
+- **Isla M01 — Autenticación SSR Nativa (`src/lib/auth/password.ts`, `session.ts`, `src/lib/insforge/server.ts`, `src/app/actions/auth.ts`, `src/app/api/auth/refresh/route.ts`, `src/lib/auth/userProvisioning.ts`, `src/middleware.ts`, `src/app/c/idealo/[storeSlug]/[productId]/route.ts`):**
+  - Sustituido `@insforge/sdk` al 100% (desinstalado de `package.json`, 0 imports restantes en `src/`) por hashing `scrypt` + sesiones opacas HMAC-SHA-256 en `auth.sessions` mediante cookie `et_session` `httpOnly` (`14 días`).
+  - Mantenida la interfaz `createInsForgeServerClient` / `createInsForgeAdminClient` sobre `src/lib/db/` para compatibilidad sin fricción entre islas.
+- **Migración de Datos 1:1 y Entorno (`.env.example`, `Dockerfile`):**
+  - Migrados íntegros 1:1 los `3` usuarios en `auth.users` y las `16` tablas `public` (incluido `3066` pedidos con ajuste de secuencia IDENTITY y `4535` productos).
+  - Verificadas aislamiento estricto RLS por tienda, denegación a `authenticated` sobre tablas/RPCs admin y funcionamiento de las 7 RPCs principales; todos los checks de `npm run check` (`151/151` tests, `typecheck`, `lint` y `build`) en verde.
+
 ## [0.9.1] — Hardening de Isla 6A: Stock Atómico al Comitear, Protección `manual_resolved`, Conector WP v3.6.1 y Paginación KMS
 
 ### Corregido y Mejorado

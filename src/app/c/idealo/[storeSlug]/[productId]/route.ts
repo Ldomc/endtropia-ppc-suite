@@ -104,7 +104,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
   const isBot = isLikelyBot(userAgent, request.method);
   const refererSource = classifyRefererSource(referer);
   const deviceType = detectDeviceType(userAgent, isBot);
-  const ipHash = hashClickIp(clientIp, process.env.INSFORGE_API_KEY || store.id);
+  const ipHash = hashClickIp(clientIp, process.env.AUTH_SESSION_SECRET || store.id);
   const stockAtClick = typeof product.stock_quantity === "number" ? product.stock_quantity : Number(product.stock_quantity) || 0;
   const saleNum = product.sale_price != null ? Number(product.sale_price) : null;
   const regNum = Number(product.regular_price) || 0;

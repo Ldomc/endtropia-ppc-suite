@@ -1,6 +1,7 @@
-import { createClient } from "@insforge/sdk";
-import { createInsForgeAdminClient } from "@/lib/insforge/server";
 import { buildInviteUrl, generateInvitationToken } from "@/lib/auth/invitations";
+import { hashPassword } from "@/lib/auth/password";
+import { getPgPool } from "@/lib/db/pool";
+import { createInsForgeAdminClient } from "@/lib/insforge/server";
 import type { StoreRole } from "@/types/domain";
 
 export type ProvisionUserResult =
@@ -31,34 +32,33 @@ export async function provisionOrResolveUser(params: {
     };
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_INSFORGE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_INSFORGE_ANON_KEY;
-  if (!baseUrl || !anonKey) {
-    return { ok: false, status: 500, error: "Configuración InsForge incompleta." };
-  }
+  const passwordHash = hashPassword(params.password);
+  const pool = getPgPool();
 
-  const authClient = createClient({ baseUrl, anonKey });
-  const signUpRes = await authClient.auth.signUp({ email, password: params.password });
-  if (signUpRes.error) {
+  try {
+    const res = await pool.query<{ id: string }>(
+      `
+        INSERT INTO auth.users (email, password_hash, email_verified)
+        VALUES ($1, $2, $3)
+        RETURNING id
+      `,
+      [email, passwordHash, Boolean(params.autoVerifyEmail)]
+    );
+    const newUserId = res.rows[0]?.id;
+    if (!newUserId) {
+      return { ok: false, status: 500, error: "No se pudo localizar el usuario registrado." };
+    }
+    return { ok: true, userId: newUserId, created: true };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.toLowerCase().includes("duplicate")) {
+      const { data: resolved } = await admin.database.rpc("resolve_user_id_by_email", {
+        p_email: email,
+      });
+      if (resolved) return { ok: true, userId: String(resolved), created: false };
+    }
     return { ok: false, status: 400, error: "No se pudo registrar la cuenta de usuario." };
   }
-
-  let newUserId = signUpRes.data?.user?.id ?? null;
-  if (!newUserId) {
-    const { data: resolved } = await admin.database.rpc("resolve_user_id_by_email", {
-      p_email: email,
-    });
-    newUserId = resolved ? String(resolved) : null;
-  }
-
-  if (!newUserId) {
-    return { ok: false, status: 500, error: "No se pudo localizar el usuario registrado." };
-  }
-
-  if (params.autoVerifyEmail) {
-    await admin.database.rpc("verify_user_email_by_id", { p_user_id: newUserId });
-  }
-  return { ok: true, userId: newUserId, created: true };
 }
 
 export async function createStoreInvitationRecord(params: {

@@ -1,17 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { updateSession } from "@insforge/sdk/ssr/middleware";
-import { getAuthCookieOptions } from "@/lib/auth/cookieSecurity";
 
-export async function middleware(request: NextRequest) {
-  const response = NextResponse.next({ request });
-
-  await updateSession({
-    requestCookies: request.cookies,
-    responseCookies: response.cookies,
-    options: getAuthCookieOptions(request.headers),
-  });
-
-  return response;
+export function middleware(request: NextRequest) {
+  return NextResponse.next({ request });
 }
 
 export const config = {

@@ -39,13 +39,13 @@ Plataforma SaaS **multitienda** (actualmente 2 tiendas iniciales, diseñada para
 
 ---
 
-## 4. InsForge, Multi-Tenant y RLS
+## 4. PostgreSQL 16 Self-Hosted, Multi-Tenant y RLS
 
-- **Infraestructura / BD:** Gestionar siempre con `npx -y @insforge/cli` (migraciones en `migrations/<timestamp>_<kebab-name>.sql` creadas con `db migrations new` y aplicadas con `db migrations up --all`; nunca `BEGIN`/`COMMIT` dentro de migraciones). Si está activo el MCP de InsForge, también puede usarse para inspección/docs.
-- **Runtime Next.js:**
-  - Auth SSR con `@insforge/sdk/ssr` (`createServerClient`, `createBrowserClient`, `createAuthActions`, `createRefreshAuthRouter`) y middleware con `@insforge/sdk/ssr/middleware` (`updateSession`).
-  - `insforge_refresh_token` siempre `httpOnly` en servidor.
-  - Operaciones privilegiadas (webhooks de ingesta, lectura de `store_integrations`) exclusivamente en servidor con `createAdminClient({ baseUrl, apiKey })` usando `INSFORGE_API_KEY` (jamás `NEXT_PUBLIC_`).
+- **Infraestructura / BD:** PostgreSQL 16 self-hosted (`hub-endtropia-db`) conectado vía `DATABASE_URL` (`pg`). Las migraciones SQL viven en `migrations/<timestamp>_<kebab-name>.sql` y se aplican de forma idempotente con `npm run db:migrate` (`scripts/db-migrate.mjs`, tabla `public._schema_migrations`); nunca usar `BEGIN`/`COMMIT` dentro de los `.sql`.
+- **Runtime Next.js y Auth:**
+  - Autenticación SSR propia (`src/lib/auth/password.ts` + `session.ts`) con hashing `scrypt` (`crypto.scryptSync` + `timingSafeEqual`) y sesiones opacas SHA-256 en `auth.sessions` mediante cookie `et_session` siempre `httpOnly` en servidor.
+  - Acceso a datos vía `src/lib/db/` (`createDatabaseClient`, compatibilidad `{ data, error, count }`): cada consulta de usuario ejecuta `BEGIN; SET LOCAL ROLE authenticated; SELECT set_config('app.current_user_id', ..., true); ... COMMIT`.
+  - Operaciones privilegiadas (webhooks de ingesta, lectura de `store_integrations`, `/api/admin/*`) exclusivamente en servidor con `createInsForgeAdminClient()` (`role: "admin"`, sin exponer credenciales en variables `NEXT_PUBLIC_`).
 - **RLS estricto en el 100% de las tablas `public`:**
   - Revocar siempre los privilegios amplios por defecto (`REVOKE ALL ON public.<tabla> FROM anon, authenticated;`) antes de otorgar permisos mínimos (`GRANT`).
   - Cero políticas `USING (true)` en tablas de negocio.
