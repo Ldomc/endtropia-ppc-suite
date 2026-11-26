@@ -56,6 +56,7 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
 * **Fase 5A (Motor Mirakl, Piloto PcComponentes, Bloque 0 Plug-and-Play):** Código completo (`v0.7.6`). **Único pendiente operativo:** activar `channel_pccomponentes` en `/admin`, ejecutar Volcado Completo (`📦`) de Movilines y validar 1 subida real con API Key de PcComponentes.
 * **Fase 5B (4 Islas Independientes):** `5B-1` MediaMarkt (pendiente) · **`5B-2` Idealo XML Feed + Click Tracker CPC Forense (`v0.7.9`, completada)** · **`5B-3` KuantoKusta XML Feed `hash32` + Tarifas MKP/DUO (`v0.8.1`, completada)** · `5B-4` Pestaña Marketplaces en `ProductDetailDialog` (pendiente).
 * **Fase 5C (Escalado por Familias):**
+  - **Feeds Catálogo & Comercio IA (`M11B`, con `shared/feedLoader.ts`):** Google Shopping (Merchant Center XML, sin Google Ads API), Meta Catalog, OpenAI Product Feed (ChatGPT Shopping).
   - **Mirakl (`M10` vía `registry.ts`):** Worten, Carrefour, Fnac, PhoneHouse, El Corte Inglés, Conforama, Decathlon, Pixmania.
   - **APIs Propias (`M12+`):** BackMarket, Amazon (SP-API), Temu, AliExpress, Shein, Wallapop.
 * **Fase 6 (Pedidos & Stock):** `6A` **Motor Unificado de Pedidos & Auto-Aceptación de Marketplaces** (`order_auto_accept` + `stock_reservations`, adaptadores Mirakl `OR11`/`OR21` + KuantoKusta KMS + futuros canales) · `6B` Radar de Conciliación Semántica de Stock.
