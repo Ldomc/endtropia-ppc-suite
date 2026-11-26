@@ -138,15 +138,15 @@
     "semantic_hash": ""
   },
   "DESARROLLO_POR_FASES.md": {
-    "mtime": 1795691956.179452,
-    "seen": 1795691969.7483914,
-    "ast_hash": "d26ebe5ea1773d93e582904bf401a848",
+    "mtime": 1795696113.6939516,
+    "seen": 1795696769.0692933,
+    "ast_hash": "d6c11fa224648962cea626956bce63d3",
     "semantic_hash": ""
   },
   "MEMORY.md": {
-    "mtime": 1795691956.3729498,
-    "seen": 1795691969.748516,
-    "ast_hash": "53dfe5fc58b55f5cd6d43896adb4b1dc",
+    "mtime": 1795696114.5929706,
+    "seen": 1795696769.069425,
+    "ast_hash": "e02ee16dd012be624a8e36b9fbe49ee2",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1649,30 +1649,6 @@
     "ast_hash": "6e9862261f16e71b091c8aa9e724d964",
     "semantic_hash": ""
   },
-  "Marketplaces \u2013 Propuesta UX-project/_runtime/react-dom.js": {
-    "mtime": 1795688133.8979838,
-    "seen": 1795689621.594449,
-    "ast_hash": "7d4842a904e5d5d1b19240075998b111",
-    "semantic_hash": ""
-  },
-  "Marketplaces \u2013 Propuesta UX-project/_runtime/react.js": {
-    "mtime": 1795688133.8838618,
-    "seen": 1795689621.594456,
-    "ast_hash": "e91b2616629791b375867c298dc846cc",
-    "semantic_hash": ""
-  },
-  "Marketplaces \u2013 Propuesta UX-project/_runtime/support.js": {
-    "mtime": 1795688133.9045782,
-    "seen": 1795689621.5944607,
-    "ast_hash": "05380b1f33be76362e645fb022a57de9",
-    "semantic_hash": ""
-  },
-  "Marketplaces \u2013 Propuesta UX-project/canvas.json": {
-    "mtime": 1795688133.9578023,
-    "seen": 1795689621.5944645,
-    "ast_hash": "21f5f1f4f9eaec695bc1692c43208b73",
-    "semantic_hash": ""
-  },
   "src/components/marketplaces/ChannelRequestDialog.tsx": {
     "mtime": 1795689156.9389088,
     "seen": 1795689621.6522303,
@@ -1749,36 +1725,6 @@
     "mtime": 1795691539.3448796,
     "seen": 1795691969.7411275,
     "ast_hash": "ef3b88bb28671a0d6b27b4e6af29e084",
-    "semantic_hash": ""
-  },
-  "Marketplaces \u2013 Propuesta UX-project/Catalogo.dc.html": {
-    "mtime": 1795688133.9132438,
-    "seen": 1795689621.6949139,
-    "ast_hash": "7a53e3287e47da03bacb0ae6e5a41927",
-    "semantic_hash": ""
-  },
-  "Marketplaces \u2013 Propuesta UX-project/Detalle.dc.html": {
-    "mtime": 1795688133.9282763,
-    "seen": 1795689621.6949182,
-    "ast_hash": "fab144472479f0f97206762d1a9c8f8b",
-    "semantic_hash": ""
-  },
-  "Marketplaces \u2013 Propuesta UX-project/Main.dc.html": {
-    "mtime": 1795688133.9403172,
-    "seen": 1795689621.6949217,
-    "ast_hash": "ae1004434fee88abe47b05544895e5f2",
-    "semantic_hash": ""
-  },
-  "Marketplaces \u2013 Propuesta UX-project/README.md": {
-    "mtime": 1795688133.9578023,
-    "seen": 1795689621.6949258,
-    "ast_hash": "d62fe5f87dcc5942a3832e54f111d481",
-    "semantic_hash": ""
-  },
-  "Marketplaces \u2013 Propuesta UX-project/Solicitud.dc.html": {
-    "mtime": 1795688133.949817,
-    "seen": 1795689621.6949298,
-    "ast_hash": "668090763a73e49afd2b1fdb0583621f",
     "semantic_hash": ""
   },
   "src/app/api/feeds/kuantokusta/[feedFile]/route.ts": {

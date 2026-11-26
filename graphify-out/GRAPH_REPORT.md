@@ -1,7 +1,7 @@
 # Graph Report - endtropia-hub  (2026-11-26)
 
 ## Corpus Check
-- 271 files · ~971,048 words
+- 267 files · ~964,759 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 3, .css 2, .example 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c2026408`
+- Built from commit: `a996ac7e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -130,20 +130,20 @@
 6. `Badge()` - 53 edges
 7. `Button` - 53 edges
 8. `formatEur()` - 51 edges
-9. `requireStoreRole()` - 50 edges
-10. `cn()` - 50 edges
+9. `cn()` - 50 edges
+10. `requireStoreRole()` - 50 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `xt()` --indirect_call--> `pe()`  [INFERRED]
-  Marketplaces – Propuesta UX-project/_runtime/support.js → Marketplaces – Propuesta UX-project/_runtime/react-dom.js
-- `un()` --indirect_call--> `we()`  [INFERRED]
-  Marketplaces – Propuesta UX-project/_runtime/support.js → Marketplaces – Propuesta UX-project/_runtime/react-dom.js
+- `BuildMiraklCsvResult` --references--> `SyncSummary`  [EXTRACTED]
+  src/lib/marketplaces/mirakl/csvBuilder.ts → src/lib/marketplaces/mirakl/types.ts
+- `SyncExecutionResult` --references--> `SyncSummary`  [EXTRACTED]
+  src/lib/marketplaces/mirakl/syncExecutor.ts → src/lib/marketplaces/mirakl/types.ts
 - `dh()` --indirect_call--> `Ke()`  [INFERRED]
   Marketplaces – Propuesta UX-project/_runtime/react-dom.js → Marketplaces – Propuesta UX-project/_runtime/support.js
-- `th()` --indirect_call--> `S()`  [INFERRED]
-  Marketplaces – Propuesta UX-project/_runtime/react-dom.js → Marketplaces – Propuesta UX-project/_runtime/react.js
-- `ld()` --indirect_call--> `S()`  [INFERRED]
-  Marketplaces – Propuesta UX-project/_runtime/react-dom.js → Marketplaces – Propuesta UX-project/_runtime/react.js
+- `gn()` --indirect_call--> `I()`  [INFERRED]
+  Marketplaces – Propuesta UX-project/_runtime/support.js → Marketplaces – Propuesta UX-project/_runtime/react-dom.js
+- `Separator` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/separator.tsx → src/lib/utils.ts
 
 ## Import Cycles
 - None detected.
@@ -491,7 +491,7 @@ Cohesion: 0.60
 Nodes (4): DeviceAnalyticsSection(), DeviceAnalyticsSectionProps, getDeviceMeta(), DeviceMetricRow
 
 ## Knowledge Gaps
-- **7 isolated node(s):** `next/core-web-vitals`, `next/typescript`, `RFC-4180`, `RFC-4180`, `Endtropia Hub Scope and Permanent Exclusions` (+2 more)
+- **7 isolated node(s):** `RFC-4180`, `next/core-web-vitals`, `next/typescript`, `RFC-4180`, `Endtropia Hub Scope and Permanent Exclusions` (+2 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 458 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **28 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -499,16 +499,16 @@ Nodes (4): DeviceAnalyticsSection(), DeviceAnalyticsSectionProps, getDeviceMeta(
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `assertSameOriginMutation` to `feedBuilder.ts`, `clickTracker.ts`, `SidebarPeriodSelector.tsx`, `OrderSecurityTab.tsx`, `dependencies`, `ingest/orders/route.ts`, `dependencies`, `lucide-react`, `package.json`, `react`, `[channel]/config/route.ts`, `AppSidebar.tsx`, `stores/page.tsx`, `app/page.tsx`, `next`, `createInsForgeAdminClient`, `postcss.config.mjs`, `plugin-download/route.ts`, `sync-catalog/route.ts`, `MiraklChannelWorkspace.tsx`, `domain.ts`, `login/page.tsx`, `MultichannelPnLSection.tsx`, `formatEur`, `kuantokusta/types.ts`, `ProductDetailDialog.tsx`, `MarketplaceSection.tsx`, `login/page.tsx`, `Button`, `kuantokusta/feedServer.ts`?**
-  _High betweenness centrality (0.072) - this node is a cross-community bridge._
-- **What connects `next/core-web-vitals`, `next/typescript`, `RFC-4180` to the rest of the system?**
+  _High betweenness centrality (0.093) - this node is a cross-community bridge._
+- **What connects `RFC-4180`, `next/core-web-vitals`, `next/typescript` to the rest of the system?**
   _7 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `feedBuilder.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.12121212121212122 - nodes in this community are weakly interconnected._
 - **Why does `lucide-react` connect `lucide-react` to `cn`, `SidebarPeriodSelector.tsx`, `OrderSecurityTab.tsx`, `OrdersHeatmapSection.tsx`, `dependencies`, `dependencies`, `package.json`, `react`, `AppSidebar.tsx`, `stores/page.tsx`, `MiraklPriceSimulatorCard.tsx`, `MiraklChannelWorkspace.tsx`, `StoreModulesManager.tsx`, `MultichannelPnLSection.tsx`, `KpiSummaryCards.tsx`, `formatEur`, `kuantokusta/types.ts`, `react`, `ProductDetailDialog.tsx`, `MarketplaceSection.tsx`, `attributionExecutive.ts`, `login/page.tsx`, `DateRangeCalendar.tsx`, `Button`, `ChannelTabId`, `AdvancedInsightsSection.tsx`, `DeviceAnalyticsSection.tsx`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
+  _High betweenness centrality (0.051) - this node is a cross-community bridge._
 - **Should `clickTracker.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.1396011396011396 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `cn`, `SidebarPeriodSelector.tsx`, `OrderSecurityTab.tsx`, `OrdersHeatmapSection.tsx`, `dependencies`, `dependencies`, `lucide-react`, `package.json`, `AppSidebar.tsx`, `stores/page.tsx`, `postcss.config.mjs`, `MiraklPriceSimulatorCard.tsx`, `MiraklChannelWorkspace.tsx`, `utils.ts`, `StoreModulesManager.tsx`, `MultichannelPnLSection.tsx`, `formatEur`, `kuantokusta/types.ts`, `react`, `ProductDetailDialog.tsx`, `MarketplaceSection.tsx`, `attributionExecutive.ts`, `login/page.tsx`, `DateRangeCalendar.tsx`, `Button`, `ChannelTabId`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
 - **Should `cn` be split into smaller, more focused modules?**
   _Cohesion score 0.13227513227513227 - nodes in this community are weakly interconnected._
