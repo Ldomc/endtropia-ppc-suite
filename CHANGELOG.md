@@ -2,6 +2,20 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.8.4] — Isla 5B-4: Pestaña Marketplaces en Ficha de Producto (`product_channel_overrides`)
+
+### Añadido
+- **Dominio Puro & Tests Nativos (`src/lib/marketplaces/productOverrides.ts`, `productOverrides.test.ts`):**
+  - Validación Zod estricta (`productOverrideInputSchema`) sobre canales implementados en `channelCatalog.ts`, normalización de strings vacíos a `null`, decimales con coma/punto redondeados a 2 decimales, `safety_stock` entero `>= 0` y saneamiento automático de `custom_title = null` en canales Mirakl (`OF01` no transmite título).
+  - Helpers puros `isDefaultOverride()` (para borrado limpio de filas al restablecer a valores heredados del PIM), `computeEffectiveChannelStock()` (descuenta `stock_reservations` + `safety_stock`, fuerza `0` en `paused`/`excluded`) y `sortChannelsForProductTab()` (ordena canales activos primero).
+  - Suite nativa `node --test` (`productOverrides.test.ts`, 7 tests) integrada en `npm run test:core`.
+- **Route Handler API (`src/app/api/stores/[id]/products/[productId]/overrides/route.ts`):**
+  - `GET`: Lectura RLS-scoped en paralelo (`Promise.all`) de pertenencia del producto a `store_id`, overrides existentes en `product_channel_overrides`, estado de activación por canal (`store_modules` + `store_marketplace_configs`), reservas vigentes (`stock_reservations`) y permiso `canEdit` (`owner`/`admin` vs `viewer`).
+  - `PUT`: Protección CSRF (`assertSameOriginMutation`), rol `owner`/`admin`, validación UUID + Zod, comprobación anti-cross-tenant de propiedad de `product_id` y `UPSERT` atómico (`onConflict: "store_id,product_id,channel_key"`) o `DELETE` limpio cuando el override vuelve a valores por defecto del PIM.
+- **UI en Ficha de Producto (`ProductDetailDialog.tsx`, `ProductMarketplacesTab.tsx`, `ChannelOverrideCard.tsx`, `CatalogTable.tsx`, `CatalogSection.tsx`):**
+  - Nueva 4.ª pestaña **«Marketplaces»** con carga perezosa al abrirla, tablist ARIA accesible (`role="tablist"`/`role="tab"`/`role="tabpanel"`, navegación por teclado con activación explícita) y ocultación de «Guardar Ficha» (WooCommerce) al editar overrides locales de canal.
+  - Tarjetas independientes por canal (`<form aria-labelledby>`) con radios accesibles de estado (`Publicado`/`Pausado`/`Excluido`), `Precio fijo (€)`, `Stock seguridad` con vista previa en vivo de stock neto, `Título personalizado` visible solo en canales que lo consumen (`Idealo`, `KuantoKusta`), aviso para padres `variable`, visualización de `last_sync_error` y botones `Restablecer`/`Guardar` (solo lectura para `viewer`).
+
 ## [0.8.3] — Auditoría y Hardening de Isla 5 (RLS Categorías, Mapeador MediaMarkt, Gobernanza Fail-Closed y Multitienda)
 
 ### Seguridad y Corregido

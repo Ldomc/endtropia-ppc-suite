@@ -8,6 +8,7 @@ import { CatalogMobileCard } from "./CatalogMobileCard";
 import { ProductDetailDialog } from "./ProductDetailDialog";
 
 interface CatalogTableProps {
+  storeId: string;
   products: Product[];
   onUpdateProduct: (
     productId: string,
@@ -15,7 +16,7 @@ interface CatalogTableProps {
   ) => Promise<boolean>;
 }
 
-export function CatalogTable({ products, onUpdateProduct }: CatalogTableProps) {
+export function CatalogTable({ storeId, products, onUpdateProduct }: CatalogTableProps) {
   const [savingId, setSavingId] = useState<string | null>(null);
   const [detailProduct, setDetailProduct] = useState<Product | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState<boolean>(false);
@@ -93,6 +94,7 @@ export function CatalogTable({ products, onUpdateProduct }: CatalogTableProps) {
       </div>
 
       <ProductDetailDialog
+        storeId={storeId}
         product={detailProduct}
         open={isDetailOpen}
         onOpenChange={(open) => {

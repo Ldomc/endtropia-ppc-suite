@@ -237,7 +237,7 @@ export function CatalogSection({ storeId }: CatalogSectionProps) {
           <span className="text-xs">Cargando catálogo...</span>
         </div>
       ) : (
-        <CatalogTable products={products} onUpdateProduct={handleUpdateProduct} />
+        <CatalogTable storeId={storeId} products={products} onUpdateProduct={handleUpdateProduct} />
       )}
 
       {totalPages > 1 && (

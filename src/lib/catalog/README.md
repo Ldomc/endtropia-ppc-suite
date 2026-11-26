@@ -9,7 +9,7 @@ Normalización de productos WooCommerce, prevención de bucles de sincronizació
 ## Tablas BD / Endpoints conectados
 - Tablas: `public.products`, `public.product_channel_overrides`, `public.stock_reservations`.
 - RPCs: `public.upsert_products_batch`, `public.get_store_categories`.
-- Rutas: `/api/stores/[id]/products`, `/api/stores/[id]/products/[productId]`, `/api/stores/[id]/sync-catalog`, `/api/stores/[id]/categories`.
+- Rutas: `/api/stores/[id]/products`, `/api/stores/[id]/products/[productId]`, `/api/stores/[id]/products/[productId]/overrides`, `/api/stores/[id]/sync-catalog`, `/api/stores/[id]/categories`.
 
 ## Invariantes (NO romper)
 - Unicidad estricta por `(store_id, woo_product_id)`; `sku` es índice no único (tiendas reales pueden repetir SKU).

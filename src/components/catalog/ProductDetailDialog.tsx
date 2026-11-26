@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import Image from "next/image";
 import { AlertCircle, CheckCircle2, Loader2, Package, Save } from "lucide-react";
 import {
@@ -11,8 +11,19 @@ import {
 } from "@/components/ui/dialog";
 import type { Product, ProductStatus } from "@/types/catalog";
 import { AttributesTab, DescriptionTab, GeneralTab } from "./ProductDetailTabs";
+import { ProductMarketplacesTab } from "./ProductMarketplacesTab";
+
+type DetailTabId = "general" | "attributes" | "description" | "marketplaces";
+
+const DETAIL_TABS: Array<{ id: DetailTabId; label: string }> = [
+  { id: "general", label: "General & Precios" },
+  { id: "attributes", label: "Atributos & EANs" },
+  { id: "description", label: "Descripción" },
+  { id: "marketplaces", label: "Marketplaces" },
+];
 
 interface ProductDetailDialogProps {
+  storeId: string;
   product: Product | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -27,13 +38,16 @@ interface ProductDetailDialogProps {
 }
 
 export function ProductDetailDialog({
+  storeId,
   product: p,
   open,
   onOpenChange,
   onSave,
   isSaving,
 }: ProductDetailDialogProps) {
-  const [activeTab, setActiveTab] = useState<"general" | "attributes" | "description">("general");
+  const tabIdPrefix = useId();
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [activeTab, setActiveTab] = useState<DetailTabId>("general");
   const [title, setTitle] = useState<string>("");
   const [regularPrice, setRegularPrice] = useState<string>("");
   const [salePrice, setSalePrice] = useState<string>("");
@@ -52,9 +66,27 @@ export function ProductDetailDialog({
     }
   }, [p]);
 
+  useEffect(() => {
+    if (!open) setActiveTab("general");
+  }, [open]);
+
   if (!p) return null;
 
   const rawAttrs = (p.attributes || {}) as Record<string, unknown>;
+
+  function handleTabKeyDown(e: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let nextIdx: number | null = null;
+    if (e.key === "ArrowRight") nextIdx = (index + 1) % DETAIL_TABS.length;
+    else if (e.key === "ArrowLeft") nextIdx = (index - 1 + DETAIL_TABS.length) % DETAIL_TABS.length;
+    else if (e.key === "Home") nextIdx = 0;
+    else if (e.key === "End") nextIdx = DETAIL_TABS.length - 1;
+    if (nextIdx !== null) {
+      e.preventDefault();
+      const target = tabRefs.current[nextIdx];
+      target?.focus();
+      target?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }
 
   async function handleSaveChanges() {
     if (!p) return;
@@ -115,44 +147,44 @@ export function ProductDetailDialog({
             </div>
           </div>
 
-          <div className="flex gap-2 mt-3 pt-2 border-t border-border/60">
-            <button
-              type="button"
-              onClick={() => setActiveTab("general")}
-              className={`px-3 py-1 text-xs rounded-md font-medium transition-colors ${
-                activeTab === "general"
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-              }`}
-            >
-              General & Precios
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("attributes")}
-              className={`px-3 py-1 text-xs rounded-md font-medium transition-colors ${
-                activeTab === "attributes"
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-              }`}
-            >
-              Atributos & EANs
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("description")}
-              className={`px-3 py-1 text-xs rounded-md font-medium transition-colors ${
-                activeTab === "description"
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-              }`}
-            >
-              Descripción
-            </button>
+          <div
+            role="tablist"
+            aria-label="Secciones de la ficha de producto"
+            className="flex flex-nowrap overflow-x-auto gap-1.5 mt-3 pt-2 border-t border-border/60"
+          >
+            {DETAIL_TABS.map((tab, idx) => {
+              const selected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  ref={(el) => {
+                    tabRefs.current[idx] = el;
+                  }}
+                  id={`${tabIdPrefix}-tab-${tab.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  tabIndex={selected ? 0 : -1}
+                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative shrink-0 px-3 py-1.5 text-xs rounded-t-md font-medium border-b-2 transition-colors ${
+                    selected
+                      ? "border-primary bg-primary/10 text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
         </DialogHeader>
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div
+          role="tabpanel"
+          aria-labelledby={`${tabIdPrefix}-tab-${activeTab}`}
+          className="flex-1 overflow-y-auto p-4 space-y-4"
+        >
           {activeTab === "general" && (
             <GeneralTab
               title={title}
@@ -172,6 +204,10 @@ export function ProductDetailDialog({
           {activeTab === "attributes" && <AttributesTab product={p} />}
 
           {activeTab === "description" && <DescriptionTab product={p} />}
+
+          {activeTab === "marketplaces" && (
+            <ProductMarketplacesTab key={p.id} storeId={storeId} product={p} />
+          )}
         </div>
 
         <div className="p-3 border-t border-border bg-muted/10 flex items-center justify-between">
@@ -201,15 +237,17 @@ export function ProductDetailDialog({
             >
               Cerrar
             </button>
-            <button
-              type="button"
-              onClick={handleSaveChanges}
-              disabled={isSaving}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-medium shadow-sm hover:opacity-90 disabled:opacity-50"
-            >
-              <Save className="h-3.5 w-3.5" />
-              {isSaving ? "Guardando..." : "Guardar Ficha"}
-            </button>
+            {activeTab !== "marketplaces" && (
+              <button
+                type="button"
+                onClick={handleSaveChanges}
+                disabled={isSaving}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-medium shadow-sm hover:opacity-90 disabled:opacity-50"
+              >
+                <Save className="h-3.5 w-3.5" />
+                {isSaving ? "Guardando..." : "Guardar Ficha"}
+              </button>
+            )}
           </div>
         </div>
       </DialogContent>
