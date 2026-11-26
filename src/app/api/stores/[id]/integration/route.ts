@@ -14,6 +14,8 @@ const updateIntegrationSchema = z.object({
   woo_base_url: z.string().trim().max(240).optional().nullable(),
   woo_feed_secret: z.string().trim().max(128).optional().nullable(),
   telegram_chat_id: z.string().trim().max(64).optional().nullable(),
+  telegram_bot_token: z.string().trim().max(128).optional().nullable(),
+  clear_telegram_bot_token: z.boolean().optional(),
   rotate_webhook_secret: z.boolean().optional(),
   rotate_feed_secret: z.boolean().optional(),
 });
@@ -37,7 +39,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
   const admin = createInsForgeAdminClient();
   const { data, error } = await admin.database
     .from("store_integrations")
-    .select("woo_base_url, woo_feed_secret, webhook_secret, telegram_chat_id, updated_at")
+    .select("woo_base_url, woo_feed_secret, webhook_secret, telegram_chat_id, telegram_bot_token, updated_at")
     .eq("store_id", storeId)
     .maybeSingle();
 
@@ -56,6 +58,8 @@ export async function GET(request: NextRequest, context: RouteContext) {
         webhook_secret_preview: maskSecret(data?.webhook_secret),
         webhook_url: `${appOrigin}/api/ingest/orders`,
         telegram_chat_id: data?.telegram_chat_id ?? "",
+        has_telegram_bot_token: Boolean(data?.telegram_bot_token),
+        telegram_bot_token_preview: maskSecret(data?.telegram_bot_token),
         updated_at: data?.updated_at ?? null,
       },
     },
@@ -130,6 +134,18 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       );
     }
     patch.telegram_chat_id = parsed.data.telegram_chat_id || null;
+  }
+
+  if (parsed.data.clear_telegram_bot_token) {
+    patch.telegram_bot_token = null;
+  } else if (parsed.data.telegram_bot_token) {
+    if (!/^\d{5,15}:[A-Za-z0-9_-]{20,80}$/.test(parsed.data.telegram_bot_token)) {
+      return NextResponse.json(
+        { error: "El formato del Telegram Bot Token no es válido (ej. 123456789:AAH...)." },
+        { status: 400 }
+      );
+    }
+    patch.telegram_bot_token = parsed.data.telegram_bot_token;
   }
 
   if (parsed.data.rotate_webhook_secret) {

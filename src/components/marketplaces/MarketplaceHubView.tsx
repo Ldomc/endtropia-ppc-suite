@@ -5,9 +5,11 @@
 
 import { AlertTriangle, ArrowRight, CheckCircle2, Clock, PlusCircle, Sparkles } from "lucide-react";
 import { CHANNEL_CATALOG, type ChannelCatalogEntry } from "@/lib/marketplaces/channelCatalog";
+import { MarketplaceOrdersCard } from "./MarketplaceOrdersCard";
 import type { ChannelRequestRecord, MarketplaceChannelSnapshot } from "./types";
 
 interface MarketplaceHubViewProps {
+  storeId: string;
   snapshots: Record<string, MarketplaceChannelSnapshot>;
   requests: Record<string, ChannelRequestRecord>;
   onOpenChannel: (channelKey: string) => void;
@@ -38,6 +40,7 @@ function formatShortDate(iso: string): string {
 }
 
 export function MarketplaceHubView({
+  storeId,
   snapshots,
   requests,
   onOpenChannel,
@@ -60,6 +63,9 @@ export function MarketplaceHubView({
             : `${activeChannels.length} canales disponibles para configurar en tu tienda`}
         </p>
       </header>
+
+      {/* Unified Orders & Auto-Acceptance Panel (Phase 6A) */}
+      <MarketplaceOrdersCard storeId={storeId} />
 
       {/* Section 1: Active / Implemented Channels */}
       <section className="space-y-3.5" aria-labelledby="hub-my-channels">

@@ -2,6 +2,25 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.9.0] — Fase 6 · Isla 6A: Motor Unificado de Pedidos & Auto-Aceptación de Marketplaces (`order_auto_accept`)
+
+### Añadido y Mejorado
+- **Migración InsForge (`migrations/20261126163335_phase6a-marketplace-orders.sql`):**
+  - Creada tabla `public.marketplace_orders` (clave única `(store_id, channel_key, external_order_id)`, RLS estricto `REVOKE ALL` + `has_store_role` + trigger inmutable `store_id`) como registro unificado anti-duplicados y máquina de estados (`pending_acceptance`, `accepted`, `woo_synced`, `insufficient_stock`, `manual_resolved`, `failed`).
+  - Añadidas columnas aisladas (`REVOKE ALL`) `store_marketplace_credentials.secondary_api_key` (para KuantoKusta KMS `x-api-key`, desacoplada del `hash32` del feed XML) y `store_integrations.telegram_bot_token` (bot de Telegram opcional por tienda).
+  - Creada RPC atómica `public.reserve_stock_for_marketplace_order(...)` (`SECURITY DEFINER`, `SET search_path = pg_catalog, public, pg_temp`, `REVOKE ALL` a clientes) con bloqueo `ORDER BY id FOR UPDATE` en `products`, cálculo de stock neto `stock_quantity - reservas_activas` para todas las líneas del pedido e inserción atómica en `stock_reservations` (TTL 2h, índice único parcial anti-duplicados). Seed idempotente de `order_auto_accept` (`enabled = false`) en `store_modules`.
+- **Motor Unificado y Adaptadores (`src/lib/marketplaces/orders/`):**
+  - `mirakl/client.ts` + `registry.ts`: añadidos endpoints `OR11` (`GET /api/orders`) y `OR21` (`PUT /api/orders/{id}/accept`, HTTP 204) según `doc_mirakl/orders.md`; corregido host de producción de PcComponentes a `https://pccomponentes-prod.mirakl.net`.
+  - `orderNormalizer.ts` & `wooPayloadBuilder.ts`: normalizadores puros para Mirakl (PcComponentes, MediaMarkt, Worten; NIF desde `mms-customer-tax-id` / `additional_info`) y KuantoKusta KMS (`Waiting Approval`/`Approved`, split `customerName`, strip de `id_suffix`), constructor de payload WooCommerce y formateador HTML seguro de alertas Telegram.
+  - `miraklAdapter.ts`, `kuantoKustaAdapter.ts`, `wooOrderInjector.ts`, `orderEngineCore.ts` & `orderEngine.ts`: bucle secuencial multi-pedido por canal que evita sobreventa intra-lote (reserva atómica previa a aceptar, rollback automático si falla la API del marketplace, política de **rechazo exclusivamente manual** si falta stock con alerta única en app + Telegram opcional por tienda, inyección idempotente a WooCommerce y cierre `committed` de reservas).
+- **Conector WooCommerce v3.6.0 (`wordpress/endtropia-woo-connector.php`, `connectorTemplate.ts`):**
+  - Añadido endpoint REST `POST /wp-json/endtropia/v1/order-create` protegido por `x-feed-secret`, con candado atómico por pedido y doble verificación idempotente sobre meta `_et_marketplace_order_id` + `_source_market`, asignación de NIF, atribución First/Last Touch y descuento nativo de stock (`wc_reduce_order_stock`).
+- **Endpoints API & UI:**
+  - `GET/POST /api/cron/process-orders` (`CRON_SECRET` con `timingSafeEqual`, solo cabecera) y `GET/POST/PATCH /api/stores/[id]/marketplaces/orders` (listado RLS, disparo manual y resolución de alertas `insufficient_stock`).
+  - `MarketplaceOrdersCard.tsx` integrado en `/marketplaces` (banner de alerta destacada cuando hay pedidos sin stock, contador de reservas activas, botón «Revisar pedidos ahora» y tabla de últimos pedidos con acción «Marcar resuelto»).
+  - `KuantoKustaKmsKeyCard.tsx` en pestaña *Publicación* de KuantoKusta y soporte de `Telegram Bot Token` opcional por tienda en `StoreIntegrationCard.tsx` + `/api/stores/[id]/integration`.
+- **Tests Nativos (`node --test`):** Nuevas suites `orderNormalizer.test.ts`, `orderEngineCore.test.ts` y verificación v3.6.0 en `pluginGenerator.test.ts` integradas en `npm run test:core`.
+
 ## [0.8.4] — Isla 5B-4: Pestaña Marketplaces en Ficha de Producto (`product_channel_overrides`)
 
 ### Añadido

@@ -81,4 +81,8 @@ test("endtropia-woo-connector template captures and propagates raw click_id toke
   // 4. Transmits in webhook payloads and REST feed
   assert.ok(php.includes("'click_id'             => $click_id ?: null"));
   assert.ok(php.includes("'click_id_type'        => $click_id_type ?: null"));
+
+  // 5. Includes idempotent marketplace order-create endpoint (v3.6.0)
+  assert.ok(php.includes("register_rest_route('endtropia/v1', '/order-create'"));
+  assert.ok(php.includes("_et_marketplace_order_id"));
 });

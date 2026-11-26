@@ -19,6 +19,8 @@ interface RouteContext {
 
 const putBodySchema = kuantoKustaConfigInputSchema.partial().extend({
   regenerate_feed_token: z.boolean().optional(),
+  kms_api_key: z.string().trim().max(256).optional(),
+  clear_kms_api_key: z.boolean().optional(),
 });
 
 function generateFeedHash32(): string {
@@ -51,7 +53,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
       .maybeSingle(),
     admin.database
       .from("store_marketplace_credentials")
-      .select("api_key")
+      .select("api_key, secondary_api_key")
       .eq("store_id", storeId)
       .eq("channel_key", "kuantokusta")
       .maybeSingle(),
@@ -88,6 +90,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     }
   }
 
+  const rawKmsKey = (credRes.data?.secondary_api_key || "").trim();
   const extra = parseKuantoKustaExtraSettings(cfgRes.data?.extra_settings);
 
   const config: KuantoKustaConfigPublic = {
@@ -111,6 +114,8 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     extra_settings: extra,
     has_feed_token: rawToken.length > 0,
     feed_token: canManage && rawToken.length > 0 ? rawToken : null,
+    has_kms_api_key: rawKmsKey.length > 0,
+    kms_api_key_last4: rawKmsKey.length >= 4 ? rawKmsKey.slice(-4) : null,
   };
 
   return NextResponse.json({ config }, { headers: { "Cache-Control": "no-store" } });
@@ -137,7 +142,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     );
   }
 
-  const { regenerate_feed_token, ...fields } = parsed.data;
+  const { regenerate_feed_token, kms_api_key, clear_kms_api_key, ...fields } = parsed.data;
   const insforge = await createInsForgeServerClient();
   const admin = createInsForgeAdminClient();
 
@@ -179,27 +184,40 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
   const { data: existingCred } = await admin.database
     .from("store_marketplace_credentials")
-    .select("api_key")
+    .select("api_key, secondary_api_key")
     .eq("store_id", storeId)
     .eq("channel_key", "kuantokusta")
     .maybeSingle();
 
   let rotatedToken: string | null = null;
+  const effectiveFeedToken =
+    regenerate_feed_token || !existingCred?.api_key ? generateFeedHash32() : existingCred.api_key;
   if (regenerate_feed_token || !existingCred?.api_key) {
-    rotatedToken = generateFeedHash32();
+    rotatedToken = effectiveFeedToken;
+  }
+
+  const shouldUpdateKms = clear_kms_api_key || (kms_api_key !== undefined && kms_api_key.length > 0);
+  const nextKmsKey = clear_kms_api_key
+    ? null
+    : kms_api_key && kms_api_key.length > 0
+    ? kms_api_key
+    : existingCred?.secondary_api_key ?? null;
+
+  if (rotatedToken || shouldUpdateKms) {
     const { error: credErr } = await admin.database.from("store_marketplace_credentials").upsert(
       {
         store_id: storeId,
         channel_key: "kuantokusta",
-        api_key: rotatedToken,
+        api_key: effectiveFeedToken,
+        secondary_api_key: nextKmsKey,
         updated_at: new Date().toISOString(),
       },
       { onConflict: "store_id,channel_key" }
     );
     if (credErr) {
-      console.error("[kuantokusta-config] token rotate error:", credErr.message);
+      console.error("[kuantokusta-config] credentials upsert error:", credErr.message);
       return NextResponse.json(
-        { error: "No se pudo guardar el nuevo token del feed de KuantoKusta." },
+        { error: "No se pudieron guardar las credenciales de KuantoKusta." },
         { status: 500 }
       );
     }

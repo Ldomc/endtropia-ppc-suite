@@ -158,6 +158,7 @@ export function MarketplaceSection({
         />
       ) : (
         <MarketplaceHubView
+          storeId={storeId}
           snapshots={snapshots}
           requests={requests}
           onOpenChannel={handleOpenChannel}

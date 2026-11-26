@@ -95,6 +95,8 @@ export interface KuantoKustaConfigPublic extends KuantoKustaConfigInput {
   module_enabled: boolean;
   has_feed_token: boolean;
   feed_token: string | null;
+  has_kms_api_key?: boolean;
+  kms_api_key_last4?: string | null;
 }
 
 export interface KuantoKustaFeedStats {

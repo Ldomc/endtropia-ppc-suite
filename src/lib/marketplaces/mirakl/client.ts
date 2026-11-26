@@ -3,6 +3,20 @@
 
 import type { MiraklEnvironment } from "./types.ts";
 import { getMiraklChannel, type MiraklChannelKey } from "../registry.ts";
+import type {
+  MiraklAcceptLine,
+  MiraklGetOrdersParams,
+  MiraklOrdersResponse,
+} from "../orders/miraklTypes.ts";
+
+export type {
+  MiraklAcceptLine,
+  MiraklGetOrdersParams,
+  MiraklOrder,
+  MiraklOrderAddress,
+  MiraklOrderLine,
+  MiraklOrdersResponse,
+} from "../orders/miraklTypes.ts";
 
 export interface MiraklClientOptions {
   apiKey: string;
@@ -158,6 +172,82 @@ export class MiraklMmpClient {
       }
 
       return await res.text();
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  /**
+   * OR11: List orders with pagination
+   */
+  async getOrders(params: MiraklGetOrdersParams = {}): Promise<MiraklOrdersResponse> {
+    const url = new URL(this.buildUrl("/api/orders"));
+    if (params.startDate) url.searchParams.set("start_date", params.startDate);
+    if (params.startUpdateDate) url.searchParams.set("start_update_date", params.startUpdateDate);
+    if (params.orderStateCodes && params.orderStateCodes.length > 0) {
+      url.searchParams.set("order_state_codes", params.orderStateCodes.join(","));
+    }
+    if (params.orderIds && params.orderIds.length > 0) {
+      url.searchParams.set("order_ids", params.orderIds.join(","));
+    }
+    url.searchParams.set("max", String(Math.min(100, Math.max(1, params.max ?? 100))));
+    if (params.offset && params.offset > 0) {
+      url.searchParams.set("offset", String(params.offset));
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), this.timeoutMs);
+
+    try {
+      const res = await fetch(url.toString(), {
+        method: "GET",
+        headers: {
+          Authorization: this.apiKey,
+          Accept: "application/json",
+        },
+        signal: controller.signal,
+      });
+
+      if (!res.ok) {
+        const errorText = await res.text().catch(() => "");
+        throw new Error(`Mirakl OR11 list orders failed [HTTP ${res.status}]: ${errorText.slice(0, 300)}`);
+      }
+
+      const json = (await res.json()) as Partial<MiraklOrdersResponse>;
+      return {
+        orders: Array.isArray(json.orders) ? json.orders : [],
+        total_count: typeof json.total_count === "number" ? json.total_count : undefined,
+      };
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  /**
+   * OR21: Accept or refuse all order lines for a WAITING_ACCEPTANCE order (returns 204 No Content)
+   */
+  async acceptOrder(orderId: string, orderLines: MiraklAcceptLine[]): Promise<void> {
+    const url = this.buildUrl(`/api/orders/${encodeURIComponent(orderId)}/accept`);
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), this.timeoutMs);
+
+    try {
+      const res = await fetch(url, {
+        method: "PUT",
+        headers: {
+          Authorization: this.apiKey,
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ order_lines: orderLines }),
+        signal: controller.signal,
+      });
+
+      if (!res.ok) {
+        const errorText = await res.text().catch(() => "");
+        throw new Error(`Mirakl OR21 accept failed [HTTP ${res.status}]: ${errorText.slice(0, 300)}`);
+      }
     } finally {
       clearTimeout(timeoutId);
     }

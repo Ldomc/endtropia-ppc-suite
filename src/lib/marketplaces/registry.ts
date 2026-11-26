@@ -47,7 +47,7 @@ export const MIRAKL_CHANNELS: Record<MiraklChannelKey, MiraklChannelDefinition> 
     enabledInUi: true,
     urls: {
       test: "https://pccomponentes-eval.mirakl.net",
-      prod: "https://pccomponentes-marketplace.mirakl.net",
+      prod: "https://pccomponentes-prod.mirakl.net",
     },
     defaultEanPriority: ["ean_pccomponentes", "ean", "global_unique_id"],
     defaultLeadtimeToShip: 1,

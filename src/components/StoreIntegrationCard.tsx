@@ -1,14 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  CheckCircle2,
-  Download,
-  KeyRound,
-  Plug,
-  RefreshCw,
-  Save,
-} from "lucide-react";
+import { CheckCircle2, Download, KeyRound, Plug, RefreshCw, Save } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +13,8 @@ interface IntegrationSummary {
   webhook_secret_preview: string | null;
   webhook_url: string;
   telegram_chat_id: string;
+  has_telegram_bot_token: boolean;
+  telegram_bot_token_preview: string | null;
 }
 
 interface StoreIntegrationCardProps {
@@ -37,6 +32,7 @@ export function StoreIntegrationCard({
   const [wooUrl, setWooUrl] = useState("");
   const [feedSecret, setFeedSecret] = useState("");
   const [telegramChatId, setTelegramChatId] = useState("");
+  const [telegramBotToken, setTelegramBotToken] = useState("");
   const [createdAfter, setCreatedAfter] = useState(() => {
     const d = new Date(Date.now() - 90 * 86_400_000);
     return d.toISOString().slice(0, 10);
@@ -54,21 +50,18 @@ export function StoreIntegrationCard({
   }, [storeId]);
 
   useEffect(() => {
-    if (canEdit) {
-      void loadIntegration();
-    }
+    if (canEdit) void loadIntegration();
   }, [canEdit, loadIntegration]);
 
   if (!canEdit) {
     return (
       <section className="rounded-2xl border border-border bg-card/40 p-5 text-xs text-muted-foreground">
-        Solo el rol <strong className="text-foreground">owner</strong> puede configurar la conexión
-        WooCommerce y descargar el plugin con secretos.
+        Solo el rol <strong className="text-foreground">owner</strong> puede configurar la conexión WooCommerce y descargar el plugin con secretos.
       </section>
     );
   }
 
-  async function saveIntegration(rotateWebhook = false) {
+  async function saveIntegration(rotateWebhook = false, clearBotToken = false) {
     setBusy(rotateWebhook ? "rotate" : "save");
     setStatusMsg(null);
     try {
@@ -79,6 +72,8 @@ export function StoreIntegrationCard({
           woo_base_url: wooUrl.trim() || null,
           woo_feed_secret: feedSecret.trim() || undefined,
           telegram_chat_id: telegramChatId.trim() || null,
+          telegram_bot_token: telegramBotToken.trim() || undefined,
+          clear_telegram_bot_token: clearBotToken || undefined,
           rotate_webhook_secret: rotateWebhook || undefined,
         }),
       });
@@ -88,10 +83,13 @@ export function StoreIntegrationCard({
         return;
       }
       setFeedSecret("");
+      setTelegramBotToken("");
       await loadIntegration();
       setStatusMsg(
         rotateWebhook
           ? "Webhook secret rotado. Descarga de nuevo el plugin actualizado."
+          : clearBotToken
+          ? "Bot token de Telegram eliminado."
           : "Configuración guardada correctamente."
       );
     } finally {
@@ -103,22 +101,13 @@ export function StoreIntegrationCard({
     setBusy("test");
     setStatusMsg(null);
     try {
-      const res = await fetch(`/api/stores/${storeId}/test-connection`, {
-        method: "POST",
-      });
-      const json = (await res.json()) as {
-        ok?: boolean;
-        totalOrders?: number;
-        latencyMs?: number;
-        error?: string;
-      };
+      const res = await fetch(`/api/stores/${storeId}/test-connection`, { method: "POST" });
+      const json = (await res.json()) as { ok?: boolean; totalOrders?: number; latencyMs?: number; error?: string };
       if (!res.ok || !json.ok) {
         setStatusMsg(json.error ?? "Error probando la conexión.");
         return;
       }
-      setStatusMsg(
-        `Conexión OK (${json.latencyMs ?? 0}ms) · ${json.totalOrders ?? 0} pedidos detectados en WooCommerce.`
-      );
+      setStatusMsg(`Conexión OK (${json.latencyMs ?? 0}ms) · ${json.totalOrders ?? 0} pedidos detectados en WooCommerce.`);
     } finally {
       setBusy(null);
     }
@@ -133,19 +122,12 @@ export function StoreIntegrationCard({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ createdAfter, maxPages: 10 }),
       });
-      const json = (await res.json()) as {
-        processed?: number;
-        pagesSynced?: number;
-        totalPages?: number;
-        error?: string;
-      };
+      const json = (await res.json()) as { processed?: number; pagesSynced?: number; totalPages?: number; error?: string };
       if (!res.ok) {
         setStatusMsg(json.error ?? "Error ejecutando el backfill.");
         return;
       }
-      setStatusMsg(
-        `Backfill completado: ${json.processed ?? 0} pedidos sincronizados (${json.pagesSynced ?? 0}/${json.totalPages ?? 1} páginas).`
-      );
+      setStatusMsg(`Backfill completado: ${json.processed ?? 0} pedidos sincronizados (${json.pagesSynced ?? 0}/${json.totalPages ?? 1} páginas).`);
     } finally {
       setBusy(null);
     }
@@ -183,7 +165,7 @@ export function StoreIntegrationCard({
         </a>
       </header>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <div>
           <label htmlFor="woo-url" className="mb-1.5 block text-xs font-medium text-muted-foreground">
             URL base WooCommerce
@@ -222,7 +204,34 @@ export function StoreIntegrationCard({
             type="text"
             value={telegramChatId}
             onChange={(e) => setTelegramChatId(e.target.value)}
-            placeholder="Alertas de pedidos caídos"
+            placeholder="Ej. -1001234567890"
+            className="text-xs font-mono"
+          />
+        </div>
+
+        <div>
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <label htmlFor="tg-bot" className="block text-xs font-medium text-muted-foreground truncate">
+              Telegram Bot Token ({info?.telegram_bot_token_preview ?? "opcional"})
+            </label>
+            {info?.has_telegram_bot_token && (
+              <button
+                type="button"
+                disabled={busy !== null}
+                onClick={() => saveIntegration(false, true)}
+                className="text-[11px] font-medium text-red-500 hover:underline cursor-pointer shrink-0"
+              >
+                Quitar
+              </button>
+            )}
+          </div>
+          <Input
+            id="tg-bot"
+            type="password"
+            autoComplete="new-password"
+            value={telegramBotToken}
+            onChange={(e) => setTelegramBotToken(e.target.value)}
+            placeholder="123456789:AAH... (alertas stock/caídos)"
             className="text-xs font-mono"
           />
         </div>

@@ -16,6 +16,7 @@ import {
 import { ChannelWorkspaceShell } from "./ChannelWorkspaceShell";
 import { CategoryFilterCard } from "./CategoryFilterCard";
 import { KuantoKustaConditionMapperCard } from "./KuantoKustaConditionMapperCard";
+import { KuantoKustaKmsKeyCard } from "./KuantoKustaKmsKeyCard";
 import { KuantoKustaRulesPanel } from "./KuantoKustaRulesPanel";
 import { KuantoKustaFeedUrlCard, KuantoKustaSummaryTab } from "./KuantoKustaSettingsCards";
 import type { MarketplaceChannelSnapshot } from "./types";
@@ -256,6 +257,10 @@ export function KuantoKustaChannelWorkspace({
             idSuffix={extra.id_suffix} defaultFamily={extra.default_family}
             stripTitleAfterDash={extra.strip_title_after_dash} changedFields={diff.changedFields}
             onCopy={handleCopyUrl} onRotate={handleRotateUrl} onUpdateExtra={updateExtra}
+          />
+          <KuantoKustaKmsKeyCard
+            storeId={storeId} hasKmsKey={Boolean(draftConfig.has_kms_api_key)}
+            kmsKeyLast4={draftConfig.kms_api_key_last4 ?? null} disabled={isSaving} onUpdated={fetchConfig}
           />
           <CategoryFilterCard
             categoryFilterMode={draftConfig.category_filter_mode} selectedCategories={draftConfig.selected_categories}
