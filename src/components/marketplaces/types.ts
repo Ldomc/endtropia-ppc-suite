@@ -1,5 +1,7 @@
 // Endtropia Hub — Marketplaces UI Types
 
+import type { ChannelCatalogEntry } from "@/lib/marketplaces/channelCatalog";
+import type { MiraklStrikePriceOption } from "@/lib/marketplaces/registry";
 import type { StoreMarketplaceConfigPublic, SyncSummary } from "@/lib/marketplaces/mirakl/types";
 
 export interface ConditionOption {
@@ -41,6 +43,7 @@ export interface MarketplaceSectionProps {
 }
 
 export interface ChannelCardProps {
+  channel?: ChannelCatalogEntry;
   config: StoreMarketplaceConfigPublic;
   onChange: (patch: Partial<StoreMarketplaceConfigPublic> & { api_key?: string }) => void;
   pendingApiKey?: string;
@@ -75,6 +78,10 @@ export interface PricingMarginCardProps {
   minStockThreshold: number;
   leadtimeToShip: number;
   requireValidEan: boolean;
+  supportsStrikePrice?: boolean;
+  strikePriceType?: string;
+  strikePriceTypeOptions?: MiraklStrikePriceOption[];
+  onStrikePriceTypeChange?: (value: string) => void;
   onChange: (patch: Partial<StoreMarketplaceConfigPublic>) => void;
   changedFields?: Set<string>;
   disabled?: boolean;

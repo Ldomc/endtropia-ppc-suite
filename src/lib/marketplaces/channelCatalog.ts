@@ -76,9 +76,9 @@ export const CHANNEL_CATALOG: ChannelCatalogEntry[] = [
     family: "mirakl",
     familyLabel: "Marketplace · Mirakl",
     benefit: "Gran volumen en tecnología y electrónica con ofertas y precios tachados.",
-    implementedInHub: false,
-    featuredInExpand: true,
-    moduleKeys: ["channel_mediamarkt", "marketplace_mediamarkt"],
+    implementedInHub: true,
+    featuredInExpand: false,
+    moduleKeys: ["marketplace_mediamarkt", "channel_mediamarkt"],
     tabs: MIRAKL_TABS,
   },
   {

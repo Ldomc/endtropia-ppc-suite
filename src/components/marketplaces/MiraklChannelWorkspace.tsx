@@ -6,6 +6,7 @@
 import { useMemo } from "react";
 import { AlertCircle, ArrowRight } from "lucide-react";
 import { computeMiraklConfigDiff } from "@/lib/marketplaces/configDiff";
+import { getMiraklChannel } from "@/lib/marketplaces/registry";
 import type { ChannelCatalogEntry, ChannelTabId } from "@/lib/marketplaces/channelCatalog";
 import { ChannelWorkspaceShell } from "./ChannelWorkspaceShell";
 import { SyncStatusCard } from "./SyncStatusCard";
@@ -93,6 +94,14 @@ export function MiraklChannelWorkspace({
       ? "Activo"
       : "Pausado";
 
+  const channelDef = getMiraklChannel(channel.key);
+  const supportsStrikePrice = channelDef?.csvProfile === "mediamarkt";
+  const strikePriceType = String(
+    draft.extra_settings?.strike_price_type ??
+      channelDef?.defaultStrikePriceType ??
+      "recommended-retail-price"
+  );
+
   const categoryMargins =
     (draft.extra_settings?.category_margins as Record<
       string,
@@ -163,6 +172,7 @@ export function MiraklChannelWorkspace({
       {activeTab === "publicacion" && (
         <div className="space-y-6">
           <PcComponentesConfigCard
+            channel={channel}
             config={draft}
             onChange={(patch) => state.patchDraft(patch)}
             pendingApiKey={state.pendingApiKey}
@@ -193,6 +203,14 @@ export function MiraklChannelWorkspace({
               minStockThreshold={draft.min_stock_threshold}
               leadtimeToShip={draft.leadtime_to_ship}
               requireValidEan={draft.require_valid_ean}
+              supportsStrikePrice={supportsStrikePrice}
+              strikePriceType={strikePriceType}
+              strikePriceTypeOptions={channelDef?.strikePriceTypeOptions}
+              onStrikePriceTypeChange={(val) =>
+                state.patchDraft({
+                  extra_settings: { ...(draft.extra_settings || {}), strike_price_type: val },
+                })
+              }
               onChange={(patch) => state.patchDraft(patch)}
               changedFields={diff.changedFields}
               disabled={state.isSaving}
@@ -213,12 +231,14 @@ export function MiraklChannelWorkspace({
           </div>
 
           <MiraklPriceSimulatorCard
+            channelLabel={channel.name}
             defaultMarkupPct={draft.price_markup_pct}
             priceStrategy={draft.price_strategy}
             roundStrategy={draft.round_strategy}
             categoryMargins={categoryMargins}
             minStockThreshold={draft.min_stock_threshold}
             leadtimeToShip={draft.leadtime_to_ship}
+            supportsStrikePrice={supportsStrikePrice}
           />
         </div>
       )}

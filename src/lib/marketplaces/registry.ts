@@ -11,16 +11,28 @@ export interface MiraklStateOption {
   label: string;
 }
 
+export interface MiraklStrikePriceOption {
+  value: string;
+  label: string;
+}
+
+export type MiraklCsvProfile = "standard" | "mediamarkt";
+
 export interface MiraklChannelDefinition {
   key: MiraklChannelKey;
   label: string;
   moduleKey: string;
+  moduleKeys: string[];
   enabledInUi: boolean;
   urls: {
     test: string;
     prod: string;
   };
   defaultEanPriority: string[];
+  defaultLeadtimeToShip: number;
+  csvProfile: MiraklCsvProfile;
+  defaultStrikePriceType?: string;
+  strikePriceTypeOptions?: MiraklStrikePriceOption[];
   officialStates: MiraklStateOption[];
   defaultConditionMappings: Record<string, number>;
   errorPrefix: string;
@@ -31,12 +43,15 @@ export const MIRAKL_CHANNELS: Record<MiraklChannelKey, MiraklChannelDefinition> 
     key: "pccomponentes",
     label: "PcComponentes",
     moduleKey: "channel_pccomponentes",
+    moduleKeys: ["channel_pccomponentes", "marketplace_pccomponentes"],
     enabledInUi: true,
     urls: {
       test: "https://pccomponentes-eval.mirakl.net",
       prod: "https://pccomponentes-marketplace.mirakl.net",
     },
     defaultEanPriority: ["ean_pccomponentes", "ean", "global_unique_id"],
+    defaultLeadtimeToShip: 1,
+    csvProfile: "standard",
     officialStates: [
       { code: 11, label: "11 — Nuevo (Brand New)" },
       { code: 1, label: "1 — Reacondicionado: Como nuevo" },
@@ -50,39 +65,57 @@ export const MIRAKL_CHANNELS: Record<MiraklChannelKey, MiraklChannelDefinition> 
   mediamarkt: {
     key: "mediamarkt",
     label: "MediaMarkt",
-    moduleKey: "channel_mediamarkt",
-    enabledInUi: false,
+    moduleKey: "marketplace_mediamarkt",
+    moduleKeys: ["marketplace_mediamarkt", "channel_mediamarkt"],
+    enabledInUi: true,
     urls: {
-      test: "https://mediamarkt-sandbox.mirakl.net",
-      prod: "https://mediamarkt.mirakl.net",
+      test: "https://mediamarktsaturn-sandbox.mirakl.net",
+      prod: "https://mediamarktsaturn.mirakl.net",
     },
     defaultEanPriority: ["ean_mediamarkt", "ean", "global_unique_id"],
+    defaultLeadtimeToShip: 2,
+    csvProfile: "mediamarkt",
+    defaultStrikePriceType: "recommended-retail-price",
+    strikePriceTypeOptions: [
+      {
+        value: "recommended-retail-price",
+        label: "recommended-retail-price (PVP recomendado / RRP — Validado)",
+      },
+      {
+        value: "lowest-prior-price-according-to-state-law",
+        label: "lowest-prior-price-according-to-state-law (Mínimo 30d — Ómnibus)",
+      },
+    ],
     officialStates: [
       { code: 11, label: "11 — Nuevo (Brand New)" },
-      { code: 10, label: "10 — Reacondicionado: Como nuevo" },
-      { code: 8, label: "8 — Reacondicionado: Muy bueno" },
-      { code: 7, label: "7 — Reacondicionado: Bueno" },
+      { code: 10, label: "10 — Reacondicionado: Como nuevo / Excelente" },
+      { code: 8, label: "8 — Reacondicionado: Seminuevo / Muy bueno" },
+      { code: 7, label: "7 — Reacondicionado: Funcional / Bueno" },
     ],
-    defaultConditionMappings: { Nuevo: 11 },
+    // Zero hardcoded store-specific defaults; populated strictly from detected pa_estado terms
+    defaultConditionMappings: {},
     errorPrefix: "[MediaMarkt] ",
   },
   worten: {
     key: "worten",
     label: "Worten",
-    moduleKey: "channel_worten",
+    moduleKey: "marketplace_worten",
+    moduleKeys: ["marketplace_worten", "channel_worten"],
     enabledInUi: false,
     urls: {
       test: "https://worten-preprod.mirakl.net",
       prod: "https://worten-prod.mirakl.net",
     },
     defaultEanPriority: ["ean_worten", "ean", "global_unique_id"],
+    defaultLeadtimeToShip: 1,
+    csvProfile: "standard",
     officialStates: [
       { code: 11, label: "11 — Nuevo (Brand New)" },
       { code: 1, label: "1 — Reacondicionado: Como nuevo" },
       { code: 2, label: "2 — Reacondicionado: Muy bueno" },
       { code: 3, label: "3 — Reacondicionado: Bueno" },
     ],
-    defaultConditionMappings: { Nuevo: 11 },
+    defaultConditionMappings: {},
     errorPrefix: "[Worten] ",
   },
 };

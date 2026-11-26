@@ -4,7 +4,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { createInsForgeAdminClient } from "@/lib/insforge/server";
-import { isMiraklChannelKey } from "@/lib/marketplaces/registry";
+import { getMiraklChannel, isMiraklChannelKey } from "@/lib/marketplaces/registry";
 import {
   executeMiraklChannelSync,
   refreshMiraklImportStatus,
@@ -57,11 +57,10 @@ async function handleSyncCron(request: NextRequest) {
   }
 
   const activeStoreIds = new Set((activeStoresRes.data || []).map((s: { id: string }) => s.id));
-  const disabledModules = new Set(
-    (modulesRes.data || [])
-      .filter((m: { enabled: boolean }) => !m.enabled)
-      .map((m: { store_id: string; module_key: string }) => `${m.store_id}:${m.module_key}`)
-  );
+  const moduleStates = new Map<string, boolean>();
+  for (const m of (modulesRes.data || []) as Array<{ store_id: string; module_key: string; enabled: boolean }>) {
+    moduleStates.set(`${m.store_id}:${m.module_key}`, Boolean(m.enabled));
+  }
 
   const results: Array<{
     storeId: string;
@@ -73,10 +72,16 @@ async function handleSyncCron(request: NextRequest) {
 
   for (const cfg of configsRes.data) {
     if (!activeStoreIds.has(cfg.store_id)) continue;
-    if (disabledModules.has(`${cfg.store_id}:channel_${cfg.channel_key}`)) continue;
 
     if (isMiraklChannelKey(cfg.channel_key)) {
       const channelKey = cfg.channel_key;
+      const channelDef = getMiraklChannel(channelKey);
+      if (channelDef) {
+        const states = channelDef.moduleKeys
+          .map((k) => moduleStates.get(`${cfg.store_id}:${k}`))
+          .filter((v): v is boolean => v !== undefined);
+        if (states.length > 0 && !states.some(Boolean)) continue;
+      }
       try {
         // Resolve any pending running import first via OF02 so unattended crons never deadlock
         if (cfg.last_sync_status === "running") {

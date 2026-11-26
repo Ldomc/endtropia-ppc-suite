@@ -13,6 +13,10 @@ export function PricingMarginCard({
   minStockThreshold,
   leadtimeToShip,
   requireValidEan,
+  supportsStrikePrice = false,
+  strikePriceType,
+  strikePriceTypeOptions,
+  onStrikePriceTypeChange,
   onChange,
   changedFields,
   disabled,
@@ -99,7 +103,11 @@ export function PricingMarginCard({
             <select
               disabled={disabled}
               value={priceStrategy}
-              onChange={(e) => onChange({ price_strategy: e.target.value as "prefer_sale" | "regular_only" })}
+              onChange={(e) =>
+                onChange({
+                  price_strategy: e.target.value as "prefer_sale" | "regular_only" | "dual_strike",
+                })
+              }
               className={fieldCls("price_strategy")}
             >
               <option value="prefer_sale">
@@ -108,6 +116,11 @@ export function PricingMarginCard({
               <option value="regular_only">
                 Siempre calcular sobre Precio Regular (ignorar rebajas WC)
               </option>
+              {supportsStrikePrice && (
+                <option value="dual_strike">
+                  Precio tachado: regular en price + oferta en discount-price
+                </option>
+              )}
             </select>
             <p className="text-[11px] text-muted-foreground">
               Determina si las ofertas activas de WooCommerce se trasladan al marketplace.
@@ -173,6 +186,30 @@ export function PricingMarginCard({
               Si el stock disponible es menor a este número, se publica con stock 0 para evitar sobreventa.
             </p>
           </div>
+
+          {/* Strike price type (MediaMarkt required column) */}
+          {supportsStrikePrice && strikePriceTypeOptions && strikePriceTypeOptions.length > 0 && (
+            <div className="space-y-2 md:col-span-2">
+              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+                Tipo de precio tachado (<code>strike-price-type</code>)
+              </label>
+              <select
+                disabled={disabled}
+                value={strikePriceType ?? strikePriceTypeOptions[0]?.value ?? "recommended-retail-price"}
+                onChange={(e) => onStrikePriceTypeChange?.(e.target.value)}
+                className={fieldCls("strike_price_type")}
+              >
+                {strikePriceTypeOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              <p className="text-[11px] text-muted-foreground">
+                Columna obligatoria en el CSV de MediaMarktSaturn. Por defecto se envía <code>recommended-retail-price</code>.
+              </p>
+            </div>
+          )}
 
           {/* EAN Waterfall & Strict Validation */}
           <div className="space-y-2 flex flex-col justify-end">

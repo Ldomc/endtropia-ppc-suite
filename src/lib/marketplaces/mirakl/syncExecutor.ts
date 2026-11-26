@@ -29,7 +29,7 @@ async function fetchAllStoreProducts(admin: AdminClient, storeId: string): Promi
   for (let from = 0; ; from += PAGE_SIZE) {
     const { data, error } = await admin.database
       .from("products")
-      .select("id, woo_product_id, sku, ean, title, product_type, regular_price, sale_price, stock_quantity, stock_status, status, attributes")
+      .select("id, woo_product_id, sku, ean, title, product_type, regular_price, sale_price, stock_quantity, stock_status, status, vat_type, attributes")
       .eq("store_id", storeId)
       .order("id", { ascending: true })
       .range(from, from + PAGE_SIZE - 1);
@@ -167,7 +167,7 @@ export async function executeMiraklChannelSync(params: {
   const startTime = Date.now();
   const [storeRes, moduleRes, configRes, credRes] = await Promise.all([
     admin.database.from("stores").select("active").eq("id", storeId).maybeSingle(),
-    admin.database.from("store_modules").select("enabled").eq("store_id", storeId).eq("module_key", channelDef.moduleKey).maybeSingle(),
+    admin.database.from("store_modules").select("module_key, enabled").eq("store_id", storeId).in("module_key", channelDef.moduleKeys),
     admin.database.from("store_marketplace_configs").select("*").eq("store_id", storeId).eq("channel_key", channelKey).maybeSingle(),
     admin.database.from("store_marketplace_credentials").select("api_key").eq("store_id", storeId).eq("channel_key", channelKey).maybeSingle(),
   ]);
@@ -175,7 +175,8 @@ export async function executeMiraklChannelSync(params: {
   if (!storeRes.data?.active) {
     return { ok: false, error: "La tienda está inactiva.", statusCode: 403 };
   }
-  if (moduleRes.data && !moduleRes.data.enabled) {
+  const moduleRows = (moduleRes.data as Array<{ module_key: string; enabled: boolean }> | null) ?? [];
+  if (moduleRows.length > 0 && !moduleRows.some((m) => m.enabled)) {
     return { ok: false, error: `El módulo ${channelDef.label} está desactivado para esta tienda. Actívalo en /admin.`, statusCode: 403 };
   }
   if (!credRes.data?.api_key || credRes.data.api_key.trim().length === 0) {
@@ -227,6 +228,9 @@ export async function executeMiraklChannelSync(params: {
     activeReservations: reservationsMap,
     config,
     storeCategories,
+    channelLabel: channelDef.label,
+    csvProfile: channelDef.csvProfile,
+    defaultStrikePriceType: channelDef.defaultStrikePriceType,
   });
 
   await persistProductSyncFeedback(admin, storeId, channelDef.errorPrefix, exportedProductIds, productErrors);

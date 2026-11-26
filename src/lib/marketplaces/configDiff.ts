@@ -87,6 +87,12 @@ export function computeMiraklConfigDiff(
   ) {
     recordChange(diff, "category_margins", "reglas");
   }
+  if (
+    String(saved.extra_settings?.strike_price_type ?? "") !==
+    String(draft.extra_settings?.strike_price_type ?? "")
+  ) {
+    recordChange(diff, "strike_price_type", "reglas");
+  }
 
   // Mapeo de estados
   if (saved.condition_attribute !== draft.condition_attribute) {

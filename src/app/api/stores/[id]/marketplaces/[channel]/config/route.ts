@@ -69,7 +69,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     price_strategy: configData?.price_strategy ?? "prefer_sale",
     round_strategy: configData?.round_strategy ?? "exact",
     min_stock_threshold: configData?.min_stock_threshold ?? 1,
-    leadtime_to_ship: configData?.leadtime_to_ship ?? 1,
+    leadtime_to_ship: configData?.leadtime_to_ship ?? channelDef.defaultLeadtimeToShip,
     extra_settings: configData?.extra_settings ?? {},
     has_api_key: hasApiKey,
     api_key_last4: apiKeyLast4,

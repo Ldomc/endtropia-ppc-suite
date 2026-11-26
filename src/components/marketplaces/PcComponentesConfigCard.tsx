@@ -5,9 +5,15 @@
 import { useState } from "react";
 import { KeyRound, ShieldCheck, Store, Globe, ChevronDown, ChevronUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { getMiraklChannel } from "@/lib/marketplaces/registry";
 import type { ChannelCardProps } from "./types";
 
+function formatMiraklHost(url: string): string {
+  return url.replace(/^https?:\/\//, "").replace(/\.mirakl\.net\/?$/, "");
+}
+
 export function PcComponentesConfigCard({
+  channel,
   config,
   onChange,
   pendingApiKey,
@@ -20,6 +26,15 @@ export function PcComponentesConfigCard({
 }: ChannelCardProps) {
   const [localApiKey, setLocalApiKey] = useState("");
   const [isEditingKey, setIsEditingKey] = useState(false);
+
+  const channelDef = getMiraklChannel(channel?.key ?? config.channel_key);
+  const shortCode = channel?.shortCode ?? "Pc";
+  const accentClass =
+    channel?.accentClass ?? "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20";
+  const testHost = formatMiraklHost(channelDef?.urls.test ?? "https://pccomponentes-eval.mirakl.net");
+  const prodHost = formatMiraklHost(
+    channelDef?.urls.prod ?? "https://pccomponentes-marketplace.mirakl.net"
+  );
 
   const apiKeyValue = onPendingApiKeyChange ? (pendingApiKey ?? "") : localApiKey;
 
@@ -45,8 +60,8 @@ export function PcComponentesConfigCard({
     <div className="rounded-2xl border border-border/80 bg-card p-6 space-y-5 shadow-sm">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 font-bold text-base">
-            Pc
+          <div className={`flex h-10 w-10 items-center justify-center rounded-xl border font-bold text-base ${accentClass}`}>
+            {shortCode}
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -130,7 +145,7 @@ export function PcComponentesConfigCard({
                 }`}
               >
                 <div className="font-semibold">Staging / Eval</div>
-                <div className="text-[10px] opacity-75">pccomponentes-eval</div>
+                <div className="text-[10px] opacity-75 truncate">{testHost}</div>
               </button>
               <button
                 type="button"
@@ -143,7 +158,7 @@ export function PcComponentesConfigCard({
                 }`}
               >
                 <div className="font-semibold">Producción</div>
-                <div className="text-[10px] opacity-75">pccomponentes-marketplace</div>
+                <div className="text-[10px] opacity-75 truncate">{prodHost}</div>
               </button>
             </div>
           </div>

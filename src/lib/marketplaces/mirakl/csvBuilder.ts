@@ -1,15 +1,29 @@
 // Endtropia Hub — Mirakl MMP Offer CSV Builder
 // Formats semicolon-delimited RFC 4180 CSV with inventory safety, category filtering and price rules
 
+import type { MiraklCsvProfile } from "../registry.ts";
 import type { CategoryMarginRule, MarketplaceConfigInput, SyncSummary } from "./types.ts";
-import { calculateOfferPrice } from "./pricing.ts";
 import { resolveOfferEan } from "./eanWaterfall.ts";
+import { buildCategoryHierarchyIndex, type StoreCategoryNode } from "./categoryTree.ts";
 import {
-  buildCategoryHierarchyIndex,
-  getProductCategoryLayers,
-  type CategoryHierarchyIndex,
-  type StoreCategoryNode,
-} from "./categoryTree.ts";
+  escapeCsvField,
+  isProductInCategoryFilter,
+  resolveCategoryMarkupPct,
+  resolveConditionStateCode,
+  resolveMiraklOfferPricing,
+  resolveMiraklVatRate,
+  type ConditionResolution,
+} from "./offerHelpers.ts";
+
+export {
+  escapeCsvField,
+  isProductInCategoryFilter,
+  resolveCategoryMarkupPct,
+  resolveConditionStateCode,
+  resolveMiraklOfferPricing,
+  resolveMiraklVatRate,
+  type ConditionResolution,
+};
 
 export interface ProductCatalogItem {
   id: string;
@@ -23,6 +37,7 @@ export interface ProductCatalogItem {
   stock_quantity: number;
   stock_status: "instock" | "outofstock" | "onbackorder";
   status: "publish" | "draft" | "pending" | "private";
+  vat_type?: string | null;
   attributes: Record<string, unknown>;
 }
 
@@ -45,6 +60,9 @@ export interface BuildMiraklCsvParams {
   activeReservations?: Record<string, number>;
   config: MarketplaceConfigInput;
   storeCategories?: StoreCategoryNode[];
+  channelLabel?: string;
+  csvProfile?: MiraklCsvProfile;
+  defaultStrikePriceType?: string;
 }
 
 export interface BuildMiraklCsvResult {
@@ -55,116 +73,37 @@ export interface BuildMiraklCsvResult {
   productErrors: ProductCsvError[];
 }
 
-export interface ConditionResolution {
-  mapped: boolean;
-  stateCode: number | null;
-  reason?: string;
-}
-
-/** Escapes CSV field value conforming to RFC 4180 with semicolon delimiter. */
-export function escapeCsvField(val: string | number): string {
-  const str = String(val);
-  if (str.includes(";") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
-}
-
-/** Resolves strict state-code condition mapping for Mirakl without dangerous silent fallbacks. */
-export function resolveConditionStateCode(
-  productAttrs: Record<string, unknown>,
-  conditionAttr: string,
-  mappings: Record<string, number>
-): ConditionResolution {
-  const rawVal = productAttrs[conditionAttr] ?? productAttrs.pa_estado ?? productAttrs.condition;
-  const strKey = String(rawVal ?? "").trim();
-
-  if (!strKey) {
-    return {
-      mapped: false,
-      stateCode: null,
-      reason: `Atributo ${conditionAttr} vacío — sincroniza catálogo o asígnalo en WooCommerce`,
-    };
-  }
-
-  if (mappings[strKey] != null) {
-    return { mapped: true, stateCode: mappings[strKey] };
-  }
-
-  const lower = strKey.toLowerCase();
-  const ciMatch = Object.entries(mappings).find(([k]) => k.trim().toLowerCase() === lower);
-  if (ciMatch) {
-    return { mapped: true, stateCode: ciMatch[1] };
-  }
-
-  return {
-    mapped: false,
-    stateCode: null,
-    reason: `Estado "${strKey}" sin mapear en PcComponentes`,
-  };
-}
-
-/**
- * Resolves category-specific commission % with hierarchical specificity:
- * leaf/child rules take priority over parent/ancestor rules. Falls back to default.
- */
-export function resolveCategoryMarkupPct(
-  productAttrs: Record<string, unknown>,
-  stateCode: number,
-  defaultMarkup: number,
-  categoryMargins?: Record<string, CategoryMarginRule>,
-  hierarchyIndex?: CategoryHierarchyIndex
-): number {
-  if (!categoryMargins || Object.keys(categoryMargins).length === 0) return defaultMarkup;
-  const layers = getProductCategoryLayers(productAttrs, hierarchyIndex);
-  if (layers.length === 0) return defaultMarkup;
-
-  for (const layerIdentifiers of layers) {
-    let highestAtDepth: number | null = null;
-    for (const [key, rule] of Object.entries(categoryMargins)) {
-      if (!layerIdentifiers.has(key.trim().toLowerCase())) continue;
-      const rate =
-        stateCode === 11
-          ? rule.rate_new
-          : rule.rate_refurbished != null
-          ? rule.rate_refurbished
-          : rule.rate_new;
-      if (highestAtDepth === null || rate > highestAtDepth) {
-        highestAtDepth = rate;
-      }
-    }
-    if (highestAtDepth !== null) return highestAtDepth;
-  }
-
-  return defaultMarkup;
-}
-
-/** Evaluates whether a product (including parent category inheritance) matches the category filter. */
-export function isProductInCategoryFilter(
-  productAttrs: Record<string, unknown>,
-  mode: "all" | "include" | "exclude" = "all",
-  selectedCategories: string[] = [],
-  hierarchyIndex?: CategoryHierarchyIndex
-): boolean {
-  if (mode === "all" || !selectedCategories || selectedCategories.length === 0) return true;
-  const layers = getProductCategoryLayers(productAttrs, hierarchyIndex);
-  if (layers.length === 0) return mode === "exclude";
-
-  const allIdentifiers = new Set<string>();
-  for (const layer of layers) {
-    for (const id of layer) allIdentifiers.add(id);
-  }
-
-  const hasMatch = selectedCategories.some((sel) => allIdentifiers.has(String(sel).trim().toLowerCase()));
-  return mode === "include" ? hasMatch : !hasMatch;
-}
-
-/** Builds standard Mirakl MMP Seller offer CSV. */
+/** Builds Mirakl MMP Seller offer CSV (standard 8-column or MediaMarkt extended profile). */
 export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCsvResult {
-  const { products, overrides = {}, activeReservations = {}, config, storeCategories = [] } = params;
+  const {
+    products,
+    overrides = {},
+    activeReservations = {},
+    config,
+    storeCategories = [],
+    channelLabel = "PcComponentes",
+    csvProfile = "standard",
+    defaultStrikePriceType = "recommended-retail-price",
+  } = params;
+
   const hierarchyIndex =
     storeCategories.length > 0 ? buildCategoryHierarchyIndex(storeCategories) : undefined;
-  const header = "sku;product-id;product-id-type;price;quantity;state-code;update-delete;leadtime-to-ship\r\n";
+  const isMediaMarkt = csvProfile === "mediamarkt";
+  const includeDiscountColumn = isMediaMarkt && config.price_strategy === "dual_strike";
+
+  const header = isMediaMarkt
+    ? includeDiscountColumn
+      ? "sku;product-id;product-id-type;price;discount-price;quantity;state;leadtime-to-ship;canon;tipo-iva;strike-price-type;update-delete\r\n"
+      : "sku;product-id;product-id-type;price;quantity;state;leadtime-to-ship;canon;tipo-iva;strike-price-type;update-delete\r\n"
+    : "sku;product-id;product-id-type;price;quantity;state-code;update-delete;leadtime-to-ship\r\n";
+
+  const configuredStrikeType = String(
+    config.extra_settings?.strike_price_type ?? defaultStrikePriceType
+  ).trim();
+  const strikePriceType = configuredStrikeType || defaultStrikePriceType;
+  // ponytail: canon fijo '0'; parametrizar por categoría si aplica canon digital distinto
+  const canon = "0";
+
   const rows: string[] = [];
   const exportedProductIds: string[] = [];
   const productErrors: ProductCsvError[] = [];
@@ -211,14 +150,15 @@ export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCs
     const condRes = resolveConditionStateCode(
       product.attributes,
       config.condition_attribute,
-      config.condition_mappings
+      config.condition_mappings,
+      channelLabel
     );
     if (!condRes.mapped || condRes.stateCode == null) {
       skippedUnmappedCondition++;
       productErrors.push({
         productId: product.id,
         sku: offerSku,
-        reason: condRes.reason || "Estado sin mapear en PcComponentes",
+        reason: condRes.reason || `Estado sin mapear en ${channelLabel}`,
       });
       continue;
     }
@@ -231,13 +171,14 @@ export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCs
       categoryMargins,
       hierarchyIndex
     );
-    const price = calculateOfferPrice({
+    const { price, discountPrice } = resolveMiraklOfferPricing({
       regularPrice: product.regular_price,
       salePrice: product.sale_price,
       priceStrategy: config.price_strategy,
       markupPct: effectiveCommission,
       roundStrategy: config.round_strategy,
       overridePrice: override?.custom_price,
+      supportsDualStrike: isMediaMarkt,
     });
 
     if (Number(price) <= 0) {
@@ -264,18 +205,51 @@ export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCs
     const productId = eanResult.ean || String(product.woo_product_id);
     const leadtime = config.leadtime_to_ship || 1;
 
-    rows.push(
-      [
-        escapeCsvField(offerSku),
-        escapeCsvField(productId),
-        "EAN",
-        escapeCsvField(price),
-        quantity,
-        condRes.stateCode,
-        "update",
-        leadtime,
-      ].join(";")
-    );
+    if (isMediaMarkt) {
+      const tipoIva = resolveMiraklVatRate(product.vat_type, product.attributes);
+      const fields = includeDiscountColumn
+        ? [
+            escapeCsvField(offerSku),
+            escapeCsvField(productId),
+            "EAN",
+            escapeCsvField(price),
+            escapeCsvField(discountPrice),
+            quantity,
+            condRes.stateCode,
+            leadtime,
+            canon,
+            tipoIva,
+            escapeCsvField(strikePriceType),
+            "update",
+          ]
+        : [
+            escapeCsvField(offerSku),
+            escapeCsvField(productId),
+            "EAN",
+            escapeCsvField(price),
+            quantity,
+            condRes.stateCode,
+            leadtime,
+            canon,
+            tipoIva,
+            escapeCsvField(strikePriceType),
+            "update",
+          ];
+      rows.push(fields.join(";"));
+    } else {
+      rows.push(
+        [
+          escapeCsvField(offerSku),
+          escapeCsvField(productId),
+          "EAN",
+          escapeCsvField(price),
+          quantity,
+          condRes.stateCode,
+          "update",
+          leadtime,
+        ].join(";")
+      );
+    }
     exportedProductIds.push(product.id);
   }
 

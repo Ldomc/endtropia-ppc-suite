@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.8.2] — Isla 5B-1: MediaMarkt (Mirakl) — Perfil CSV MediaMarktSaturn, Precio Tachado (`dual_strike`) y Activación en `/marketplaces`
+
+### Añadido y Mejorado
+- **Activación Plug-and-Play de MediaMarkt (`src/lib/marketplaces/registry.ts`, `src/lib/marketplaces/channelCatalog.ts`):**
+  - Habilitado `mediamarkt` (`enabledInUi: true`, `implementedInHub: true`) con hosts reales de MediaMarktSaturn (`https://mediamarktsaturn.mirakl.net` / `https://mediamarktsaturn-sandbox.mirakl.net`), `defaultLeadtimeToShip: 2`, `csvProfile: "mediamarkt"`, códigos oficiales `11 / 10 / 8 / 7` y `defaultConditionMappings: {}` (detección dinámica estricta de `pa_estado` sobre stock > 0 sin precarga hardcodeada).
+  - Unificado el control de módulos mediante `moduleKeys` (`["marketplace_mediamarkt", "channel_mediamarkt"]`) en `syncExecutor.ts` y `/api/cron/sync-marketplaces` para respetar el switch de `/admin` sin alterar `channel_pccomponentes`.
+- **Motor CSV MediaMarkt y Split Cohesivo ≤ 300 Líneas (`src/lib/marketplaces/mirakl/offerHelpers.ts`, `csvBuilder.ts`, `syncExecutor.ts`):**
+  - Extraídos helpers puros (`escapeCsvField`, `resolveConditionStateCode` con `channelLabel` dinámico, `resolveCategoryMarkupPct`, `isProductInCategoryFilter`, `resolveMiraklVatRate` y `resolveMiraklOfferPricing`) a `offerHelpers.ts` (re-exportados desde `csvBuilder.ts` para 100% compatibilidad).
+  - Cabecera oficial MediaMarktSaturn (`sku;product-id;product-id-type;price;[discount-price;]quantity;state;leadtime-to-ship;canon;tipo-iva;strike-price-type;update-delete`): incluye `discount-price` solo en estrategia `dual_strike`, resuelve `tipo-iva` automáticamente (`REBU`/`0` → `"0"`, estándar → `"21"`), `canon` `"0"` y `strike-price-type` configurable (`recommended-retail-price` por defecto o `lowest-prior-price-according-to-state-law`), con guarda estricta `discountPrice < price` tras redondeo comercial.
+  - **Cero regresiones en PcComponentes:** mantiene exactamente su CSV de 8 columnas (`state-code`) byte a byte.
+- **UX Nivel 2 Reutilizada (`PcComponentesConfigCard.tsx`, `PricingMarginCard.tsx`, `MiraklPriceSimulatorCard.tsx`, `MiraklChannelWorkspace.tsx`, `configDiff.ts`):**
+  - Identidad dinámica por canal (`MM` rojo + hosts reales `mediamarktsaturn` en lugar de literales de PcComponentes).
+  - Estrategia `dual_strike` y selector `strike-price-type` visibles solo en canales con perfil MediaMarkt, con seguimiento de cambios en `computeMiraklConfigDiff` y previsualización en vivo de precio tachado + oferta en `MiraklPriceSimulatorCard`.
+- **Tests Nativos (`src/lib/marketplaces/mirakl/mediamarktCsv.test.ts`, `configDiff.test.ts`, `package.json`):**
+  - Nueva suite `node --test` cubriendo cabecera oficial de 11 y 12 columnas (`dual_strike`), guarda de redondeo/override, `tipo-iva` REBU vs 21%, cascada `ean_mediamarkt`, errores atribuidos a `MediaMarkt` y no-regresión PcComponentes.
+
 ## [0.8.1] — Isla 5B-3: KuantoKusta Feed XML Privado (`hash32`), Tarifas MKP/DUO con Comisión Neta y Workspace Nivel 2
 
 ### Añadido

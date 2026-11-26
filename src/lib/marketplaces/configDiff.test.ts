@@ -92,6 +92,21 @@ describe("computeMiraklConfigDiff", () => {
     assert.ok(diff.changedFields.has("api_key"));
     assert.ok(diff.changedFields.has("price_markup_pct"));
   });
+
+  it("tracks strike_price_type changes under reglas tab for MediaMarkt", () => {
+    const draft: StoreMarketplaceConfigPublic = {
+      ...baseMirakl,
+      channel_key: "mediamarkt",
+      extra_settings: {
+        ...baseMirakl.extra_settings,
+        strike_price_type: "lowest-prior-price-according-to-state-law",
+      },
+    };
+    const diff = computeMiraklConfigDiff(baseMirakl, draft, "");
+    assert.equal(diff.totalChanges, 1);
+    assert.equal(diff.byTab.reglas, 1);
+    assert.ok(diff.changedFields.has("strike_price_type"));
+  });
 });
 
 describe("computeIdealoConfigDiff", () => {
