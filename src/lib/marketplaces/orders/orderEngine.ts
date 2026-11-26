@@ -218,6 +218,7 @@ export async function processStoreMarketplaceOrders(params: {
   for (const adapter of adapters) {
     const chKey = adapter.channelKey;
     const chRule = getChannelOrderRule(orderSettings, chKey);
+    if (!chRule.auto_accept && !chRule.inject_woo) continue;
     const chResult = await processChannelOrdersCore(
       adapter,
       {

@@ -7,12 +7,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { assertSameOriginMutation } from "@/lib/auth/requestGuards";
 import { createInsForgeAdminClient, createInsForgeServerClient } from "@/lib/insforge/server";
+import { CHANNEL_CATALOG } from "@/lib/marketplaces/channelCatalog";
 import { getMiraklChannel, isMiraklChannelKey } from "@/lib/marketplaces/registry";
 import { processStoreMarketplaceOrders } from "@/lib/marketplaces/orders/orderEngine";
-import {
-  ORDER_SUPPORTED_CHANNELS,
-  parseOrderAutoAcceptSettings,
-} from "@/lib/marketplaces/orders/settings";
+import { parseOrderAutoAcceptSettings } from "@/lib/marketplaces/orders/settings";
 import type { MarketplaceOrderRecord } from "@/lib/marketplaces/orders/types";
 import { requireStoreRole } from "@/lib/stores/storeAuth";
 
@@ -72,27 +70,32 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     credsMap.set(c.channel_key, c);
   }
 
-  const channelReadiness = ORDER_SUPPORTED_CHANNELS.map((ch) => {
-    const cred = credsMap.get(ch.key);
-    let modEnabled = false;
-    let hasCreds = false;
-    if (isMiraklChannelKey(ch.key)) {
-      const def = getMiraklChannel(ch.key);
-      modEnabled = Boolean(def?.moduleKeys.some((k) => enabledModules.has(k)));
-      hasCreds = Boolean(cred?.api_key && cred.api_key.trim().length > 0);
-    } else if (ch.key === "kuantokusta") {
-      modEnabled = enabledModules.has("marketplace_kuantokusta");
-      hasCreds = Boolean(cred?.secondary_api_key && cred.secondary_api_key.trim().length > 0);
-    }
-    return {
-      key: ch.key,
-      label: ch.label,
-      family: ch.family,
-      moduleEnabled: modEnabled,
-      channelEnabled: enabledConfigs.get(ch.key) ?? false,
-      hasOrderCredentials: hasCreds,
-    };
-  });
+  // Dynamically project ONLY order-capable channels that THIS store actually has active
+  const channelReadiness = CHANNEL_CATALOG.filter(
+    (ch) => ch.implementedInHub && (ch.family === "mirakl" || ch.key === "kuantokusta")
+  )
+    .map((ch) => {
+      const cred = credsMap.get(ch.key);
+      let modEnabled = false;
+      let hasCreds = false;
+      if (isMiraklChannelKey(ch.key)) {
+        const def = getMiraklChannel(ch.key);
+        modEnabled = Boolean(def?.moduleKeys.some((k) => enabledModules.has(k)));
+        hasCreds = Boolean(cred?.api_key && cred.api_key.trim().length > 0);
+      } else if (ch.key === "kuantokusta") {
+        modEnabled = enabledModules.has("marketplace_kuantokusta");
+        hasCreds = Boolean(cred?.secondary_api_key && cred.secondary_api_key.trim().length > 0);
+      }
+      return {
+        key: ch.key,
+        label: ch.name,
+        family: ch.family === "mirakl" ? "Mirakl OR11/OR21" : "KuantoKusta KMS",
+        moduleEnabled: modEnabled,
+        channelEnabled: enabledConfigs.get(ch.key) ?? false,
+        hasOrderCredentials: hasCreds,
+      };
+    })
+    .filter((ch) => ch.moduleEnabled);
 
   const rawReservations = (reservationsRes.data as Array<{
     id: string;

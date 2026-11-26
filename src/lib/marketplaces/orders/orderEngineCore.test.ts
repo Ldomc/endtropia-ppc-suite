@@ -207,7 +207,10 @@ test("respects per-channel autoAccept=false, injectWoo=false and wooInitialStatu
     channels: { pccomponentes: { auto_accept: false, inject_woo: true } },
   });
   assert.equal(getChannelOrderRule(settings, "pccomponentes").auto_accept, false);
-  assert.equal(getChannelOrderRule(settings, "mediamarkt").auto_accept, true);
+  assert.equal(getChannelOrderRule(settings, "pccomponentes").inject_woo, true);
+  // Strict opt-in default for unconfigured channels
+  assert.equal(getChannelOrderRule(settings, "mediamarkt").auto_accept, false);
+  assert.equal(getChannelOrderRule(settings, "mediamarkt").inject_woo, false);
 
   let acceptCalls = 0;
   let injectedStatus: string | null = null;

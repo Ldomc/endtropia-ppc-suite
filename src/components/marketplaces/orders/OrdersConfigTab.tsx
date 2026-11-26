@@ -39,23 +39,16 @@ export function OrdersConfigTab({
   const [draft, setDraft] = useState<OrderAutoAcceptSettings>(() => structuredClone(settings));
   const [copiedCron, setCopiedCron] = useState(false);
 
-  const toggleChannelRule = (channelKey: string, field: "auto_accept" | "inject_woo") => {
-    setDraft((prev) => {
-      const current = getChannelOrderRule(prev, channelKey);
-      return {
-        ...prev,
-        channels: {
-          ...prev.channels,
-          [channelKey]: { ...current, [field]: !current[field] },
-        },
-      };
-    });
-  };
+  const toggleChannelRule = (channelKey: string, field: "auto_accept" | "inject_woo") =>
+    setDraft((prev) => ({
+      ...prev,
+      channels: {
+        ...prev.channels,
+        [channelKey]: { ...getChannelOrderRule(prev, channelKey), [field]: !getChannelOrderRule(prev, channelKey)[field] },
+      },
+    }));
 
-  const cronEndpoint =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/api/cron/process-orders`
-      : "/api/cron/process-orders";
+  const cronEndpoint = typeof window !== "undefined" ? `${window.location.origin}/api/cron/process-orders` : "/api/cron/process-orders";
 
   const copyCron = async () => {
     await navigator.clipboard.writeText(cronEndpoint);
@@ -65,81 +58,92 @@ export function OrdersConfigTab({
 
   return (
     <div className="space-y-6">
-      {/* Section 1: Per-Channel Auto-Accept & Woo Injection Matrix */}
+      {/* Section 1: Per-Channel Auto-Accept & Woo Injection Matrix (strictly active store channels) */}
       <section className="rounded-2xl border border-border/80 bg-card p-6 space-y-4 shadow-sm">
         <div className="space-y-0.5">
-          <h2 className="text-sm font-semibold text-foreground">Control por canal</h2>
+          <h2 className="text-sm font-semibold text-foreground">Control por canal activo</h2>
           <p className="text-xs text-muted-foreground">
-            Decide independientemente en qué marketplaces quieres auto-aceptar pedidos y en cuáles inyectarlos automáticamente en WooCommerce.
+            Solo se muestran los marketplaces con gestión de pedidos activos en esta tienda. Activa cada canal de forma escalonada cuando quieras empezar a auto-aceptar o crear pedidos en WooCommerce.
           </p>
         </div>
 
-        <div className="divide-y divide-border/60">
-          {channelReadiness.map((ch) => {
-            const rule = getChannelOrderRule(draft, ch.key);
-            const ready = ch.moduleEnabled && ch.channelEnabled && ch.hasOrderCredentials;
-            const statusText = !ch.moduleEnabled
-              ? "Módulo inactivo (/admin)"
-              : !ch.channelEnabled
-              ? "Canal pausado"
-              : !ch.hasOrderCredentials
-              ? ch.key === "kuantokusta"
-                ? "Falta KMS API Key"
-                : "Falta API Key Mirakl"
-              : "Listo para pedidos";
+        {channelReadiness.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border/80 bg-muted/20 p-5 text-xs text-muted-foreground space-y-2">
+            <p className="font-medium text-foreground">
+              Esta tienda todavía no tiene ningún marketplace con API de pedidos activo.
+            </p>
+            <p>
+              Cuando actives un canal compatible (Mirakl o KuantoKusta) para esta tienda, aparecerá aquí automáticamente para activar su auto-aceptación de forma independiente.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link href={`/marketplaces?store=${encodeURIComponent(storeSlug)}`} className="font-semibold text-primary hover:underline">
+                Ver canales en Marketplaces →
+              </Link>
+              <Link href="/admin" className="font-semibold text-primary hover:underline">
+                Activar módulos en /admin →
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="divide-y divide-border/60">
+            {channelReadiness.map((ch) => {
+              const rule = getChannelOrderRule(draft, ch.key);
+              const ready = ch.channelEnabled && ch.hasOrderCredentials;
+              const statusText = !ch.channelEnabled
+                ? "Canal pausado en /marketplaces"
+                : !ch.hasOrderCredentials
+                ? ch.key === "kuantokusta"
+                  ? "Falta KMS API Key"
+                  : "Falta API Key Mirakl"
+                : "Listo para pedidos";
 
-            return (
-              <div key={ch.key} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-foreground">{ch.label}</span>
-                    <span className="text-[10px] text-muted-foreground">{ch.family}</span>
-                    <span
-                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                        ready
-                          ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
-                          : "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30"
-                      }`}
-                    >
-                      {statusText}
-                    </span>
+              return (
+                <div key={ch.key} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-foreground">{ch.label}</span>
+                      <span className="text-[10px] text-muted-foreground">{ch.family}</span>
+                      <span
+                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                          ready
+                            ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
+                            : "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30"
+                        }`}
+                      >
+                        {statusText}
+                      </span>
+                    </div>
+                    {!ready && (
+                      <Link
+                        href={`/marketplaces?store=${encodeURIComponent(storeSlug)}&channel=${ch.key}&tab=publicacion`}
+                        className="text-[11px] text-primary hover:underline"
+                      >
+                        Configurar credenciales de {ch.label} →
+                      </Link>
+                    )}
                   </div>
-                  {!ready && (
-                    <Link
-                      href={`/marketplaces?store=${encodeURIComponent(storeSlug)}&channel=${ch.key}&tab=publicacion`}
-                      className="text-[11px] text-primary hover:underline"
-                    >
-                      Configurar credenciales de {ch.label} →
-                    </Link>
-                  )}
-                </div>
 
-                <div className="flex flex-wrap items-center gap-4 text-xs">
-                  <label className="inline-flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      disabled={!canManage || isSaving}
-                      checked={rule.auto_accept}
-                      onChange={() => toggleChannelRule(ch.key, "auto_accept")}
-                      className="h-4 w-4 rounded border-border text-primary"
-                    />
-                    <span className="text-foreground">Auto-aceptar</span>
-                  </label>
-                  <label className="inline-flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      disabled={!canManage || isSaving}
-                      checked={rule.inject_woo}
-                      onChange={() => toggleChannelRule(ch.key, "inject_woo")}
-                      className="h-4 w-4 rounded border-border text-primary"
-                    />
-                    <span className="text-foreground">Crear en Woo</span>
-                  </label>
+                  <div className="flex flex-wrap items-center gap-4 text-xs">
+                    {(["auto_accept", "inject_woo"] as const).map((field) => (
+                      <label key={field} className="inline-flex items-center gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          disabled={!canManage || isSaving}
+                          checked={rule[field]}
+                          onChange={() => toggleChannelRule(ch.key, field)}
+                          className="h-4 w-4 rounded border-border text-primary"
+                        />
+                        <span className="text-foreground">
+                          {field === "auto_accept" ? "Auto-aceptar" : "Crear en Woo"}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* Section 2: Stock Safety, Reservation TTL & WooCommerce Behavior */}
@@ -244,23 +248,14 @@ export function OrdersConfigTab({
               <Bell className="h-4 w-4 text-primary" />
               <h3 className="text-xs font-semibold text-foreground">Alertas de falta de stock (Telegram)</h3>
             </div>
-            <span
-              className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                telegramConfigured
-                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
-                  : "bg-muted text-muted-foreground border-border/60"
-              }`}
-            >
+            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${telegramConfigured ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30" : "bg-muted text-muted-foreground border-border/60"}`}>
               {telegramConfigured ? "Conectado" : "No configurado"}
             </span>
           </div>
           <p className="text-xs text-muted-foreground leading-relaxed">
             Cuando un pedido no tiene stock suficiente nunca se rechaza automáticamente: queda en revisión manual y avisa por Telegram si esta tienda tiene su Bot Token y Chat ID configurados.
           </p>
-          <Link
-            href={`/stores?store=${encodeURIComponent(storeSlug)}#connection-settings`}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
-          >
+          <Link href={`/stores?store=${encodeURIComponent(storeSlug)}#connection-settings`} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>Configurar bot de Telegram en Ajustes de Tienda →</span>
           </Link>
@@ -275,17 +270,8 @@ export function OrdersConfigTab({
             Ejecuta cada 5–15 minutos con cabecera <code className="font-mono text-foreground">x-cron-secret</code> para procesar todas las tiendas activas.
           </p>
           <div className="flex gap-2">
-            <input
-              type="text"
-              readOnly
-              value={cronEndpoint}
-              className="flex-1 min-h-[36px] rounded-xl border border-border/80 bg-muted/40 px-3 text-[11px] font-mono text-foreground"
-            />
-            <button
-              type="button"
-              onClick={copyCron}
-              className="min-h-[36px] px-3 rounded-xl border border-border/80 bg-background text-xs font-medium hover:bg-muted inline-flex items-center gap-1.5 cursor-pointer"
-            >
+            <input type="text" readOnly value={cronEndpoint} className="flex-1 min-h-[36px] rounded-xl border border-border/80 bg-muted/40 px-3 text-[11px] font-mono text-foreground" />
+            <button type="button" onClick={copyCron} className="min-h-[36px] px-3 rounded-xl border border-border/80 bg-background text-xs font-medium hover:bg-muted inline-flex items-center gap-1.5 cursor-pointer">
               {copiedCron ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
               <span>{copiedCron ? "Copiado" : "Copiar"}</span>
             </button>
