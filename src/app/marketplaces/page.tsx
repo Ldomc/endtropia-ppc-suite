@@ -68,7 +68,7 @@ export default async function MarketplacesPage({ searchParams }: MarketplacesPag
 
   // Lightweight SSR snapshot (RLS-scoped) so Nivel 1 Hub paints immediately with real metrics
   const insforge = await createInsForgeServerClient();
-  const [configsRes, modulesRes] = await Promise.all([
+  const [configsRes, modulesRes, shortagesRes] = await Promise.all([
     insforge.database
       .from("store_marketplace_configs")
       .select(
@@ -79,7 +79,13 @@ export default async function MarketplacesPage({ searchParams }: MarketplacesPag
       .from("store_modules")
       .select("module_key, enabled")
       .eq("store_id", activeStore.id),
+    insforge.database
+      .from("marketplace_orders")
+      .select("id")
+      .eq("store_id", activeStore.id)
+      .eq("sync_status", "insufficient_stock"),
   ]);
+  const insufficientStockOrdersCount = Array.isArray(shortagesRes.data) ? shortagesRes.data.length : 0;
 
   const configByKey = new Map<string, ConfigRow>();
   for (const row of (configsRes.data ?? []) as ConfigRow[]) {
@@ -149,6 +155,7 @@ export default async function MarketplacesPage({ searchParams }: MarketplacesPag
           userEmail={user.email}
           isSuperAdmin={Boolean(user.isSuperAdmin)}
           initialSnapshots={initialSnapshots}
+          insufficientStockOrdersCount={insufficientStockOrdersCount}
         />
       </Suspense>
     </AppShell>

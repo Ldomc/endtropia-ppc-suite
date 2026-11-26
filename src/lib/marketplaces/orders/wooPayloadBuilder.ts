@@ -10,7 +10,8 @@ import type {
 
 export function buildWooCreateOrderPayload(
   order: NormalizedMarketplaceOrder,
-  resolvedLines: WooOrderLinePayload[]
+  resolvedLines: WooOrderLinePayload[],
+  wooStatus: "processing" | "on-hold" = "processing"
 ): WooCreateOrderPayload | null {
   if (!order.billing || !order.shipping || resolvedLines.length === 0) return null;
 
@@ -41,7 +42,7 @@ export function buildWooCreateOrderPayload(
     external_order_id: order.externalOrderId,
     channel_key: order.channelKey,
     channel_label: order.channelLabel,
-    status: "processing",
+    status: wooStatus,
     payment_method: order.paymentMethod,
     payment_method_title: order.paymentMethodTitle,
     set_paid: true,

@@ -40,6 +40,7 @@ export interface MarketplaceSectionProps {
   userEmail: string;
   isSuperAdmin: boolean;
   initialSnapshots: Record<string, MarketplaceChannelSnapshot>;
+  insufficientStockOrdersCount?: number;
 }
 
 export interface ChannelCardProps {

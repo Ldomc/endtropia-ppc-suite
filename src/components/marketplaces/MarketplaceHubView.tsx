@@ -3,13 +3,14 @@
 // Endtropia Hub — Nivel 1: Marketplaces Hub View (My Channels + Expand + Suggest)
 // Adapted from UX proposal Main.dc.html with full Light/Dark theme tokens and real store snapshots
 
+import Link from "next/link";
 import { AlertTriangle, ArrowRight, CheckCircle2, Clock, PlusCircle, Sparkles } from "lucide-react";
 import { CHANNEL_CATALOG, type ChannelCatalogEntry } from "@/lib/marketplaces/channelCatalog";
-import { MarketplaceOrdersCard } from "./MarketplaceOrdersCard";
 import type { ChannelRequestRecord, MarketplaceChannelSnapshot } from "./types";
 
 interface MarketplaceHubViewProps {
-  storeId: string;
+  storeSlug: string;
+  insufficientStockOrdersCount: number;
   snapshots: Record<string, MarketplaceChannelSnapshot>;
   requests: Record<string, ChannelRequestRecord>;
   onOpenChannel: (channelKey: string) => void;
@@ -40,7 +41,8 @@ function formatShortDate(iso: string): string {
 }
 
 export function MarketplaceHubView({
-  storeId,
+  storeSlug,
+  insufficientStockOrdersCount,
   snapshots,
   requests,
   onOpenChannel,
@@ -64,8 +66,17 @@ export function MarketplaceHubView({
         </p>
       </header>
 
-      {/* Unified Orders & Auto-Acceptance Panel (Phase 6A) */}
-      <MarketplaceOrdersCard storeId={storeId} />
+      {insufficientStockOrdersCount > 0 && (
+        <div role="alert" className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <strong>{insufficientStockOrdersCount}</strong> pedido(s) de marketplace sin stock esperando revisión manual.
+          </span>
+          <Link href={`/marketplace-orders?store=${encodeURIComponent(storeSlug)}`} className="font-semibold underline hover:opacity-80 inline-flex items-center gap-1">
+            Abrir Pedidos Marketplaces <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      )}
 
       {/* Section 1: Active / Implemented Channels */}
       <section className="space-y-3.5" aria-labelledby="hub-my-channels">

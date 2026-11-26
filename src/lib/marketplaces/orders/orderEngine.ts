@@ -19,13 +19,15 @@ import type {
   StoreOrdersRunResult,
 } from "./types";
 import {
+  getChannelOrderRule,
+  parseOrderAutoAcceptSettings,
+} from "./settings";
+import {
   injectOrderIntoWooCommerce,
   sendOptionalStoreTelegramAlert,
 } from "./wooOrderInjector";
 
 type AdminClient = ReturnType<typeof createInsForgeAdminClient>;
-
-const RESERVATION_TTL_MINUTES = 120;
 
 interface StoreProductIndex {
   bySkuLower: Map<string, PimProductMatch>;
@@ -74,6 +76,37 @@ function resolveLineProduct(index: StoreProductIndex, line: NormalizedOrderLine)
   return null;
 }
 
+async function checkSafetyBuffer(
+  admin: AdminClient,
+  storeId: string,
+  items: Array<{ product_id: string; quantity: number }>,
+  buffer: number
+): Promise<ReserveStockResult | null> {
+  if (buffer <= 0) return null;
+  // ponytail: pre-check de safety_stock_buffer antes del bloqueo FOR UPDATE; pasar a parámetro RPC si se exige alta concurrencia con buffer > 0
+  const productIds = Array.from(new Set(items.map((i) => i.product_id)));
+  const nowIso = new Date().toISOString();
+  const [prodRes, resvRes] = await Promise.all([
+    admin.database.from("products").select("id, sku, title, stock_quantity").eq("store_id", storeId).in("id", productIds),
+    admin.database.from("stock_reservations").select("product_id, quantity").eq("store_id", storeId).eq("status", "reserved").gt("expires_at", nowIso).in("product_id", productIds),
+  ]);
+  const reservedMap = new Map<string, number>();
+  for (const r of (resvRes.data as Array<{ product_id: string; quantity: number }> | null) ?? []) {
+    reservedMap.set(r.product_id, (reservedMap.get(r.product_id) ?? 0) + Number(r.quantity || 0));
+  }
+  const reqMap = new Map<string, number>();
+  for (const it of items) reqMap.set(it.product_id, (reqMap.get(it.product_id) ?? 0) + it.quantity);
+  const shortages = [];
+  for (const p of (prodRes.data as Array<{ id: string; sku: string | null; title: string; stock_quantity: number }> | null) ?? []) {
+    const req = reqMap.get(p.id) ?? 0;
+    const avail = Math.max(0, Number(p.stock_quantity || 0) - (reservedMap.get(p.id) ?? 0));
+    if (avail - buffer < req) {
+      shortages.push({ product_id: p.id, sku: p.sku ?? "", title: p.title, requested: req, available: avail, reason: `safety_buffer_${buffer}` });
+    }
+  }
+  return shortages.length > 0 ? { ok: false, error: "safety_stock_buffer", shortages } : null;
+}
+
 export async function processStoreMarketplaceOrders(params: {
   storeId: string;
   admin: AdminClient;
@@ -83,7 +116,7 @@ export async function processStoreMarketplaceOrders(params: {
 
   const [storeRes, modulesRes, integrationRes, configsRes, credsRes] = await Promise.all([
     admin.database.from("stores").select("id, name, active").eq("id", storeId).maybeSingle(),
-    admin.database.from("store_modules").select("module_key, enabled").eq("store_id", storeId),
+    admin.database.from("store_modules").select("module_key, enabled, settings").eq("store_id", storeId),
     admin.database
       .from("store_integrations")
       .select("woo_base_url, woo_feed_secret, telegram_bot_token, telegram_chat_id")
@@ -105,8 +138,14 @@ export async function processStoreMarketplaceOrders(params: {
   }
 
   const enabledModules = new Set<string>();
-  for (const m of (modulesRes.data as Array<{ module_key: string; enabled: boolean }> | null) ?? []) {
+  let rawOrderSettings: unknown = null;
+  for (const m of (modulesRes.data as Array<{
+    module_key: string;
+    enabled: boolean;
+    settings?: unknown;
+  }> | null) ?? []) {
     if (m.enabled) enabledModules.add(m.module_key);
+    if (m.module_key === "order_auto_accept") rawOrderSettings = m.settings;
   }
 
   if (!enabledModules.has("order_auto_accept")) {
@@ -118,6 +157,8 @@ export async function processStoreMarketplaceOrders(params: {
       error: "El módulo order_auto_accept está desactivado para esta tienda. Actívalo en /admin.",
     };
   }
+
+  const orderSettings = parseOrderAutoAcceptSettings(rawOrderSettings);
 
   const integration = integrationRes.data as {
     woo_base_url: string | null;
@@ -176,83 +217,70 @@ export async function processStoreMarketplaceOrders(params: {
 
   for (const adapter of adapters) {
     const chKey = adapter.channelKey;
-    const chResult = await processChannelOrdersCore(adapter, {
-      storeName: String(storeRes.data.name || "Tienda"),
-      findProductForLine: (line) => resolveLineProduct(productIndex, line),
-      getExistingOrders: async (externalOrderIds) => {
-        const map = new Map<string, ExistingMarketplaceOrderState>();
-        if (externalOrderIds.length === 0) return map;
-        const { data } = await admin.database
-          .from("marketplace_orders")
-          .select("external_order_id, sync_status, woo_order_id, accepted_at, alert_sent_at")
-          .eq("store_id", storeId)
-          .eq("channel_key", chKey)
-          .in("external_order_id", externalOrderIds);
-        for (const row of (data as unknown as ExistingMarketplaceOrderState[]) ?? []) {
-          map.set(row.external_order_id, row);
-        }
-        return map;
+    const chRule = getChannelOrderRule(orderSettings, chKey);
+    const chResult = await processChannelOrdersCore(
+      adapter,
+      {
+        storeName: String(storeRes.data.name || "Tienda"),
+        findProductForLine: (line) => resolveLineProduct(productIndex, line),
+        getExistingOrders: async (externalOrderIds) => {
+          const map = new Map<string, ExistingMarketplaceOrderState>();
+          if (externalOrderIds.length === 0) return map;
+          const { data } = await admin.database
+            .from("marketplace_orders")
+            .select("external_order_id, sync_status, woo_order_id, accepted_at, alert_sent_at")
+            .eq("store_id", storeId)
+            .eq("channel_key", chKey)
+            .in("external_order_id", externalOrderIds);
+          for (const row of (data as unknown as ExistingMarketplaceOrderState[]) ?? []) {
+            map.set(row.external_order_id, row);
+          }
+          return map;
+        },
+        upsertOrderState: async (row) => {
+          const { error } = await admin.database.from("marketplace_orders").upsert(
+            {
+              store_id: storeId,
+              channel_key: chKey,
+              ...row,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: "store_id,channel_key,external_order_id" }
+          );
+          if (error) throw new Error(`Error guardando marketplace_orders: ${error.message}`);
+        },
+        reserveStock: async (orderReference, items) => {
+          const bufferFail = await checkSafetyBuffer(admin, storeId, items, orderSettings.safety_stock_buffer);
+          if (bufferFail) return bufferFail;
+          const { data, error } = await admin.database.rpc("reserve_stock_for_marketplace_order", {
+            p_store_id: storeId, p_channel_key: chKey, p_order_reference: orderReference,
+            p_items: items, p_ttl_minutes: orderSettings.reservation_ttl_minutes,
+          });
+          if (error) return { ok: false, error: `RPC reserve_stock falló: ${error.message}` };
+          return (data as unknown as ReserveStockResult) ?? { ok: false, error: "Respuesta RPC vacía" };
+        },
+        releaseReservations: async (orderReference) => {
+          await admin.database.from("stock_reservations").update({ status: "released" }).eq("store_id", storeId).eq("channel_key", chKey).eq("order_reference", orderReference).eq("status", "reserved");
+        },
+        commitReservations: async (orderReference) => {
+          await admin.database.from("stock_reservations").update({ status: "committed" }).eq("store_id", storeId).eq("channel_key", chKey).eq("order_reference", orderReference).eq("status", "reserved");
+        },
+        injectWooOrder: async (payload) => {
+          if (!integration?.woo_base_url || !integration.woo_feed_secret) {
+            throw new Error("Falta configurar woo_base_url o woo_feed_secret en Ajustes de tienda.");
+          }
+          return injectOrderIntoWooCommerce({ wooBaseUrl: integration.woo_base_url, wooFeedSecret: integration.woo_feed_secret, payload });
+        },
+        sendTelegramAlert: async (htmlText) =>
+          sendOptionalStoreTelegramAlert({ storeBotToken: integration?.telegram_bot_token, chatId: integration?.telegram_chat_id, htmlText }),
       },
-      upsertOrderState: async (row) => {
-        const { error } = await admin.database.from("marketplace_orders").upsert(
-          {
-            store_id: storeId,
-            channel_key: chKey,
-            ...row,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: "store_id,channel_key,external_order_id" }
-        );
-        if (error) throw new Error(`Error guardando marketplace_orders: ${error.message}`);
-      },
-      reserveStock: async (orderReference, items) => {
-        const { data, error } = await admin.database.rpc("reserve_stock_for_marketplace_order", {
-          p_store_id: storeId,
-          p_channel_key: chKey,
-          p_order_reference: orderReference,
-          p_items: items,
-          p_ttl_minutes: RESERVATION_TTL_MINUTES,
-        });
-        if (error) {
-          return { ok: false, error: `RPC reserve_stock falló: ${error.message}` };
-        }
-        return (data as unknown as ReserveStockResult) ?? { ok: false, error: "Respuesta RPC vacía" };
-      },
-      releaseReservations: async (orderReference) => {
-        await admin.database
-          .from("stock_reservations")
-          .update({ status: "released" })
-          .eq("store_id", storeId)
-          .eq("channel_key", chKey)
-          .eq("order_reference", orderReference)
-          .eq("status", "reserved");
-      },
-      commitReservations: async (orderReference) => {
-        await admin.database
-          .from("stock_reservations")
-          .update({ status: "committed" })
-          .eq("store_id", storeId)
-          .eq("channel_key", chKey)
-          .eq("order_reference", orderReference)
-          .eq("status", "reserved");
-      },
-      injectWooOrder: async (payload) => {
-        if (!integration?.woo_base_url || !integration.woo_feed_secret) {
-          throw new Error("Falta configurar woo_base_url o woo_feed_secret en Ajustes de tienda.");
-        }
-        return injectOrderIntoWooCommerce({
-          wooBaseUrl: integration.woo_base_url,
-          wooFeedSecret: integration.woo_feed_secret,
-          payload,
-        });
-      },
-      sendTelegramAlert: async (htmlText) =>
-        sendOptionalStoreTelegramAlert({
-          storeBotToken: integration?.telegram_bot_token,
-          chatId: integration?.telegram_chat_id,
-          htmlText,
-        }),
-    });
+      {
+        autoAccept: chRule.auto_accept,
+        injectWoo: chRule.inject_woo,
+        wooInitialStatus: orderSettings.woo_initial_status,
+        lookbackHours: orderSettings.lookback_hours,
+      }
+    );
 
     channelResults.push(chResult);
   }

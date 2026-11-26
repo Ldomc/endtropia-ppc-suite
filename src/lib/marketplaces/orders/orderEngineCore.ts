@@ -46,13 +46,21 @@ function formatShortagesError(shortages: StockShortageItem[]): string {
     .slice(0, 400);
 }
 
+export interface ChannelRunOptions {
+  autoAccept?: boolean;
+  injectWoo?: boolean;
+  wooInitialStatus?: "processing" | "on-hold";
+  lookbackHours?: number;
+}
+
 /**
  * Processes all recent orders for one marketplace channel sequentially.
  * Sequential iteration guarantees that Order #1's atomic reservation is immediately visible to Order #2.
  */
 export async function processChannelOrdersCore(
   adapter: MarketplaceOrderAdapter,
-  deps: OrderEngineDeps
+  deps: OrderEngineDeps,
+  options: ChannelRunOptions = {}
 ): Promise<ChannelOrdersRunResult> {
   const result: ChannelOrdersRunResult = {
     channelKey: adapter.channelKey,
@@ -68,7 +76,7 @@ export async function processChannelOrdersCore(
 
   let orders: NormalizedMarketplaceOrder[];
   try {
-    orders = await adapter.fetchRecentOrders();
+    orders = await adapter.fetchRecentOrders(options.lookbackHours);
   } catch (err) {
     result.error = err instanceof Error ? err.message : "Error consultando pedidos del marketplace";
     return result;
@@ -81,7 +89,7 @@ export async function processChannelOrdersCore(
 
   for (const order of orders) {
     const existing = existingMap.get(order.externalOrderId);
-    const outcome = await processSingleOrder(order, existing, adapter, deps);
+    const outcome = await processSingleOrder(order, existing, adapter, deps, options);
     result.items.push(outcome);
 
     if (outcome.outcome === "accepted") result.accepted += 1;
@@ -98,7 +106,8 @@ async function processSingleOrder(
   order: NormalizedMarketplaceOrder,
   existing: ExistingMarketplaceOrderState | undefined,
   adapter: MarketplaceOrderAdapter,
-  deps: OrderEngineDeps
+  deps: OrderEngineDeps,
+  options: ChannelRunOptions
 ): Promise<OrderProcessItemResult> {
   const baseRow = {
     external_order_id: order.externalOrderId,
@@ -111,37 +120,39 @@ async function processSingleOrder(
     external_created_at: order.createdAt,
   };
 
-  if (existing && (existing.sync_status === "woo_synced" || existing.woo_order_id != null)) {
-    return {
-      externalOrderId: order.externalOrderId,
-      channelKey: order.channelKey,
-      outcome: "skipped_already_synced",
-      wooOrderId: existing.woo_order_id ?? undefined,
-    };
-  }
+  const itemResult = (
+    outcome: OrderProcessItemResult["outcome"],
+    extra: Partial<OrderProcessItemResult> = {}
+  ): OrderProcessItemResult => ({
+    externalOrderId: order.externalOrderId,
+    channelKey: order.channelKey,
+    outcome,
+    ...extra,
+  });
 
-  if (order.action === "ignore") {
-    return {
-      externalOrderId: order.externalOrderId,
-      channelKey: order.channelKey,
-      outcome: "skipped_ignored",
-    };
+  if (existing && (existing.sync_status === "woo_synced" || existing.woo_order_id != null)) {
+    return itemResult("skipped_already_synced", { wooOrderId: existing.woo_order_id ?? undefined });
   }
+  if (order.action === "ignore") return itemResult("skipped_ignored");
 
   if (order.action === "pending_acceptance") {
+    if (options.autoAccept === false) {
+      await deps.upsertOrderState({
+        ...baseRow,
+        sync_status: existing?.sync_status ?? "pending_acceptance",
+        accepted_at: existing?.accepted_at ?? null,
+        alert_sent_at: existing?.alert_sent_at ?? null,
+        last_error: "Auto-aceptación pausada para este canal",
+      });
+      return itemResult("skipped_disabled_rule");
+    }
+
     const reserveItems: Array<{ product_id: string; quantity: number }> = [];
     const missingShortages: StockShortageItem[] = [];
-
     for (const line of order.lines) {
       const matched = deps.findProductForLine(line);
       if (!matched) {
-        missingShortages.push({
-          sku: line.sku,
-          title: line.title,
-          requested: line.quantity,
-          available: 0,
-          reason: "sku_not_found_in_pim",
-        });
+        missingShortages.push({ sku: line.sku, title: line.title, requested: line.quantity, available: 0, reason: "sku_not_found_in_pim" });
       } else {
         reserveItems.push({ product_id: matched.id, quantity: line.quantity });
       }
@@ -150,17 +161,10 @@ async function processSingleOrder(
     if (missingShortages.length > 0 || reserveItems.length === 0) {
       const alertSentAt = await notifyShortageOnce(order, missingShortages, existing, deps);
       await deps.upsertOrderState({
-        ...baseRow,
-        sync_status: "insufficient_stock",
-        accepted_at: existing?.accepted_at ?? null,
-        alert_sent_at: alertSentAt,
-        last_error: formatShortagesError(missingShortages) || "Sin líneas mapeables en PIM",
+        ...baseRow, sync_status: "insufficient_stock", accepted_at: existing?.accepted_at ?? null,
+        alert_sent_at: alertSentAt, last_error: formatShortagesError(missingShortages) || "Sin líneas mapeables en PIM",
       });
-      return {
-        externalOrderId: order.externalOrderId,
-        channelKey: order.channelKey,
-        outcome: "insufficient_stock",
-      };
+      return itemResult("insufficient_stock");
     }
 
     const reservation = await deps.reserveStock(order.externalOrderId, reserveItems);
@@ -168,109 +172,62 @@ async function processSingleOrder(
       const shortages = reservation.shortages ?? [];
       const alertSentAt = await notifyShortageOnce(order, shortages, existing, deps);
       await deps.upsertOrderState({
-        ...baseRow,
-        sync_status: "insufficient_stock",
-        accepted_at: existing?.accepted_at ?? null,
-        alert_sent_at: alertSentAt,
-        last_error: formatShortagesError(shortages) || reservation.error || "Stock neto insuficiente",
+        ...baseRow, sync_status: "insufficient_stock", accepted_at: existing?.accepted_at ?? null,
+        alert_sent_at: alertSentAt, last_error: formatShortagesError(shortages) || reservation.error || "Stock neto insuficiente",
       });
-      return {
-        externalOrderId: order.externalOrderId,
-        channelKey: order.channelKey,
-        outcome: "insufficient_stock",
-      };
+      return itemResult("insufficient_stock");
     }
 
     try {
       await adapter.acceptOrder(order);
-      const nowIso = new Date().toISOString();
       await deps.upsertOrderState({
-        ...baseRow,
-        sync_status: "accepted",
-        accepted_at: nowIso,
-        alert_sent_at: existing?.alert_sent_at ?? null,
-        last_error: null,
+        ...baseRow, sync_status: "accepted", accepted_at: new Date().toISOString(),
+        alert_sent_at: existing?.alert_sent_at ?? null, last_error: null,
       });
-      return {
-        externalOrderId: order.externalOrderId,
-        channelKey: order.channelKey,
-        outcome: "accepted",
-      };
+      return itemResult("accepted");
     } catch (err) {
       await deps.releaseReservations(order.externalOrderId);
       const msg = err instanceof Error ? err.message : "Error aceptando pedido en marketplace";
       await deps.upsertOrderState({
-        ...baseRow,
-        sync_status: "failed",
-        accepted_at: existing?.accepted_at ?? null,
-        alert_sent_at: existing?.alert_sent_at ?? null,
-        last_error: msg.slice(0, 400),
+        ...baseRow, sync_status: "failed", accepted_at: existing?.accepted_at ?? null,
+        alert_sent_at: existing?.alert_sent_at ?? null, last_error: msg.slice(0, 400),
       });
-      return {
-        externalOrderId: order.externalOrderId,
-        channelKey: order.channelKey,
-        outcome: "failed",
-        error: msg,
-      };
+      return itemResult("failed", { error: msg });
     }
   }
 
   // Branch B: ready_for_woo (SHIPPING / SHIPPED / Approved)
+  if (options.injectWoo === false) return itemResult("skipped_disabled_rule");
+
   const resolvedLines: WooOrderLinePayload[] = order.lines.map((line) => {
     const matched = deps.findProductForLine(line);
     return {
       product_id: matched?.woo_product_id ?? line.wooProductIdHint ?? null,
-      sku: line.sku,
-      title: line.title,
-      quantity: line.quantity,
-      subtotal: line.lineTotal.toFixed(2),
-      total: line.lineTotal.toFixed(2),
+      sku: line.sku, title: line.title, quantity: line.quantity,
+      subtotal: line.lineTotal.toFixed(2), total: line.lineTotal.toFixed(2),
     };
   });
 
-  const payload = buildWooCreateOrderPayload(order, resolvedLines);
-  if (!payload) {
-    return {
-      externalOrderId: order.externalOrderId,
-      channelKey: order.channelKey,
-      outcome: "skipped_incomplete_address",
-    };
-  }
+  const payload = buildWooCreateOrderPayload(order, resolvedLines, options.wooInitialStatus ?? "processing");
+  if (!payload) return itemResult("skipped_incomplete_address");
 
   try {
     const injected = await deps.injectWooOrder(payload);
     const nowIso = new Date().toISOString();
     await deps.upsertOrderState({
-      ...baseRow,
-      sync_status: "woo_synced",
-      woo_order_id: injected.wooOrderId,
-      accepted_at: existing?.accepted_at ?? nowIso,
-      woo_synced_at: nowIso,
-      alert_sent_at: existing?.alert_sent_at ?? null,
-      last_error: null,
+      ...baseRow, sync_status: "woo_synced", woo_order_id: injected.wooOrderId,
+      accepted_at: existing?.accepted_at ?? nowIso, woo_synced_at: nowIso,
+      alert_sent_at: existing?.alert_sent_at ?? null, last_error: null,
     });
     await deps.commitReservations(order.externalOrderId);
-    return {
-      externalOrderId: order.externalOrderId,
-      channelKey: order.channelKey,
-      outcome: "woo_synced",
-      wooOrderId: injected.wooOrderId,
-    };
+    return itemResult("woo_synced", { wooOrderId: injected.wooOrderId });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Error creando pedido en WooCommerce";
     await deps.upsertOrderState({
-      ...baseRow,
-      sync_status: "failed",
-      accepted_at: existing?.accepted_at ?? null,
-      alert_sent_at: existing?.alert_sent_at ?? null,
-      last_error: msg.slice(0, 400),
+      ...baseRow, sync_status: "failed", accepted_at: existing?.accepted_at ?? null,
+      alert_sent_at: existing?.alert_sent_at ?? null, last_error: msg.slice(0, 400),
     });
-    return {
-      externalOrderId: order.externalOrderId,
-      channelKey: order.channelKey,
-      outcome: "failed",
-      error: msg,
-    };
+    return itemResult("failed", { error: msg });
   }
 }
 

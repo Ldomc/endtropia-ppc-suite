@@ -76,7 +76,7 @@ export interface WooCreateOrderPayload {
   external_order_id: string;
   channel_key: string;
   channel_label: string;
-  status: "processing";
+  status: "processing" | "on-hold";
   payment_method: string;
   payment_method_title: string;
   set_paid: boolean;
@@ -112,6 +112,7 @@ export interface OrderProcessItemResult {
     | "insufficient_stock"
     | "skipped_already_synced"
     | "skipped_incomplete_address"
+    | "skipped_disabled_rule"
     | "skipped_ignored"
     | "failed";
   wooOrderId?: number;

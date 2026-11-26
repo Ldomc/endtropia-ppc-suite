@@ -7,11 +7,11 @@ Registro modular de canales Mirakl (`pccomponentes`, `mediamarkt`, `worten`), fe
 - `registry.ts`, `channelCatalog.ts`, `configDiff.ts` & `productOverrides.ts`: registro Mirakl (`pccomponentes-prod.mirakl.net`, `moduleKeys`, perfiles CSV), catálogo UX 3 niveles, diff puro y overrides por producto (`5B-4`).
 - `mirakl/{pricing,categoryTree,eanWaterfall,offerHelpers,csvBuilder,client,syncExecutor}.ts`: comisión neta `PVP/(1-%)`, herencia Padre → Subcategorías, CSV PcC/MediaMarktSaturn y API Mirakl `OF01`/`OF02`/`OF03` + `OR11`/`OR21`.
 - `idealo/{types,feedBuilder,feedServer,clickTracker}.ts` *(5B-2)* y `kuantokusta/{types,feedBuilder,feedServer}.ts` *(5B-3)*: feeds XML `hash32`, Click Tracker CPC y tarifas `MKP`/`DUO`.
-- `orders/{types,miraklTypes,orderNormalizer,wooPayloadBuilder,miraklAdapter,kuantoKustaAdapter,wooOrderInjector,orderEngineCore,orderEngine}.ts` *(6A)*: bucle multi-pedido, reserva atómica, rollback, inyección idempotente a WooCommerce v3.6.0 y alertas Telegram por tienda.
+- `orders/{types,miraklTypes,settings,orderNormalizer,wooPayloadBuilder,miraklAdapter,kuantoKustaAdapter,wooOrderInjector,orderEngineCore,orderEngine}.ts` *(6A)*: bucle multi-pedido, configuración en `store_modules.settings`, reserva atómica, rollback, inyección idempotente a WooCommerce v3.6.0 y alertas Telegram por tienda.
 
 ## Tablas/RPCs/Endpoints
 - BD/RPCs: `store_marketplace_configs`, `store_marketplace_credentials` (`REVOKE ALL`, incluye `secondary_api_key` KMS), `marketplace_orders`, `stock_reservations`, `reserve_stock_for_marketplace_order()`, `channel_clicks`, `get_channel_click_audit()`, `products`, `product_channel_overrides`, `store_modules`.
-- Endpoints: `/api/stores/[id]/marketplaces/[channel]/{config,conditions,sync,status,error-report}`, `/api/stores/[id]/marketplaces/orders`, `/api/stores/[id]/products/[productId]/overrides`, `/api/cron/{sync-marketplaces,process-orders}`, `/api/feeds/{idealo,kuantokusta}/[feedFile]`, `/c/idealo/[storeSlug]/[productId]`.
+- Endpoints: `/api/stores/[id]/marketplaces/[channel]/{config,conditions,sync,status,error-report}`, `/api/stores/[id]/marketplaces/orders{,/config}`, `/api/stores/[id]/products/[productId]/overrides`, `/api/cron/{sync-marketplaces,process-orders}`, `/api/feeds/{idealo,kuantokusta}/[feedFile]`, `/c/idealo/[storeSlug]/[productId]`, vista `/marketplace-orders`.
 
 ## Invariantes (NO romper)
 - Secretos (`api_key`, `secondary_api_key` KMS, `feed_token` `hash32` con `timingSafeEqual` y `401` uniforme) solo en `store_marketplace_credentials` vía `createAdminClient()`, filtrados con `.eq("store_id", storeId)` y comprobando siempre `{ error }`.

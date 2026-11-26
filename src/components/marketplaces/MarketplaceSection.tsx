@@ -31,6 +31,7 @@ export function MarketplaceSection({
   userEmail,
   isSuperAdmin,
   initialSnapshots,
+  insufficientStockOrdersCount = 0,
 }: MarketplaceSectionProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -158,7 +159,8 @@ export function MarketplaceSection({
         />
       ) : (
         <MarketplaceHubView
-          storeId={storeId}
+          storeSlug={storeSlug}
+          insufficientStockOrdersCount={insufficientStockOrdersCount}
           snapshots={snapshots}
           requests={requests}
           onOpenChannel={handleOpenChannel}

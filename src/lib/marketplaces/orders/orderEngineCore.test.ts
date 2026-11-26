@@ -8,6 +8,7 @@ import {
   type UpsertOrderStatePayload,
 } from "./orderEngineCore.ts";
 import { normalizeMiraklOrder } from "./orderNormalizer.ts";
+import { getChannelOrderRule, parseOrderAutoAcceptSettings } from "./settings.ts";
 import type { MarketplaceOrderAdapter, NormalizedMarketplaceOrder } from "./types.ts";
 
 function makePendingOrder(id: string, sku: string, qty = 1): NormalizedMarketplaceOrder {
@@ -196,4 +197,53 @@ test("injects ready_for_woo orders once, commits reservations, and skips duplica
   assert.equal(summary.skipped, 2);
   assert.deepEqual(injectedOrders, ["ORD-NEW"]);
   assert.deepEqual(committedRefs, ["ORD-NEW"]);
+});
+
+test("respects per-channel autoAccept=false, injectWoo=false and wooInitialStatus=on-hold", async () => {
+  const settings = parseOrderAutoAcceptSettings({
+    reservation_ttl_minutes: 240,
+    safety_stock_buffer: 1,
+    woo_initial_status: "on-hold",
+    channels: { pccomponentes: { auto_accept: false, inject_woo: true } },
+  });
+  assert.equal(getChannelOrderRule(settings, "pccomponentes").auto_accept, false);
+  assert.equal(getChannelOrderRule(settings, "mediamarkt").auto_accept, true);
+
+  let acceptCalls = 0;
+  let injectedStatus: string | null = null;
+  const adapter: MarketplaceOrderAdapter = {
+    channelKey: "pccomponentes",
+    channelLabel: "PcComponentes",
+    fetchRecentOrders: async () => [
+      makePendingOrder("ORD-PAUSED", "SKU-A", 1),
+      makeShippingOrder("ORD-HOLD", "SKU-A", true),
+    ],
+    acceptOrder: async () => {
+      acceptCalls += 1;
+    },
+  };
+
+  const summary = await processChannelOrdersCore(
+    adapter,
+    {
+      storeName: "Movilines",
+      findProductForLine: () => ({ id: "p1", woo_product_id: 55, sku: "SKU-A", title: "Prod", product_type: "simple" }),
+      getExistingOrders: async () => new Map(),
+      upsertOrderState: async () => {},
+      reserveStock: async () => ({ ok: true }),
+      releaseReservations: async () => {},
+      commitReservations: async () => {},
+      injectWooOrder: async (payload) => {
+        injectedStatus = payload.status;
+        return { wooOrderId: 901, duplicate: false };
+      },
+      sendTelegramAlert: async () => false,
+    },
+    { autoAccept: false, injectWoo: true, wooInitialStatus: "on-hold" }
+  );
+
+  assert.equal(acceptCalls, 0);
+  assert.equal(summary.skipped, 1);
+  assert.equal(summary.wooSynced, 1);
+  assert.equal(injectedStatus, "on-hold");
 });
