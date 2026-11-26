@@ -100,7 +100,7 @@ export function KuantoKustaChannelWorkspace({
     };
   }, [draftConfig, detectedConditions]);
 
-  const handleSave = async (opts?: { regenerateToken?: boolean }) => {
+  const handleSave = async () => {
     if (!draftConfig) return;
     setIsSaving(true);
     setSaveSuccess(false);
@@ -121,7 +121,6 @@ export function KuantoKustaChannelWorkspace({
           round_strategy: draftConfig.round_strategy,
           min_stock_threshold: draftConfig.min_stock_threshold,
           extra_settings: draftConfig.extra_settings,
-          regenerate_feed_token: opts?.regenerateToken ?? false,
         }),
       });
       if (!res.ok) {
@@ -173,9 +172,27 @@ export function KuantoKustaChannelWorkspace({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleRotateUrl = () => {
-    if (window.confirm("¿Rotar la URL segura del feed? La URL anterior dejará de funcionar y tendrás que actualizarla en KuantoKusta.")) {
-      handleSave({ regenerateToken: true });
+  const handleRotateUrl = async () => {
+    if (!window.confirm("¿Rotar la URL segura del feed? La URL anterior dejará de funcionar y tendrás que actualizarla en KuantoKusta.")) {
+      return;
+    }
+    setIsSaving(true);
+    setErrorMessage(null);
+    try {
+      const res = await fetch(`/api/stores/${storeId}/marketplaces/kuantokusta/config`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ regenerate_feed_token: true }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.feed_token) throw new Error(json.error || "No se pudo rotar la URL del feed.");
+      const nextToken = String(json.feed_token);
+      setSavedConfig((prev) => (prev ? { ...prev, has_feed_token: true, feed_token: nextToken } : prev));
+      setDraftConfig((prev) => (prev ? { ...prev, has_feed_token: true, feed_token: nextToken } : prev));
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : "Error al rotar la URL.");
+    } finally {
+      setIsSaving(false);
     }
   };
 

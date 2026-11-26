@@ -79,7 +79,7 @@ export function MarketplaceHubView({
 
             let pillLabel = "Pausado";
             let pillCls = "bg-muted text-muted-foreground border-border/60";
-            if (isFeedChannel && snap && !snap.moduleEnabled) {
+            if (snap && !snap.moduleEnabled) {
               pillLabel = "Módulo inactivo";
               pillCls = "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30";
             } else if (snap?.lastSyncStatus === "running") {
@@ -97,8 +97,10 @@ export function MarketplaceHubView({
             }
 
             let alertText: string | null = null;
-            if (isFeedChannel && snap && !snap.moduleEnabled) {
-              alertText = "Activa el módulo en /admin para servir el XML";
+            if (snap && !snap.moduleEnabled) {
+              alertText = isFeedChannel
+                ? "Activa el módulo en /admin para servir el XML"
+                : "Activa el módulo en /admin para sincronizar ofertas";
             } else if (!isFeedChannel && errorLines > 0) {
               alertText = `${errorLines} ofertas con errores en Mirakl`;
             } else if (!isFeedChannel && unmappedCount > 0) {

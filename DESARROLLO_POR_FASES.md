@@ -211,7 +211,7 @@ flowchart LR
 - [x] Endpoint cron automatizado `/api/cron/sync-marketplaces` listo para disparo periódico desde n8n con auto-recuperación `OF02`.
 - [x] Rediseño UX escalable de `/marketplaces` en 3 niveles (`v0.8.0`): Hub de Canales SSR (`MarketplaceHubView`), Workspace unificado por canal con pestañas ARIA y barra sticky de guardado (`ChannelWorkspaceShell`, `MiraklChannelWorkspace`, `IdealoChannelWorkspace`) y Catálogo + modal `<dialog>` nativo de solicitud (`channelCatalog.ts`, `MarketplaceCatalogView`, `ChannelRequestDialog`), preservando el 100% de la funcionalidad actual.
 - [x] Todos los archivos en `src/` respetan estrictamente $\le 300$ líneas y `npm run check` verde.
-- [ ] Validación operativa final con API Key real/eval de PcComponentes (tras activar `channel_pccomponentes` en `/admin` y ejecutar Volcado Completo `📦`).
+- [ ] Validación operativa final con API Key real/eval de PcComponentes (tras activar `marketplace_pccomponentes` en `/admin` y ejecutar Volcado Completo `📦`).
 
 ---
 

@@ -155,11 +155,13 @@ export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCs
     );
     if (!condRes.mapped || condRes.stateCode == null) {
       skippedUnmappedCondition++;
-      productErrors.push({
-        productId: product.id,
-        sku: offerSku,
-        reason: condRes.reason || `Estado sin mapear en ${channelLabel}`,
-      });
+      if (product.status === "publish" && product.stock_quantity > 0) {
+        productErrors.push({
+          productId: product.id,
+          sku: offerSku,
+          reason: condRes.reason || `Estado sin mapear en ${channelLabel}`,
+        });
+      }
       continue;
     }
 

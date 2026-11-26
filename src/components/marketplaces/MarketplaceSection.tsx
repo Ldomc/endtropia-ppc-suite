@@ -137,6 +137,7 @@ export function MarketplaceSection({
           />
         ) : (
           <MiraklChannelWorkspace
+            key={activeChannel.key}
             storeId={storeId}
             channel={activeChannel}
             activeTab={activeTab}

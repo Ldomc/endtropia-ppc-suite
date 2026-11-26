@@ -70,18 +70,20 @@ async function handleSyncCron(request: NextRequest) {
     error?: string;
   }> = [];
 
+  let eligibleCount = 0;
+
   for (const cfg of configsRes.data) {
     if (!activeStoreIds.has(cfg.store_id)) continue;
 
     if (isMiraklChannelKey(cfg.channel_key)) {
       const channelKey = cfg.channel_key;
       const channelDef = getMiraklChannel(channelKey);
-      if (channelDef) {
-        const states = channelDef.moduleKeys
-          .map((k) => moduleStates.get(`${cfg.store_id}:${k}`))
-          .filter((v): v is boolean => v !== undefined);
-        if (states.length > 0 && !states.some(Boolean)) continue;
-      }
+      if (!channelDef) continue;
+      const isModuleEnabled = channelDef.moduleKeys.some(
+        (k) => moduleStates.get(`${cfg.store_id}:${k}`) === true
+      );
+      if (!isModuleEnabled) continue;
+      eligibleCount += 1;
       try {
         // Resolve any pending running import first via OF02 so unattended crons never deadlock
         if (cfg.last_sync_status === "running") {
@@ -119,7 +121,7 @@ async function handleSyncCron(request: NextRequest) {
   return NextResponse.json({
     ok: true,
     timestamp: new Date().toISOString(),
-    total_eligible: configsRes.data.length,
+    total_eligible: eligibleCount,
     processed: results.length,
     results,
   });

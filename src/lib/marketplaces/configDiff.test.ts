@@ -106,6 +106,14 @@ describe("computeMiraklConfigDiff", () => {
     assert.equal(diff.totalChanges, 1);
     assert.equal(diff.byTab.reglas, 1);
     assert.ok(diff.changedFields.has("strike_price_type"));
+
+    // Restoring MediaMarkt default strike_price_type against undefined saved extra_settings produces 0 diff
+    const mmSaved: StoreMarketplaceConfigPublic = { ...baseMirakl, channel_key: "mediamarkt" };
+    const mmRestored: StoreMarketplaceConfigPublic = {
+      ...mmSaved,
+      extra_settings: { ...mmSaved.extra_settings, strike_price_type: "recommended-retail-price" },
+    };
+    assert.equal(computeMiraklConfigDiff(mmSaved, mmRestored, "").totalChanges, 0);
   });
 });
 

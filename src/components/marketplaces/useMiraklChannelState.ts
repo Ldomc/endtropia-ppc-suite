@@ -46,7 +46,7 @@ export function useMiraklChannelState({
         onSnapshotUpdate({
           channelKey,
           enabled: loaded.enabled,
-          moduleEnabled: true,
+          moduleEnabled: loaded.module_enabled ?? false,
           environment: loaded.environment,
           lastSyncAt: loaded.last_sync_at,
           lastSyncStatus: loaded.last_sync_status,

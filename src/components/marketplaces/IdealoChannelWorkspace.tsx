@@ -95,7 +95,7 @@ export function IdealoChannelWorkspace({
     };
   }, [draftConfig, detectedConditions]);
 
-  const handleSave = async (opts?: { regenerateToken?: boolean }) => {
+  const handleSave = async () => {
     if (!draftConfig) return;
     setIsSaving(true);
     setSaveSuccess(false);
@@ -113,7 +113,6 @@ export function IdealoChannelWorkspace({
           selected_categories: draftConfig.selected_categories,
           min_stock_threshold: draftConfig.min_stock_threshold,
           extra_settings: { ...draftConfig.extra_settings, require_feed_token: true },
-          regenerate_feed_token: opts?.regenerateToken ?? false,
         }),
       });
       if (!res.ok) {
@@ -150,13 +149,10 @@ export function IdealoChannelWorkspace({
     ? `${origin}/api/feeds/idealo/${encodeURIComponent(storeSlug)}_${encodeURIComponent(draftConfig.feed_token)}.xml`
     : "Solo propietarios/admins pueden ver la URL privada del feed.";
 
-  const updateConfig = (patch: Partial<IdealoConfigPublic>) => {
+  const updateConfig = (patch: Partial<IdealoConfigPublic>) =>
     setDraftConfig((prev) => (prev ? { ...prev, ...patch } : prev));
-  };
-
-  const updateExtra = (patch: Partial<IdealoConfigPublic["extra_settings"]>) => {
+  const updateExtra = (patch: Partial<IdealoConfigPublic["extra_settings"]>) =>
     setDraftConfig((prev) => (prev ? { ...prev, extra_settings: { ...prev.extra_settings, ...patch } } : prev));
-  };
 
   const handleCopyUrl = async () => {
     if (!draftConfig.feed_token) return;
@@ -165,13 +161,26 @@ export function IdealoChannelWorkspace({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleRotateUrl = () => {
-    if (
-      window.confirm(
-        "¿Rotar la URL segura del feed? La URL anterior dejará de funcionar y tendrás que pegar la nueva en Idealo."
-      )
-    ) {
-      handleSave({ regenerateToken: true });
+  const handleRotateUrl = async () => {
+    if (!window.confirm("¿Rotar la URL segura del feed? La URL anterior dejará de funcionar y tendrás que pegar la nueva en Idealo.")) return;
+    setIsSaving(true);
+    setErrorMessage(null);
+    try {
+      const res = await fetch(`/api/stores/${storeId}/marketplaces/idealo/config`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ regenerate_feed_token: true }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.feed_token) throw new Error(json.error || "No se pudo rotar la URL del feed.");
+      const applyToken = (prev: IdealoConfigPublic | null) =>
+        prev ? { ...prev, has_feed_token: true, feed_token: String(json.feed_token) } : prev;
+      setSavedConfig(applyToken);
+      setDraftConfig(applyToken);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : "Error al rotar la URL.");
+    } finally {
+      setIsSaving(false);
     }
   };
 

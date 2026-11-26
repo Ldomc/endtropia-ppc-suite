@@ -65,6 +65,7 @@ async function persistProductSyncFeedback(
   }
   for (const [reason, ids] of byReason.entries()) {
     for (let i = 0; i < ids.length; i += 200) {
+      // ponytail: columna única last_sync_error; aislar errores por canal en product_channel_overrides (Isla 5B-4)
       await admin.database
         .from("products")
         .update({ sync_status: "error", last_sync_error: `${errorPrefix}${reason}` })
@@ -176,14 +177,20 @@ export async function executeMiraklChannelSync(params: {
     return { ok: false, error: "La tienda está inactiva.", statusCode: 403 };
   }
   const moduleRows = (moduleRes.data as Array<{ module_key: string; enabled: boolean }> | null) ?? [];
-  if (moduleRows.length > 0 && !moduleRows.some((m) => m.enabled)) {
+  if (!moduleRows.some((m) => m.enabled)) {
     return { ok: false, error: `El módulo ${channelDef.label} está desactivado para esta tienda. Actívalo en /admin.`, statusCode: 403 };
   }
   if (!credRes.data?.api_key || credRes.data.api_key.trim().length === 0) {
     return { ok: false, error: `Falta configurar la clave API de Mirakl para ${channelDef.label}.`, statusCode: 400 };
   }
 
-  const config = marketplaceConfigSchema.parse({ channel_key: channelKey, ...(configRes.data ?? {}) });
+  const config = marketplaceConfigSchema.parse({
+    channel_key: channelKey,
+    condition_mappings: channelDef.defaultConditionMappings,
+    ean_priority: channelDef.defaultEanPriority,
+    leadtime_to_ship: channelDef.defaultLeadtimeToShip,
+    ...(configRes.data ?? {}),
+  });
   const apiKey = credRes.data.api_key.trim();
   const nowIso = new Date().toISOString();
 

@@ -126,6 +126,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
             .from("channel_clicks")
             .select("id")
             .eq("store_id", store.id)
+            .eq("channel_key", "idealo")
             .eq("product_id", product.id)
             .eq("ip_hash", ipHash)
             .gte("clicked_at", dedupSince)
@@ -134,6 +135,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
             .from("channel_clicks")
             .select("id")
             .eq("store_id", store.id)
+            .eq("channel_key", "idealo")
             .eq("ip_hash", ipHash)
             .gte("clicked_at", burstSince)
             .limit(BURST_THRESHOLD),

@@ -2,6 +2,24 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.8.3] — Auditoría y Hardening de Isla 5 (RLS Categorías, Mapeador MediaMarkt, Gobernanza Fail-Closed y Multitienda)
+
+### Seguridad y Corregido
+- **Blindaje Multi-Tenant en RPC de Categorías (`migrations/20261126140654_fix-get-store-categories-rls.sql`):**
+  - Convertida `public.get_store_categories(uuid)` de `SECURITY DEFINER` sin filtro a `SECURITY INVOKER`, delegando el aislamiento al RLS estricto de `public.products` (`has_store_role`) para usuarios `authenticated` mientras las llamadas de servidor vía `createInsForgeAdminClient()` continúan operando sin interrupción.
+- **Mapeador de Estados Mirakl / MediaMarkt (`ConditionMapperCard.tsx`, `MiraklChannelWorkspace.tsx`, `offerHelpers.ts`, `[channel]/conditions/route.ts`, `csvBuilder.ts`):**
+  - Añadida opción explícita vacía (`— Sin mapear (se omite del CSV) —`) en `ConditionMapperCard` para evitar que un estado sin mapear muestre `11 — Nuevo` preseleccionado e impida disparar `onChange` en MediaMarkt.
+  - Extraído `findMiraklConditionMapping` (case-insensitive) compartido entre `offerHelpers.ts`, `MiraklChannelWorkspace.tsx` y `ConditionMapperCard.tsx`; eliminada la precarga hardcodeada `"Nuevo"` en `[channel]/conditions/route.ts` y el fallback `attrs.condition` en Mirakl, Idealo y KuantoKusta.
+  - Evitada la contaminación de `products.last_sync_error` con errores de estado sin mapear en productos agotados o en borrador (`stock_quantity <= 0` o `status !== "publish"`), manteniendo su omisión segura del CSV.
+- **Defaults por Canal, Gobernanza Fail-Closed y Credenciales (`registry.ts`, `syncExecutor.ts`, `[channel]/config/route.ts`, `kuantokusta/config/route.ts`, `idealo/config/route.ts`, `cron/sync-marketplaces/route.ts`):**
+  - Inyectados defaults propios de `channelDef` (`defaultConditionMappings`, `defaultEanPriority`, `defaultLeadtimeToShip`) en `syncExecutor.ts` y en el alta inicial de `PUT .../config` para impedir que defaults de PcComponentes contaminen MediaMarkt, KuantoKusta o Idealo.
+  - Verificación explícita de `{ error }` en todos los `upsert` a `store_marketplace_credentials` (Mirakl, KuantoKusta e Idealo) y soporte para rotación aislada del token `hash32` sin guardar cambios sin confirmar de otras pestañas.
+  - Gobernanza `store_modules` endurecida a **fail-closed** en `syncExecutor.ts` y `/api/cron/sync-marketplaces` (con conteo real `total_eligible`), devolviendo `module_enabled` en `GET [channel]/config` y mostrando banner/estado `"Módulo inactivo"` también en PcComponentes y MediaMarkt (`MiraklChannelWorkspace.tsx`, `useMiraklChannelState.ts`, `MarketplaceHubView.tsx`).
+- **Aislamiento Multitienda UI, Idealo y Diff (`page.tsx`, `MarketplaceSection.tsx`, `channelCatalog.ts`, `configDiff.ts`, `idealo/feedBuilder.ts`, `/c/idealo/[storeSlug]/[productId]/route.ts`):**
+  - Añadidos `key={activeStore.id}` en `<MarketplaceSection>` y `key={activeChannel.key}` en `<MiraklChannelWorkspace>` para evitar snapshots/estado residual al cambiar de tienda o canal.
+  - Corregido `free_shipping_threshold_eur = 0` en `idealo/feedBuilder.ts` (ahora exige `threshold > 0`), añadido `.eq("channel_key", "idealo")` en dedup/burst del Click Tracker, normalizado `strike_price_type` contra el default del canal en `configDiff.ts` y equilibrados 4 canales destacados en `channelCatalog.ts`.
+  - Añadidas pruebas de regresión en `mediamarktCsv.test.ts`, `configDiff.test.ts` e `idealo/feedBuilder.test.ts` (128/128 tests verdes).
+
 ## [0.8.2] — Isla 5B-1: MediaMarkt (Mirakl) — Perfil CSV MediaMarktSaturn, Precio Tachado (`dual_strike`) y Activación en `/marketplaces`
 
 ### Añadido y Mejorado

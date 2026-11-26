@@ -4,7 +4,12 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { buildMiraklOfferCsv, type ProductCatalogItem } from "./csvBuilder.ts";
-import { resolveMiraklOfferPricing, resolveMiraklVatRate } from "./offerHelpers.ts";
+import {
+  findMiraklConditionMapping,
+  resolveConditionStateCode,
+  resolveMiraklOfferPricing,
+  resolveMiraklVatRate,
+} from "./offerHelpers.ts";
 import { marketplaceConfigSchema } from "./types.ts";
 import { MIRAKL_CHANNELS } from "../registry.ts";
 
@@ -197,5 +202,35 @@ describe("MediaMarkt Mirakl CSV profile", () => {
       "sku;product-id;product-id-type;price;quantity;state-code;update-delete;leadtime-to-ship"
     );
     assert.doesNotMatch(res.csv, /strike-price-type|discount-price|canon|tipo-iva/);
+  });
+
+  it("matches conditions case-insensitively, ignores attrs.condition fallback, and skips out-of-stock unmapped errors", () => {
+    assert.deepEqual(findMiraklConditionMapping({ "Como nuevo": 10 }, "Como Nuevo"), {
+      key: "Como nuevo",
+      code: 10,
+    });
+    const noFallback = resolveConditionStateCode(
+      { condition: "Nuevo" },
+      "pa_estado",
+      { Nuevo: 11 },
+      "MediaMarkt"
+    );
+    assert.equal(noFallback.mapped, false);
+
+    const res = buildMiraklOfferCsv({
+      products: [
+        {
+          ...sampleProducts[0]!,
+          id: "p-oos-unmapped",
+          stock_quantity: 0,
+          attributes: { pa_estado: "Estado Antiguo Agotado" },
+        },
+      ],
+      config: baseConfig,
+      channelLabel: mmChannel.label,
+      csvProfile: mmChannel.csvProfile,
+    });
+    assert.equal(res.summary.skipped_unmapped_condition, 1);
+    assert.equal(res.productErrors.length, 0);
   });
 });

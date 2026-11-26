@@ -70,7 +70,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   // Auto-provision mandatory 32-char capability hash on first visit by owner/admin
   if (!rawToken && canManage) {
     rawToken = generateFeedHash32();
-    await admin.database.from("store_marketplace_credentials").upsert(
+    const { error: credErr } = await admin.database.from("store_marketplace_credentials").upsert(
       {
         store_id: storeId,
         channel_key: "kuantokusta",
@@ -79,6 +79,13 @@ export async function GET(_request: NextRequest, context: RouteContext) {
       },
       { onConflict: "store_id,channel_key" }
     );
+    if (credErr) {
+      console.error("[kuantokusta-config] token auto-provision error:", credErr.message);
+      return NextResponse.json(
+        { error: "No se pudo aprovisionar el token seguro del feed." },
+        { status: 500 }
+      );
+    }
   }
 
   const extra = parseKuantoKustaExtraSettings(cfgRes.data?.extra_settings);
@@ -134,22 +141,40 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   const insforge = await createInsForgeServerClient();
   const admin = createInsForgeAdminClient();
 
-  const { error: upsertError } = await insforge.database.from("store_marketplace_configs").upsert(
-    {
-      store_id: storeId,
-      channel_key: "kuantokusta",
-      ...fields,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "store_id,channel_key" }
-  );
+  if (Object.keys(fields).length > 0) {
+    const { data: existingCfg } = await insforge.database
+      .from("store_marketplace_configs")
+      .select("channel_key")
+      .eq("store_id", storeId)
+      .eq("channel_key", "kuantokusta")
+      .maybeSingle();
 
-  if (upsertError) {
-    console.error("[kuantokusta-config] upsert error:", upsertError.message);
-    return NextResponse.json(
-      { error: "No se pudo guardar la configuración de KuantoKusta." },
-      { status: 500 }
+    const insertDefaults = existingCfg
+      ? {}
+      : {
+          ean_priority: ["ean_kuantokusta", "ean", "global_unique_id"],
+          require_valid_ean: false,
+          price_markup_pct: 7,
+        };
+
+    const { error: upsertError } = await insforge.database.from("store_marketplace_configs").upsert(
+      {
+        store_id: storeId,
+        channel_key: "kuantokusta",
+        ...insertDefaults,
+        ...fields,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "store_id,channel_key" }
     );
+
+    if (upsertError) {
+      console.error("[kuantokusta-config] upsert error:", upsertError.message);
+      return NextResponse.json(
+        { error: "No se pudo guardar la configuración de KuantoKusta." },
+        { status: 500 }
+      );
+    }
   }
 
   const { data: existingCred } = await admin.database
@@ -162,7 +187,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   let rotatedToken: string | null = null;
   if (regenerate_feed_token || !existingCred?.api_key) {
     rotatedToken = generateFeedHash32();
-    await admin.database.from("store_marketplace_credentials").upsert(
+    const { error: credErr } = await admin.database.from("store_marketplace_credentials").upsert(
       {
         store_id: storeId,
         channel_key: "kuantokusta",
@@ -171,6 +196,13 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       },
       { onConflict: "store_id,channel_key" }
     );
+    if (credErr) {
+      console.error("[kuantokusta-config] token rotate error:", credErr.message);
+      return NextResponse.json(
+        { error: "No se pudo guardar el nuevo token del feed de KuantoKusta." },
+        { status: 500 }
+      );
+    }
   }
 
   return NextResponse.json({

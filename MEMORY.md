@@ -28,7 +28,7 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
 | **M03 Métricas & P&L** | `src/lib/metrics/` | `orders`, `channel_expenses`, `get_store_kpi_bundle()`, `get_store_advanced_insights()` | Activa |
 | **M04 Antifraude & CRM** | `src/lib/fraud/` | `orders`, `find_order_forensic_candidates()` | Activa |
 | **M05 Catálogo PIM** | `src/lib/catalog/`, `src/lib/ingest/` | `products`, `product_channel_overrides`, `stock_reservations`, `upsert_products_batch()`, `get_store_categories()` | Activa |
-| **M10 Mirakl Plug&Play** | `src/lib/marketplaces/` (`registry.ts`, `channelCatalog.ts`, `configDiff.ts`, `mirakl/`), `/api/stores/[id]/marketplaces/[channel]/*`, `/api/cron/sync-marketplaces` | `store_marketplace_configs`, `store_marketplace_credentials` (aislada `REVOKE ALL`) | PcC + MediaMarkt + UX 3 niveles (`v0.8.2`) |
+| **M10 Mirakl Plug&Play** | `src/lib/marketplaces/` (`registry.ts`, `channelCatalog.ts`, `configDiff.ts`, `mirakl/`), `/api/stores/[id]/marketplaces/[channel]/*`, `/api/cron/sync-marketplaces` | `store_marketplace_configs`, `store_marketplace_credentials` (aislada `REVOKE ALL`), `get_store_categories()` (`SECURITY INVOKER`) | PcC + MediaMarkt + Hardening (`v0.8.3`) |
 | **M11 Comparadores & Feeds XML** | `src/lib/marketplaces/{idealo,kuantokusta}/`, `/api/feeds/{idealo,kuantokusta}/[feedFile]`, `/c/idealo/[storeSlug]/[productId]` | `channel_clicks`, `get_channel_click_audit()`, `store_marketplace_configs`, `store_marketplace_credentials` | 5B-2 Idealo + 5B-3 KuantoKusta listos |
 
 ---
@@ -53,7 +53,7 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
 ## 4. Estado de Fases
 
 * **Fases 0, 1, 2, 3 (+3B), 4:** Completadas.
-* **Fase 5A (Motor Mirakl, Piloto PcComponentes, Bloque 0 Plug-and-Play):** Código completo (`v0.7.6`). **Único pendiente operativo:** activar `channel_pccomponentes` en `/admin`, ejecutar Volcado Completo (`📦`) de Movilines y validar 1 subida real con API Key de PcComponentes.
+* **Fase 5A (Motor Mirakl, Piloto PcComponentes, Bloque 0 Plug-and-Play):** Código completo (`v0.8.3`). **Único pendiente operativo:** activar `marketplace_pccomponentes` en `/admin`, ejecutar Volcado Completo (`📦`) de Movilines y validar 1 subida real con API Key de PcComponentes.
 * **Fase 5B (4 Islas Independientes):** **`5B-1` MediaMarkt Mirakl (`v0.8.2`, completada)** · **`5B-2` Idealo XML Feed + Click Tracker CPC Forense (`v0.7.9`, completada)** · **`5B-3` KuantoKusta XML Feed `hash32` + Tarifas MKP/DUO (`v0.8.1`, completada)** · `5B-4` Pestaña Marketplaces en `ProductDetailDialog` (pendiente).
 * **Fase 5C (Escalado por Familias):**
   - **Feeds Catálogo & Comercio IA (`M11B`, con `shared/feedLoader.ts`):** Google Shopping (Merchant Center XML, sin Google Ads API), Meta Catalog, OpenAI Product Feed (ChatGPT Shopping).

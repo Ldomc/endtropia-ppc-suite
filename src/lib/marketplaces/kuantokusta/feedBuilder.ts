@@ -128,7 +128,7 @@ function resolveConditionRule(
   conditionAttr: string,
   mappings: Record<string, KuantoKustaConditionRule>
 ): KuantoKustaConditionRule | null {
-  const key = String(attrs[conditionAttr] ?? attrs.pa_estado ?? attrs.condition ?? "").trim();
+  const key = String(attrs[conditionAttr] ?? attrs.pa_estado ?? "").trim();
   if (!key) return null;
   return findKkConditionRuleCaseInsensitive(mappings, key)?.rule ?? null;
 }

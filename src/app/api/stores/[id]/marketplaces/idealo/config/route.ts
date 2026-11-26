@@ -67,7 +67,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   // Auto-provision mandatory 32-char capability hash on first visit by owner/admin
   if (!rawToken && canManage) {
     rawToken = generateFeedHash32();
-    await admin.database.from("store_marketplace_credentials").upsert(
+    const { error: credErr } = await admin.database.from("store_marketplace_credentials").upsert(
       {
         store_id: storeId,
         channel_key: "idealo",
@@ -76,6 +76,13 @@ export async function GET(_request: NextRequest, context: RouteContext) {
       },
       { onConflict: "store_id,channel_key" }
     );
+    if (credErr) {
+      console.error("[idealo-config] token auto-provision error:", credErr.message);
+      return NextResponse.json(
+        { error: "No se pudo aprovisionar el token seguro del feed de Idealo." },
+        { status: 500 }
+      );
+    }
   }
 
   const extra = parseIdealoExtraSettings(cfgRes.data?.extra_settings);
@@ -126,22 +133,38 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   const insforge = await createInsForgeServerClient();
   const admin = createInsForgeAdminClient();
 
-  const safeExtra = fields.extra_settings ? { ...fields.extra_settings, require_feed_token: true } : undefined;
+  if (Object.keys(fields).length > 0) {
+    const { data: existingCfg } = await insforge.database
+      .from("store_marketplace_configs")
+      .select("channel_key")
+      .eq("store_id", storeId)
+      .eq("channel_key", "idealo")
+      .maybeSingle();
 
-  const { error: upsertError } = await insforge.database.from("store_marketplace_configs").upsert(
-    {
-      store_id: storeId,
-      channel_key: "idealo",
-      ...fields,
-      ...(safeExtra ? { extra_settings: safeExtra } : {}),
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "store_id,channel_key" }
-  );
+    const insertDefaults = existingCfg
+      ? {}
+      : {
+          ean_priority: ["ean_idealo", "ean", "global_unique_id"],
+          require_valid_ean: false,
+        };
+    const safeExtra = fields.extra_settings ? { ...fields.extra_settings, require_feed_token: true } : undefined;
 
-  if (upsertError) {
-    console.error("[idealo-config] upsert error:", upsertError.message);
-    return NextResponse.json({ error: "No se pudo guardar la configuración de Idealo." }, { status: 500 });
+    const { error: upsertError } = await insforge.database.from("store_marketplace_configs").upsert(
+      {
+        store_id: storeId,
+        channel_key: "idealo",
+        ...insertDefaults,
+        ...fields,
+        ...(safeExtra ? { extra_settings: safeExtra } : {}),
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "store_id,channel_key" }
+    );
+
+    if (upsertError) {
+      console.error("[idealo-config] upsert error:", upsertError.message);
+      return NextResponse.json({ error: "No se pudo guardar la configuración de Idealo." }, { status: 500 });
+    }
   }
 
   const { data: existingCred } = await admin.database
@@ -154,7 +177,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   let rotatedToken: string | null = null;
   if (regenerate_feed_token || !existingCred?.api_key) {
     rotatedToken = generateFeedHash32();
-    await admin.database.from("store_marketplace_credentials").upsert(
+    const { error: credErr } = await admin.database.from("store_marketplace_credentials").upsert(
       {
         store_id: storeId,
         channel_key: "idealo",
@@ -163,6 +186,13 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       },
       { onConflict: "store_id,channel_key" }
     );
+    if (credErr) {
+      console.error("[idealo-config] token rotate error:", credErr.message);
+      return NextResponse.json(
+        { error: "No se pudo guardar el nuevo token del feed de Idealo." },
+        { status: 500 }
+      );
+    }
   }
 
   return NextResponse.json({

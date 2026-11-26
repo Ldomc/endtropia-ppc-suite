@@ -25,6 +25,18 @@ export function escapeCsvField(val: string | number): string {
   return str;
 }
 
+/** Case-insensitive lookup for a store condition term inside Mirakl condition_mappings. */
+export function findMiraklConditionMapping(
+  mappings: Record<string, number>,
+  term: string
+): { key: string; code: number } | null {
+  if (mappings[term] != null) return { key: term, code: mappings[term] };
+  const lower = term.trim().toLowerCase();
+  if (!lower) return null;
+  const ciMatch = Object.entries(mappings).find(([k]) => k.trim().toLowerCase() === lower);
+  return ciMatch ? { key: ciMatch[0], code: ciMatch[1] } : null;
+}
+
 /** Resolves strict state-code condition mapping for Mirakl without dangerous silent fallbacks. */
 export function resolveConditionStateCode(
   productAttrs: Record<string, unknown>,
@@ -32,7 +44,7 @@ export function resolveConditionStateCode(
   mappings: Record<string, number>,
   channelLabel = "PcComponentes"
 ): ConditionResolution {
-  const rawVal = productAttrs[conditionAttr] ?? productAttrs.pa_estado ?? productAttrs.condition;
+  const rawVal = productAttrs[conditionAttr] ?? productAttrs.pa_estado;
   const strKey = String(rawVal ?? "").trim();
 
   if (!strKey) {
@@ -43,14 +55,9 @@ export function resolveConditionStateCode(
     };
   }
 
-  if (mappings[strKey] != null) {
-    return { mapped: true, stateCode: mappings[strKey] };
-  }
-
-  const lower = strKey.toLowerCase();
-  const ciMatch = Object.entries(mappings).find(([k]) => k.trim().toLowerCase() === lower);
-  if (ciMatch) {
-    return { mapped: true, stateCode: ciMatch[1] };
+  const found = findMiraklConditionMapping(mappings, strKey);
+  if (found) {
+    return { mapped: true, stateCode: found.code };
   }
 
   return {

@@ -2,6 +2,7 @@
 // Tracks unsaved changes per tab and field for sticky save bar & visual field highlights
 
 import type { ChannelTabId } from "./channelCatalog.ts";
+import { getMiraklChannel } from "./registry.ts";
 import type { IdealoConfigPublic } from "./idealo/types.ts";
 import type { KuantoKustaConfigPublic } from "./kuantokusta/types.ts";
 import type { StoreMarketplaceConfigPublic } from "./mirakl/types.ts";
@@ -87,9 +88,10 @@ export function computeMiraklConfigDiff(
   ) {
     recordChange(diff, "category_margins", "reglas");
   }
+  const defaultStrike = getMiraklChannel(draft.channel_key)?.defaultStrikePriceType ?? "";
   if (
-    String(saved.extra_settings?.strike_price_type ?? "") !==
-    String(draft.extra_settings?.strike_price_type ?? "")
+    String(saved.extra_settings?.strike_price_type ?? defaultStrike) !==
+    String(draft.extra_settings?.strike_price_type ?? defaultStrike)
   ) {
     recordChange(diff, "strike_price_type", "reglas");
   }

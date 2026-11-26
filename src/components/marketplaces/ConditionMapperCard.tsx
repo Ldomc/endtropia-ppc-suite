@@ -5,6 +5,7 @@
 
 import { useState } from "react";
 import { Sliders, Plus, Trash2, HelpCircle, ChevronDown, ChevronUp } from "lucide-react";
+import { findMiraklConditionMapping } from "@/lib/marketplaces/mirakl/offerHelpers";
 import type { ConditionMapperCardProps } from "./types";
 
 export function ConditionMapperCard({
@@ -32,9 +33,12 @@ export function ConditionMapperCard({
     setCustomKey("");
   };
 
-  const allConditionKeys = Array.from(
-    new Set([...Object.keys(conditionMappings), ...detectedConditions])
+  const mappedKeys = Object.keys(conditionMappings);
+  const mappedLower = new Set(mappedKeys.map((k) => k.trim().toLowerCase()));
+  const unmappedDetected = detectedConditions.filter(
+    (term) => !mappedLower.has(term.trim().toLowerCase())
   );
+  const allConditionKeys = [...mappedKeys, ...unmappedDetected];
 
   return (
     <div className="rounded-xl border border-border/70 bg-card p-6 space-y-5 shadow-sm">
@@ -116,8 +120,9 @@ export function ConditionMapperCard({
               </div>
 
               {allConditionKeys.map((condKey) => {
-                const currentCode = conditionMappings[condKey] ?? 11;
-                const isMapped = conditionMappings[condKey] != null;
+                const matched = findMiraklConditionMapping(conditionMappings, condKey);
+                const isMapped = matched !== null;
+                const mappedKey = matched?.key ?? condKey;
 
                 return (
                   <div key={condKey} className="grid grid-cols-12 items-center px-4 py-2.5 text-xs gap-3">
@@ -125,7 +130,7 @@ export function ConditionMapperCard({
                       <span className="truncate">{condKey}</span>
                       {!isMapped && (
                         <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                          Detectado
+                          Sin mapear
                         </span>
                       )}
                     </div>
@@ -133,12 +138,24 @@ export function ConditionMapperCard({
                     <div className="col-span-6">
                       <select
                         disabled={disabled}
-                        value={currentCode}
-                        onChange={(e) => onMappingChange(condKey, Number(e.target.value))}
-                        className="w-full rounded-md border border-border/70 bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
+                        value={isMapped ? String(matched.code) : ""}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          if (!raw) {
+                            if (isMapped) onRemoveMapping(mappedKey);
+                            return;
+                          }
+                          onMappingChange(mappedKey, Number(raw));
+                        }}
+                        className={`w-full rounded-md border px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none ${
+                          isMapped
+                            ? "border-border/70 bg-background"
+                            : "border-amber-500/50 bg-amber-500/[0.04]"
+                        }`}
                       >
+                        <option value="">— Sin mapear (se omite del CSV) —</option>
                         {officialStates.map((st) => (
-                          <option key={st.code} value={st.code}>
+                          <option key={st.code} value={String(st.code)}>
                             {st.label}
                           </option>
                         ))}
@@ -150,7 +167,7 @@ export function ConditionMapperCard({
                         <button
                           type="button"
                           disabled={disabled}
-                          onClick={() => onRemoveMapping(condKey)}
+                          onClick={() => onRemoveMapping(mappedKey)}
                           title="Eliminar mapeo"
                           className="p-1 text-muted-foreground hover:text-red-500 transition-colors"
                         >

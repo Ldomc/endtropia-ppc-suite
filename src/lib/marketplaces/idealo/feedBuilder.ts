@@ -121,7 +121,7 @@ function resolveIdealoCondition(
   conditionAttr: string,
   mappings: Record<string, IdealoConditionRule>
 ): IdealoConditionRule | null {
-  const rawVal = attrs[conditionAttr] ?? attrs.pa_estado ?? attrs.condition;
+  const rawVal = attrs[conditionAttr] ?? attrs.pa_estado;
   const key = String(rawVal ?? "").trim();
   if (!key) return null;
   const found = findConditionRuleCaseInsensitive(mappings, key);
@@ -129,7 +129,7 @@ function resolveIdealoCondition(
 }
 
 function formatShippingCost(finalPrice: number, threshold: number, shippingCost: number): string {
-  if (finalPrice >= threshold) return "0";
+  if (threshold > 0 && finalPrice >= threshold) return "0";
   return Number.isInteger(shippingCost) ? String(shippingCost) : shippingCost.toFixed(2);
 }
 

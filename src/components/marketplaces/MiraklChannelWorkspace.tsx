@@ -4,8 +4,10 @@
 // Distributes Sync, Connection/Categories, Pricing/Commissions, and Conditions into clean tabs with unified save
 
 import { useMemo } from "react";
-import { AlertCircle, ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { AlertCircle, AlertTriangle, ArrowRight } from "lucide-react";
 import { computeMiraklConfigDiff } from "@/lib/marketplaces/configDiff";
+import { findMiraklConditionMapping } from "@/lib/marketplaces/mirakl/offerHelpers";
 import { getMiraklChannel } from "@/lib/marketplaces/registry";
 import type { ChannelCatalogEntry, ChannelTabId } from "@/lib/marketplaces/channelCatalog";
 import { ChannelWorkspaceShell } from "./ChannelWorkspaceShell";
@@ -64,7 +66,8 @@ export function MiraklChannelWorkspace({
 
   const unmappedTermsCount = useMemo(() => {
     if (!state.draftConfig) return 0;
-    return state.detectedConditions.filter((term) => state.draftConfig?.condition_mappings[term] == null).length;
+    const mappings = state.draftConfig.condition_mappings;
+    return state.detectedConditions.filter((term) => !findMiraklConditionMapping(mappings, term)).length;
   }, [state.detectedConditions, state.draftConfig]);
 
   if (state.isLoading || !state.draftConfig) {
@@ -76,23 +79,26 @@ export function MiraklChannelWorkspace({
   }
 
   const draft = state.draftConfig;
+  const moduleDisabled = draft.module_enabled === false;
   const syncStatus = draft.last_sync_status;
-  const statusTone =
-    syncStatus === "running"
-      ? "running"
-      : syncStatus === "failed"
-      ? "error"
-      : draft.enabled
-      ? "ok"
-      : "muted";
-  const statusLabel =
-    syncStatus === "running"
-      ? "Sincronizando"
-      : syncStatus === "failed"
-      ? "Con errores"
-      : draft.enabled
-      ? "Activo"
-      : "Pausado";
+  const statusTone = moduleDisabled
+    ? "warn"
+    : syncStatus === "running"
+    ? "running"
+    : syncStatus === "failed"
+    ? "error"
+    : draft.enabled
+    ? "ok"
+    : "muted";
+  const statusLabel = moduleDisabled
+    ? "Módulo inactivo"
+    : syncStatus === "running"
+    ? "Sincronizando"
+    : syncStatus === "failed"
+    ? "Con errores"
+    : draft.enabled
+    ? "Activo"
+    : "Pausado";
 
   const channelDef = getMiraklChannel(channel.key);
   const supportsStrikePrice = channelDef?.csvProfile === "mediamarkt";
@@ -129,12 +135,25 @@ export function MiraklChannelWorkspace({
       onSave={state.handleSave}
       onDiscard={state.handleDiscard}
       banner={
-        state.errorMessage ? (
-          <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400 flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>{state.errorMessage}</span>
-          </div>
-        ) : null
+        <>
+          {moduleDisabled && (
+            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <span>
+                  El módulo <strong>{channel.name}</strong> está desactivado en Gobernanza Global. Actívalo en Super Admin para sincronizar ofertas.
+                </span>
+              </div>
+              <Link href="/admin" className="font-semibold underline hover:opacity-80">Ir a /admin →</Link>
+            </div>
+          )}
+          {state.errorMessage && (
+            <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400 flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{state.errorMessage}</span>
+            </div>
+          )}
+        </>
       }
     >
       {activeTab === "resumen" && (

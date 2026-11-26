@@ -76,6 +76,7 @@ export interface StoreMarketplaceConfigRow extends MarketplaceConfigInput {
 
 export interface StoreMarketplaceConfigPublic extends MarketplaceConfigInput {
   store_id: string;
+  module_enabled?: boolean;
   has_api_key: boolean;
   api_key_last4: string | null;
   last_sync_at: string | null;

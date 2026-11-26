@@ -42,8 +42,8 @@ export const MIRAKL_CHANNELS: Record<MiraklChannelKey, MiraklChannelDefinition> 
   pccomponentes: {
     key: "pccomponentes",
     label: "PcComponentes",
-    moduleKey: "channel_pccomponentes",
-    moduleKeys: ["channel_pccomponentes", "marketplace_pccomponentes"],
+    moduleKey: "marketplace_pccomponentes",
+    moduleKeys: ["marketplace_pccomponentes", "channel_pccomponentes"],
     enabledInUi: true,
     urls: {
       test: "https://pccomponentes-eval.mirakl.net",

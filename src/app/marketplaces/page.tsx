@@ -142,6 +142,7 @@ export default async function MarketplacesPage({ searchParams }: MarketplacesPag
     <AppShell user={user} stores={stores} activeStore={activeStore}>
       <Suspense fallback={null}>
         <MarketplaceSection
+          key={activeStore.id}
           storeId={activeStore.id}
           storeSlug={activeStore.slug}
           storeName={activeStore.name}

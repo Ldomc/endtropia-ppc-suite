@@ -178,3 +178,28 @@ test("buildIdealoXmlFeed appends UTMs directly when use_click_tracker is disable
     /<link>https:\/\/zomvy\.com\/\?p=1001&amp;utm_source=idealo&amp;utm_medium=cpc&amp;utm_campaign=comparador<\/link>/
   );
 });
+
+test("buildIdealoXmlFeed keeps shipping_cost_eur when free_shipping_threshold_eur is 0 and ignores attrs.condition", () => {
+  const config = idealoConfigInputSchema.parse({
+    enabled: true,
+    extra_settings: {
+      shipping_cost_eur: 6.95,
+      free_shipping_threshold_eur: 0,
+      condition_mappings_idealo: TEST_MAPPINGS,
+    },
+  });
+
+  const result = buildIdealoXmlFeed({
+    storeSlug: "zomvy",
+    appBaseUrl: "https://hub.endtropia.com",
+    products: [
+      makeProduct({ id: "p-paid-ship", regular_price: 500, sale_price: null }),
+      makeProduct({ id: "p-no-pa-estado", attributes: { condition: "Nuevo" } }),
+    ],
+    config,
+  });
+
+  assert.equal(result.stats.exported, 1);
+  assert.equal(result.stats.skippedUnmappedCondition, 1);
+  assert.match(result.xml, /<deliveryCosts>6\.95<\/deliveryCosts>/);
+});

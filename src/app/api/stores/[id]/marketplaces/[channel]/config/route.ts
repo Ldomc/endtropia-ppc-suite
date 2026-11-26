@@ -30,32 +30,42 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   }
 
   const insforge = await createInsForgeServerClient();
-  const { data: configData, error: configError } = await insforge.database
-    .from("store_marketplace_configs")
-    .select("*")
-    .eq("store_id", storeId)
-    .eq("channel_key", channelDef.key)
-    .maybeSingle();
+  const admin = createInsForgeAdminClient();
+  const [configRes, moduleRes, credRes] = await Promise.all([
+    insforge.database
+      .from("store_marketplace_configs")
+      .select("*")
+      .eq("store_id", storeId)
+      .eq("channel_key", channelDef.key)
+      .maybeSingle(),
+    insforge.database
+      .from("store_modules")
+      .select("module_key, enabled")
+      .eq("store_id", storeId)
+      .in("module_key", channelDef.moduleKeys),
+    admin.database
+      .from("store_marketplace_credentials")
+      .select("api_key")
+      .eq("store_id", storeId)
+      .eq("channel_key", channelDef.key)
+      .maybeSingle(),
+  ]);
 
-  if (configError) {
+  if (configRes.error) {
     return NextResponse.json({ error: "Error al leer configuración de marketplace." }, { status: 500 });
   }
 
-  const admin = createInsForgeAdminClient();
-  const { data: credData } = await admin.database
-    .from("store_marketplace_credentials")
-    .select("api_key")
-    .eq("store_id", storeId)
-    .eq("channel_key", channelDef.key)
-    .maybeSingle();
-
-  const rawKey = credData?.api_key || null;
+  const configData = configRes.data;
+  const moduleRows = (moduleRes.data as Array<{ module_key: string; enabled: boolean }> | null) ?? [];
+  const moduleEnabled = moduleRows.some((m) => m.enabled);
+  const rawKey = credRes.data?.api_key || null;
   const hasApiKey = Boolean(rawKey && rawKey.length > 0);
   const apiKeyLast4 = rawKey && rawKey.length >= 4 ? rawKey.slice(-4) : null;
 
   const publicConfig: StoreMarketplaceConfigPublic = {
     store_id: storeId,
     channel_key: channelDef.key,
+    module_enabled: moduleEnabled,
     enabled: configData?.enabled ?? false,
     environment: configData?.environment ?? "test",
     shop_id: configData?.shop_id ?? null,
@@ -109,8 +119,24 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
   const { api_key, ...configFields } = parsed.data;
   const insforge = await createInsForgeServerClient();
+  const { data: existingRow } = await insforge.database
+    .from("store_marketplace_configs")
+    .select("channel_key")
+    .eq("store_id", storeId)
+    .eq("channel_key", channelDef.key)
+    .maybeSingle();
+
+  const insertDefaults = existingRow
+    ? {}
+    : {
+        condition_mappings: channelDef.defaultConditionMappings,
+        ean_priority: channelDef.defaultEanPriority,
+        leadtime_to_ship: channelDef.defaultLeadtimeToShip,
+      };
+
   const upsertPayload = {
     store_id: storeId,
+    ...insertDefaults,
     ...configFields,
     channel_key: channelDef.key,
     updated_at: new Date().toISOString(),
@@ -127,7 +153,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
   if (api_key !== undefined && api_key.trim().length > 0) {
     const admin = createInsForgeAdminClient();
-    await admin.database.from("store_marketplace_credentials").upsert(
+    const { error: credError } = await admin.database.from("store_marketplace_credentials").upsert(
       {
         store_id: storeId,
         channel_key: channelDef.key,
@@ -136,6 +162,13 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       },
       { onConflict: "store_id,channel_key" }
     );
+    if (credError) {
+      console.error(`[marketplace-config:${channelDef.key}] credentials upsert error:`, credError.message);
+      return NextResponse.json(
+        { error: "Se guardó la configuración pero falló el guardado de la clave API." },
+        { status: 500 }
+      );
+    }
   }
 
   return NextResponse.json({ ok: true, message: "Configuración guardada correctamente." });

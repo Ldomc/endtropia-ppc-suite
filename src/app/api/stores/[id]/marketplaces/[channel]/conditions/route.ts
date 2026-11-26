@@ -31,7 +31,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     .maybeSingle();
 
   const condAttr = config?.condition_attribute || "pa_estado";
-  const discovered = new Set<string>(["Nuevo"]);
+  const discovered = new Set<string>();
 
   const PAGE_SIZE = 1000;
   for (let from = 0; ; from += PAGE_SIZE) {
@@ -59,7 +59,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 
   return NextResponse.json(
     {
-      detectedConditions: Array.from(discovered),
+      detectedConditions: Array.from(discovered).sort((a, b) => a.localeCompare(b, "es")),
       officialMiraklStates: channelDef.officialStates,
       conditionAttribute: condAttr,
     },
