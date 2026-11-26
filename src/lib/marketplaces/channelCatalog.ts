@@ -1,0 +1,202 @@
+// Endtropia Hub — Declarative Marketplace Channel Catalog (Single Source of Truth for UI Levels 1-3)
+// Scales cleanly across Mirakl, CPC comparators, FTP feeds, and future API marketplaces
+
+export type ChannelFamily = "mirakl" | "comparator_cpc" | "feed_ftp" | "marketplace_api";
+
+export type ChannelTabId = "resumen" | "publicacion" | "reglas" | "mapeo" | "rendimiento";
+
+export interface ChannelTabDef {
+  id: ChannelTabId;
+  label: string;
+}
+
+export interface ChannelCatalogEntry {
+  key: string;
+  name: string;
+  shortCode: string;
+  accentClass: string;
+  family: ChannelFamily;
+  familyLabel: string;
+  benefit: string;
+  implementedInHub: boolean;
+  featuredInExpand: boolean;
+  moduleKeys: string[];
+  tabs: ChannelTabDef[];
+}
+
+export const SUPPORT_REQUEST_EMAIL = "leo@endtropia.com";
+
+const MIRAKL_TABS: ChannelTabDef[] = [
+  { id: "resumen", label: "Resumen" },
+  { id: "publicacion", label: "Publicación" },
+  { id: "reglas", label: "Reglas" },
+  { id: "mapeo", label: "Mapeo de estados" },
+];
+
+const IDEALO_TABS: ChannelTabDef[] = [
+  { id: "resumen", label: "Resumen" },
+  { id: "publicacion", label: "Publicación" },
+  { id: "reglas", label: "Reglas" },
+  { id: "mapeo", label: "Mapeo de estados" },
+  { id: "rendimiento", label: "Rendimiento" },
+];
+
+export const CHANNEL_CATALOG: ChannelCatalogEntry[] = [
+  {
+    key: "idealo",
+    name: "Idealo (CPC)",
+    shortCode: "Id",
+    accentClass: "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20",
+    family: "comparator_cpc",
+    familyLabel: "Comparador de precios",
+    benefit: "Feed XML en tiempo real con Click Tracker CPC y auditoría forense de ROAS.",
+    implementedInHub: true,
+    featuredInExpand: false,
+    moduleKeys: ["marketplace_idealo"],
+    tabs: IDEALO_TABS,
+  },
+  {
+    key: "pccomponentes",
+    name: "PcComponentes",
+    shortCode: "Pc",
+    accentClass: "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20",
+    family: "mirakl",
+    familyLabel: "Marketplace · Mirakl",
+    benefit: "Sincronización automática de ofertas, márgenes netos y stock vía Mirakl MMP.",
+    implementedInHub: true,
+    featuredInExpand: false,
+    moduleKeys: ["channel_pccomponentes", "marketplace_pccomponentes"],
+    tabs: MIRAKL_TABS,
+  },
+  {
+    key: "mediamarkt",
+    name: "MediaMarkt",
+    shortCode: "MM",
+    accentClass: "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20",
+    family: "mirakl",
+    familyLabel: "Marketplace · Mirakl",
+    benefit: "Gran volumen en tecnología y electrónica con ofertas y precios tachados.",
+    implementedInHub: false,
+    featuredInExpand: true,
+    moduleKeys: ["channel_mediamarkt", "marketplace_mediamarkt"],
+    tabs: MIRAKL_TABS,
+  },
+  {
+    key: "carrefour",
+    name: "Carrefour",
+    shortCode: "Cf",
+    accentClass: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20",
+    family: "mirakl",
+    familyLabel: "Marketplace · Mirakl",
+    benefit: "Alcance masivo en España sobre el mismo motor de catálogo Mirakl.",
+    implementedInHub: false,
+    featuredInExpand: true,
+    moduleKeys: ["channel_carrefour", "marketplace_carrefour"],
+    tabs: MIRAKL_TABS,
+  },
+  {
+    key: "worten",
+    name: "Worten",
+    shortCode: "Wr",
+    accentClass: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20",
+    family: "mirakl",
+    familyLabel: "Marketplace · Mirakl",
+    benefit: "Expansión inmediata a España y Portugal con comisiones por categoría.",
+    implementedInHub: false,
+    featuredInExpand: true,
+    moduleKeys: ["channel_worten", "marketplace_worten"],
+    tabs: MIRAKL_TABS,
+  },
+  {
+    key: "kuantokusta",
+    name: "KuantoKusta",
+    shortCode: "KK",
+    accentClass: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+    family: "feed_ftp",
+    familyLabel: "Comparador · Feed FTP",
+    benefit: "Líder en Portugal con feed estructurado y comisiones MKP/DUO.",
+    implementedInHub: false,
+    featuredInExpand: true,
+    moduleKeys: ["marketplace_kuantokusta"],
+    tabs: MIRAKL_TABS,
+  },
+  {
+    key: "fnac",
+    name: "Fnac",
+    shortCode: "Fn",
+    accentClass: "bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/20",
+    family: "mirakl",
+    familyLabel: "Marketplace · Mirakl",
+    benefit: "Audiencia especializada en electrónica, telefonía y reacondicionados.",
+    implementedInHub: false,
+    featuredInExpand: false,
+    moduleKeys: ["channel_fnac", "marketplace_fnac"],
+    tabs: MIRAKL_TABS,
+  },
+  {
+    key: "backmarket",
+    name: "BackMarket",
+    shortCode: "BM",
+    accentClass: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+    family: "marketplace_api",
+    familyLabel: "Marketplace · API",
+    benefit: "Referente europeo para catálogo reacondicionado con mapeo por grado.",
+    implementedInHub: false,
+    featuredInExpand: false,
+    moduleKeys: ["marketplace_backmarket"],
+    tabs: MIRAKL_TABS,
+  },
+  {
+    key: "amazon",
+    name: "Amazon",
+    shortCode: "Az",
+    accentClass: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20",
+    family: "marketplace_api",
+    familyLabel: "Marketplace · API",
+    benefit: "Publicación por EAN/ASIN y sincronización de stock en tiempo real.",
+    implementedInHub: false,
+    featuredInExpand: false,
+    moduleKeys: ["marketplace_amazon"],
+    tabs: MIRAKL_TABS,
+  },
+  {
+    key: "miravia",
+    name: "Miravia",
+    shortCode: "Mv",
+    accentClass: "bg-fuchsia-500/10 text-fuchsia-600 dark:text-fuchsia-400 border-fuchsia-500/20",
+    family: "marketplace_api",
+    familyLabel: "Marketplace · API",
+    benefit: "Marketplace de alto crecimiento con campañas promocionales agresivas.",
+    implementedInHub: false,
+    featuredInExpand: false,
+    moduleKeys: ["marketplace_miravia"],
+    tabs: MIRAKL_TABS,
+  },
+  {
+    key: "wallapop",
+    name: "Wallapop",
+    shortCode: "Wp",
+    accentClass: "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20",
+    family: "marketplace_api",
+    familyLabel: "Marketplace · API",
+    benefit: "Salida ágil para catálogo reacondicionado y stock de alta rotación.",
+    implementedInHub: false,
+    featuredInExpand: false,
+    moduleKeys: ["marketplace_wallapop"],
+    tabs: MIRAKL_TABS,
+  },
+];
+
+export function getChannelCatalogEntry(key: string): ChannelCatalogEntry | null {
+  return CHANNEL_CATALOG.find((c) => c.key === key) ?? null;
+}
+
+export function getImplementedChannels(): ChannelCatalogEntry[] {
+  return CHANNEL_CATALOG.filter((c) => c.implementedInHub);
+}
+
+export function isValidChannelTab(channelKey: string, tab: string | null): tab is ChannelTabId {
+  if (!tab) return false;
+  const entry = getChannelCatalogEntry(channelKey);
+  return Boolean(entry?.tabs.some((t) => t.id === tab));
+}

@@ -1,0 +1,112 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { computeIdealoConfigDiff, computeMiraklConfigDiff } from "./configDiff.ts";
+import type { IdealoConfigPublic } from "./idealo/types.ts";
+import type { StoreMarketplaceConfigPublic } from "./mirakl/types.ts";
+
+const baseMirakl: StoreMarketplaceConfigPublic = {
+  store_id: "store-1",
+  channel_key: "pccomponentes",
+  enabled: true,
+  environment: "prod",
+  shop_id: null,
+  condition_attribute: "pa_estado",
+  condition_mappings: { Nuevo: 11, Excelente: 2 },
+  ean_priority: ["ean_pccomponentes", "ean"],
+  require_valid_ean: true,
+  category_filter_mode: "include",
+  selected_categories: ["10", "20"],
+  price_markup_pct: 10,
+  price_strategy: "prefer_sale",
+  round_strategy: "95",
+  min_stock_threshold: 1,
+  leadtime_to_ship: 1,
+  extra_settings: { category_margins: { Smartphones: { rate_new: 7, rate_refurbished: 9 } } },
+  has_api_key: true,
+  api_key_last4: "9876",
+  last_sync_at: null,
+  last_sync_status: "idle",
+  last_sync_summary: {},
+};
+
+const baseIdealo: IdealoConfigPublic = {
+  store_id: "store-1",
+  store_slug: "movilines",
+  module_enabled: true,
+  enabled: true,
+  condition_attribute: "pa_estado",
+  ean_priority: ["ean_idealo", "ean"],
+  require_valid_ean: true,
+  category_filter_mode: "all",
+  selected_categories: [],
+  min_stock_threshold: 1,
+  has_feed_token: true,
+  feed_token: "abc123",
+  extra_settings: {
+    cpc_eur: 0.31,
+    delivery_time: "24/48h",
+    shipping_cost_eur: 7.44,
+    free_shipping_threshold_eur: 100,
+    require_feed_token: true,
+    use_click_tracker: true,
+    strip_title_after_dash: false,
+    utm_source: "idealo",
+    utm_medium: "cpc",
+    utm_campaign: "idealo",
+    condition_mappings_idealo: {
+      Nuevo: { conditionType: "NEW", condition: "", exclude: false, stripTitleAfterDash: true },
+    },
+  },
+};
+
+describe("computeMiraklConfigDiff", () => {
+  it("returns zero changes for equivalent configs regardless of array/key order", () => {
+    const cloned: StoreMarketplaceConfigPublic = {
+      ...baseMirakl,
+      selected_categories: ["20", "10"],
+      condition_mappings: { Excelente: 2, Nuevo: 11 },
+    };
+    const diff = computeMiraklConfigDiff(baseMirakl, cloned, "");
+    assert.equal(diff.totalChanges, 0);
+    assert.equal(diff.changedFields.size, 0);
+  });
+
+  it("tracks changes across publicacion, reglas, mapeo and pending API key", () => {
+    const draft: StoreMarketplaceConfigPublic = {
+      ...baseMirakl,
+      environment: "test",
+      price_markup_pct: 12,
+      min_stock_threshold: 3,
+      condition_mappings: { Nuevo: 11, Excelente: 1 },
+    };
+    const diff = computeMiraklConfigDiff(baseMirakl, draft, "new-secret-key");
+    assert.equal(diff.totalChanges, 5);
+    assert.equal(diff.byTab.publicacion, 2);
+    assert.equal(diff.byTab.reglas, 2);
+    assert.equal(diff.byTab.mapeo, 1);
+    assert.ok(diff.changedFields.has("api_key"));
+    assert.ok(diff.changedFields.has("price_markup_pct"));
+  });
+});
+
+describe("computeIdealoConfigDiff", () => {
+  it("returns zero changes when identical", () => {
+    const diff = computeIdealoConfigDiff(baseIdealo, structuredClone(baseIdealo));
+    assert.equal(diff.totalChanges, 0);
+  });
+
+  it("counts field changes per tab and header toggle", () => {
+    const draft = structuredClone(baseIdealo);
+    draft.enabled = false;
+    draft.extra_settings.cpc_eur = 0.35;
+    draft.min_stock_threshold = 2;
+    draft.extra_settings.use_click_tracker = false;
+    const diff = computeIdealoConfigDiff(baseIdealo, draft);
+    assert.equal(diff.totalChanges, 4);
+    assert.equal(diff.byTab.reglas, 2);
+    assert.equal(diff.byTab.publicacion, 1);
+    assert.ok(diff.changedFields.has("enabled"));
+    assert.ok(diff.changedFields.has("cpc_eur"));
+    assert.ok(diff.changedFields.has("min_stock_threshold"));
+  });
+});

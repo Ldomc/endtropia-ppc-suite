@@ -7,20 +7,51 @@ export interface ConditionOption {
   label: string;
 }
 
+export interface MarketplaceChannelSnapshot {
+  channelKey: string;
+  enabled: boolean;
+  moduleEnabled: boolean;
+  environment?: "test" | "prod";
+  lastSyncAt?: string | null;
+  lastSyncStatus?: "idle" | "running" | "success" | "failed";
+  lastSyncSummary?: SyncSummary;
+  cpcEur?: number;
+  useClickTracker?: boolean;
+  categoryFilterMode?: "all" | "include" | "exclude";
+  selectedCategoriesCount?: number;
+  mappedConditionsCount?: number;
+}
+
+export interface ChannelRequestRecord {
+  channelKey: string;
+  channelName: string;
+  requestedAt: string;
+  note: string;
+}
+
 export interface MarketplaceSectionProps {
   storeId: string;
   storeSlug: string;
+  storeName: string;
+  userEmail: string;
+  isSuperAdmin: boolean;
+  initialSnapshots: Record<string, MarketplaceChannelSnapshot>;
 }
 
 export interface ChannelCardProps {
   config: StoreMarketplaceConfigPublic;
   onChange: (patch: Partial<StoreMarketplaceConfigPublic> & { api_key?: string }) => void;
+  pendingApiKey?: string;
+  onPendingApiKeyChange?: (value: string) => void;
+  hideEnableToggle?: boolean;
+  changedFields?: Set<string>;
   disabled?: boolean;
   isOpen?: boolean;
   onToggle?: () => void;
 }
 
 export interface ConditionMapperCardProps {
+  channelLabel?: string;
   conditionAttribute: string;
   conditionMappings: Record<string, number>;
   detectedConditions: string[];
@@ -29,6 +60,7 @@ export interface ConditionMapperCardProps {
   onMappingChange: (conditionName: string, code: number) => void;
   onRemoveMapping: (conditionName: string) => void;
   onAddCustomMapping: (conditionName: string, code: number) => void;
+  changedFields?: Set<string>;
   disabled?: boolean;
   isOpen?: boolean;
   onToggle?: () => void;
@@ -42,6 +74,7 @@ export interface PricingMarginCardProps {
   leadtimeToShip: number;
   requireValidEan: boolean;
   onChange: (patch: Partial<StoreMarketplaceConfigPublic>) => void;
+  changedFields?: Set<string>;
   disabled?: boolean;
   isOpen?: boolean;
   onToggle?: () => void;
@@ -83,4 +116,5 @@ export interface SyncStatusCardProps {
   isSyncing: boolean;
   storeId: string;
   channelKey?: string;
+  channelLabel?: string;
 }

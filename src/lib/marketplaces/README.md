@@ -4,6 +4,7 @@ Registro modular de canales Mirakl (`pccomponentes`, `mediamarkt`, `worten`), c�
 
 ## Archivos clave
 - `registry.ts`: **punto de entrada único para añadir canales Mirakl** (URLs test/prod, `moduleKey`, estados oficiales, EAN priority y `errorPrefix`).
+- `channelCatalog.ts` & `configDiff.ts`: catálogo declarativo UI de 3 niveles (`/marketplaces` Hub, Workspace por canal y Catálogo) y diff puro de cambios sin guardar por pestaña.
 - `mirakl/pricing.ts`: cobertura íntegra de comisión neta (`PVP / (1 - pct/100)`, tope `95%`) + redondeos `.95`/`.99`.
 - `mirakl/categoryTree.ts`: herencia multinivel Padre → Subcategorías (excepciones hijas prevalecen sobre el padre).
 - `mirakl/eanWaterfall.ts`: resolución prioritaria de EAN y validación GTIN regex (`8/12/13/14` dígitos).
@@ -24,5 +25,5 @@ Registro modular de canales Mirakl (`pccomponentes`, `mediamarkt`, `worten`), c�
 
 ## Tests nativos
 ```bash
-node --test src/lib/marketplaces/mirakl/pricing.test.ts src/lib/marketplaces/mirakl/eanWaterfall.test.ts src/lib/marketplaces/mirakl/offerCsv.test.ts src/lib/marketplaces/mirakl/categoryTree.test.ts src/lib/marketplaces/idealo/feedBuilder.test.ts src/lib/marketplaces/idealo/clickTracker.test.ts
+node --test src/lib/marketplaces/configDiff.test.ts src/lib/marketplaces/mirakl/pricing.test.ts src/lib/marketplaces/mirakl/eanWaterfall.test.ts src/lib/marketplaces/mirakl/offerCsv.test.ts src/lib/marketplaces/mirakl/categoryTree.test.ts src/lib/marketplaces/idealo/feedBuilder.test.ts src/lib/marketplaces/idealo/clickTracker.test.ts
 ```

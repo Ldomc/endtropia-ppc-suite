@@ -15,6 +15,7 @@ export function SyncStatusCard({
   isSyncing,
   storeId,
   channelKey = "pccomponentes",
+  channelLabel = "PcComponentes",
 }: SyncStatusCardProps) {
   const isRunning = syncStatus === "running" || isSyncing;
 
@@ -56,7 +57,7 @@ export function SyncStatusCard({
           {isRunning ? (
             <>
               <RefreshCw className="h-4 w-4 animate-spin" />
-              Sincronizando con PcComponentes...
+              Sincronizando con {channelLabel}...
             </>
           ) : (
             <>

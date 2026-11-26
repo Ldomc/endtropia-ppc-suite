@@ -59,7 +59,6 @@ export function buildNavGroups(
           href: `/marketplaces${storeQuery}`,
           icon: ShoppingBag,
           active: pathname === "/marketplaces",
-          badge: "Mirakl",
         },
       ],
     },

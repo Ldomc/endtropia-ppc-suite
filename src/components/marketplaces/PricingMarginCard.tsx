@@ -14,14 +14,21 @@ export function PricingMarginCard({
   leadtimeToShip,
   requireValidEan,
   onChange,
+  changedFields,
   disabled,
   isOpen = true,
   onToggle,
 }: PricingMarginCardProps) {
   const roundLabel = roundStrategy === "95" ? ".95 €" : roundStrategy === "99" ? ".99 €" : "Exacto";
+  const fieldCls = (key: string) =>
+    `w-full min-h-[40px] rounded-xl border px-3 py-2 text-xs text-foreground focus:outline-none transition-colors ${
+      changedFields?.has(key)
+        ? "border-primary bg-primary/[0.04] ring-1 ring-primary/30"
+        : "border-border/70 bg-background focus:border-primary"
+    }`;
 
   return (
-    <div className="rounded-xl border border-border/70 bg-card p-6 space-y-5 shadow-sm">
+    <div className="rounded-2xl border border-border/80 bg-card p-6 space-y-5 shadow-sm">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-4">
         <div>
           <div className="flex items-center gap-2">
@@ -75,9 +82,9 @@ export function PricingMarginCard({
                 disabled={disabled}
                 value={priceMarkupPct}
                 onChange={(e) => onChange({ price_markup_pct: Number(e.target.value) })}
-                className="w-full rounded-lg border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none pr-8 font-mono"
+                className={`${fieldCls("price_markup_pct")} pr-8 font-mono`}
               />
-              <span className="absolute right-3 top-2 text-xs text-muted-foreground">%</span>
+              <span className="absolute right-3 top-2.5 text-xs text-muted-foreground">%</span>
             </div>
             <p className="text-[11px] text-muted-foreground">
               Cubre la comisión al completo (<code>PVP / (1 - %)</code>) para recibir neto el importe de tu tienda.
@@ -93,7 +100,7 @@ export function PricingMarginCard({
               disabled={disabled}
               value={priceStrategy}
               onChange={(e) => onChange({ price_strategy: e.target.value as "prefer_sale" | "regular_only" })}
-              className="w-full rounded-lg border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+              className={fieldCls("price_strategy")}
             >
               <option value="prefer_sale">
                 Si existe precio oferta, aplicar sobre oferta; si no, sobre regular (Recomendado)
@@ -116,7 +123,7 @@ export function PricingMarginCard({
               disabled={disabled}
               value={roundStrategy}
               onChange={(e) => onChange({ round_strategy: e.target.value as "exact" | "95" | "99" })}
-              className="w-full rounded-lg border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none"
+              className={fieldCls("round_strategy")}
             >
               <option value="exact">Exacto a 2 decimales (ej: 110,23 €)</option>
               <option value="95">Terminación en .95 € (ej: 110,95 €)</option>
@@ -140,7 +147,7 @@ export function PricingMarginCard({
               disabled={disabled}
               value={leadtimeToShip}
               onChange={(e) => onChange({ leadtime_to_ship: Math.max(1, Number(e.target.value)) })}
-              className="w-full rounded-lg border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none font-mono"
+              className={`${fieldCls("leadtime_to_ship")} font-mono`}
             />
             <p className="text-[11px] text-muted-foreground">
               Días laborables hasta la entrega al transportista (por defecto 1 día).
@@ -160,7 +167,7 @@ export function PricingMarginCard({
               disabled={disabled}
               value={minStockThreshold}
               onChange={(e) => onChange({ min_stock_threshold: Math.max(0, Number(e.target.value)) })}
-              className="w-full rounded-lg border border-border/70 bg-background px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none font-mono"
+              className={`${fieldCls("min_stock_threshold")} font-mono`}
             />
             <p className="text-[11px] text-muted-foreground">
               Si el stock disponible es menor a este número, se publica con stock 0 para evitar sobreventa.

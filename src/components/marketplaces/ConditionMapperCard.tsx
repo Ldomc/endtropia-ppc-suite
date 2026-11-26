@@ -8,6 +8,7 @@ import { Sliders, Plus, Trash2, HelpCircle, ChevronDown, ChevronUp } from "lucid
 import type { ConditionMapperCardProps } from "./types";
 
 export function ConditionMapperCard({
+  channelLabel = "PcComponentes",
   conditionAttribute,
   conditionMappings,
   detectedConditions,
@@ -16,6 +17,7 @@ export function ConditionMapperCard({
   onMappingChange,
   onRemoveMapping,
   onAddCustomMapping,
+  changedFields,
   disabled,
   isOpen = true,
   onToggle,
@@ -48,7 +50,7 @@ export function ConditionMapperCard({
             )}
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Asocia los valores del atributo de tu tienda a los códigos oficiales de estado de PcComponentes.
+            Asocia los valores del atributo de tu tienda a los códigos oficiales de estado de {channelLabel}.
           </p>
         </div>
 
@@ -87,7 +89,11 @@ export function ConditionMapperCard({
                 value={conditionAttribute}
                 onChange={(e) => onAttributeChange(e.target.value.trim())}
                 placeholder="pa_estado"
-                className="max-w-xs rounded-lg border border-border/70 bg-background px-3 py-2 text-xs font-mono text-foreground focus:border-primary focus:outline-none"
+                className={`max-w-xs min-h-[40px] rounded-xl border px-3 py-2 text-xs font-mono text-foreground focus:border-primary focus:outline-none ${
+                  changedFields?.has("condition_attribute")
+                    ? "border-primary bg-primary/[0.04] ring-1 ring-primary/30"
+                    : "border-border/70 bg-background"
+                }`}
               />
               <span className="text-xs text-muted-foreground flex items-center gap-1">
                 <HelpCircle className="h-3.5 w-3.5 opacity-70" />
@@ -105,7 +111,7 @@ export function ConditionMapperCard({
             <div className="overflow-hidden rounded-lg border border-border/70 divide-y divide-border/60">
               <div className="grid grid-cols-12 bg-muted/30 px-4 py-2.5 text-xs font-semibold text-muted-foreground">
                 <div className="col-span-5">Valor en WooCommerce</div>
-                <div className="col-span-6">Código Oficial PcComponentes</div>
+                <div className="col-span-6">Código Oficial {channelLabel}</div>
                 <div className="col-span-1 text-right">Acción</div>
               </div>
 

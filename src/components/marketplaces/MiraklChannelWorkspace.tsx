@@ -1,0 +1,252 @@
+"use client";
+
+// Endtropia Hub — Nivel 2: Mirakl Channel Workspace (PcComponentes & future Mirakl channels)
+// Distributes Sync, Connection/Categories, Pricing/Commissions, and Conditions into clean tabs with unified save
+
+import { useMemo } from "react";
+import { AlertCircle, ArrowRight } from "lucide-react";
+import { computeMiraklConfigDiff } from "@/lib/marketplaces/configDiff";
+import type { ChannelCatalogEntry, ChannelTabId } from "@/lib/marketplaces/channelCatalog";
+import { ChannelWorkspaceShell } from "./ChannelWorkspaceShell";
+import { SyncStatusCard } from "./SyncStatusCard";
+import { PcComponentesConfigCard } from "./PcComponentesConfigCard";
+import { CategoryFilterCard } from "./CategoryFilterCard";
+import { PricingMarginCard } from "./PricingMarginCard";
+import { CategoryCommissionsCard } from "./CategoryCommissionsCard";
+import { ConditionMapperCard } from "./ConditionMapperCard";
+import { MiraklPriceSimulatorCard } from "./MiraklPriceSimulatorCard";
+import { useMiraklChannelState } from "./useMiraklChannelState";
+import type { MarketplaceChannelSnapshot } from "./types";
+
+interface MiraklChannelWorkspaceProps {
+  storeId: string;
+  channel: ChannelCatalogEntry;
+  activeTab: ChannelTabId;
+  onTabChange: (tab: ChannelTabId) => void;
+  onBackToHub: () => void;
+  onSwitchChannel: (channelKey: string) => void;
+  onSnapshotUpdate: (snapshot: MarketplaceChannelSnapshot) => void;
+}
+
+function formatLastSyncLabel(iso: string | null): string {
+  if (!iso) return "Sin sincronizaciones previas";
+  const diffMs = Date.now() - new Date(iso).getTime();
+  if (Number.isNaN(diffMs) || diffMs < 0) return "Última sincronización reciente";
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return "Última sincronización: hace instantes";
+  if (mins < 60) return `Última sincronización: hace ${mins} min`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `Última sincronización: hace ${hours} h`;
+  return `Última sincronización: hace ${Math.floor(hours / 24)} d`;
+}
+
+export function MiraklChannelWorkspace({
+  storeId,
+  channel,
+  activeTab,
+  onTabChange,
+  onBackToHub,
+  onSwitchChannel,
+  onSnapshotUpdate,
+}: MiraklChannelWorkspaceProps) {
+  const state = useMiraklChannelState({
+    storeId,
+    channelKey: channel.key,
+    channelName: channel.name,
+    onSnapshotUpdate,
+  });
+
+  const diff = useMemo(
+    () => computeMiraklConfigDiff(state.savedConfig, state.draftConfig, state.pendingApiKey),
+    [state.savedConfig, state.draftConfig, state.pendingApiKey]
+  );
+
+  const unmappedTermsCount = useMemo(() => {
+    if (!state.draftConfig) return 0;
+    return state.detectedConditions.filter((term) => state.draftConfig?.condition_mappings[term] == null).length;
+  }, [state.detectedConditions, state.draftConfig]);
+
+  if (state.isLoading || !state.draftConfig) {
+    return (
+      <div className="max-w-6xl mx-auto rounded-2xl border border-border/70 bg-card p-12 text-center text-xs text-muted-foreground animate-pulse">
+        Cargando configuración de {channel.name}...
+      </div>
+    );
+  }
+
+  const draft = state.draftConfig;
+  const syncStatus = draft.last_sync_status;
+  const statusTone =
+    syncStatus === "running"
+      ? "running"
+      : syncStatus === "failed"
+      ? "error"
+      : draft.enabled
+      ? "ok"
+      : "muted";
+  const statusLabel =
+    syncStatus === "running"
+      ? "Sincronizando"
+      : syncStatus === "failed"
+      ? "Con errores"
+      : draft.enabled
+      ? "Activo"
+      : "Pausado";
+
+  const categoryMargins =
+    (draft.extra_settings?.category_margins as Record<
+      string,
+      { rate_new: number; rate_refurbished?: number }
+    >) || {};
+
+  return (
+    <ChannelWorkspaceShell
+      channel={channel}
+      activeTab={activeTab}
+      onTabChange={onTabChange}
+      onBackToHub={onBackToHub}
+      onSwitchChannel={onSwitchChannel}
+      statusLabel={statusLabel}
+      statusTone={statusTone}
+      subtitle={formatLastSyncLabel(draft.last_sync_at)}
+      enabled={draft.enabled}
+      enabledLabel="Canal activo"
+      onToggleEnabled={(next) => state.patchDraft({ enabled: next })}
+      unsavedCount={diff.totalChanges}
+      unsavedByTab={diff.byTab}
+      alertTabs={{ mapeo: unmappedTermsCount > 0 }}
+      isSaving={state.isSaving}
+      saveSuccess={state.saveSuccess}
+      onSave={state.handleSave}
+      onDiscard={state.handleDiscard}
+      banner={
+        state.errorMessage ? (
+          <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400 flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{state.errorMessage}</span>
+          </div>
+        ) : null
+      }
+    >
+      {activeTab === "resumen" && (
+        <div className="space-y-4">
+          {unmappedTermsCount > 0 && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-300 flex flex-wrap items-center justify-between gap-2">
+              <span>
+                Tienes <strong>{unmappedTermsCount}</strong>{" "}
+                {unmappedTermsCount === 1 ? "estado en stock sin mapear" : "estados en stock sin mapear"}. Esos productos se omitirán del CSV.
+              </span>
+              <button
+                type="button"
+                onClick={() => onTabChange("mapeo")}
+                className="inline-flex items-center gap-1 font-semibold underline hover:opacity-80 cursor-pointer"
+              >
+                <span>Revisar mapeo</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+
+          <SyncStatusCard
+            syncStatus={draft.last_sync_status}
+            lastSyncAt={draft.last_sync_at}
+            summary={draft.last_sync_summary}
+            onTriggerSync={state.handleTriggerSync}
+            isSyncing={state.isSyncing}
+            storeId={storeId}
+            channelKey={channel.key}
+            channelLabel={channel.name}
+          />
+        </div>
+      )}
+
+      {activeTab === "publicacion" && (
+        <div className="space-y-6">
+          <PcComponentesConfigCard
+            config={draft}
+            onChange={(patch) => state.patchDraft(patch)}
+            pendingApiKey={state.pendingApiKey}
+            onPendingApiKeyChange={state.setPendingApiKey}
+            hideEnableToggle={true}
+            changedFields={diff.changedFields}
+            disabled={state.isSaving}
+            isOpen={true}
+          />
+          <CategoryFilterCard
+            categoryFilterMode={draft.category_filter_mode}
+            selectedCategories={draft.selected_categories}
+            onChange={(patch) => state.patchDraft(patch)}
+            storeId={storeId}
+            disabled={state.isSaving}
+            isOpen={true}
+          />
+        </div>
+      )}
+
+      {activeTab === "reglas" && (
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 items-start">
+          <div className="space-y-6">
+            <PricingMarginCard
+              priceMarkupPct={draft.price_markup_pct}
+              priceStrategy={draft.price_strategy}
+              roundStrategy={draft.round_strategy}
+              minStockThreshold={draft.min_stock_threshold}
+              leadtimeToShip={draft.leadtime_to_ship}
+              requireValidEan={draft.require_valid_ean}
+              onChange={(patch) => state.patchDraft(patch)}
+              changedFields={diff.changedFields}
+              disabled={state.isSaving}
+              isOpen={true}
+            />
+            <CategoryCommissionsCard
+              categoryMargins={categoryMargins}
+              defaultMarkupPct={draft.price_markup_pct}
+              storeId={storeId}
+              onChange={(nextMargins) =>
+                state.patchDraft({
+                  extra_settings: { ...(draft.extra_settings || {}), category_margins: nextMargins },
+                })
+              }
+              disabled={state.isSaving}
+              isOpen={true}
+            />
+          </div>
+
+          <MiraklPriceSimulatorCard
+            defaultMarkupPct={draft.price_markup_pct}
+            priceStrategy={draft.price_strategy}
+            roundStrategy={draft.round_strategy}
+            categoryMargins={categoryMargins}
+            minStockThreshold={draft.min_stock_threshold}
+            leadtimeToShip={draft.leadtime_to_ship}
+          />
+        </div>
+      )}
+
+      {activeTab === "mapeo" && (
+        <ConditionMapperCard
+          channelLabel={channel.name}
+          conditionAttribute={draft.condition_attribute}
+          conditionMappings={draft.condition_mappings}
+          detectedConditions={state.detectedConditions}
+          officialStates={state.officialStates}
+          onAttributeChange={(attr) => state.patchDraft({ condition_attribute: attr })}
+          onMappingChange={(name, code) =>
+            state.patchDraft({ condition_mappings: { ...draft.condition_mappings, [name]: code } })
+          }
+          onRemoveMapping={(name) => {
+            const next = { ...draft.condition_mappings };
+            delete next[name];
+            state.patchDraft({ condition_mappings: next });
+          }}
+          onAddCustomMapping={(name, code) =>
+            state.patchDraft({ condition_mappings: { ...draft.condition_mappings, [name]: code } })
+          }
+          changedFields={diff.changedFields}
+          disabled={state.isSaving}
+          isOpen={true}
+        />
+      )}
+    </ChannelWorkspaceShell>
+  );
+}

@@ -1,0 +1,165 @@
+// Endtropia Hub — Pure Dirty-State Diff Helper for Marketplace Channel Configurations
+// Tracks unsaved changes per tab and field for sticky save bar & visual field highlights
+
+import type { ChannelTabId } from "./channelCatalog.ts";
+import type { IdealoConfigPublic } from "./idealo/types.ts";
+import type { StoreMarketplaceConfigPublic } from "./mirakl/types.ts";
+
+export interface ChannelConfigDiff {
+  totalChanges: number;
+  byTab: Partial<Record<ChannelTabId, number>>;
+  changedFields: Set<string>;
+}
+
+function stableStringify(value: unknown): string {
+  if (value === null || value === undefined) return "null";
+  if (Array.isArray(value)) {
+    return `[${value.map((v) => stableStringify(v)).join(",")}]`;
+  }
+  if (typeof value === "object") {
+    const entries = Object.entries(value as Record<string, unknown>).sort(([a], [b]) =>
+      a.localeCompare(b)
+    );
+    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableStringify(v)}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function sameStringSet(a: string[], b: string[]): boolean {
+  if (a.length !== b.length) return false;
+  const sa = [...a].sort();
+  const sb = [...b].sort();
+  return sa.every((val, idx) => val === sb[idx]);
+}
+
+function recordChange(
+  diff: ChannelConfigDiff,
+  field: string,
+  tab?: ChannelTabId
+): void {
+  diff.totalChanges += 1;
+  diff.changedFields.add(field);
+  if (tab) {
+    diff.byTab[tab] = (diff.byTab[tab] ?? 0) + 1;
+  }
+}
+
+export function computeMiraklConfigDiff(
+  saved: StoreMarketplaceConfigPublic | null,
+  draft: StoreMarketplaceConfigPublic | null,
+  pendingApiKey = ""
+): ChannelConfigDiff {
+  const diff: ChannelConfigDiff = { totalChanges: 0, byTab: {}, changedFields: new Set() };
+  if (!saved || !draft) return diff;
+
+  if (saved.enabled !== draft.enabled) recordChange(diff, "enabled");
+
+  // Publicación
+  if (saved.environment !== draft.environment) recordChange(diff, "environment", "publicacion");
+  if ((saved.shop_id ?? "") !== (draft.shop_id ?? "")) recordChange(diff, "shop_id", "publicacion");
+  if (pendingApiKey.trim().length > 0) recordChange(diff, "api_key", "publicacion");
+  if (saved.category_filter_mode !== draft.category_filter_mode) {
+    recordChange(diff, "category_filter_mode", "publicacion");
+  }
+  if (!sameStringSet(saved.selected_categories, draft.selected_categories)) {
+    recordChange(diff, "selected_categories", "publicacion");
+  }
+
+  // Reglas
+  if (Number(saved.price_markup_pct) !== Number(draft.price_markup_pct)) {
+    recordChange(diff, "price_markup_pct", "reglas");
+  }
+  if (saved.price_strategy !== draft.price_strategy) recordChange(diff, "price_strategy", "reglas");
+  if (saved.round_strategy !== draft.round_strategy) recordChange(diff, "round_strategy", "reglas");
+  if (Number(saved.min_stock_threshold) !== Number(draft.min_stock_threshold)) {
+    recordChange(diff, "min_stock_threshold", "reglas");
+  }
+  if (Number(saved.leadtime_to_ship) !== Number(draft.leadtime_to_ship)) {
+    recordChange(diff, "leadtime_to_ship", "reglas");
+  }
+  if (saved.require_valid_ean !== draft.require_valid_ean) {
+    recordChange(diff, "require_valid_ean", "reglas");
+  }
+  if (
+    stableStringify(saved.extra_settings?.category_margins ?? {}) !==
+    stableStringify(draft.extra_settings?.category_margins ?? {})
+  ) {
+    recordChange(diff, "category_margins", "reglas");
+  }
+
+  // Mapeo de estados
+  if (saved.condition_attribute !== draft.condition_attribute) {
+    recordChange(diff, "condition_attribute", "mapeo");
+  }
+  if (stableStringify(saved.condition_mappings) !== stableStringify(draft.condition_mappings)) {
+    recordChange(diff, "condition_mappings", "mapeo");
+  }
+
+  return diff;
+}
+
+export function computeIdealoConfigDiff(
+  saved: IdealoConfigPublic | null,
+  draft: IdealoConfigPublic | null
+): ChannelConfigDiff {
+  const diff: ChannelConfigDiff = { totalChanges: 0, byTab: {}, changedFields: new Set() };
+  if (!saved || !draft) return diff;
+
+  if (saved.enabled !== draft.enabled) recordChange(diff, "enabled");
+
+  // Publicación
+  if (saved.extra_settings.use_click_tracker !== draft.extra_settings.use_click_tracker) {
+    recordChange(diff, "use_click_tracker", "publicacion");
+  }
+  if (saved.extra_settings.strip_title_after_dash !== draft.extra_settings.strip_title_after_dash) {
+    recordChange(diff, "strip_title_after_dash", "publicacion");
+  }
+  if (saved.category_filter_mode !== draft.category_filter_mode) {
+    recordChange(diff, "category_filter_mode", "publicacion");
+  }
+  if (!sameStringSet(saved.selected_categories, draft.selected_categories)) {
+    recordChange(diff, "selected_categories", "publicacion");
+  }
+
+  // Reglas
+  if (Number(saved.extra_settings.cpc_eur) !== Number(draft.extra_settings.cpc_eur)) {
+    recordChange(diff, "cpc_eur", "reglas");
+  }
+  if (
+    Number(saved.extra_settings.shipping_cost_eur) !==
+    Number(draft.extra_settings.shipping_cost_eur)
+  ) {
+    recordChange(diff, "shipping_cost_eur", "reglas");
+  }
+  if (
+    Number(saved.extra_settings.free_shipping_threshold_eur) !==
+    Number(draft.extra_settings.free_shipping_threshold_eur)
+  ) {
+    recordChange(diff, "free_shipping_threshold_eur", "reglas");
+  }
+  if (saved.extra_settings.delivery_time !== draft.extra_settings.delivery_time) {
+    recordChange(diff, "delivery_time", "reglas");
+  }
+  if (Number(saved.min_stock_threshold) !== Number(draft.min_stock_threshold)) {
+    recordChange(diff, "min_stock_threshold", "reglas");
+  }
+  if (saved.extra_settings.utm_campaign !== draft.extra_settings.utm_campaign) {
+    recordChange(diff, "utm_campaign", "reglas");
+  }
+  if (saved.require_valid_ean !== draft.require_valid_ean) {
+    recordChange(diff, "require_valid_ean", "reglas");
+  }
+
+  // Mapeo de estados
+  if (saved.condition_attribute !== draft.condition_attribute) {
+    recordChange(diff, "condition_attribute", "mapeo");
+  }
+  if (
+    stableStringify(saved.extra_settings.condition_mappings_idealo) !==
+    stableStringify(draft.extra_settings.condition_mappings_idealo)
+  ) {
+    recordChange(diff, "condition_mappings_idealo", "mapeo");
+  }
+
+  return diff;
+}

@@ -19,8 +19,8 @@ interface IdealoConditionMapperCardProps {
   onAttributeChange: (attr: string) => void;
   onMappingsChange: (nextMappings: Record<string, IdealoConditionRule>) => void;
   disabled?: boolean;
-  isOpen: boolean;
-  onToggle: () => void;
+  isOpen?: boolean;
+  onToggle?: () => void;
 }
 
 const CONDITION_TYPES: Array<{ value: IdealoConditionType; label: string }> = [
@@ -45,7 +45,7 @@ export function IdealoConditionMapperCard({
   onAttributeChange,
   onMappingsChange,
   disabled,
-  isOpen,
+  isOpen = true,
   onToggle,
 }: IdealoConditionMapperCardProps) {
   const detectedLowerSet = new Set(detectedConditions.map((t) => t.trim().toLowerCase()));
@@ -73,17 +73,35 @@ export function IdealoConditionMapperCard({
   };
 
   return (
-    <div className="rounded-xl border border-border/70 bg-card overflow-hidden">
-      <button
-        type="button"
-        onClick={onToggle}
-        className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-muted/30 transition-colors"
-      >
-        <div className="flex flex-wrap items-center gap-2">
+    <div className="rounded-2xl border border-border/80 bg-card overflow-hidden shadow-sm">
+      {onToggle ? (
+        <button
+          type="button"
+          onClick={onToggle}
+          className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-muted/30 transition-colors"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <Tags className="h-4 w-4 text-primary" />
+            <span className="text-sm font-semibold text-foreground">
+              Mapeo de Estados ({conditionAttribute}) &amp; Recorte de Título
+            </span>
+            <Badge variant="outline" className="text-[11px]">
+              {detectedConditions.length} reales en stock
+            </Badge>
+            {unmappedCount > 0 && (
+              <Badge variant="outline" className="text-[11px] bg-amber-500/10 text-amber-600 border-amber-500/30">
+                {unmappedCount} sin mapear
+              </Badge>
+            )}
+          </div>
+          {isOpen ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
+        </button>
+      ) : (
+        <div className="px-6 py-4 flex flex-wrap items-center gap-2">
           <Tags className="h-4 w-4 text-primary" />
-          <span className="text-sm font-semibold text-foreground">
+          <h2 className="text-sm font-semibold text-foreground">
             Mapeo de Estados ({conditionAttribute}) &amp; Recorte de Título
-          </span>
+          </h2>
           <Badge variant="outline" className="text-[11px]">
             {detectedConditions.length} reales en stock
           </Badge>
@@ -93,8 +111,7 @@ export function IdealoConditionMapperCard({
             </Badge>
           )}
         </div>
-        {isOpen ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
-      </button>
+      )}
 
       {isOpen && (
         <div className="px-5 pb-5 pt-2 border-t border-border/50 space-y-4">

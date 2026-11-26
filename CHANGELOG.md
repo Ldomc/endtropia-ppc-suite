@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.8.0] — Rediseño UX Escalable de `/marketplaces` (3 Niveles: Hub, Workspace por Canal y Catálogo)
+
+### Mejorado y Añadido
+- **Arquitectura UX de 3 Niveles sin pérdida de funcionalidad (`src/lib/marketplaces/channelCatalog.ts`, `src/lib/marketplaces/configDiff.ts`, `src/app/marketplaces/page.tsx`):**
+  - **Nivel 1 — Hub de Canales (`MarketplaceHubView.tsx`):** Sustituye el apilado de pestañas y acordeones por un panel limpio con tarjetas de «Tus canales» alimentadas en SSR (`store_marketplace_configs` + `store_modules`), sección «Amplía tus canales de venta» (4 canales destacados) y banner «Sugerir un canal».
+  - **Nivel 2 — Workspace Unificado por Canal (`ChannelWorkspaceShell.tsx`, `MiraklChannelWorkspace.tsx`, `useMiraklChannelState.ts`, `IdealoChannelWorkspace.tsx`, `IdealoSummaryTab.tsx`, `IdealoSettingsCards.tsx`, `MiraklPriceSimulatorCard.tsx`):**
+    - Cabecera con breadcrumb `Marketplaces / <Canal>`, selector rápido **Cambiar canal**, estado en vivo, switch principal (`Canal activo` / `Feed activo`) y pestañas accesibles en una sola fila (`role="tablist"`/`role="tab"`, `aria-selected`, navegación por teclado) con badges de cambios pendientes y alertas.
+    - **Barra sticky inferior de cambios sin guardar** (`Descartar` / `Guardar cambios`) respaldada por `configDiff.ts` + suite nativa `configDiff.test.ts` y realce índigo de campos editados.
+    - **Paridad 100% garantizada:** PcComponentes/Mirakl (`Resumen` con `SyncStatusCard`/polling `OF02`/descarga `OF03`, `Publicación` con credenciales + `CategoryFilterCard`, `Reglas` con `PricingMarginCard` + `CategoryCommissionsCard` + simulador cliente `MiraklPriceSimulatorCard`, `Mapeo de estados` con `ConditionMapperCard`) e Idealo CPC (`Resumen`, `Publicación` con URL privada `hash32`/rotación + `CategoryFilterCard`, `Reglas` + resumen lateral, `Mapeo de estados`, `Rendimiento` con `IdealoClickAuditCard` + `IdealoAuditTables`).
+  - **Nivel 3 — Catálogo Completo y Solicitud (`MarketplaceCatalogView.tsx`, `ChannelRequestDialog.tsx`):** Buscador en vivo, chips de estado (`Todos`, `Activos`, `Disponibles`, `En revisión`), filtro por tipo y modal nativo `<dialog>` (`showModal()` + fallback de light-dismiss por bounding-box) con envío a `leo@endtropia.com` y enlace directo a `/admin` para Super Admins.
+  - Eliminado `IdealoChannelPanel.tsx` (sustituido por `IdealoChannelWorkspace.tsx`) y retirado el badge estático `Mirakl` en `navConfig.ts`.
+
 ## [0.7.9] — Auditoría Forense CPC de Idealo (Fuga Stock 0, Ráfagas Click-Fraud, Desglose Diario y ROAS/Sangradores)
 
 ### Añadido y Mejorado

@@ -10,16 +10,27 @@ import type { ChannelCardProps } from "./types";
 export function PcComponentesConfigCard({
   config,
   onChange,
+  pendingApiKey,
+  onPendingApiKeyChange,
+  hideEnableToggle = false,
+  changedFields,
   disabled,
   isOpen = true,
   onToggle,
 }: ChannelCardProps) {
-  const [apiKeyInput, setApiKeyInput] = useState("");
+  const [localApiKey, setLocalApiKey] = useState("");
   const [isEditingKey, setIsEditingKey] = useState(false);
 
+  const apiKeyValue = onPendingApiKeyChange ? (pendingApiKey ?? "") : localApiKey;
+
+  const handleApiKeyChange = (val: string) => {
+    if (onPendingApiKeyChange) onPendingApiKeyChange(val);
+    else setLocalApiKey(val);
+  };
+
   const handleKeyBlur = () => {
-    if (apiKeyInput.trim()) {
-      onChange({ api_key: apiKeyInput.trim() });
+    if (!onPendingApiKeyChange && localApiKey.trim()) {
+      onChange({ api_key: localApiKey.trim() });
     }
   };
 
@@ -27,19 +38,21 @@ export function PcComponentesConfigCard({
   const credSummary = config.has_api_key
     ? `API Key lista (••••${config.api_key_last4})`
     : "Sin API Key";
+  const ringFor = (field: string) =>
+    changedFields?.has(field) ? "border-primary bg-primary/[0.04] ring-1 ring-primary/30" : "border-border/70 bg-background";
 
   return (
-    <div className="rounded-xl border border-border/70 bg-card p-6 space-y-5 shadow-sm">
+    <div className="rounded-2xl border border-border/80 bg-card p-6 space-y-5 shadow-sm">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 font-bold text-lg">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 font-bold text-base">
             Pc
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-semibold text-foreground text-base">PcComponentes (Mirakl MMP)</h3>
-              <Badge variant="outline" className="text-xs bg-muted/30">
-                Piloto Fase 5A
+              <h3 className="font-semibold text-foreground text-sm sm:text-base">Conexión y credenciales Mirakl</h3>
+              <Badge variant="outline" className="text-[11px] bg-muted/30">
+                Mirakl MMP
               </Badge>
               {!isOpen && (
                 <span className="text-xs text-muted-foreground ml-2 hidden sm:inline">
@@ -48,30 +61,32 @@ export function PcComponentesConfigCard({
               )}
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Conexión directa vía API REST Mirakl Seller para sincronización periódica de ofertas y stock.
+              Entorno, Shop ID y clave API Seller encriptada para publicación de ofertas.
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-muted-foreground">Canal:</span>
-            <button
-              type="button"
-              disabled={disabled}
-              onClick={() => onChange({ enabled: !config.enabled })}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${
-                config.enabled ? "bg-primary" : "bg-muted-foreground/30"
-              }`}
-            >
-              <span
-                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
-                  config.enabled ? "translate-x-5" : "translate-x-0"
+          {!hideEnableToggle && (
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-medium text-muted-foreground">Canal:</span>
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => onChange({ enabled: !config.enabled })}
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${
+                  config.enabled ? "bg-primary" : "bg-muted-foreground/30"
                 }`}
-              />
-            </button>
-            <span className="text-xs font-semibold">{config.enabled ? "Activo" : "Inactivo"}</span>
-          </div>
+              >
+                <span
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
+                    config.enabled ? "translate-x-5" : "translate-x-0"
+                  }`}
+                />
+              </button>
+              <span className="text-xs font-semibold">{config.enabled ? "Activo" : "Inactivo"}</span>
+            </div>
+          )}
 
           {onToggle && (
             <button
@@ -145,7 +160,7 @@ export function PcComponentesConfigCard({
               placeholder="Opcional (si tu usuario gestiona varias tiendas)"
               value={config.shop_id ?? ""}
               onChange={(e) => onChange({ shop_id: e.target.value.trim() || null })}
-              className="w-full rounded-lg border border-border/70 bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none"
+              className={`w-full min-h-[40px] rounded-xl border px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none ${ringFor("shop_id")}`}
             />
             <p className="text-[11px] text-muted-foreground">
               Déjalo en blanco para usar la tienda predeterminada de tu clave API.
@@ -188,19 +203,19 @@ export function PcComponentesConfigCard({
                     type="password"
                     disabled={disabled}
                     placeholder="Introduce tu clave API de Mirakl Seller..."
-                    value={apiKeyInput}
-                    onChange={(e) => setApiKeyInput(e.target.value)}
+                    value={apiKeyValue}
+                    onChange={(e) => handleApiKeyChange(e.target.value)}
                     onBlur={handleKeyBlur}
-                    className="flex-1 rounded-lg border border-border/70 bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none font-mono"
+                    className={`flex-1 min-h-[40px] rounded-xl border px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none font-mono ${ringFor("api_key")}`}
                   />
                   {isEditingKey && (
                     <button
                       type="button"
                       onClick={() => {
                         setIsEditingKey(false);
-                        setApiKeyInput("");
+                        handleApiKeyChange("");
                       }}
-                      className="px-3 py-2 text-xs font-medium rounded-lg border border-border/70 hover:bg-muted"
+                      className="px-3 py-2 text-xs font-medium rounded-xl border border-border/70 hover:bg-muted"
                     >
                       Cancelar
                     </button>

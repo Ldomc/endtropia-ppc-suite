@@ -28,7 +28,7 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
 | **M03 Métricas & P&L** | `src/lib/metrics/` | `orders`, `channel_expenses`, `get_store_kpi_bundle()`, `get_store_advanced_insights()` | Activa |
 | **M04 Antifraude & CRM** | `src/lib/fraud/` | `orders`, `find_order_forensic_candidates()` | Activa |
 | **M05 Catálogo PIM** | `src/lib/catalog/`, `src/lib/ingest/` | `products`, `product_channel_overrides`, `stock_reservations`, `upsert_products_batch()`, `get_store_categories()` | Activa |
-| **M10 Mirakl Plug&Play** | `src/lib/marketplaces/` (`registry.ts`, `mirakl/`), `/api/stores/[id]/marketplaces/[channel]/*`, `/api/cron/sync-marketplaces` | `store_marketplace_configs`, `store_marketplace_credentials` (aislada `REVOKE ALL`) | Piloto PcC listo |
+| **M10 Mirakl Plug&Play** | `src/lib/marketplaces/` (`registry.ts`, `channelCatalog.ts`, `configDiff.ts`, `mirakl/`), `/api/stores/[id]/marketplaces/[channel]/*`, `/api/cron/sync-marketplaces` | `store_marketplace_configs`, `store_marketplace_credentials` (aislada `REVOKE ALL`) | Piloto PcC + UX 3 niveles (`v0.8.0`) |
 | **M11 Comparadores** | `src/lib/marketplaces/idealo/`, `/api/feeds/idealo/[feedFile]`, `/c/idealo/[storeSlug]/[productId]` | `channel_clicks`, `get_channel_click_audit()`, `store_marketplace_configs`, `store_marketplace_credentials` | 5B-2 Idealo listo |
 
 ---
