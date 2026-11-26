@@ -1,29 +1,29 @@
-# Isla M10 — Motor Marketplaces & Mirakl Plug-and-Play (`src/lib/marketplaces/`)
+# Isla M10/M11 — Motor Marketplaces, Mirakl & Feeds XML (`src/lib/marketplaces/`)
 
-Registro modular de canales Mirakl (`pccomponentes`, `mediamarkt`, `worten`), cálculo de precios por comisión neta, cascada de EANs, herencia de categorías y sincronización `OF01`/`OF02`/`OF03`.
+Registro modular de canales Mirakl (`pccomponentes`, `mediamarkt`, `worten`) y comparadores/feeds XML privados con `hash32` (`idealo`, `kuantokusta`), cálculo de precios por comisión neta, cascada de EANs y herencia de categorías.
 
 ## Archivos clave
-- `registry.ts`: **punto de entrada único para añadir canales Mirakl** (URLs test/prod, `moduleKey`, estados oficiales, EAN priority y `errorPrefix`).
-- `channelCatalog.ts` & `configDiff.ts`: catálogo declarativo UI de 3 niveles (`/marketplaces` Hub, Workspace por canal y Catálogo) y diff puro de cambios sin guardar por pestaña.
-- `mirakl/pricing.ts`: cobertura íntegra de comisión neta (`PVP / (1 - pct/100)`, tope `95%`) + redondeos `.95`/`.99`.
-- `mirakl/categoryTree.ts`: herencia multinivel Padre → Subcategorías (excepciones hijas prevalecen sobre el padre).
-- `mirakl/eanWaterfall.ts`: resolución prioritaria de EAN y validación GTIN regex (`8/12/13/14` dígitos).
-- `mirakl/csvBuilder.ts`: generador RFC 4180 (`;`, CRLF), exclusión de padres variables, resta de reservas + safety stock y omisión estricta de estados sin mapear o precio `<= 0`.
-- `mirakl/client.ts` & `mirakl/syncExecutor.ts`: cliente HTTP Mirakl y orquestador compartido (manual UI, polling `OF02` y cron).
-- `idealo/types.ts`, `idealo/feedBuilder.ts`, `idealo/feedServer.ts` & `idealo/clickTracker.ts` *(Isla 5B-2)*: generador XML Idealo con mapeo estricto case-insensitive de `pa_estado`, Capability URL `/api/feeds/idealo/<slug>_<hash32>.xml`, auditoría forense CPC vía RPC (`stock_at_click`, ráfagas IP, origen Idealo, desglose diario, ROAS/sangradores) y exportación CSV.
+- `registry.ts`, `channelCatalog.ts` & `configDiff.ts`: registro Mirakl, catálogo UX 3 niveles y diff puro de cambios sin guardar.
+- `mirakl/pricing.ts`: **estándar universal de comisión neta** (`PVP / (1 - tasaEfectiva/100)`, tope `95%`) + redondeos `.95`/`.99` reutilizado por todos los marketplaces.
+- `mirakl/categoryTree.ts` & `mirakl/eanWaterfall.ts`: herencia Padre → Subcategorías y resolución prioritaria GTIN (`8/12/13/14`).
+- `mirakl/csvBuilder.ts`, `mirakl/client.ts` & `mirakl/syncExecutor.ts`: CSV RFC 4180 (`;`, CRLF) y ciclo `OF01`/`OF02`/`OF03` + cron.
+- `idealo/{types,feedBuilder,feedServer,clickTracker}.ts` *(5B-2)*: XML Idealo `hash32`, Click Tracker `/c/idealo/*` y auditoría forense CPC vía RPC.
+- `kuantokusta/{types,feedBuilder,feedServer}.ts` *(5B-3)*: XML KuantoKusta `hash32` con tarifas `MKP`/`DUO`, recargo opcional `+1% BNPL` + `IVA comisión`, `id_suffix` opcional (vacío por defecto) y herencia de categorías (`% Nuevo` vs `% Reacond.`).
 
 ## Tablas BD / Endpoints conectados
 - Tablas/RPCs: `store_marketplace_configs`, `store_marketplace_credentials` (`REVOKE ALL`), `channel_clicks`, `get_channel_click_audit()`, `products`, `product_channel_overrides`, `stock_reservations`, `store_modules`.
-- Rutas Mirakl: `/api/stores/[id]/marketplaces/[channel]/{config,conditions,sync,status,error-report}`, `/api/cron/sync-marketplaces`.
-- Rutas Idealo: `/api/feeds/idealo/[feedFile]`, `/c/idealo/[storeSlug]/[productId]`, `/api/stores/[id]/marketplaces/idealo/{config,conditions,clicks}`.
+- Mirakl: `/api/stores/[id]/marketplaces/[channel]/{config,conditions,sync,status,error-report}`, `/api/cron/sync-marketplaces`.
+- Idealo: `/api/feeds/idealo/[feedFile]`, `/c/idealo/[storeSlug]/[productId]`, `/api/stores/[id]/marketplaces/idealo/{config,conditions,clicks}`.
+- KuantoKusta: `/api/feeds/kuantokusta/[feedFile]`, `/api/stores/[id]/marketplaces/kuantokusta/{config,conditions}`.
 
 ## Invariantes (NO romper)
-- Claves API y `feed_token` (hash32 obligatorio anti-enumeración) solo en `store_marketplace_credentials` vía `createAdminClient()`.
+- Claves API y `feed_token` (`hash32` obligatorio con `timingSafeEqual` y `401` uniforme) solo en `store_marketplace_credentials` vía `createAdminClient()`.
 - Queries bajo `admin` siempre filtradas con `.eq("store_id", storeId)`.
-- Un `pa_estado` vacío o sin mapear (Mirakl e Idealo) **nunca** cae a `Nuevo`/`NEW`: se omite del feed.
-- El Click Tracker `/c/idealo/[storeSlug]/[productId]` valida el host destino contra `stores.domain` / `woo_base_url` (anti-Open-Redirect) y persiste en `channel_clicks` vía `after()` sin bloquear el `HTTP 307`.
+- Fórmula estándar de cobertura de comisión en cualquier integración futura: `tasaEfectiva = (tasaBase + recargos) * (1 + ivaComision/100)` pasada a `calculateOfferPrice()` (`PVP / (1 - tasaEfectiva/100)`).
+- Un `pa_estado` vacío o sin mapear (Mirakl, Idealo, KuantoKusta) **nunca** cae a `Nuevo`/`NEW`: se omite del feed.
+- El Click Tracker `/c/idealo/[storeSlug]/[productId]` valida host destino (anti-Open-Redirect) y persiste vía `after()`.
 
 ## Tests nativos
 ```bash
-node --test src/lib/marketplaces/configDiff.test.ts src/lib/marketplaces/mirakl/pricing.test.ts src/lib/marketplaces/mirakl/eanWaterfall.test.ts src/lib/marketplaces/mirakl/offerCsv.test.ts src/lib/marketplaces/mirakl/categoryTree.test.ts src/lib/marketplaces/idealo/feedBuilder.test.ts src/lib/marketplaces/idealo/clickTracker.test.ts
+node --test src/lib/marketplaces/configDiff.test.ts src/lib/marketplaces/mirakl/pricing.test.ts src/lib/marketplaces/mirakl/eanWaterfall.test.ts src/lib/marketplaces/mirakl/offerCsv.test.ts src/lib/marketplaces/mirakl/categoryTree.test.ts src/lib/marketplaces/idealo/feedBuilder.test.ts src/lib/marketplaces/idealo/clickTracker.test.ts src/lib/marketplaces/kuantokusta/feedBuilder.test.ts
 ```

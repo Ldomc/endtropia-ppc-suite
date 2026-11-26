@@ -2,6 +2,23 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.8.1] — Isla 5B-3: KuantoKusta Feed XML Privado (`hash32`), Tarifas MKP/DUO con Comisión Neta y Workspace Nivel 2
+
+### Añadido
+- **Dominio Puro y Servidor XML KuantoKusta (`src/lib/marketplaces/kuantokusta/`):**
+  - `types.ts`: Esquemas Zod estrictos (`kuantoKustaConfigInputSchema`, `kuantoKustaExtraSettingsSchema`), selector de plan tarifario `MKP`/`DUO`, recargo opcional `+1% BNPL (Floa/Klarna)`, `IVA sobre comisión (%)`, referencia oficial 2025 (`KK_REFERENCE_RATES`), `id_suffix` opcional (vacío por defecto para tiendas nuevas; editable a `"001"` para migraciones), parser `parseKuantoKustaFeedFilename` (`hash32`) y `computeEffectiveKuantoKustaPct`.
+  - `feedBuilder.ts`: Generador UTF-8 `<products><product>` reutilizando el estándar universal de comisión neta (`calculateOfferPrice` — `PVP / (1 - tasaEfectiva/100)` sobre `<price>` y `<sales_price>`), cascada EAN (`ean_kuantokusta` → `ean`), herencia jerárquica Padre → Subcategorías (`% Nuevo` vs `% Reacondicionado`), sustracción de `stock_reservations` + `safety_stock`, `<family>` limpio y mapeo estricto case-insensitive de `pa_estado` (cero fallback silencioso a `Nuevo`).
+  - `feedServer.ts`: Servidor con Capability URL obligatoria `/api/feeds/kuantokusta/<storeSlug>_<hash32>.xml`, comparación `timingSafeEqual` con `401` uniforme anti-enumeración y paginación `.range()` en bloques de 1.000.
+  - `feedBuilder.test.ts`: Suite nativa `node --test` integrada en `npm run test:core` (comisión neta MKP/DUO + BNPL + IVA, herencia de categorías, `id_suffix`, reservas de stock, omisión de estados sin mapear y validación `hash32`).
+- **Route Handlers API (`src/app/api/`):**
+  - `GET /api/feeds/kuantokusta/[feedFile]`: Sirve el XML en tiempo real (0ms de overhead de sesión gracias a la exclusión `/api/feeds/` en `middleware.ts`, sin FTP ni ficheros obsoletos).
+  - `GET/PUT /api/stores/[id]/marketplaces/kuantokusta/config`: Auto-aprovisiona `hash32` en `store_marketplace_credentials` (`REVOKE ALL`), valida con Zod + CSRF y permite rotar la URL en 1 clic.
+  - `GET /api/stores/[id]/marketplaces/kuantokusta/conditions`: Detección dinámica de `pa_estado` sobre productos con `stock_quantity > 0`.
+- **Integración UX 3 Niveles en `/marketplaces`:**
+  - Activado `kuantokusta` en `channelCatalog.ts`, añadido `computeKuantoKustaConfigDiff` en `configDiff.ts` (+ tests en `configDiff.test.ts`), snapshot SSR en `src/app/marketplaces/page.tsx` y tarjeta de telemetría en `MarketplaceHubView.tsx`.
+  - Creado Workspace Nivel 2 (`KuantoKustaChannelWorkspace.tsx`, `KuantoKustaSettingsCards.tsx`, `KuantoKustaRulesPanel.tsx` con simulador cliente + tabla oficial 2025 + `CategoryCommissionsCard`, y `KuantoKustaConditionMapperCard.tsx`).
+- **Roadmap & Gobernanza:** Documentado el estándar universal de comisión neta para futuras integraciones y planificada en `DESARROLLO_POR_FASES.md` la futura isla unificada de **Motor de Pedidos & Auto-Aceptación de Marketplaces** (`order_auto_accept` + `stock_reservations` para Mirakl `OR11`/`OR21`, KuantoKusta KMS y futuros canales).
+
 ## [0.8.0] — Rediseño UX Escalable de `/marketplaces` (3 Niveles: Hub, Workspace por Canal y Catálogo)
 
 ### Mejorado y Añadido

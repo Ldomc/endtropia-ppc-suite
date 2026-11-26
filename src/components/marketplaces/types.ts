@@ -17,6 +17,8 @@ export interface MarketplaceChannelSnapshot {
   lastSyncSummary?: SyncSummary;
   cpcEur?: number;
   useClickTracker?: boolean;
+  tariffPlan?: "mkp" | "duo";
+  effectiveMarkupPct?: number;
   categoryFilterMode?: "all" | "include" | "exclude";
   selectedCategoriesCount?: number;
   mappedConditionsCount?: number;

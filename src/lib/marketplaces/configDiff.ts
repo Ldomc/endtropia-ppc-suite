@@ -3,6 +3,7 @@
 
 import type { ChannelTabId } from "./channelCatalog.ts";
 import type { IdealoConfigPublic } from "./idealo/types.ts";
+import type { KuantoKustaConfigPublic } from "./kuantokusta/types.ts";
 import type { StoreMarketplaceConfigPublic } from "./mirakl/types.ts";
 
 export interface ChannelConfigDiff {
@@ -159,6 +160,89 @@ export function computeIdealoConfigDiff(
     stableStringify(draft.extra_settings.condition_mappings_idealo)
   ) {
     recordChange(diff, "condition_mappings_idealo", "mapeo");
+  }
+
+  return diff;
+}
+
+export function computeKuantoKustaConfigDiff(
+  saved: KuantoKustaConfigPublic | null,
+  draft: KuantoKustaConfigPublic | null
+): ChannelConfigDiff {
+  const diff: ChannelConfigDiff = { totalChanges: 0, byTab: {}, changedFields: new Set() };
+  if (!saved || !draft) return diff;
+
+  if (saved.enabled !== draft.enabled) recordChange(diff, "enabled");
+
+  // Publicación
+  if (saved.extra_settings.id_suffix !== draft.extra_settings.id_suffix) {
+    recordChange(diff, "id_suffix", "publicacion");
+  }
+  if (saved.extra_settings.default_family !== draft.extra_settings.default_family) {
+    recordChange(diff, "default_family", "publicacion");
+  }
+  if (saved.extra_settings.strip_title_after_dash !== draft.extra_settings.strip_title_after_dash) {
+    recordChange(diff, "strip_title_after_dash", "publicacion");
+  }
+  if (saved.category_filter_mode !== draft.category_filter_mode) {
+    recordChange(diff, "category_filter_mode", "publicacion");
+  }
+  if (!sameStringSet(saved.selected_categories, draft.selected_categories)) {
+    recordChange(diff, "selected_categories", "publicacion");
+  }
+
+  // Reglas
+  if (saved.extra_settings.tariff_plan !== draft.extra_settings.tariff_plan) {
+    recordChange(diff, "tariff_plan", "reglas");
+  }
+  if (Number(saved.price_markup_pct) !== Number(draft.price_markup_pct)) {
+    recordChange(diff, "price_markup_pct", "reglas");
+  }
+  if (saved.extra_settings.include_bnpl !== draft.extra_settings.include_bnpl) {
+    recordChange(diff, "include_bnpl", "reglas");
+  }
+  if (Number(saved.extra_settings.commission_vat_pct) !== Number(draft.extra_settings.commission_vat_pct)) {
+    recordChange(diff, "commission_vat_pct", "reglas");
+  }
+  if (saved.price_strategy !== draft.price_strategy) recordChange(diff, "price_strategy", "reglas");
+  if (saved.round_strategy !== draft.round_strategy) recordChange(diff, "round_strategy", "reglas");
+  if (Number(saved.extra_settings.shipping_cost_eur) !== Number(draft.extra_settings.shipping_cost_eur)) {
+    recordChange(diff, "shipping_cost_eur", "reglas");
+  }
+  if (
+    Number(saved.extra_settings.free_shipping_threshold_eur) !==
+    Number(draft.extra_settings.free_shipping_threshold_eur)
+  ) {
+    recordChange(diff, "free_shipping_threshold_eur", "reglas");
+  }
+  if (saved.extra_settings.delivery_time !== draft.extra_settings.delivery_time) {
+    recordChange(diff, "delivery_time", "reglas");
+  }
+  if (Number(saved.min_stock_threshold) !== Number(draft.min_stock_threshold)) {
+    recordChange(diff, "min_stock_threshold", "reglas");
+  }
+  if (saved.extra_settings.utm_campaign !== draft.extra_settings.utm_campaign) {
+    recordChange(diff, "utm_campaign", "reglas");
+  }
+  if (saved.require_valid_ean !== draft.require_valid_ean) {
+    recordChange(diff, "require_valid_ean", "reglas");
+  }
+  if (
+    stableStringify(saved.extra_settings.category_margins) !==
+    stableStringify(draft.extra_settings.category_margins)
+  ) {
+    recordChange(diff, "category_margins", "reglas");
+  }
+
+  // Mapeo de estados
+  if (saved.condition_attribute !== draft.condition_attribute) {
+    recordChange(diff, "condition_attribute", "mapeo");
+  }
+  if (
+    stableStringify(saved.extra_settings.condition_mappings_kk) !==
+    stableStringify(draft.extra_settings.condition_mappings_kk)
+  ) {
+    recordChange(diff, "condition_mappings_kk", "mapeo");
   }
 
   return diff;

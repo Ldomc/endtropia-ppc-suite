@@ -29,7 +29,7 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
 | **M04 Antifraude & CRM** | `src/lib/fraud/` | `orders`, `find_order_forensic_candidates()` | Activa |
 | **M05 Catálogo PIM** | `src/lib/catalog/`, `src/lib/ingest/` | `products`, `product_channel_overrides`, `stock_reservations`, `upsert_products_batch()`, `get_store_categories()` | Activa |
 | **M10 Mirakl Plug&Play** | `src/lib/marketplaces/` (`registry.ts`, `channelCatalog.ts`, `configDiff.ts`, `mirakl/`), `/api/stores/[id]/marketplaces/[channel]/*`, `/api/cron/sync-marketplaces` | `store_marketplace_configs`, `store_marketplace_credentials` (aislada `REVOKE ALL`) | Piloto PcC + UX 3 niveles (`v0.8.0`) |
-| **M11 Comparadores** | `src/lib/marketplaces/idealo/`, `/api/feeds/idealo/[feedFile]`, `/c/idealo/[storeSlug]/[productId]` | `channel_clicks`, `get_channel_click_audit()`, `store_marketplace_configs`, `store_marketplace_credentials` | 5B-2 Idealo listo |
+| **M11 Comparadores & Feeds XML** | `src/lib/marketplaces/{idealo,kuantokusta}/`, `/api/feeds/{idealo,kuantokusta}/[feedFile]`, `/c/idealo/[storeSlug]/[productId]` | `channel_clicks`, `get_channel_click_audit()`, `store_marketplace_configs`, `store_marketplace_credentials` | 5B-2 Idealo + 5B-3 KuantoKusta listos |
 
 ---
 
@@ -40,10 +40,11 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
 3. **Preservación en `conversion_update`:** Nunca sobrescribe `first_platform`, `last_platform`, UTMs ni `lead_status`; usa `z.coerce.number()` para strings PHP.
 4. **Centinela Antifraude:** Multi-identidad por teléfono e IP pública; ráfagas rápidas (`< 60s`, `>= 3` intentos) penalizan Trust Score; rescate acotado a ventana caliente; forense bajo demanda.
 5. **Conector WooCommerce v3.5.1 (Zero-Overhead):** Candados atómicos en `wp_options` (`HTTP 429 Retry-After: 30`), TTL huérfano 90s, `@set_time_limit(60)`, transient 5 min en `COUNT(1)`, máx 100 refs/página, webhooks `blocking => false`, anti-bucles `X-Sync-Origin: hub` + SHA-256.
-6. **Motor de Precios Mirakl:**
-   - Fórmula de **comisión neta** (`PVP / (1 - comisión / 100)`, tope `95%`) para cubrir íntegramente la comisión del canal.
-   - Reglas editables por categoría de WooCommerce (`% Nuevo` código 11 vs `% Reacondicionado` códigos 1–4) con **herencia automática Padre → Subcategorías** y prioridad de excepción hija.
-   - Estados `pa_estado` detectados dinámicamente solo sobre productos con `stock_quantity > 0` (sin precarga hardcodeada). Si un producto tiene `pa_estado` vacío o sin mapear, **se omite del CSV** y registra el error `[Canal] ...` en `products.last_sync_error` (visible en `/catalog` y `SyncStatusCard`).
+6. **Estándar Universal de Precios y Comisión Neta (todos los marketplaces):**
+   - Fórmula obligatoria en cualquier integración presente o futura (Mirakl, KuantoKusta, BackMarket, Amazon, etc.): **gross-up de comisión neta** `PVP / (1 - tasaEfectiva / 100)` (tope `95%`) vía `calculateOfferPrice()` (`src/lib/marketplaces/mirakl/pricing.ts`), donde `tasaEfectiva = (tasaBase + recargos) * (1 + ivaComision / 100)` (ej. BNPL +1% e IVA comisión en KuantoKusta), con redondeos opcionales `.95`/`.99`. Garantiza cobrar íntegro el PVP de WooCommerce tras comisiones.
+   - Reglas editables por categoría de WooCommerce (`% Nuevo` vs `% Reacondicionado`) con **herencia automática Padre → Subcategorías** y prioridad de excepción hija.
+   - Estados `pa_estado` detectados dinámicamente solo sobre productos con `stock_quantity > 0` (sin precarga hardcodeada). Si un producto tiene `pa_estado` vacío o sin mapear, **se omite del feed/CSV** (jamás fallback a `Nuevo`/`NEW`); en Mirakl registra `[Canal] ...` en `products.last_sync_error`.
+   - Feeds XML servidos en tiempo real mediante **Capability URL privada `hash32`** (`/api/feeds/<canal>/<storeSlug>_<hash32>.xml`, `timingSafeEqual`, `401` uniforme, sin FTP).
 7. **Cron automatizado (n8n):** `POST /api/cron/sync-marketplaces` autenticado con `CRON_SECRET` (`timingSafeEqual`, solo cabecera), recorre cualquier canal Mirakl registrado y auto-resuelve imports `running` vía `OF02` / TTL 30 min.
 8. **Propuestas congeladas / futuras:** Tracking remoto `s.js` congelado; Offload R2 BYOS planificado a futuro; metabox First/Last Touch en WP Admin diferido.
 
@@ -53,11 +54,12 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
 
 * **Fases 0, 1, 2, 3 (+3B), 4:** Completadas.
 * **Fase 5A (Motor Mirakl, Piloto PcComponentes, Bloque 0 Plug-and-Play):** Código completo (`v0.7.6`). **Único pendiente operativo:** activar `channel_pccomponentes` en `/admin`, ejecutar Volcado Completo (`📦`) de Movilines y validar 1 subida real con API Key de PcComponentes.
-* **Fase 5B (4 Islas Independientes):** `5B-1` MediaMarkt (pendiente) · **`5B-2` Idealo XML Feed + Click Tracker CPC Forense (`v0.7.9`, completada)** · `5B-3` KuantoKusta FTP (pendiente) · `5B-4` Pestaña Marketplaces en `ProductDetailDialog` (pendiente).
+* **Fase 5B (4 Islas Independientes):** `5B-1` MediaMarkt (pendiente) · **`5B-2` Idealo XML Feed + Click Tracker CPC Forense (`v0.7.9`, completada)** · **`5B-3` KuantoKusta XML Feed `hash32` + Tarifas MKP/DUO (`v0.8.1`, completada)** · `5B-4` Pestaña Marketplaces en `ProductDetailDialog` (pendiente).
 * **Fase 5C (Escalado por Familias):**
   - **Mirakl (`M10` vía `registry.ts`):** Worten, Carrefour, Fnac, PhoneHouse, El Corte Inglés, Conforama, Decathlon, Pixmania.
   - **APIs Propias (`M12+`):** BackMarket, Amazon (SP-API), Temu, AliExpress, Shein, Wallapop.
-* **Fases 6 y 7:** Radar de Conciliación de Stock y Centro Unificado de Incidencias.
+* **Fase 6 (Pedidos & Stock):** `6A` **Motor Unificado de Pedidos & Auto-Aceptación de Marketplaces** (`order_auto_accept` + `stock_reservations`, adaptadores Mirakl `OR11`/`OR21` + KuantoKusta KMS + futuros canales) · `6B` Radar de Conciliación Semántica de Stock.
+* **Fase 7:** Centro Unificado de Incidencias y Mensajería.
 
 ---
 

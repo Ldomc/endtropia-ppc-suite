@@ -1,7 +1,12 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { computeIdealoConfigDiff, computeMiraklConfigDiff } from "./configDiff.ts";
+import {
+  computeIdealoConfigDiff,
+  computeKuantoKustaConfigDiff,
+  computeMiraklConfigDiff,
+} from "./configDiff.ts";
 import type { IdealoConfigPublic } from "./idealo/types.ts";
+import type { KuantoKustaConfigPublic } from "./kuantokusta/types.ts";
 import type { StoreMarketplaceConfigPublic } from "./mirakl/types.ts";
 
 const baseMirakl: StoreMarketplaceConfigPublic = {
@@ -108,5 +113,68 @@ describe("computeIdealoConfigDiff", () => {
     assert.ok(diff.changedFields.has("enabled"));
     assert.ok(diff.changedFields.has("cpc_eur"));
     assert.ok(diff.changedFields.has("min_stock_threshold"));
+  });
+});
+
+const baseKuantoKusta: KuantoKustaConfigPublic = {
+  store_id: "store-1",
+  store_slug: "zomvy",
+  module_enabled: true,
+  enabled: true,
+  condition_attribute: "pa_estado",
+  ean_priority: ["ean_kuantokusta", "ean"],
+  require_valid_ean: false,
+  category_filter_mode: "all",
+  selected_categories: [],
+  price_markup_pct: 7,
+  price_strategy: "prefer_sale",
+  round_strategy: "exact",
+  min_stock_threshold: 1,
+  has_feed_token: true,
+  feed_token: "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+  extra_settings: {
+    tariff_plan: "mkp",
+    include_bnpl: false,
+    commission_vat_pct: 0,
+    shipping_cost_eur: 7.44,
+    free_shipping_threshold_eur: 100,
+    delivery_time: "2",
+    id_suffix: "",
+    default_family: "Dispositivos",
+    strip_title_after_dash: false,
+    utm_source: "kuantokusta",
+    utm_medium: "cpa",
+    utm_campaign: "kuantokusta",
+    category_margins: { Dispositivos: { rate_new: 7, rate_refurbished: 9 } },
+    condition_mappings_kk: {
+      Nuevo: { condition: "Nuevo", is_new: true, exclude: false, stripTitleAfterDash: false },
+    },
+  },
+};
+
+describe("computeKuantoKustaConfigDiff", () => {
+  it("returns zero changes when configs match", () => {
+    const diff = computeKuantoKustaConfigDiff(baseKuantoKusta, structuredClone(baseKuantoKusta));
+    assert.equal(diff.totalChanges, 0);
+  });
+
+  it("tracks changes across publicacion, reglas and mapeo", () => {
+    const draft = structuredClone(baseKuantoKusta);
+    draft.extra_settings.id_suffix = "001";
+    draft.extra_settings.tariff_plan = "duo";
+    draft.extra_settings.include_bnpl = true;
+    draft.extra_settings.condition_mappings_kk.Excelente = {
+      condition: "Grade A",
+      is_new: false,
+      exclude: false,
+      stripTitleAfterDash: false,
+    };
+    const diff = computeKuantoKustaConfigDiff(baseKuantoKusta, draft);
+    assert.equal(diff.totalChanges, 4);
+    assert.equal(diff.byTab.publicacion, 1);
+    assert.equal(diff.byTab.reglas, 2);
+    assert.equal(diff.byTab.mapeo, 1);
+    assert.ok(diff.changedFields.has("id_suffix"));
+    assert.ok(diff.changedFields.has("tariff_plan"));
   });
 });

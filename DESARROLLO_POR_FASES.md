@@ -69,9 +69,9 @@ flowchart TD
   - **Ciclo de ofertas Mirakl:** Exportación CSV delimitado por `;` (`OF01 /api/offers/imports`), polling asíncrono (`OF02`) y captura de reporte de errores (`OF03 error_report`) visible en la app.
   - **Filtros de catálogo:** Stock mínimo de seguridad (ignorar stock negativo o $\le 0$) y exclusión de categorías/marcas no deseadas.
   - **Tiempos de envío:** Parámetro `leadtime-to-ship` configurable por canal (1 o 2 días).
-* **`M11-FTP-FEEDS`**: Generación y entrega segura de feeds para comparadores (KuantoKusta, Idealo):
-  - Almacén de credenciales FTP/SFTP por tienda en `store_integrations`.
-  - Exportación periódica de feeds XML/CSV paginados con marcado de comisión KuantoKusta MKP/DUO (+10%, +12.1%).
+* **`M11-FEEDS-XML`**: Generación y entrega segura en tiempo real de feeds XML para comparadores y marketplaces de feed (Idealo, KuantoKusta):
+  - Capability URL privada obligatoria `/api/feeds/<canal>/<storeSlug>_<hash32>.xml` (token de 32 chars hex en `store_marketplace_credentials`, `timingSafeEqual`, rotación en 1 clic, 0 dependencias FTP).
+  - **Estándar Universal de Comisión Neta (aplicable a toda integración futura):** cobertura íntegra `PVP / (1 - tasaEfectiva / 100)` (tope `95%`) vía `calculateOfferPrice()` (`src/lib/marketplaces/mirakl/pricing.ts`), donde `tasaEfectiva = (tasaBase + recargos) * (1 + ivaComision / 100)` (ej. MKP/DUO + recargo BNPL +1% + IVA sobre comisión) y herencia jerárquica Padre → Subcategorías (`% Nuevo` vs `% Reacondicionado`).
 * **`M12-BACKMARKET`**: Adaptador API específico para BackMarket con diccionario de mapeo de categorías numéricas (`CATEGORY_MAP`) y comisiones diferenciadas (+12% / +17%).
 
 ---
@@ -220,13 +220,15 @@ flowchart LR
 * **Fase 5B — Expansión de Canales por Islas (1 isla / 1 conversación por bloque):**
   - **Isla 5B-1 (MediaMarkt Mirakl):** Habilitar `mediamarkt` en `registry.ts` y añadir soporte de columnas `discount-price` / `strike-price-type` en `csvBuilder.ts` sin tocar PcComponentes.
   - **Isla 5B-2 (Idealo Feed + Click Tracker) `[COMPLETADA — v0.7.9]`:** Generador de feed XML protegido con Capability URL `/api/feeds/idealo/<slug>_<hash32>.xml`, mapeador dinámico de `pa_estado` + recorte de título tras `" - "`, Click Tracker `/c/idealo/[storeSlug]/[productId]` (`HTTP 307` no bloqueante vía `after()`, anti-Open-Redirect) y Auditoría Forense CPC 100% en PostgreSQL (`get_channel_click_audit`, fuga stock 0, ráfagas click-fraud, desglose diario, ROAS/sangradores y CSV).
-  - **Isla 5B-3 (KuantoKusta Feed + FTP):** Generador de feed XML/CSV y entrega FTP con comisiones MKP/DUO y reglas por categoría.
+  - **Isla 5B-3 (KuantoKusta Feed XML `hash32` + MKP/DUO) `[COMPLETADA — v0.8.1]`:** Generador de feed XML UTF-8 `<products><product>` servido en tiempo real en `/api/feeds/kuantokusta/<slug>_<hash32>.xml` (`timingSafeEqual`, 0 FTP), cobertura de comisión neta `PVP / (1 - tasaEfectiva/100)` con planes `MKP`/`DUO`, recargo opcional `+1% BNPL`, `IVA comisión %`, herencia Padre → Subcategorías (`% Nuevo` vs `% Reacondicionado`), `id_suffix` opcional (vacío por defecto), cascada EAN (`ean_kuantokusta` → `ean`), mapeo dinámico estricto de `pa_estado` y Workspace Nivel 2 en `/marketplaces` con simulador y tabla oficial 2025.
   - **Isla 5B-4 (Overrides por Producto en UI):** Pestaña *"Marketplaces"* dentro de `ProductDetailDialog.tsx` para editar `custom_title`, `custom_price`, `safety_stock` y `publish_status` por canal sobre `product_channel_overrides`.
 * **Fase 5C — Escalado Masivo de Canales (Plug-and-Play por Familia):**
-  - **Familia Mirakl MMP (`M10`, registro en `registry.ts`):** Worten, Carrefour, Fnac, PhoneHouse, El Corte Inglés, Conforama, Decathlon, Pixmania (reutilizando 100% el motor `OF01`/`OF02`/`OF03`, herencia de categorías y comisión neta).
-  - **Familia APIs Propias (`M12+`, 1 adaptador aislado por canal):** BackMarket, Amazon (SP-API), Temu, AliExpress, Shein, Wallapop.
-* **Fase 6 — Radar de Conciliación Semántica de Stock y Títulos:**
-  - Detección automática de discrepancias de inventario entre WooCommerce y marketplaces.
-  - Alertas en tiempo real por reservas temporales no consumidas (`stock_reservations`).
+  - **Familia Mirakl MMP (`M10`, registro en `registry.ts`):** Worten, Carrefour, Fnac, PhoneHouse, El Corte Inglés, Conforama, Decathlon, Pixmania (reutilizando 100% el motor `OF01`/`OF02`/`OF03`, herencia de categorías y comisión neta `PVP / (1 - tasaEfectiva/100)`).
+  - **Familia APIs Propias (`M12+`, 1 adaptador aislado por canal):** BackMarket, Amazon (SP-API), Temu, AliExpress, Shein, Wallapop (reutilizando el estándar universal de comisión neta en `mirakl/pricing.ts`).
+* **Fase 6 — Motor Unificado de Pedidos & Conciliación de Stock:**
+  - **Isla 6A — Motor Unificado de Pedidos & Auto-Aceptación de Marketplaces (`order_auto_accept`):** Isla independiente compartida por todos los marketplaces (apoyada en el módulo `order_auto_accept` y `stock_reservations`), con adaptadores finos por familia (**Mirakl `OR11`/`OR21`**, **KuantoKusta KMS `seller.kuantokusta.pt/api/kms/orders`** y futuros canales). Flujo único atómico: consultar pedidos pendientes → validar stock neto → crear reserva atómica (`stock_reservations`) → aprobar pedido en marketplace → inyectar pedido en WooCommerce sin sobreventa ni lógica duplicada por canal.
+  - **Isla 6B — Radar de Conciliación Semántica de Stock y Títulos:**
+    - Detección automática de discrepancias de inventario entre WooCommerce y marketplaces.
+    - Alertas en tiempo real por reservas temporales no consumidas (`stock_reservations`).
 * **Fase 7 — Centro Unificado de Incidencias y Mensajería:**
   - Inbox unificado de mensajes y reclamaciones de clientes de marketplaces sin tener que entrar a los paneles individuales.

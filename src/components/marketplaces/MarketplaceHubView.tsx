@@ -71,13 +71,15 @@ export function MarketplaceHubView({
           {activeChannels.map((channel) => {
             const snap = snapshots[channel.key];
             const isIdealo = channel.key === "idealo";
+            const isKuantoKusta = channel.key === "kuantokusta";
+            const isFeedChannel = isIdealo || isKuantoKusta;
             const summary = snap?.lastSyncSummary ?? {};
             const unmappedCount = summary.skipped_unmapped_condition ?? 0;
             const errorLines = summary.lines_in_error ?? 0;
 
             let pillLabel = "Pausado";
             let pillCls = "bg-muted text-muted-foreground border-border/60";
-            if (isIdealo && snap && !snap.moduleEnabled) {
+            if (isFeedChannel && snap && !snap.moduleEnabled) {
               pillLabel = "Módulo inactivo";
               pillCls = "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30";
             } else if (snap?.lastSyncStatus === "running") {
@@ -89,19 +91,37 @@ export function MarketplaceHubView({
             } else if (snap?.enabled) {
               pillLabel = "Activo";
               pillCls = "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30";
-            } else if (!isIdealo && !snap?.lastSyncAt) {
+            } else if (!isFeedChannel && !snap?.lastSyncAt) {
               pillLabel = "Sin sincronizar";
               pillCls = "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30";
             }
 
             let alertText: string | null = null;
-            if (isIdealo && snap && !snap.moduleEnabled) {
+            if (isFeedChannel && snap && !snap.moduleEnabled) {
               alertText = "Activa el módulo en /admin para servir el XML";
-            } else if (!isIdealo && errorLines > 0) {
+            } else if (!isFeedChannel && errorLines > 0) {
               alertText = `${errorLines} ofertas con errores en Mirakl`;
-            } else if (!isIdealo && unmappedCount > 0) {
+            } else if (!isFeedChannel && unmappedCount > 0) {
               alertText = `${unmappedCount} productos omitidos por estado sin mapear`;
             }
+
+            const metrics: Array<[string, string, boolean?]> = isIdealo
+              ? [
+                  ["Tarifa CPC", `${(snap?.cpcEur ?? 0.31).toFixed(2).replace(".", ",")} €/clic`, true],
+                  ["Click Tracker", snap?.useClickTracker !== false ? "Activado" : "Directo"],
+                  ["Estados mapeados", `${snap?.mappedConditionsCount ?? 0} reglas`],
+                ]
+              : isKuantoKusta
+              ? [
+                  ["Plan tarifario", (snap?.tariffPlan ?? "mkp").toUpperCase()],
+                  ["Comisión neta base", `${(snap?.effectiveMarkupPct ?? 7).toFixed(2).replace(".", ",")}%`, true],
+                  ["Estados mapeados", `${snap?.mappedConditionsCount ?? 0} reglas`],
+                ]
+              : [
+                  ["Ofertas publicadas", String(summary.lines_in_success ?? summary.exported_offers ?? "—"), true],
+                  ["Entorno", snap?.environment === "prod" ? "Producción" : "Staging (Eval)"],
+                  ["Última sincronización", formatRelativeTime(snap?.lastSyncAt)],
+                ];
 
             return (
               <article
@@ -126,49 +146,14 @@ export function MarketplaceHubView({
                 </div>
 
                 {/* Channel-specific key telemetry */}
-                {isIdealo ? (
-                  <div className="space-y-1.5 text-xs pt-1">
-                    <div className="flex items-center justify-between text-muted-foreground">
-                      <span>Tarifa CPC</span>
-                      <strong className="font-semibold text-foreground font-mono">
-                        {(snap?.cpcEur ?? 0.31).toFixed(2).replace(".", ",")} €/clic
-                      </strong>
+                <div className="space-y-1.5 text-xs pt-1">
+                  {metrics.map(([label, val, mono]) => (
+                    <div key={label} className="flex items-center justify-between text-muted-foreground">
+                      <span>{label}</span>
+                      <strong className={`font-semibold text-foreground ${mono ? "font-mono" : ""}`}>{val}</strong>
                     </div>
-                    <div className="flex items-center justify-between text-muted-foreground">
-                      <span>Click Tracker</span>
-                      <strong className="font-semibold text-foreground">
-                        {snap?.useClickTracker !== false ? "Activado" : "Directo"}
-                      </strong>
-                    </div>
-                    <div className="flex items-center justify-between text-muted-foreground">
-                      <span>Estados mapeados</span>
-                      <strong className="font-semibold text-foreground">
-                        {snap?.mappedConditionsCount ?? 0} reglas
-                      </strong>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="space-y-1.5 text-xs pt-1">
-                    <div className="flex items-center justify-between text-muted-foreground">
-                      <span>Ofertas publicadas</span>
-                      <strong className="font-semibold text-foreground font-mono">
-                        {summary.lines_in_success ?? summary.exported_offers ?? "—"}
-                      </strong>
-                    </div>
-                    <div className="flex items-center justify-between text-muted-foreground">
-                      <span>Entorno</span>
-                      <strong className="font-semibold text-foreground">
-                        {snap?.environment === "prod" ? "Producción" : "Staging (Eval)"}
-                      </strong>
-                    </div>
-                    <div className="flex items-center justify-between text-muted-foreground">
-                      <span>Última sincronización</span>
-                      <strong className="font-semibold text-foreground">
-                        {formatRelativeTime(snap?.lastSyncAt)}
-                      </strong>
-                    </div>
-                  </div>
-                )}
+                  ))}
+                </div>
 
                 {alertText && (
                   <div className="flex items-center gap-2 rounded-lg bg-amber-500/10 border border-amber-500/25 px-3 py-2 text-[11px] font-medium text-amber-700 dark:text-amber-300">

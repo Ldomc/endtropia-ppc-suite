@@ -7,6 +7,10 @@ import { resolveSelectedStore } from "@/lib/auth/redirects";
 import { createInsForgeServerClient } from "@/lib/insforge/server";
 import { CHANNEL_CATALOG } from "@/lib/marketplaces/channelCatalog";
 import { parseIdealoExtraSettings } from "@/lib/marketplaces/idealo/types";
+import {
+  computeEffectiveKuantoKustaPct,
+  parseKuantoKustaExtraSettings,
+} from "@/lib/marketplaces/kuantokusta/types";
 import type { SyncSummary } from "@/lib/marketplaces/mirakl/types";
 import { getSessionContext } from "@/lib/stores/getAccessibleStores";
 
@@ -23,6 +27,7 @@ interface ConfigRow {
   last_sync_summary: SyncSummary | null;
   category_filter_mode: "all" | "include" | "exclude" | null;
   selected_categories: string[] | null;
+  price_markup_pct: number | null;
   extra_settings: Record<string, unknown> | null;
 }
 
@@ -67,7 +72,7 @@ export default async function MarketplacesPage({ searchParams }: MarketplacesPag
     insforge.database
       .from("store_marketplace_configs")
       .select(
-        "channel_key, enabled, environment, last_sync_at, last_sync_status, last_sync_summary, category_filter_mode, selected_categories, extra_settings"
+        "channel_key, enabled, environment, last_sync_at, last_sync_status, last_sync_summary, category_filter_mode, selected_categories, price_markup_pct, extra_settings"
       )
       .eq("store_id", activeStore.id),
     insforge.database
@@ -102,6 +107,23 @@ export default async function MarketplacesPage({ searchParams }: MarketplacesPag
         categoryFilterMode: cfg?.category_filter_mode ?? "all",
         selectedCategoriesCount: Array.isArray(cfg?.selected_categories) ? cfg.selected_categories.length : 0,
         mappedConditionsCount: Object.keys(extra.condition_mappings_idealo).length,
+      };
+    } else if (ch.key === "kuantokusta") {
+      const extra = parseKuantoKustaExtraSettings(cfg?.extra_settings);
+      const basePct = Number(cfg?.price_markup_pct ?? 7);
+      initialSnapshots[ch.key] = {
+        channelKey: ch.key,
+        enabled: Boolean(cfg?.enabled),
+        moduleEnabled,
+        tariffPlan: extra.tariff_plan,
+        effectiveMarkupPct: computeEffectiveKuantoKustaPct(
+          basePct,
+          extra.include_bnpl,
+          extra.commission_vat_pct
+        ),
+        categoryFilterMode: cfg?.category_filter_mode ?? "all",
+        selectedCategoriesCount: Array.isArray(cfg?.selected_categories) ? cfg.selected_categories.length : 0,
+        mappedConditionsCount: Object.keys(extra.condition_mappings_kk).length,
       };
     } else {
       initialSnapshots[ch.key] = {
