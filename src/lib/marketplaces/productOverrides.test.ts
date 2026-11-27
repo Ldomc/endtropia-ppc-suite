@@ -103,7 +103,17 @@ describe("sortChannelsForProductTab", () => {
 
     assert.deepEqual(
       ordered.map((c) => c.key),
-      ["mediamarkt", "kuantokusta", "pccomponentes", "idealo", "carrefour", "phonehouse"]
+      [
+        "mediamarkt",
+        "kuantokusta",
+        "pccomponentes",
+        "idealo",
+        "carrefour",
+        "phonehouse",
+        "google_shopping",
+        "meta_catalog",
+        "openai_feed",
+      ]
     );
   });
 });

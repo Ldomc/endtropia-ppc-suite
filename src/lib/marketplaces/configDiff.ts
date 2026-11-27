@@ -5,6 +5,7 @@ import type { ChannelTabId } from "./channelCatalog.ts";
 import { getMiraklChannel } from "./registry.ts";
 import type { IdealoConfigPublic } from "./idealo/types.ts";
 import type { KuantoKustaConfigPublic } from "./kuantokusta/types.ts";
+import type { CatalogFeedConfigPublic } from "./catalogFeeds/types.ts";
 import type { StoreMarketplaceConfigPublic } from "./mirakl/types.ts";
 
 export interface ChannelConfigDiff {
@@ -253,5 +254,40 @@ export function computeKuantoKustaConfigDiff(
     recordChange(diff, "condition_mappings_kk", "mapeo");
   }
 
+  return diff;
+}
+
+export function computeCatalogFeedConfigDiff(
+  saved: CatalogFeedConfigPublic | null,
+  draft: CatalogFeedConfigPublic | null
+): ChannelConfigDiff {
+  const diff: ChannelConfigDiff = { totalChanges: 0, byTab: {}, changedFields: new Set() };
+  if (!saved || !draft) return diff;
+  if (saved.enabled !== draft.enabled) recordChange(diff, "enabled");
+
+  const exS = saved.extra_settings;
+  const exD = draft.extra_settings;
+  if (exS.strip_title_after_dash !== exD.strip_title_after_dash) recordChange(diff, "strip_title_after_dash", "publicacion");
+  if (exS.enable_checkout !== exD.enable_checkout) recordChange(diff, "enable_checkout", "publicacion");
+  if (saved.category_filter_mode !== draft.category_filter_mode) recordChange(diff, "category_filter_mode", "publicacion");
+  if (!sameStringSet(saved.selected_categories, draft.selected_categories)) recordChange(diff, "selected_categories", "publicacion");
+
+  const rulesChanged =
+    Number(saved.price_markup_pct) !== Number(draft.price_markup_pct) ||
+    saved.price_strategy !== draft.price_strategy ||
+    saved.round_strategy !== draft.round_strategy ||
+    Number(saved.min_stock_threshold) !== Number(draft.min_stock_threshold) ||
+    saved.require_valid_ean !== draft.require_valid_ean ||
+    Number(exS.shipping_cost_eur) !== Number(exD.shipping_cost_eur) ||
+    Number(exS.free_shipping_threshold_eur) !== Number(exD.free_shipping_threshold_eur) ||
+    exS.default_brand !== exD.default_brand ||
+    exS.google_product_category !== exD.google_product_category ||
+    exS.utm_campaign !== exD.utm_campaign ||
+    stableStringify(exS.category_margins) !== stableStringify(exD.category_margins);
+  if (rulesChanged) recordChange(diff, "feed_rules", "reglas");
+
+  if (saved.condition_attribute !== draft.condition_attribute || stableStringify(exS.condition_mappings) !== stableStringify(exD.condition_mappings)) {
+    recordChange(diff, "condition_mappings", "mapeo");
+  }
   return diff;
 }

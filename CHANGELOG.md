@@ -2,6 +2,21 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.11.0] — Fase 5C · Isla 5C-2 (`M11B`): Familia Feeds de Catálogo & Comercio IA (Google Shopping XML, Meta Catalog XML, OpenAI Product Feed JSONL)
+
+### Añadido y Mejorado
+- **Capa Compartida de Carga y Escaneo (`src/lib/marketplaces/shared/feedParsing.ts`, `shared/feedLoader.ts`):**
+  - Unificado `parseCapabilityFeedFilename()` (`hash32` `.xml`/`.jsonl`), `safeTokenEqual()` (`timingSafeEqual`), `loadStoreFeedContext()` (gating `401`/`404`, productos paginados `1000/pág`, `product_channel_overrides`, `stock_reservations`, `get_store_categories()`) y `scanStoreConditions()`.
+- **Motor Unificado `catalogFeeds` (`src/lib/marketplaces/catalogFeeds/{types,feedFormatters,feedBuilder,feedServer}.ts`):**
+  - **`google_shopping`** (`feed_google_shopping`, XML RSS 2.0 `g:*` sin Google Ads API), **`meta_catalog`** (`feed_meta_shop`, XML RSS 2.0) y **`openai_feed`** (`feed_openai_shopping`, JSONL ChatGPT Shopping con bandera `enable_checkout`).
+  - Reutilización íntegra de comisión neta (`calculateOfferPrice()`), herencia Padre → Subcategorías diferenciando `new` vs `refurbished`/`used`, cascada EAN (`resolveOfferEan()`), resta de `stock_reservations` + `safety_stock`, UTMs y omisión estricta cuando `pa_estado` está vacío o sin mapear (cero fallbacks a `new`).
+- **Rutas API y Migración PG16 (`migrations/20261127161500_phase5c2-catalog-feeds.sql`, `moduleRegistry.ts`):**
+  - Endpoint público protegido por Capability URL `GET /api/feeds/catalog/[channel]/[feedFile]` (`hash32`) y APIs RLS-scoped `GET/PUT /api/stores/[id]/marketplaces/feeds/[channel]/config` + `GET .../conditions`.
+  - Seed idempotente de `feed_google_shopping`, `feed_meta_shop` y `feed_openai_shopping` en `public.store_modules` con `enabled = false` en `movilines` y `zomvy`.
+- **UI 3 Niveles (`/marketplaces`, `CatalogFeedWorkspace.tsx`, `CatalogFeedSettingsCards.tsx`, `hubCardMeta.ts`):**
+  - Tarjetas y filtros en Hub/Catálogo para `catalog_feed` y Workspace Nivel 2 (4 pestañas, URL privada + rotación de token, reglas + `CategoryCommissionsCard`, filtro jerárquico y mapeador estricto de `pa_estado`).
+- **Tests Nativos & Verificación:** Nueva suite `src/lib/marketplaces/catalogFeeds/feedBuilder.test.ts` (`3/3` tests) y actualización de `productOverrides.test.ts`; `npm run check` completo en verde (`161/161` tests en `16` suites, `tsc --noEmit`, `next lint`, `next build` y `<= 300` líneas en todo `src/`).
+
 ## [0.10.1] — Fase 5C · Isla 5C-1: Familia Mirakl MMP (`carrefour` + `phonehouse`), Perfil `es_fiscal` y Guarda Fail-Closed
 
 ### Añadido y Mejorado

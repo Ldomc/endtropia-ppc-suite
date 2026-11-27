@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, CheckCircle2, Clock, PlusCircle, Sparkles } from "lucide-react";
 import { CHANNEL_CATALOG, type ChannelCatalogEntry } from "@/lib/marketplaces/channelCatalog";
+import { buildHubCardPresentation } from "./hubCardMeta";
 import type { ChannelRequestRecord, MarketplaceChannelSnapshot } from "./types";
 
 interface MarketplaceHubViewProps {
@@ -17,19 +18,6 @@ interface MarketplaceHubViewProps {
   onOpenCatalog: () => void;
   onRequestChannel: (channel: ChannelCatalogEntry) => void;
   onSuggestChannel: () => void;
-}
-
-function formatRelativeTime(iso?: string | null): string {
-  if (!iso) return "Sin sincronizar";
-  const diffMs = Date.now() - new Date(iso).getTime();
-  if (Number.isNaN(diffMs) || diffMs < 0) return "Reciente";
-  const mins = Math.floor(diffMs / 60000);
-  if (mins < 1) return "Hace instantes";
-  if (mins < 60) return `Hace ${mins} min`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `Hace ${hours} h`;
-  const days = Math.floor(hours / 24);
-  return `Hace ${days} d`;
 }
 
 function formatShortDate(iso: string): string {
@@ -86,61 +74,10 @@ export function MarketplaceHubView({
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {activeChannels.map((channel) => {
-            const snap = snapshots[channel.key];
-            const isIdealo = channel.key === "idealo";
-            const isKuantoKusta = channel.key === "kuantokusta";
-            const isFeedChannel = isIdealo || isKuantoKusta;
-            const summary = snap?.lastSyncSummary ?? {};
-            const unmappedCount = summary.skipped_unmapped_condition ?? 0;
-            const errorLines = summary.lines_in_error ?? 0;
-
-            let pillLabel = "Pausado";
-            let pillCls = "bg-muted text-muted-foreground border-border/60";
-            if (snap && !snap.moduleEnabled) {
-              pillLabel = "Módulo inactivo";
-              pillCls = "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30";
-            } else if (snap?.lastSyncStatus === "running") {
-              pillLabel = "Sincronizando";
-              pillCls = "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30";
-            } else if (snap?.lastSyncStatus === "failed") {
-              pillLabel = "Con errores";
-              pillCls = "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/30";
-            } else if (snap?.enabled) {
-              pillLabel = "Activo";
-              pillCls = "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30";
-            } else if (!isFeedChannel && !snap?.lastSyncAt) {
-              pillLabel = "Sin sincronizar";
-              pillCls = "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30";
-            }
-
-            let alertText: string | null = null;
-            if (snap && !snap.moduleEnabled) {
-              alertText = isFeedChannel
-                ? "Activa el módulo en /admin para servir el XML"
-                : "Activa el módulo en /admin para sincronizar ofertas";
-            } else if (!isFeedChannel && errorLines > 0) {
-              alertText = `${errorLines} ofertas con errores en Mirakl`;
-            } else if (!isFeedChannel && unmappedCount > 0) {
-              alertText = `${unmappedCount} productos omitidos por estado sin mapear`;
-            }
-
-            const metrics: Array<[string, string, boolean?]> = isIdealo
-              ? [
-                  ["Tarifa CPC", `${(snap?.cpcEur ?? 0.31).toFixed(2).replace(".", ",")} €/clic`, true],
-                  ["Click Tracker", snap?.useClickTracker !== false ? "Activado" : "Directo"],
-                  ["Estados mapeados", `${snap?.mappedConditionsCount ?? 0} reglas`],
-                ]
-              : isKuantoKusta
-              ? [
-                  ["Plan tarifario", (snap?.tariffPlan ?? "mkp").toUpperCase()],
-                  ["Comisión neta base", `${(snap?.effectiveMarkupPct ?? 7).toFixed(2).replace(".", ",")}%`, true],
-                  ["Estados mapeados", `${snap?.mappedConditionsCount ?? 0} reglas`],
-                ]
-              : [
-                  ["Ofertas publicadas", String(summary.lines_in_success ?? summary.exported_offers ?? "—"), true],
-                  ["Entorno", snap?.environment === "prod" ? "Producción" : "Staging (Eval)"],
-                  ["Última sincronización", formatRelativeTime(snap?.lastSyncAt)],
-                ];
+            const { pillLabel, pillCls, alertText, metrics } = buildHubCardPresentation(
+              channel,
+              snapshots[channel.key]
+            );
 
             return (
               <article

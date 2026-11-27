@@ -17,6 +17,7 @@ import { MarketplaceCatalogView } from "./MarketplaceCatalogView";
 import { MiraklChannelWorkspace } from "./MiraklChannelWorkspace";
 import { IdealoChannelWorkspace } from "./IdealoChannelWorkspace";
 import { KuantoKustaChannelWorkspace } from "./KuantoKustaChannelWorkspace";
+import { CatalogFeedWorkspace } from "./CatalogFeedWorkspace";
 import { ChannelRequestDialog } from "./ChannelRequestDialog";
 import type {
   ChannelRequestRecord,
@@ -127,6 +128,18 @@ export function MarketplaceSection({
           />
         ) : activeChannel.key === "kuantokusta" ? (
           <KuantoKustaChannelWorkspace
+            storeId={storeId}
+            storeSlug={storeSlug}
+            channel={activeChannel}
+            activeTab={activeTab}
+            onTabChange={handleTabChange}
+            onBackToHub={handleBackToHub}
+            onSwitchChannel={handleOpenChannel}
+            onSnapshotUpdate={handleSnapshotUpdate}
+          />
+        ) : activeChannel.family === "catalog_feed" ? (
+          <CatalogFeedWorkspace
+            key={activeChannel.key}
             storeId={storeId}
             storeSlug={storeSlug}
             channel={activeChannel}

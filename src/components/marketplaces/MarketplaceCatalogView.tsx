@@ -147,6 +147,7 @@ export function MarketplaceCatalogView({
           <option value="mirakl">Marketplace · Mirakl</option>
           <option value="comparator_cpc">Comparador CPC</option>
           <option value="feed_ftp">Comparador · Feed FTP</option>
+          <option value="catalog_feed">Feed · XML / JSONL (IA)</option>
           <option value="marketplace_api">Marketplace · API</option>
         </select>
       </div>

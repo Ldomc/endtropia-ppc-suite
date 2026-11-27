@@ -11,6 +11,10 @@ import {
   computeEffectiveKuantoKustaPct,
   parseKuantoKustaExtraSettings,
 } from "@/lib/marketplaces/kuantokusta/types";
+import {
+  getCatalogFeedChannel,
+  parseCatalogFeedExtraSettings,
+} from "@/lib/marketplaces/catalogFeeds/types";
 import type { SyncSummary } from "@/lib/marketplaces/mirakl/types";
 import { getSessionContext } from "@/lib/stores/getAccessibleStores";
 
@@ -130,6 +134,18 @@ export default async function MarketplacesPage({ searchParams }: MarketplacesPag
         categoryFilterMode: cfg?.category_filter_mode ?? "all",
         selectedCategoriesCount: Array.isArray(cfg?.selected_categories) ? cfg.selected_categories.length : 0,
         mappedConditionsCount: Object.keys(extra.condition_mappings_kk).length,
+      };
+    } else if (ch.family === "catalog_feed") {
+      const feedDef = getCatalogFeedChannel(ch.key);
+      const extra = parseCatalogFeedExtraSettings(cfg?.extra_settings, feedDef?.key);
+      initialSnapshots[ch.key] = {
+        channelKey: ch.key,
+        enabled: Boolean(cfg?.enabled),
+        moduleEnabled,
+        feedFormat: feedDef?.formatLabel ?? "XML",
+        categoryFilterMode: cfg?.category_filter_mode ?? "all",
+        selectedCategoriesCount: Array.isArray(cfg?.selected_categories) ? cfg.selected_categories.length : 0,
+        mappedConditionsCount: Object.keys(extra.condition_mappings).length,
       };
     } else {
       initialSnapshots[ch.key] = {

@@ -1,7 +1,7 @@
 // Endtropia Hub — Declarative Marketplace Channel Catalog (Single Source of Truth for UI Levels 1-3)
 // Scales cleanly across Mirakl, CPC comparators, FTP feeds, and future API marketplaces
 
-export type ChannelFamily = "mirakl" | "comparator_cpc" | "feed_ftp" | "marketplace_api";
+export type ChannelFamily = "mirakl" | "comparator_cpc" | "feed_ftp" | "catalog_feed" | "marketplace_api";
 
 export type ChannelTabId = "resumen" | "publicacion" | "reglas" | "mapeo" | "rendimiento";
 
@@ -131,6 +131,45 @@ export const CHANNEL_CATALOG: ChannelCatalogEntry[] = [
     implementedInHub: true,
     featuredInExpand: false,
     moduleKeys: ["marketplace_kuantokusta"],
+    tabs: MIRAKL_TABS,
+  },
+  {
+    key: "google_shopping",
+    name: "Google Shopping",
+    shortCode: "GS",
+    accentClass: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
+    family: "catalog_feed",
+    familyLabel: "Feed · XML Merchant",
+    benefit: "Feed XML RSS 2.0 (g:*) para Google Merchant Center con Capability URL y stock neto.",
+    implementedInHub: true,
+    featuredInExpand: false,
+    moduleKeys: ["feed_google_shopping"],
+    tabs: MIRAKL_TABS,
+  },
+  {
+    key: "meta_catalog",
+    name: "Meta Catalog",
+    shortCode: "Mt",
+    accentClass: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20",
+    family: "catalog_feed",
+    familyLabel: "Feed · XML Meta",
+    benefit: "Catálogo XML RSS 2.0 para Facebook e Instagram Shopping con reglas por categoría.",
+    implementedInHub: true,
+    featuredInExpand: false,
+    moduleKeys: ["feed_meta_shop"],
+    tabs: MIRAKL_TABS,
+  },
+  {
+    key: "openai_feed",
+    name: "OpenAI Product Feed",
+    shortCode: "AI",
+    accentClass: "bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/20",
+    family: "catalog_feed",
+    familyLabel: "Feed · JSONL ChatGPT",
+    benefit: "Feed JSONL estructurado para ChatGPT Shopping y comercio agéntico.",
+    implementedInHub: true,
+    featuredInExpand: false,
+    moduleKeys: ["feed_openai_shopping"],
     tabs: MIRAKL_TABS,
   },
   {

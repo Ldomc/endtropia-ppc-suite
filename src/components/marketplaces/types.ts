@@ -24,6 +24,7 @@ export interface MarketplaceChannelSnapshot {
   categoryFilterMode?: "all" | "include" | "exclude";
   selectedCategoriesCount?: number;
   mappedConditionsCount?: number;
+  feedFormat?: "XML" | "JSONL";
 }
 
 export interface ChannelRequestRecord {
