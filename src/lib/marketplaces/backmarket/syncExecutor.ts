@@ -2,7 +2,7 @@
 // Fail-closed on store_modules.marketplace_backmarket; secrets isolated via admin client
 
 import type { createInsForgeAdminClient } from "@/lib/insforge/server";
-import type { StoreCategoryNode } from "../mirakl/categoryTree";
+import type { StoreCategoryNode } from "../shared/categoryTree";
 import { BackMarketClient } from "./client";
 import {
   buildBackMarketMarketCsvs,

@@ -137,6 +137,39 @@ describe("BackMarket 20-col multi-market CSV builder", () => {
     assert.equal(cols[1], "999");
     assert.equal(cols[19], "9");
   });
+
+  it("applies rate_refurbished (not rate_new) for BackMarket grade 9 (Premium)", () => {
+    const cfg = backMarketConfigSchema.parse({
+      price_markup_pct: 10,
+      condition_mappings: { Premium: 9 },
+      extra_settings: {
+        markets: ["es-es"],
+        category_margins: { "10": { rate_new: 5, rate_refurbished: 15 } },
+      },
+    });
+    const premiumPhone: BackMarketProductItem = {
+      ...baseProduct,
+      id: "bm-grade9",
+      regular_price: 520,
+      sale_price: 450,
+      attributes: {
+        ...baseProduct.attributes,
+        pa_estado: "Premium",
+      },
+    };
+    const res = buildBackMarketMarketCsvs({
+      products: [premiumPhone],
+      config: cfg,
+      storeCategories: [
+        { id: 10, name: "Telefonía", slug: "telefonia", parent_id: 0 },
+        { id: 11, name: "iPhone", slug: "iphone", parent_id: 10 },
+      ],
+    });
+    const cols = res.csvByMarket["es-es"]!.csv.split("\n")[1]!.split(";");
+    assert.equal(cols[19], "9");
+    // 450 / (1 - 0.15) = 529.41 (rate_refurbished: 15), NOT 450 / (1 - 0.05) = 473.68 (rate_new: 5)
+    assert.equal(cols[18], "529.41");
+  });
 });
 
 describe("normalizeBackMarketOrder", () => {

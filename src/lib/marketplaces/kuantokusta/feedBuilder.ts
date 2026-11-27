@@ -1,10 +1,10 @@
 // Endtropia Hub — KuantoKusta XML Feed Builder
 // Generates UTF-8 <products><product> XML using net commission gross-up, strict condition mapping and EAN waterfall
 
-import { calculateOfferPrice } from "../mirakl/pricing.ts";
-import { resolveOfferEan } from "../mirakl/eanWaterfall.ts";
-import { buildCategoryHierarchyIndex, type StoreCategoryNode } from "../mirakl/categoryTree.ts";
-import { isProductInCategoryFilter, resolveCategoryMarkupPct } from "../mirakl/csvBuilder.ts";
+import { calculateOfferPrice } from "../shared/pricing.ts";
+import { resolveOfferEan } from "../shared/eanWaterfall.ts";
+import { buildCategoryHierarchyIndex, type StoreCategoryNode } from "../shared/categoryTree.ts";
+import { isProductInCategoryFilter, resolveCategoryMarkupPct } from "../shared/offerHelpers.ts";
 import {
   computeEffectiveKuantoKustaPct,
   findKkConditionRuleCaseInsensitive,

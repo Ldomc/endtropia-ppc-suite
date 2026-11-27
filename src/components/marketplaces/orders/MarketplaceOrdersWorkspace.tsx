@@ -10,6 +10,7 @@ import type { OrderAutoAcceptSettings } from "@/lib/marketplaces/orders/settings
 import type { StoreOrdersRunResult } from "@/lib/marketplaces/orders/types";
 import { OrdersConfigTab } from "./OrdersConfigTab";
 import { OrdersInboxTab } from "./OrdersInboxTab";
+import { MarketplaceOpsBridgeBar } from "../MarketplaceOpsBridgeBar";
 import type { OrdersWorkspaceApiPayload } from "./types";
 
 interface MarketplaceOrdersWorkspaceProps {
@@ -191,6 +192,12 @@ export function MarketplaceOrdersWorkspace({
           )}
         </div>
       </header>
+
+      <MarketplaceOpsBridgeBar
+        current="orders"
+        storeSlug={storeSlug}
+        insufficientStockOrdersCount={data.insufficient_stock_count}
+      />
 
       {/* Out-of-stock alert banner */}
       {data.insufficient_stock_count > 0 && (

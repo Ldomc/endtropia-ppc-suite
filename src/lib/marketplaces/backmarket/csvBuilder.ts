@@ -1,10 +1,10 @@
 // Endtropia Hub — BackMarket Multi-Market 20-Column Offer CSV Builder
 // Strict pa_estado mapping, net commission gross-up, stock reservations & localized EU enums
 
-import { buildCategoryHierarchyIndex, getProductCategoryLayers, type StoreCategoryNode } from "../mirakl/categoryTree.ts";
-import { resolveOfferEan } from "../mirakl/eanWaterfall.ts";
-import { escapeCsvField, isProductInCategoryFilter, resolveCategoryMarkupPct, resolveConditionStateCode } from "../mirakl/offerHelpers.ts";
-import { calculateOfferPrice } from "../mirakl/pricing.ts";
+import { buildCategoryHierarchyIndex, getProductCategoryLayers, type StoreCategoryNode } from "../shared/categoryTree.ts";
+import { resolveOfferEan } from "../shared/eanWaterfall.ts";
+import { escapeCsvField, isProductInCategoryFilter, resolveCategoryMarkupPct, resolveConditionStateCode } from "../shared/offerHelpers.ts";
+import { calculateOfferPrice } from "../shared/pricing.ts";
 import {
   BACKMARKET_CATEGORY_RULES,
   BACKMARKET_VALID_STATE_CODES,
@@ -213,7 +213,7 @@ export function buildBackMarketMarketCsvs(params: {
       continue;
     }
 
-    const markupPct = resolveCategoryMarkupPct(attrs, condRes.stateCode === 9 ? 11 : condRes.stateCode, config.price_markup_pct, config.extra_settings.category_margins, hierarchyIndex);
+    const markupPct = resolveCategoryMarkupPct(attrs, condRes.stateCode, config.price_markup_pct, config.extra_settings.category_margins, hierarchyIndex);
     const offerStr = calculateOfferPrice({
       regularPrice: Number(p.regular_price || 0), salePrice: p.sale_price != null ? Number(p.sale_price) : null,
       priceStrategy: config.price_strategy, markupPct, roundStrategy: config.round_strategy, overridePrice: ov?.custom_price ?? null,

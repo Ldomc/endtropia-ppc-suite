@@ -6,7 +6,10 @@ export interface ModuleDefinition {
   description: string;
   category: ModuleCategory;
   defaultEnabled: boolean;
+  implemented: boolean;
   requiresIntegration?: boolean;
+  legacyKeys?: string[];
+  badgeHint?: string;
 }
 
 export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
@@ -16,6 +19,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Conexión bidireccional de catálogo, pedidos y stock en tiempo real.",
     category: "base",
     defaultEnabled: true,
+    implemented: true,
     requiresIntegration: true,
   },
   marketplace_pccomponentes: {
@@ -24,7 +28,9 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Gestión de ofertas, stock y pedidos automáticos en PcComponentes.",
     category: "marketplace",
     defaultEnabled: false,
+    implemented: true,
     requiresIntegration: true,
+    legacyKeys: ["channel_pccomponentes"],
   },
   marketplace_mediamarkt: {
     key: "marketplace_mediamarkt",
@@ -32,6 +38,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Publicación de catálogo y sincronización con MediaMarkt Saturn.",
     category: "marketplace",
     defaultEnabled: false,
+    implemented: true,
     requiresIntegration: true,
   },
   marketplace_worten: {
@@ -40,7 +47,9 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Canal de venta en Portugal y España sobre plataforma Mirakl.",
     category: "marketplace",
     defaultEnabled: false,
+    implemented: true,
     requiresIntegration: true,
+    badgeHint: "Requiere OF61/AF01",
   },
   marketplace_carrefour: {
     key: "marketplace_carrefour",
@@ -48,6 +57,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Sincronización de catálogo y recepción de pedidos Carrefour.",
     category: "marketplace",
     defaultEnabled: false,
+    implemented: true,
     requiresIntegration: true,
   },
   marketplace_phonehouse: {
@@ -56,6 +66,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Publicación de catálogo y recepción de pedidos en PhoneHouse España.",
     category: "marketplace",
     defaultEnabled: false,
+    implemented: true,
     requiresIntegration: true,
   },
   marketplace_elcorteingles: {
@@ -64,7 +75,9 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Catálogo oficial, estados y pedidos de El Corte Inglés Marketplace.",
     category: "marketplace",
     defaultEnabled: false,
+    implemented: true,
     requiresIntegration: true,
+    badgeHint: "Requiere OF61/AF01",
   },
   marketplace_conforama: {
     key: "marketplace_conforama",
@@ -72,7 +85,9 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Publicación y gestión de pedidos sobre Marketplace by Confo.",
     category: "marketplace",
     defaultEnabled: false,
+    implemented: true,
     requiresIntegration: true,
+    badgeHint: "Requiere OF61/AF01",
   },
   marketplace_decathlon: {
     key: "marketplace_decathlon",
@@ -80,7 +95,9 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Integración europea de catálogo y pedidos Decathlon Marketplace.",
     category: "marketplace",
     defaultEnabled: false,
+    implemented: true,
     requiresIntegration: true,
+    badgeHint: "Requiere OF61/AF01",
   },
   marketplace_pixmania: {
     key: "marketplace_pixmania",
@@ -88,7 +105,9 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Sincronización de ofertas y pedidos reacondicionados/nuevos en Pixmania.",
     category: "marketplace",
     defaultEnabled: false,
+    implemented: true,
     requiresIntegration: true,
+    badgeHint: "Requiere OF61/AF01",
   },
   marketplace_kuantokusta: {
     key: "marketplace_kuantokusta",
@@ -96,6 +115,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Feed estructurado, comisiones DUO/MKP y recepción de pedidos KMS.",
     category: "marketplace",
     defaultEnabled: false,
+    implemented: true,
     requiresIntegration: true,
   },
   marketplace_idealo: {
@@ -104,6 +124,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Feed optimizado de comparación de precios con coste por clic.",
     category: "marketplace",
     defaultEnabled: false,
+    implemented: true,
     requiresIntegration: true,
   },
   marketplace_backmarket: {
@@ -112,6 +133,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Publicación multi-mercado CSV y gestión de pedidos reacondicionados en BackMarket.",
     category: "marketplace",
     defaultEnabled: false,
+    implemented: true,
     requiresIntegration: true,
   },
   marketplace_wallapop: {
@@ -120,6 +142,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Módulo conector aislado para publicación de catálogo y chats.",
     category: "marketplace",
     defaultEnabled: false,
+    implemented: false,
   },
   stock_reconciliation: {
     key: "stock_reconciliation",
@@ -127,6 +150,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Detecta discrepancias de stock y atributos en títulos entre Woo y canales.",
     category: "operations",
     defaultEnabled: true,
+    implemented: true,
   },
   order_auto_accept: {
     key: "order_auto_accept",
@@ -134,6 +158,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Valida inventario en milisegundos y auto-acepta ventas evitando sobreventa.",
     category: "operations",
     defaultEnabled: false,
+    implemented: true,
   },
   incident_center: {
     key: "incident_center",
@@ -141,6 +166,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Bandeja unificada de atención al cliente y reclamaciones de marketplaces.",
     category: "operations",
     defaultEnabled: false,
+    implemented: false,
   },
   feed_google_shopping: {
     key: "feed_google_shopping",
@@ -148,6 +174,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Feed XML RSS 2.0 (g:*) para Google Merchant Center con Capability URL privada.",
     category: "marketing",
     defaultEnabled: false,
+    implemented: true,
     requiresIntegration: true,
   },
   feed_meta_shop: {
@@ -156,6 +183,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Catálogo XML sincronizado para Facebook e Instagram Commerce Manager.",
     category: "marketing",
     defaultEnabled: false,
+    implemented: true,
     requiresIntegration: true,
   },
   feed_openai_shopping: {
@@ -164,6 +192,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Feed JSONL estructurado para ChatGPT Shopping y comercio agéntico.",
     category: "marketing",
     defaultEnabled: false,
+    implemented: true,
     requiresIntegration: true,
   },
   abandoned_cart: {
@@ -172,6 +201,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Detección y avisos de carritos abandonados con productos en stock.",
     category: "marketing",
     defaultEnabled: false,
+    implemented: false,
   },
   post_purchase_reviews: {
     key: "post_purchase_reviews",
@@ -179,6 +209,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Solicitud automatizada de valoraciones tras pedidos pagados y entregados.",
     category: "marketing",
     defaultEnabled: false,
+    implemented: false,
   },
   google_reviews: {
     key: "google_reviews",
@@ -186,6 +217,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Monitorización y asistente IA para contestar reseñas de clientes.",
     category: "marketing",
     defaultEnabled: false,
+    implemented: false,
   },
   social_auto_post: {
     key: "social_auto_post",
@@ -193,6 +225,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Genera publicaciones en redes o blog para productos con stock físico.",
     category: "marketing",
     defaultEnabled: false,
+    implemented: false,
   },
   cookies_consent: {
     key: "cookies_consent",
@@ -200,6 +233,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Configuración y control del modo de consentimiento v2 en frontend.",
     category: "marketing",
     defaultEnabled: false,
+    implemented: false,
   },
 };
 
@@ -208,5 +242,19 @@ export function getModulesByCategory(category: ModuleCategory): ModuleDefinition
 }
 
 export function isKnownModule(key: string): boolean {
-  return key in MODULE_REGISTRY;
+  return Object.hasOwn(MODULE_REGISTRY, key);
 }
+
+export {
+  MODULE_CATEGORY_META,
+  MODULE_CATEGORY_ORDER,
+  computeModuleStats,
+  filterModules,
+  resolveModuleEnabled,
+  type CategoryStats,
+  type ModuleCategoryMeta,
+  type ModuleFilterOptions,
+  type ModuleStateItem,
+  type ModuleStatsSummary,
+  type ModuleStatusFilter,
+} from "./moduleFilters.ts";

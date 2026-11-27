@@ -1,0 +1,21 @@
+# Isla Feeds de Catálogo & Comercio IA (`src/lib/marketplaces/catalogFeeds/`)
+
+## Propósito
+Motor unificado de feeds privados (`hash32`) para **Google Shopping** (XML RSS 2.0 `g:*`), **Meta Catalog** (XML RSS 2.0) y **OpenAI Product Feed** (JSONL ChatGPT Shopping), con comisión neta, reservas de stock y mapeo estricto de `pa_estado`.
+
+## Archivos clave
+- `types.ts`: `CATALOG_FEED_CHANNELS` (`google_shopping`, `meta_catalog`, `openai_feed`), esquemas Zod y matching de condición.
+- `feedFormatters.ts`: renderizadores XML RSS 2.0 (`renderCatalogRssXml`) y JSONL (`renderOpenAiJsonl`), UTMs y breadcrumbs.
+- `feedBuilder.ts`: `buildCatalogFeedOutput()` usando `../shared/{pricing,eanWaterfall,categoryTree,offerHelpers}.ts`.
+- `feedServer.ts`: `serveCatalogFeed()` apoyado en `../shared/feedLoader.ts`.
+
+## Tablas/RPCs/Endpoints
+- BD/RPCs: `store_modules` (`feed_google_shopping`, `feed_meta_shop`, `feed_openai_shopping`), `store_marketplace_configs`, `store_marketplace_credentials`, `products`, `product_channel_overrides`, `stock_reservations`, `get_store_categories()`.
+- Endpoints: `/api/feeds/catalog/[channel]/[feedFile]`, `/api/stores/[id]/marketplaces/feeds/[channel]/{config,conditions}`.
+
+## Invariantes (NO romper)
+- **Cero Google Ads API** (solo feed XML Merchant Center).
+- Gating fail-closed en `store_modules` y `hash32` vía `loadStoreFeedContext()`; omitir ofertas si `pa_estado` está vacío o sin mapear.
+
+## Comando `node --test`
+`node --test src/lib/marketplaces/catalogFeeds/feedBuilder.test.ts`

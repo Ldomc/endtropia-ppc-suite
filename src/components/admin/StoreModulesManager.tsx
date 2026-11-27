@@ -1,8 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Check, Loader2, Store, ToggleLeft, ToggleRight } from "lucide-react";
-import type { ModuleCategory } from "@/lib/modules/moduleRegistry";
+import { useEffect, useId, useMemo, useState } from "react";
+import { Loader2, Search, Store } from "lucide-react";
+import {
+  MODULE_CATEGORY_META,
+  MODULE_CATEGORY_ORDER,
+  computeModuleStats,
+  filterModules,
+  type ModuleCategory,
+  type ModuleStatusFilter,
+} from "@/lib/modules/moduleRegistry";
+import { ModuleCard, type UiModule } from "./ModuleCard";
 
 interface StoreOption {
   id: string;
@@ -10,29 +18,31 @@ interface StoreOption {
   slug: string;
 }
 
-interface UiModule {
-  key: string;
-  name: string;
-  description: string;
-  category: ModuleCategory;
-  enabled: boolean;
-  requiresIntegration: boolean;
-}
-
-const CATEGORY_TITLES: Record<ModuleCategory, string> = {
-  marketplace: "Canales & Marketplaces",
-  operations: "Operaciones & Conciliación",
-  marketing: "Marketing & Automatizaciones",
-  base: "Núcleo de Tienda",
-};
+const STATUS_OPTIONS: Array<{ id: ModuleStatusFilter; label: string }> = [
+  { id: "all", label: "Todos" },
+  { id: "enabled", label: "Activos" },
+  { id: "disabled", label: "Inactivos" },
+  { id: "upcoming", label: "Próximamente" },
+];
 
 export function StoreModulesManager({ stores }: { stores: StoreOption[] }) {
+  const storeSelectId = useId();
+  const searchInputId = useId();
   const [selectedStoreId, setSelectedStoreId] = useState<string>(stores[0]?.id || "");
   const [modules, setModules] = useState<UiModule[]>([]);
+  const [query, setQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<"all" | ModuleCategory>("all");
+  const [statusFilter, setStatusFilter] = useState<ModuleStatusFilter>("all");
   const [loading, setLoading] = useState<boolean>(false);
   const [updatingKey, setUpdatingKey] = useState<string | null>(null);
   const [savedKey, setSavedKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!selectedStoreId && stores[0]?.id) {
+      setSelectedStoreId(stores[0].id);
+    }
+  }, [stores, selectedStoreId]);
 
   useEffect(() => {
     if (!selectedStoreId) return;
@@ -42,10 +52,12 @@ export function StoreModulesManager({ stores }: { stores: StoreOption[] }) {
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch(`/api/admin/stores/${selectedStoreId}/modules`);
+        const res = await fetch(`/api/admin/stores/${selectedStoreId}/modules`, {
+          cache: "no-store",
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (!cancelled) setModules(data.modules || []);
+        const data = (await res.json()) as { modules?: UiModule[] };
+        if (!cancelled) setModules(data.modules ?? []);
       } catch {
         if (!cancelled) setError("No se pudieron cargar los módulos de la tienda.");
       } finally {
@@ -53,7 +65,7 @@ export function StoreModulesManager({ stores }: { stores: StoreOption[] }) {
       }
     }
 
-    loadModules();
+    void loadModules();
     return () => {
       cancelled = true;
     };
@@ -68,39 +80,61 @@ export function StoreModulesManager({ stores }: { stores: StoreOption[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ module_key: key, enabled: !currentEnabled }),
       });
-      if (!res.ok) throw new Error("Error al conmutar módulo");
+      const json = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        throw new Error(json.error || "Error al conmutar módulo.");
+      }
       setModules((prev) =>
         prev.map((m) => (m.key === key ? { ...m, enabled: !currentEnabled } : m))
       );
       setSavedKey(key);
       setTimeout(() => setSavedKey((k) => (k === key ? null : k)), 1800);
-    } catch {
-      setError(`No se pudo actualizar el módulo ${key}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : `No se pudo actualizar el módulo ${key}.`);
     } finally {
       setUpdatingKey(null);
     }
   }
 
-  const categories: ModuleCategory[] = ["marketplace", "operations", "marketing", "base"];
+  const stats = useMemo(() => computeModuleStats(modules), [modules]);
+  const filteredModules = useMemo(
+    () => filterModules(modules, { query, category: categoryFilter, status: statusFilter }),
+    [modules, query, categoryFilter, statusFilter]
+  );
+
+  const selectedStore = stores.find((s) => s.id === selectedStoreId);
 
   return (
-    <div className="space-y-6 rounded-xl border border-border/70 bg-card p-6 shadow-sm">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <section className="space-y-5 rounded-2xl border border-border/70 bg-card p-6 shadow-sm">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h2 className="text-lg font-semibold tracking-tight text-foreground">
-            Control Modular de Capacidades
+            Control Modular por Tienda
           </h2>
           <p className="text-xs text-muted-foreground">
-            Activa o desactiva marketplaces, conciliación y automatizaciones de forma independiente.
+            {selectedStore ? (
+              <>
+                <strong className="text-foreground">{selectedStore.name}</strong>:{" "}
+                <span className="font-semibold text-foreground">{stats.active}</span> activos de{" "}
+                <span className="font-semibold text-foreground">{stats.implemented}</span>{" "}
+                habilitables · {stats.upcoming} próximamente
+              </>
+            ) : (
+              "Selecciona una tienda para gestionar sus capacidades SaaS."
+            )}
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <Store className="h-4 w-4 text-muted-foreground" />
+          <label htmlFor={storeSelectId} className="sr-only">
+            Seleccionar tienda
+          </label>
+          <Store className="h-4 w-4 text-muted-foreground shrink-0" />
           <select
+            id={storeSelectId}
             value={selectedStoreId}
             onChange={(e) => setSelectedStoreId(e.target.value)}
-            className="rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+            className="min-h-[38px] rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {stores.map((s) => (
               <option key={s.id} value={s.id}>
@@ -111,8 +145,80 @@ export function StoreModulesManager({ stores }: { stores: StoreOption[] }) {
         </div>
       </div>
 
+      {/* Category Counter Pills & Search / Status Filters */}
+      <div className="flex flex-col gap-3 border-y border-border/60 py-3.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setCategoryFilter("all")}
+            className={`min-h-[34px] rounded-full border px-3 text-xs font-medium transition-colors cursor-pointer ${
+              categoryFilter === "all"
+                ? "border-foreground bg-foreground text-background"
+                : "border-border/80 bg-background text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            Todas ({stats.active}/{stats.implemented})
+          </button>
+          {MODULE_CATEGORY_ORDER.map((cat) => {
+            const cStats = stats.byCategory[cat];
+            const on = categoryFilter === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategoryFilter(cat)}
+                className={`min-h-[34px] rounded-full border px-3 text-xs font-medium transition-colors cursor-pointer ${
+                  on
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border/80 bg-background text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {MODULE_CATEGORY_META[cat].label} ({cStats.active}/{cStats.implemented})
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div className="relative flex-1 max-w-sm">
+            <label htmlFor={searchInputId} className="sr-only">
+              Buscar módulos
+            </label>
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              id={searchInputId}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar módulo, clave o canal…"
+              className="min-h-[38px] w-full rounded-xl border border-border/80 bg-background pl-9 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 sm:ml-auto">
+            {STATUS_OPTIONS.map((opt) => {
+              const on = statusFilter === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setStatusFilter(opt.id)}
+                  className={`min-h-[34px] rounded-lg border px-2.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    on
+                      ? "border-primary/40 bg-primary/10 text-primary"
+                      : "border-border/70 bg-background text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
       {error && (
-        <div className="rounded-lg bg-destructive/10 p-3 text-xs text-destructive">
+        <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
           {error}
         </div>
       )}
@@ -122,79 +228,48 @@ export function StoreModulesManager({ stores }: { stores: StoreOption[] }) {
           <Loader2 className="mr-2 h-5 w-5 animate-spin" />
           <span className="text-xs">Cargando módulos...</span>
         </div>
+      ) : filteredModules.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-border/70 p-8 text-center text-xs text-muted-foreground">
+          No hay módulos que coincidan con los filtros actuales.
+        </div>
       ) : (
         <div className="space-y-6">
-          {categories.map((cat) => {
-            const catModules = modules.filter((m) => m.category === cat);
+          {MODULE_CATEGORY_ORDER.map((cat) => {
+            const catModules = filteredModules.filter((m) => m.category === cat);
             if (catModules.length === 0) return null;
+            const catStats = stats.byCategory[cat];
             return (
-              <div key={cat} className="space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  {CATEGORY_TITLES[cat]}
-                </h3>
+              <div key={cat} className="space-y-2.5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div>
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground">
+                      {MODULE_CATEGORY_META[cat].label}
+                    </h3>
+                    <p className="text-[11px] text-muted-foreground">
+                      {MODULE_CATEGORY_META[cat].description}
+                    </p>
+                  </div>
+                  <span className="text-[11px] font-mono text-muted-foreground">
+                    {catStats.active}/{catStats.implemented} activos
+                    {catStats.upcoming > 0 ? ` · ${catStats.upcoming} próx.` : ""}
+                  </span>
+                </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {catModules.map((m) => {
-                    const isUpdating = updatingKey === m.key;
-                    const isJustSaved = savedKey === m.key;
-                    return (
-                      <div
-                        key={m.key}
-                        className={`flex flex-col justify-between rounded-lg border p-3.5 transition-colors ${
-                          m.enabled
-                            ? "border-primary/30 bg-primary/5"
-                            : "border-border/60 bg-muted/20 opacity-80"
-                        }`}
-                      >
-                        <div>
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-foreground">
-                              {m.name}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => handleToggle(m.key, m.enabled)}
-                              disabled={isUpdating}
-                              className="text-foreground transition-opacity hover:opacity-80 focus:outline-none disabled:opacity-50"
-                              title={m.enabled ? "Desactivar" : "Activar"}
-                            >
-                              {isUpdating ? (
-                                <Loader2 className="h-5 w-5 animate-spin text-primary" />
-                              ) : isJustSaved ? (
-                                <Check className="h-5 w-5 text-emerald-500" />
-                              ) : m.enabled ? (
-                                <ToggleRight className="h-6 w-6 text-primary" />
-                              ) : (
-                                <ToggleLeft className="h-6 w-6 text-muted-foreground" />
-                              )}
-                            </button>
-                          </div>
-                          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                            {m.description}
-                          </p>
-                        </div>
-                        <div className="mt-2.5 flex items-center justify-between pt-1 text-[10px]">
-                          <span
-                            className={`inline-flex items-center rounded px-1.5 py-0.5 font-medium ${
-                              m.enabled
-                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                                : "bg-muted text-muted-foreground"
-                            }`}
-                          >
-                            {m.enabled ? "Activo" : "Inactivo"}
-                          </span>
-                          {m.requiresIntegration && (
-                            <span className="text-muted-foreground/70">Requiere API</span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
+                  {catModules.map((mod) => (
+                    <ModuleCard
+                      key={mod.key}
+                      mod={mod}
+                      isUpdating={updatingKey === mod.key}
+                      isJustSaved={savedKey === mod.key}
+                      onToggle={handleToggle}
+                    />
+                  ))}
                 </div>
               </div>
             );
           })}
         </div>
       )}
-    </div>
+    </section>
   );
 }

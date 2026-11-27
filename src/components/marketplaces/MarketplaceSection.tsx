@@ -1,17 +1,17 @@
 "use client";
 
-// Endtropia Hub — Marketplaces 3-Level UX Coordinator (Hub -> Channel Workspace -> Catalog + Request Modal)
-// Preserves store & period query params from AppSidebar while routing cleanly via ?channel=&tab= / ?view=catalog
-
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { usePersistentState } from "@/lib/hooks/usePersistentState";
 import {
+  CHANNEL_CATALOG,
   getChannelCatalogEntry,
   isValidChannelTab,
   type ChannelCatalogEntry,
   type ChannelTabId,
 } from "@/lib/marketplaces/channelCatalog";
+import { isChannelContracted } from "@/lib/marketplaces/hubCatalog";
+import { EnabledChannelsProvider } from "./EnabledChannelsContext";
 import { MarketplaceHubView } from "./MarketplaceHubView";
 import { MarketplaceCatalogView } from "./MarketplaceCatalogView";
 import { MiraklChannelWorkspace } from "./MiraklChannelWorkspace";
@@ -20,6 +20,7 @@ import { KuantoKustaChannelWorkspace } from "./KuantoKustaChannelWorkspace";
 import { BackMarketChannelWorkspace } from "./BackMarketChannelWorkspace";
 import { CatalogFeedWorkspace } from "./CatalogFeedWorkspace";
 import { ChannelRequestDialog } from "./ChannelRequestDialog";
+import { UncontractedChannelCard } from "./UncontractedChannelCard";
 import type {
   ChannelRequestRecord,
   MarketplaceChannelSnapshot,
@@ -102,12 +103,16 @@ export function MarketplaceSection({
     [setRequests]
   );
 
+  const enabledChannels = useMemo(
+    () => CHANNEL_CATALOG.filter((c) => isChannelContracted(c, snapshots)),
+    [snapshots]
+  );
+
   const requestedChannelKey = searchParams.get("channel");
   const requestedView = searchParams.get("view");
-  const activeChannel =
-    requestedChannelKey ? getChannelCatalogEntry(requestedChannelKey) : null;
+  const activeChannel = requestedChannelKey ? getChannelCatalogEntry(requestedChannelKey) : null;
 
-  const isWorkspace = Boolean(activeChannel && activeChannel.implementedInHub);
+  const isContractedWorkspace = Boolean(activeChannel && isChannelContracted(activeChannel, snapshots));
   const activeTab: ChannelTabId =
     activeChannel && isValidChannelTab(activeChannel.key, searchParams.get("tab"))
       ? (searchParams.get("tab") as ChannelTabId)
@@ -115,63 +120,73 @@ export function MarketplaceSection({
 
   return (
     <>
-      {isWorkspace && activeChannel ? (
-        activeChannel.key === "idealo" ? (
-          <IdealoChannelWorkspace
-            storeId={storeId}
-            storeSlug={storeSlug}
-            channel={activeChannel}
-            activeTab={activeTab}
-            onTabChange={handleTabChange}
-            onBackToHub={handleBackToHub}
-            onSwitchChannel={handleOpenChannel}
-            onSnapshotUpdate={handleSnapshotUpdate}
-          />
-        ) : activeChannel.key === "kuantokusta" ? (
-          <KuantoKustaChannelWorkspace
-            storeId={storeId}
-            storeSlug={storeSlug}
-            channel={activeChannel}
-            activeTab={activeTab}
-            onTabChange={handleTabChange}
-            onBackToHub={handleBackToHub}
-            onSwitchChannel={handleOpenChannel}
-            onSnapshotUpdate={handleSnapshotUpdate}
-          />
-        ) : activeChannel.key === "backmarket" ? (
-          <BackMarketChannelWorkspace
-            storeId={storeId}
-            channel={activeChannel}
-            activeTab={activeTab}
-            onTabChange={handleTabChange}
-            onBackToHub={handleBackToHub}
-            onSwitchChannel={handleOpenChannel}
-            onSnapshotUpdate={handleSnapshotUpdate}
-          />
-        ) : activeChannel.family === "catalog_feed" ? (
-          <CatalogFeedWorkspace
-            key={activeChannel.key}
-            storeId={storeId}
-            storeSlug={storeSlug}
-            channel={activeChannel}
-            activeTab={activeTab}
-            onTabChange={handleTabChange}
-            onBackToHub={handleBackToHub}
-            onSwitchChannel={handleOpenChannel}
-            onSnapshotUpdate={handleSnapshotUpdate}
-          />
-        ) : (
-          <MiraklChannelWorkspace
-            key={activeChannel.key}
-            storeId={storeId}
-            channel={activeChannel}
-            activeTab={activeTab}
-            onTabChange={handleTabChange}
-            onBackToHub={handleBackToHub}
-            onSwitchChannel={handleOpenChannel}
-            onSnapshotUpdate={handleSnapshotUpdate}
-          />
-        )
+      {isContractedWorkspace && activeChannel ? (
+        <EnabledChannelsProvider value={enabledChannels}>
+          {activeChannel.key === "idealo" ? (
+            <IdealoChannelWorkspace
+              storeId={storeId}
+              storeSlug={storeSlug}
+              channel={activeChannel}
+              activeTab={activeTab}
+              onTabChange={handleTabChange}
+              onBackToHub={handleBackToHub}
+              onSwitchChannel={handleOpenChannel}
+              onSnapshotUpdate={handleSnapshotUpdate}
+            />
+          ) : activeChannel.key === "kuantokusta" ? (
+            <KuantoKustaChannelWorkspace
+              storeId={storeId}
+              storeSlug={storeSlug}
+              channel={activeChannel}
+              activeTab={activeTab}
+              onTabChange={handleTabChange}
+              onBackToHub={handleBackToHub}
+              onSwitchChannel={handleOpenChannel}
+              onSnapshotUpdate={handleSnapshotUpdate}
+            />
+          ) : activeChannel.key === "backmarket" ? (
+            <BackMarketChannelWorkspace
+              storeId={storeId}
+              channel={activeChannel}
+              activeTab={activeTab}
+              onTabChange={handleTabChange}
+              onBackToHub={handleBackToHub}
+              onSwitchChannel={handleOpenChannel}
+              onSnapshotUpdate={handleSnapshotUpdate}
+            />
+          ) : activeChannel.family === "catalog_feed" ? (
+            <CatalogFeedWorkspace
+              key={activeChannel.key}
+              storeId={storeId}
+              storeSlug={storeSlug}
+              channel={activeChannel}
+              activeTab={activeTab}
+              onTabChange={handleTabChange}
+              onBackToHub={handleBackToHub}
+              onSwitchChannel={handleOpenChannel}
+              onSnapshotUpdate={handleSnapshotUpdate}
+            />
+          ) : (
+            <MiraklChannelWorkspace
+              key={activeChannel.key}
+              storeId={storeId}
+              channel={activeChannel}
+              activeTab={activeTab}
+              onTabChange={handleTabChange}
+              onBackToHub={handleBackToHub}
+              onSwitchChannel={handleOpenChannel}
+              onSnapshotUpdate={handleSnapshotUpdate}
+            />
+          )}
+        </EnabledChannelsProvider>
+      ) : activeChannel ? (
+        <UncontractedChannelCard
+          channel={activeChannel}
+          isSuperAdmin={isSuperAdmin}
+          hasRequest={Boolean(requests[activeChannel.key])}
+          onBackToHub={handleBackToHub}
+          onRequestChannel={(channel) => setDialogState({ open: true, channel })}
+        />
       ) : requestedView === "catalog" ? (
         <MarketplaceCatalogView
           snapshots={snapshots}

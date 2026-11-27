@@ -3,7 +3,7 @@
 
 import { NextResponse } from "next/server";
 import { createInsForgeAdminClient, createInsForgeServerClient } from "@/lib/insforge/server";
-import type { StoreCategoryNode } from "@/lib/marketplaces/mirakl/categoryTree";
+import type { StoreCategoryNode } from "./categoryTree";
 import { parseCapabilityFeedFilename, safeTokenEqual } from "./feedParsing";
 
 export { parseCapabilityFeedFilename, safeTokenEqual };

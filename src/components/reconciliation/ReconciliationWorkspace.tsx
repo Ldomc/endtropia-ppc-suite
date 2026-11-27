@@ -10,14 +10,16 @@ import type {
   ReconciliationSeverity,
 } from "@/lib/reconciliation/types";
 import { CATEGORY_LABELS, ReconciliationFindingsTable } from "./ReconciliationFindingsTable";
+import { MarketplaceOpsBridgeBar } from "../marketplaces/MarketplaceOpsBridgeBar";
 
 interface ReconciliationWorkspaceProps {
   storeId: string;
+  storeSlug: string;
   storeName: string;
   canEdit: boolean;
 }
 
-export function ReconciliationWorkspace({ storeId, storeName, canEdit }: ReconciliationWorkspaceProps) {
+export function ReconciliationWorkspace({ storeId, storeSlug, storeName, canEdit }: ReconciliationWorkspaceProps) {
   const [report, setReport] = useState<ReconciliationReport | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isReleasing, setIsReleasing] = useState(false);
@@ -116,6 +118,8 @@ export function ReconciliationWorkspace({ storeId, storeName, canEdit }: Reconci
           </button>
         </div>
       </header>
+
+      <MarketplaceOpsBridgeBar current="reconciliation" storeSlug={storeSlug} />
 
       {errorMessage && (
         <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-xs text-red-600 dark:text-red-400 flex items-center gap-2">

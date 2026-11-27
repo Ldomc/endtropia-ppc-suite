@@ -2,6 +2,23 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.13.1] — 2026-11-27 — Auditoría Bloques 1 & 2: Refactor `/admin`, Visibilidad SaaS `/marketplaces`, Cron BackMarket y `shared/`
+
+### Añadido y Mejorado
+- **Hardening y Refactor Super Admin (`/admin`, `src/lib/modules/`, `/api/admin/stores/[id]/modules`):**
+  - `src/lib/modules/moduleRegistry.ts`, `moduleFilters.ts`, `moduleRegistry.test.ts` y `README.md`: clasificación explícita de los `25` módulos (`18` implementados + `7` `Próximamente`: `marketplace_wallapop`, `incident_center`, `abandoned_cart`, `post_purchase_reviews`, `google_reviews`, `social_auto_post`, `cookies_consent`), categorías `Base`, `Marketplaces`, `Feeds & Marketing` y `Operaciones`, soporte `legacyKeys` (`channel_pccomponentes`), `badgeHint` (`Requiere OF61/AF01`), filtros/contadores y guarda `Object.hasOwn(MODULE_REGISTRY, key)` contra claves de prototipo (`toString`, `constructor`, `__proto__`).
+  - `src/app/api/admin/stores/[id]/modules/route.ts`: fail-closed (`400` en módulos desconocidos o `implemented: false`), validación Zod + `Object.hasOwn` y preservación atómica de `store_modules.settings` JSONB cuando `settings` se omite en `PATCH`.
+  - `src/app/admin/page.tsx`, `SuperAdminConsole.tsx`, `QuickProvisionCard.tsx`, `StoreModulesManager.tsx` y `ModuleCard.tsx`: alcance SaaS unificado vía `admin_list_stores`, barra de búsqueda, filtros por categoría/estado, contadores por tienda y tarjetas deshabilitadas en gris ("Próximamente") para módulos no implementados.
+- **Visibilidad SaaS y Puentes Operativos en `/marketplaces` (`src/lib/marketplaces/hubCatalog.ts`, `src/components/marketplaces/`):**
+  - `hubCatalog.ts` y `hubCatalog.test.ts`: partición estricta `isChannelContracted()` (`implementedInHub && moduleEnabled === true`) para «Tus canales» vs «Amplía tus canales de venta» (`Solicitar activación`) y agrupación en 3 familias de UI (`Mirakl`, `Feeds XML/IA`, `APIs Propias`).
+  - `MarketplaceSection.tsx`, `MarketplaceHubView.tsx`, `MarketplaceCatalogView.tsx`, `ChannelFilterControls.tsx`, `ExpandChannelCard.tsx`, `UncontractedChannelCard.tsx`, `EnabledChannelsContext.tsx` y `ChannelWorkspaceShell.tsx`: filtro por familia + buscador, guarda de acceso directo `?channel=` y selector «Cambiar canal» acotado a canales contratados.
+  - `MarketplaceOpsBridgeBar.tsx` conectado en `MarketplaceHubView.tsx`, `MarketplaceOrdersWorkspace.tsx` y `ReconciliationWorkspace.tsx` (`src/app/reconciliation/page.tsx`) creando navegación cruzada `/marketplaces` ↔ `/marketplace-orders` ↔ `/reconciliation`.
+- **Cron BackMarket, Tarifa Grado `9` y Desacoplamiento `shared/`:**
+  - `src/lib/marketplaces/cronSync.ts`, `cronSync.test.ts` y `src/app/api/cron/sync-marketplaces/route.ts`: soporte unificado de `backmarket` (`refreshBackMarketTaskStatus` + `executeBackMarketSync`) con gating fail-closed por `stores.active`, `store_modules.marketplace_backmarket = true` y `enabled = true`, además de recuperación de tareas `running` caducadas (`STALE_RUNNING_MS`).
+  - `src/lib/marketplaces/backmarket/csvBuilder.ts` y `csvBuilder.test.ts`: corrección de tarifa para grado `9` (`Premium`), usando `rate_refurbished` en lugar de `rate_new` y verificado con test unitario explícito.
+  - Desacopladas `pricing.ts`, `eanWaterfall.ts`, `categoryTree.ts` y `offerHelpers.ts` en `src/lib/marketplaces/shared/`, con re-exports limpios en `src/lib/marketplaces/mirakl/` (`sharedReexports.test.ts`) e imports directos desde `kuantokusta/`, `catalogFeeds/`, `backmarket/` y `shared/feedLoader.ts`.
+  - Creados los `6` `README.md` locales pendientes (`shared/`, `mirakl/`, `idealo/`, `kuantokusta/`, `catalogFeeds/`, `orders/`), creado `src/lib/modules/README.md` y actualizado `src/lib/marketplaces/README.md` (`<= 50` líneas, 5 bloques).
+
 ## [0.13.0] — Fase 5C · Isla 5C-3a (`M12`): Conector Aislado BackMarket (CSV 20 cols Multi-Mercado UE + Pedidos)
 
 ### Añadido y Mejorado

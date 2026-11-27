@@ -1,10 +1,10 @@
 // Endtropia Hub — Pure Catalog & AI Commerce Feed Builder (Isla 5C-2: M11B)
 // Applies strict pa_estado mapping, reservations, net commission gross-up and hierarchical category rules
 
-import { calculateOfferPrice } from "../mirakl/pricing.ts";
-import { resolveOfferEan } from "../mirakl/eanWaterfall.ts";
-import { buildCategoryHierarchyIndex, type StoreCategoryNode } from "../mirakl/categoryTree.ts";
-import { isProductInCategoryFilter, resolveCategoryMarkupPct } from "../mirakl/csvBuilder.ts";
+import { calculateOfferPrice } from "../shared/pricing.ts";
+import { resolveOfferEan } from "../shared/eanWaterfall.ts";
+import { buildCategoryHierarchyIndex, type StoreCategoryNode } from "../shared/categoryTree.ts";
+import { isProductInCategoryFilter, resolveCategoryMarkupPct } from "../shared/offerHelpers.ts";
 import {
   buildUrlWithUtms,
   formatCategoriesBreadcrumb,

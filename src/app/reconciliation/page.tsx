@@ -36,6 +36,7 @@ export default async function ReconciliationPage({ searchParams }: Reconciliatio
       <ReconciliationWorkspace
         key={activeStore.id}
         storeId={activeStore.id}
+        storeSlug={activeStore.slug}
         storeName={activeStore.name}
         canEdit={canEdit}
       />

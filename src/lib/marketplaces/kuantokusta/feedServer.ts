@@ -4,7 +4,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createInsForgeAdminClient } from "@/lib/insforge/server";
-import type { StoreCategoryNode } from "@/lib/marketplaces/mirakl/categoryTree";
+import type { StoreCategoryNode } from "../shared/categoryTree";
 import {
   buildKuantoKustaXmlFeed,
   type KuantoKustaChannelOverride,

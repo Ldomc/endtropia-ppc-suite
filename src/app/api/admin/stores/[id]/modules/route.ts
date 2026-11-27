@@ -2,18 +2,31 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { assertSameOriginMutation } from "@/lib/auth/requestGuards";
 import { createInsForgeAdminClient } from "@/lib/insforge/server";
-import { MODULE_REGISTRY, isKnownModule } from "@/lib/modules/moduleRegistry";
+import {
+  MODULE_REGISTRY,
+  resolveModuleEnabled,
+} from "@/lib/modules/moduleRegistry";
 import { requireSuperAdmin } from "@/lib/stores/adminAuth";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
 }
 
+const storeIdSchema = z.string().uuid();
+
 const toggleModuleSchema = z.object({
-  module_key: z.string().trim(),
+  module_key: z.string().trim().min(1),
   enabled: z.boolean(),
   settings: z.record(z.unknown()).optional(),
 });
+
+interface StoreModuleDbRow {
+  store_id: string;
+  module_key: string;
+  enabled: boolean;
+  settings: Record<string, unknown> | null;
+  updated_at: string;
+}
 
 export async function GET(_request: NextRequest, context: RouteContext) {
   const auth = await requireSuperAdmin();
@@ -21,9 +34,14 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const { id: storeId } = await context.params;
-  const admin = createInsForgeAdminClient();
+  const { id: rawStoreId } = await context.params;
+  const storeParsed = storeIdSchema.safeParse(rawStoreId);
+  if (!storeParsed.success) {
+    return NextResponse.json({ error: "ID de tienda inválido." }, { status: 400 });
+  }
+  const storeId = storeParsed.data;
 
+  const admin = createInsForgeAdminClient();
   const { data: dbModules, error } = await admin.database
     .from("store_modules")
     .select("store_id, module_key, enabled, settings, updated_at")
@@ -36,17 +54,22 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     );
   }
 
-  const dbMap = new Map((dbModules || []).map((m) => [m.module_key, m]));
+  const rows = (dbModules ?? []) as StoreModuleDbRow[];
+  const dbMap = new Map(rows.map((m) => [m.module_key, m]));
+  const dbStateMap = new Map(rows.map((m) => [m.module_key, m.enabled]));
 
   const merged = Object.values(MODULE_REGISTRY).map((def) => {
-    const existing = dbMap.get(def.key);
+    const keys = [def.key, ...(def.legacyKeys ?? [])];
+    const existing = keys.map((k) => dbMap.get(k)).find(Boolean);
     return {
       key: def.key,
       name: def.name,
       description: def.description,
       category: def.category,
-      enabled: existing ? existing.enabled : def.defaultEnabled,
-      settings: existing?.settings || {},
+      enabled: resolveModuleEnabled(def, dbStateMap),
+      implemented: def.implemented,
+      badgeHint: def.badgeHint,
+      settings: existing?.settings ?? {},
       requiresIntegration: def.requiresIntegration || false,
     };
   });
@@ -65,31 +88,49 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const { id: storeId } = await context.params;
+  const { id: rawStoreId } = await context.params;
+  const storeParsed = storeIdSchema.safeParse(rawStoreId);
+  if (!storeParsed.success) {
+    return NextResponse.json({ error: "ID de tienda inválido." }, { status: 400 });
+  }
+  const storeId = storeParsed.data;
+
   const bodyRaw = await request.json().catch(() => ({}));
   const parsed = toggleModuleSchema.safeParse(bodyRaw);
   if (!parsed.success) {
     return NextResponse.json({ error: "Datos de módulo inválidos." }, { status: 400 });
   }
 
-  if (!isKnownModule(parsed.data.module_key)) {
+  const moduleKey = parsed.data.module_key;
+  const def = Object.hasOwn(MODULE_REGISTRY, moduleKey)
+    ? MODULE_REGISTRY[moduleKey]
+    : undefined;
+  if (!def) {
     return NextResponse.json({ error: "Módulo desconocido." }, { status: 400 });
   }
 
+  if (!def.implemented) {
+    return NextResponse.json(
+      { error: "Este módulo aún no está implementado y no puede habilitarse (Próximamente)." },
+      { status: 400 }
+    );
+  }
+
   const admin = createInsForgeAdminClient();
+  const nowIso = new Date().toISOString();
+  const upsertRow: Record<string, unknown> = {
+    store_id: storeId,
+    module_key: def.key,
+    enabled: parsed.data.enabled,
+    updated_at: nowIso,
+  };
+  if (parsed.data.settings !== undefined) {
+    upsertRow.settings = parsed.data.settings;
+  }
 
   const { data, error } = await admin.database
     .from("store_modules")
-    .upsert(
-      {
-        store_id: storeId,
-        module_key: parsed.data.module_key,
-        enabled: parsed.data.enabled,
-        settings: parsed.data.settings || {},
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "store_id,module_key" }
-    )
+    .upsert(upsertRow, { onConflict: "store_id,module_key" })
     .select()
     .single();
 
@@ -98,6 +139,14 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       { error: "Error al actualizar módulo.", details: error.message },
       { status: 500 }
     );
+  }
+
+  if (def.legacyKeys && def.legacyKeys.length > 0) {
+    await admin.database
+      .from("store_modules")
+      .update({ enabled: parsed.data.enabled, updated_at: nowIso })
+      .eq("store_id", storeId)
+      .in("module_key", def.legacyKeys);
   }
 
   return NextResponse.json({ ok: true, module: data });

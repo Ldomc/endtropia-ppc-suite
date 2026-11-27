@@ -2,7 +2,14 @@ import { redirect } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { SuperAdminConsole } from "@/components/SuperAdminConsole";
 import { StoreModulesManager } from "@/components/admin/StoreModulesManager";
+import { createInsForgeAdminClient } from "@/lib/insforge/server";
 import { getSessionContext } from "@/lib/stores/getAccessibleStores";
+
+interface AdminStoreRow {
+  id: string;
+  name: string;
+  slug: string;
+}
 
 export default async function AdminPage() {
   const { user, stores } = await getSessionContext();
@@ -14,6 +21,21 @@ export default async function AdminPage() {
   if (!user.isSuperAdmin) {
     redirect("/");
   }
+
+  const admin = createInsForgeAdminClient();
+  const { data: adminStores } = await admin.database.rpc("admin_list_stores", {
+    p_search: null,
+    p_limit: 200,
+  });
+
+  const allStores: AdminStoreRow[] =
+    Array.isArray(adminStores) && adminStores.length > 0
+      ? (adminStores as AdminStoreRow[]).map((s) => ({
+          id: s.id,
+          name: s.name,
+          slug: s.slug,
+        }))
+      : stores.map((s) => ({ id: s.id, name: s.name, slug: s.slug }));
 
   return (
     <AppShell user={user} stores={stores} activeStore={stores[0] ?? null}>
@@ -27,8 +49,8 @@ export default async function AdminPage() {
           </h1>
         </header>
 
-        {/* 1. Module Feature Flags Manager per store */}
-        <StoreModulesManager stores={stores} />
+        {/* 1. Module Feature Flags Manager across all SaaS stores */}
+        <StoreModulesManager stores={allStores} />
 
         {/* 2. Global directory & Store onboarding */}
         <SuperAdminConsole adminEmail={user.email} />
