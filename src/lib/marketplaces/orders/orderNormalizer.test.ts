@@ -158,3 +158,53 @@ test("formatInsufficientStockTelegramHtml escapes HTML safely", () => {
   assert.ok(html.includes("KK-&lt;1&gt;"));
   assert.ok(html.includes("pedido: 2, disp.: 1"));
 });
+
+test("normalizeMiraklOrder maps Carrefour & PhoneHouse OR11 metadata and NIF cleanly", () => {
+  const cfOrder = normalizeMiraklOrder(
+    {
+      order_id: "CF-3001-A",
+      order_state: "SHIPPING",
+      total_price: 399,
+      customer: {
+        billing_address: { firstname: "Lucía", lastname: "Ruiz", street_1: "Gran Vía 5", city: "Madrid", zip_code: "28013", country: "ES" },
+        shipping_address: { firstname: "Lucía", lastname: "Ruiz", street_1: "Gran Vía 5", city: "Madrid", zip_code: "28013", country: "ES", additional_info: "Nif: 44556677K" },
+      },
+      order_lines: [{ order_line_id: "CF-L1", offer_sku: "SKU-CF", quantity: 1, price: 399, order_line_state: "SHIPPING" }],
+    },
+    "carrefour",
+    "Carrefour"
+  );
+  assert.equal(cfOrder.paymentMethod, "carrefour_mirakl");
+  assert.equal(cfOrder.sourceDomain, "carrefour.es");
+  assert.equal(cfOrder.externalOrderMetaKey, "ID Pedido Carrefour");
+  assert.equal(cfOrder.billing?.email, "no-reply@carrefour.es");
+  assert.equal(cfOrder.customerNif, "44556677K");
+
+  const phOrder = normalizeMiraklOrder(
+    {
+      order_id: "PH-4001-A",
+      order_state: "WAITING_ACCEPTANCE",
+      total_price: 249,
+      customer: {
+        billing_address: { firstname: "Carlos", lastname: "Sánchez", street_1: "Calle Colón 8", city: "Valencia", zip_code: "46004", country: "ES" },
+        shipping_address: { firstname: "Carlos", lastname: "Sánchez", street_1: "Calle Colón 8", city: "Valencia", zip_code: "46004", country: "ES", additional_info: "Nif: 11223344M" },
+      },
+      order_lines: [{ order_line_id: "PH-L1", offer_sku: "SKU-PH", quantity: 1, price: 249, order_line_state: "WAITING_ACCEPTANCE" }],
+    },
+    "phonehouse",
+    "PhoneHouse"
+  );
+  assert.equal(phOrder.action, "pending_acceptance");
+  assert.equal(phOrder.paymentMethod, "phonehouse_mirakl");
+  assert.equal(phOrder.sourceDomain, "phonehouse.es");
+  assert.equal(phOrder.externalOrderMetaKey, "ID Pedido PhoneHouse");
+  assert.equal(phOrder.billing?.email, "no-reply@phonehouse.es");
+  assert.equal(phOrder.customerNif, "11223344M");
+
+  const phPayload = buildWooCreateOrderPayload(phOrder, [
+    { product_id: 88, sku: "SKU-PH", title: "Phone", quantity: 1, subtotal: "249.00", total: "249.00" },
+  ]);
+  assert.ok(phPayload);
+  assert.equal(phPayload.payment_method, "phonehouse_mirakl");
+  assert.ok(phPayload.meta_data.some((m) => m.key === "ID Pedido PhoneHouse" && m.value === "PH-4001-A"));
+});

@@ -45,6 +45,26 @@ export interface MiraklImportStatusResponse {
   mode?: string;
 }
 
+/** Resolves verified Mirakl base URL and fails closed when a channel lacks a verified sandbox URL. */
+export function getMiraklBaseUrl(
+  channelKey: MiraklChannelKey = "pccomponentes",
+  environment: MiraklEnvironment = "test"
+): string {
+  const channel = getMiraklChannel(channelKey);
+  if (!channel) {
+    throw new Error(`Canal Mirakl no soportado: ${channelKey}`);
+  }
+  if (environment === "test") {
+    if (!channel.urls.test) {
+      throw new Error(
+        `El canal ${channel.label} no tiene URL Staging/Test verificada. Selecciona Producción antes de sincronizar.`
+      );
+    }
+    return channel.urls.test.replace(/\/+$/, "");
+  }
+  return channel.urls.prod.replace(/\/+$/, "");
+}
+
 export class MiraklMmpClient {
   private readonly apiKey: string;
   private readonly baseUrl: string;
@@ -62,9 +82,10 @@ export class MiraklMmpClient {
     if (options.baseUrlOverride) {
       this.baseUrl = options.baseUrlOverride.replace(/\/+$/, "");
     } else {
-      const env = options.environment ?? "test";
-      const channel = getMiraklChannel(options.channelKey ?? "pccomponentes");
-      this.baseUrl = channel ? channel.urls[env] : "https://pccomponentes-eval.mirakl.net";
+      this.baseUrl = getMiraklBaseUrl(
+        options.channelKey ?? "pccomponentes",
+        options.environment ?? "test"
+      );
     }
   }
 

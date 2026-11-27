@@ -110,14 +110,13 @@ export async function refreshMiraklImportStatus(params: {
     return { status, last_sync_at: config.last_sync_at, summary: currentSummary };
   }
 
-  const client = new MiraklMmpClient({
-    apiKey: cred.api_key.trim(),
-    channelKey,
-    environment: config.environment ?? "test",
-    shopId: config.shop_id,
-  });
-
   try {
+    const client = new MiraklMmpClient({
+      apiKey: cred.api_key.trim(),
+      channelKey,
+      environment: config.environment ?? "test",
+      shopId: config.shop_id,
+    });
     const of02 = await client.getImportStatus(importId);
     let nextStatus: SyncStatus = status;
     if (of02.status === "COMPLETE") {
@@ -191,6 +190,13 @@ export async function executeMiraklChannelSync(params: {
     leadtime_to_ship: channelDef.defaultLeadtimeToShip,
     ...(configRes.data ?? {}),
   });
+  if (config.environment === "test" && !channelDef.urls.test) {
+    return {
+      ok: false,
+      error: `El canal ${channelDef.label} no tiene URL Staging/Test verificada. Selecciona Producción antes de sincronizar.`,
+      statusCode: 400,
+    };
+  }
   const apiKey = credRes.data.api_key.trim();
   const nowIso = new Date().toISOString();
 

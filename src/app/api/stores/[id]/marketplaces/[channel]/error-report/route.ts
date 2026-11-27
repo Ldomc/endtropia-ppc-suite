@@ -51,14 +51,13 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: "Faltan credenciales del marketplace." }, { status: 400 });
   }
 
-  const client = new MiraklMmpClient({
-    apiKey: cred.api_key.trim(),
-    channelKey: channelDef.key,
-    environment: config?.environment ?? "test",
-    shopId: config?.shop_id,
-  });
-
   try {
+    const client = new MiraklMmpClient({
+      apiKey: cred.api_key.trim(),
+      channelKey: channelDef.key,
+      environment: config?.environment ?? "test",
+      shopId: config?.shop_id,
+    });
     const csvContent = await client.getErrorReport(importId);
     return new NextResponse(csvContent, {
       status: 200,

@@ -5,6 +5,7 @@ import type { MiraklCsvProfile } from "../registry.ts";
 import type { CategoryMarginRule, MarketplaceConfigInput, SyncSummary } from "./types.ts";
 import { resolveOfferEan } from "./eanWaterfall.ts";
 import { buildCategoryHierarchyIndex, type StoreCategoryNode } from "./categoryTree.ts";
+import { formatMiraklCsvRow, getMiraklCsvHeader } from "./csvProfiles.ts";
 import {
   escapeCsvField,
   isProductInCategoryFilter,
@@ -73,7 +74,7 @@ export interface BuildMiraklCsvResult {
   productErrors: ProductCsvError[];
 }
 
-/** Builds Mirakl MMP Seller offer CSV (standard 8-column or MediaMarkt extended profile). */
+/** Builds Mirakl MMP Seller offer CSV (standard 8-col, mediamarkt 11/12-col, or es_fiscal 10-col). */
 export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCsvResult {
   const {
     products,
@@ -90,12 +91,7 @@ export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCs
     storeCategories.length > 0 ? buildCategoryHierarchyIndex(storeCategories) : undefined;
   const isMediaMarkt = csvProfile === "mediamarkt";
   const includeDiscountColumn = isMediaMarkt && config.price_strategy === "dual_strike";
-
-  const header = isMediaMarkt
-    ? includeDiscountColumn
-      ? "sku;product-id;product-id-type;price;discount-price;quantity;state;leadtime-to-ship;canon;tipo-iva;strike-price-type;update-delete\r\n"
-      : "sku;product-id;product-id-type;price;quantity;state;leadtime-to-ship;canon;tipo-iva;strike-price-type;update-delete\r\n"
-    : "sku;product-id;product-id-type;price;quantity;state-code;update-delete;leadtime-to-ship\r\n";
+  const header = getMiraklCsvHeader(csvProfile, includeDiscountColumn);
 
   const configuredStrikeType = String(
     config.extra_settings?.strike_price_type ?? defaultStrikePriceType
@@ -206,52 +202,25 @@ export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCs
     const quantity = isOff ? 0 : availableStock;
     const productId = eanResult.ean || String(product.woo_product_id);
     const leadtime = config.leadtime_to_ship || 1;
+    const tipoIva =
+      csvProfile === "standard" ? "21" : resolveMiraklVatRate(product.vat_type, product.attributes);
 
-    if (isMediaMarkt) {
-      const tipoIva = resolveMiraklVatRate(product.vat_type, product.attributes);
-      const fields = includeDiscountColumn
-        ? [
-            escapeCsvField(offerSku),
-            escapeCsvField(productId),
-            "EAN",
-            escapeCsvField(price),
-            escapeCsvField(discountPrice),
-            quantity,
-            condRes.stateCode,
-            leadtime,
-            canon,
-            tipoIva,
-            escapeCsvField(strikePriceType),
-            "update",
-          ]
-        : [
-            escapeCsvField(offerSku),
-            escapeCsvField(productId),
-            "EAN",
-            escapeCsvField(price),
-            quantity,
-            condRes.stateCode,
-            leadtime,
-            canon,
-            tipoIva,
-            escapeCsvField(strikePriceType),
-            "update",
-          ];
-      rows.push(fields.join(";"));
-    } else {
-      rows.push(
-        [
-          escapeCsvField(offerSku),
-          escapeCsvField(productId),
-          "EAN",
-          escapeCsvField(price),
-          quantity,
-          condRes.stateCode,
-          "update",
-          leadtime,
-        ].join(";")
-      );
-    }
+    rows.push(
+      formatMiraklCsvRow({
+        csvProfile,
+        includeDiscountColumn,
+        offerSku,
+        productId,
+        price,
+        discountPrice,
+        quantity,
+        stateCode: condRes.stateCode,
+        leadtime,
+        canon,
+        tipoIva,
+        strikePriceType,
+      })
+    );
     exportedProductIds.push(product.id);
   }
 

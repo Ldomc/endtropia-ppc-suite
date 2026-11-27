@@ -2,6 +2,25 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.10.1] — Fase 5C · Isla 5C-1: Familia Mirakl MMP (`carrefour` + `phonehouse`), Perfil `es_fiscal` y Guarda Fail-Closed
+
+### Añadido y Mejorado
+- **Perfil CSV `"es_fiscal"` (10 columnas) (`src/lib/marketplaces/mirakl/csvProfiles.ts`, `csvBuilder.ts`):**
+  - Cabecera oficial `sku;product-id;product-id-type;price;quantity;state;leadtime-to-ship;canon;tipo-iva;update-delete` (`state`, `canon="0"`, `tipo-iva="0"|"21"` vía `resolveMiraklVatRate()`, `leadtime-to-ship`, sin `strike-price-type` ni `discount-price`) contrastada con `flujos/feed global marketplaces productos modificados.json`.
+  - Preservados intactos los perfiles `"standard"` (8 cols PcComponentes) y `"mediamarkt"` (11/12 cols + `dual_strike`), manteniendo todos los archivos en `src/` `<= 300` líneas.
+- **Canales Mirakl Verificados `carrefour` y `phonehouse` (`registry.ts`, `channelCatalog.ts`, `moduleRegistry.ts`, `commissions.ts`, `orderNormalizer.ts`):**
+  - `carrefour`: `prod` `https://carrefoures-prod.mirakl.net`, `csvProfile: "es_fiscal"`, `leadtime: 2`, estados `11 / 10`, EAN `["ean_carrefour", "ean", "global_unique_id"]`, `defaultConditionMappings: {}`, `MIRAKL_CHANNEL_META.carrefour` (`carrefour_mirakl`, `no-reply@carrefour.es`, `ID Pedido Carrefour`).
+  - `phonehouse`: `prod` `https://phonehousespain-prod.mirakl.net`, `csvProfile: "es_fiscal"`, `leadtime: 2`, estados `11 / 1 / 2 / 3`, EAN `["ean_phonehouse", "ean", "global_unique_id"]`, `defaultConditionMappings: {}`, `MIRAKL_CHANNEL_META.phonehouse` (`phonehouse_mirakl`, `no-reply@phonehouse.es`, `ID Pedido PhoneHouse`), añadido a `MODULE_REGISTRY` (`defaultEnabled: false`) y `DEFAULT_MARKETPLACE_CHANNELS`.
+  - Equilibrado `featuredInExpand` (4 canales) en `channelCatalog.ts`; `worten` (`enabledInUi: false`) y canales Mirakl sin especificación verificable (`fnac`, `elcorteingles`, `conforama`, `decathlon`, `pixmania`) permanecen fuera del registro activo.
+- **Guarda Fail-Closed de Sandbox & Seguridad Operativa (`registry.ts`, `mirakl/client.ts`, `syncExecutor.ts`, `error-report/route.ts`, `orderEngine.ts`, `PcComponentesConfigCard.tsx`):**
+  - `urls.test` es ahora opcional en `MiraklChannelDefinition`; `getMiraklBaseUrl()` y `MiraklMmpClient` fallan cerrado (`throw`) si `environment === "test"` y `!channel.urls.test` (sin fallback a `prod`).
+  - `PcComponentesConfigCard.tsx` deshabilita y señala el botón `Staging / Eval` cuando el canal carece de URL sandbox verificada, conservando los defaults seguros `enabled: false` y `environment: "test"`.
+- **Conector WooCommerce (`wordpress/endtropia-woo-connector.php`, `src/lib/stores/connectorTemplate.ts`) y Migración PG16:**
+  - Añadidas claves `_ean_carrefour` / `ean_carrefour` al extractor batch del conector y sincronizado `EMBEDDED_CONNECTOR_B64`.
+  - Migración `migrations/20261127150000_phase5c1-mirakl-carrefour-phonehouse.sql`: seed idempotente de `marketplace_carrefour` y `marketplace_phonehouse` en `public.store_modules` con `enabled = false` para todas las tiendas.
+- **Tests Nativos (`node --test`):**
+  - Nueva suite `src/lib/marketplaces/mirakl/esFiscalCsv.test.ts` + ampliación en `src/lib/marketplaces/orders/orderNormalizer.test.ts` integradas en `npm run test:core`.
+
 ## [0.10.0] — Migración Completa a PostgreSQL 16 Self-Hosted y Auth SSR Nativa (Cero Dependencia InsForge)
 
 ### Añadido y Migrado

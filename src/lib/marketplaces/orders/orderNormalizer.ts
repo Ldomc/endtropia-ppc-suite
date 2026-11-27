@@ -41,6 +41,18 @@ const MIRAKL_CHANNEL_META: Record<string, MiraklChannelMeta> = {
     sourceDomain: "mediamarktsaturn.net",
     externalOrderMetaKey: "ID Pedido MediaMarkt",
   },
+  carrefour: {
+    paymentMethod: "carrefour_mirakl",
+    fallbackEmail: "no-reply@carrefour.es",
+    sourceDomain: "carrefour.es",
+    externalOrderMetaKey: "ID Pedido Carrefour",
+  },
+  phonehouse: {
+    paymentMethod: "phonehouse_mirakl",
+    fallbackEmail: "no-reply@phonehouse.es",
+    sourceDomain: "phonehouse.es",
+    externalOrderMetaKey: "ID Pedido PhoneHouse",
+  },
   worten: {
     paymentMethod: "worten_mirakl",
     fallbackEmail: "no-reply@worten.es",

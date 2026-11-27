@@ -31,9 +31,10 @@ export function PcComponentesConfigCard({
   const shortCode = channel?.shortCode ?? "Pc";
   const accentClass =
     channel?.accentClass ?? "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20";
-  const testHost = formatMiraklHost(channelDef?.urls.test ?? "https://pccomponentes-eval.mirakl.net");
+  const hasVerifiedTestUrl = Boolean(channelDef?.urls.test);
+  const testHost = channelDef?.urls.test ? formatMiraklHost(channelDef.urls.test) : "Sandbox no verificado";
   const prodHost = formatMiraklHost(
-    channelDef?.urls.prod ?? "https://pccomponentes-marketplace.mirakl.net"
+    channelDef?.urls.prod ?? "https://pccomponentes-prod.mirakl.net"
   );
 
   const apiKeyValue = onPendingApiKeyChange ? (pendingApiKey ?? "") : localApiKey;
@@ -49,7 +50,12 @@ export function PcComponentesConfigCard({
     }
   };
 
-  const envLabel = config.environment === "prod" ? "Producción" : "Staging (Eval)";
+  const envLabel =
+    config.environment === "prod"
+      ? "Producción"
+      : hasVerifiedTestUrl
+      ? "Staging (Eval)"
+      : "Staging (No verificado)";
   const credSummary = config.has_api_key
     ? `API Key lista (••••${config.api_key_last4})`
     : "Sin API Key";
@@ -129,27 +135,34 @@ export function PcComponentesConfigCard({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
           {/* Environment */}
           <div className="space-y-2">
-            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+            <span id="mirakl-env-label" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
               <Globe className="h-3.5 w-3.5" />
               Entorno Mirakl
-            </label>
-            <div className="grid grid-cols-2 gap-2">
+            </span>
+            <div role="group" aria-labelledby="mirakl-env-label" className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                disabled={disabled}
+                disabled={disabled || !hasVerifiedTestUrl}
+                aria-pressed={config.environment === "test"}
+                aria-describedby={!hasVerifiedTestUrl ? "mirakl-sandbox-unavailable" : undefined}
                 onClick={() => onChange({ environment: "test" })}
                 className={`px-3 py-2 text-xs font-medium rounded-lg border transition-all text-left ${
-                  config.environment === "test"
+                  !hasVerifiedTestUrl
+                    ? "border-border/60 bg-muted/40 text-muted-foreground opacity-65 cursor-not-allowed"
+                    : config.environment === "test"
                     ? "border-primary bg-primary/10 text-primary font-semibold"
                     : "border-border/70 hover:bg-muted text-muted-foreground"
                 }`}
               >
-                <div className="font-semibold">Staging / Eval</div>
+                <div className="font-semibold">
+                  {hasVerifiedTestUrl ? "Staging / Eval" : "Staging (No disp.)"}
+                </div>
                 <div className="text-[10px] opacity-75 truncate">{testHost}</div>
               </button>
               <button
                 type="button"
                 disabled={disabled}
+                aria-pressed={config.environment === "prod"}
                 onClick={() => onChange({ environment: "prod" })}
                 className={`px-3 py-2 text-xs font-medium rounded-lg border transition-all text-left ${
                   config.environment === "prod"
@@ -161,6 +174,11 @@ export function PcComponentesConfigCard({
                 <div className="text-[10px] opacity-75 truncate">{prodHost}</div>
               </button>
             </div>
+            {!hasVerifiedTestUrl && (
+              <p id="mirakl-sandbox-unavailable" className="text-[11px] text-amber-700 dark:text-amber-300">
+                Sin entorno Staging/Test verificado en este canal. Selecciona Producción antes de activar o sincronizar.
+              </p>
+            )}
           </div>
 
           {/* Shop ID */}

@@ -29,7 +29,7 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
 | **M03 Métricas & P&L** | `src/lib/metrics/` | `orders`, `channel_expenses`, `get_store_kpi_bundle()`, `get_store_advanced_insights()` | Activa |
 | **M04 Antifraude & CRM** | `src/lib/fraud/` | `orders`, `find_order_forensic_candidates()` | Activa |
 | **M05 Catálogo PIM** | `src/lib/catalog/`, `src/lib/ingest/` | `products`, `product_channel_overrides`, `stock_reservations`, `upsert_products_batch()`, `get_store_categories()` | Activa |
-| **M10 Mirakl Plug&Play** | `src/lib/marketplaces/` (`registry.ts`, `channelCatalog.ts`, `configDiff.ts`, `mirakl/`, `orders/`), `/api/stores/[id]/marketplaces/*`, `/api/cron/{sync-marketplaces,process-orders}` | `store_marketplace_configs`, `store_marketplace_credentials` (aislada `REVOKE ALL`), `marketplace_orders`, `reserve_stock_for_marketplace_order()`, `commit_marketplace_order_reservations()`, `get_store_categories()` (`SECURITY INVOKER`) | PcC + MediaMarkt + Isla 6A (`v0.9.1`) |
+| **M10 Mirakl Plug&Play** | `src/lib/marketplaces/` (`registry.ts`, `channelCatalog.ts`, `configDiff.ts`, `mirakl/`, `orders/`), `/api/stores/[id]/marketplaces/*`, `/api/cron/{sync-marketplaces,process-orders}` | `store_marketplace_configs`, `store_marketplace_credentials` (aislada `REVOKE ALL`), `marketplace_orders`, `reserve_stock_for_marketplace_order()`, `commit_marketplace_order_reservations()`, `get_store_categories()` (`SECURITY INVOKER`) | PcC + MediaMarkt + Carrefour + PhoneHouse + Isla 6A (`v0.10.1`) |
 | **M11 Comparadores & Feeds XML** | `src/lib/marketplaces/{idealo,kuantokusta}/`, `/api/feeds/{idealo,kuantokusta}/[feedFile]`, `/c/idealo/[storeSlug]/[productId]` | `channel_clicks`, `get_channel_click_audit()`, `store_marketplace_configs`, `store_marketplace_credentials` | 5B-2 Idealo + 5B-3 KuantoKusta (+ KMS 6A) |
 
 ---
@@ -60,9 +60,9 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
 * **Fase 5A (Motor Mirakl, Piloto PcComponentes, Bloque 0 Plug-and-Play):** Código completo (`v0.8.3`). **Único pendiente operativo:** activar `marketplace_pccomponentes` en `/admin`, ejecutar Volcado Completo (`📦`) de Movilines y validar 1 subida real con API Key de PcComponentes.
 * **Fase 5B (4 Islas Independientes — COMPLETADA):** **`5B-1` MediaMarkt Mirakl (`v0.8.2`)** · **`5B-2` Idealo XML Feed + Click Tracker CPC Forense (`v0.7.9`)** · **`5B-3` KuantoKusta XML Feed `hash32` + Tarifas MKP/DUO (`v0.8.1`)** · **`5B-4` Pestaña Marketplaces en `ProductDetailDialog` (`v0.8.4`)**.
 * **Fase 5C (Escalado por Familias):**
-  - **Feeds Catálogo & Comercio IA (`M11B`, con `shared/feedLoader.ts`):** Google Shopping (Merchant Center XML, sin Google Ads API), Meta Catalog, OpenAI Product Feed (ChatGPT Shopping).
-  - **Mirakl (`M10` vía `registry.ts`):** Worten, Carrefour, Fnac, PhoneHouse, El Corte Inglés, Conforama, Decathlon, Pixmania.
-  - **APIs Propias (`M12+`):** BackMarket, Amazon (SP-API), Temu, AliExpress, Shein, Wallapop.
+  - **Isla 5C-1 Mirakl MMP (`M10` vía `registry.ts`) `[PARCIAL VERIFICADA — v0.10.1]`:** Activados `carrefour` (`carrefoures-prod.mirakl.net`, estados `11/10`) y `phonehouse` (`phonehousespain-prod.mirakl.net`, estados `11/1/2/3`) con perfil `"es_fiscal"` (10 cols) y guarda fail-closed en sandbox. Diferidos sin inventar specs: `worten` (`enabledInUi: false`), `fnac`, `elcorteingles`, `conforama`, `decathlon`, `pixmania`.
+  - **Isla 5C-2 Feeds Catálogo & Comercio IA (`M11B`, con `shared/feedLoader.ts`):** Google Shopping (Merchant Center XML, sin Google Ads API), Meta Catalog, OpenAI Product Feed (pendiente).
+  - **Isla 5C-3 APIs Propias (`M12+`):** BackMarket, Amazon (SP-API), Temu, AliExpress, Shein, Wallapop (pendiente).
 * **Fase 6 (Pedidos & Stock):** **`6A` Motor Unificado de Pedidos & Auto-Aceptación de Marketplaces `[COMPLETADA — v0.9.1]`** (`marketplace_orders` + `reserve_stock_for_marketplace_order()` + `commit_marketplace_order_reservations()` + Mirakl `OR11`/`OR21` + KuantoKusta KMS paginado + conector WP v3.6.1 `order-create` + Telegram opcional por tienda) · **`6B` Radar de Conciliación Semántica de Stock** (pendiente).
 * **Fase 7:** Centro Unificado de Incidencias y Mensajería.
 
@@ -77,3 +77,6 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
 
 1. **Prueba real PcComponentes (Fase 5A):** A la espera de API Key real/eval de Movilines para confirmar `OF01` 202 + `OF02` `COMPLETE`.
 2. **Advisor InsForge:** Confirmar si suprimir los 2 avisos estructurales esperados (`rls-no-policy` en `store_integrations` y `dangerous-function` en `has_store_role`).
+3. **URLs Sandbox Carrefour y PhoneHouse (`Isla 5C-1`):** `flujos/*.json` solo documenta hosts `prod` (`carrefoures-prod.mirakl.net`, `phonehousespain-prod.mirakl.net`); sin URLs `test` verificadas (`getMiraklBaseUrl` falla cerrado en `environment === "test"`).
+4. **Canales Mirakl diferidos sin especificación (`Isla 5C-1b`):** `worten` (stub `enabledInUi: false` sin flujo en `flujos/`), `fnac`, `elcorteingles`, `conforama`, `decathlon` y `pixmania` carecen de host Mirakl, cabecera CSV y códigos `OF61` verificables en el repo.
+5. **Parámetro `OF01` `mode` vs `import_mode`:** `client.ts` envía query param `?mode=NORMAL`, mientras OpenAPI (`doc_mirakl/offers.md`) y `flujos/feed global` usan campo multipart `import_mode=NORMAL`; mantener observación hasta validar subida real.

@@ -3,7 +3,13 @@
 
 import { z } from "zod";
 
-export const miraklChannelKeySchema = z.enum(["pccomponentes", "mediamarkt", "worten"]);
+export const miraklChannelKeySchema = z.enum([
+  "pccomponentes",
+  "mediamarkt",
+  "carrefour",
+  "phonehouse",
+  "worten",
+]);
 export type MiraklChannelKey = z.infer<typeof miraklChannelKeySchema>;
 
 export interface MiraklStateOption {
@@ -16,7 +22,7 @@ export interface MiraklStrikePriceOption {
   label: string;
 }
 
-export type MiraklCsvProfile = "standard" | "mediamarkt";
+export type MiraklCsvProfile = "standard" | "mediamarkt" | "es_fiscal";
 
 export interface MiraklChannelDefinition {
   key: MiraklChannelKey;
@@ -25,7 +31,7 @@ export interface MiraklChannelDefinition {
   moduleKeys: string[];
   enabledInUi: boolean;
   urls: {
-    test: string;
+    test?: string;
     prod: string;
   };
   defaultEanPriority: string[];
@@ -95,6 +101,46 @@ export const MIRAKL_CHANNELS: Record<MiraklChannelKey, MiraklChannelDefinition> 
     // Zero hardcoded store-specific defaults; populated strictly from detected pa_estado terms
     defaultConditionMappings: {},
     errorPrefix: "[MediaMarkt] ",
+  },
+  carrefour: {
+    key: "carrefour",
+    label: "Carrefour",
+    moduleKey: "marketplace_carrefour",
+    moduleKeys: ["marketplace_carrefour", "channel_carrefour"],
+    enabledInUi: true,
+    urls: {
+      prod: "https://carrefoures-prod.mirakl.net",
+    },
+    defaultEanPriority: ["ean_carrefour", "ean", "global_unique_id"],
+    defaultLeadtimeToShip: 2,
+    csvProfile: "es_fiscal",
+    officialStates: [
+      { code: 11, label: "11 — Nuevo (Brand New)" },
+      { code: 10, label: "10 — Reacondicionado / Renovado" },
+    ],
+    defaultConditionMappings: {},
+    errorPrefix: "[Carrefour] ",
+  },
+  phonehouse: {
+    key: "phonehouse",
+    label: "PhoneHouse",
+    moduleKey: "marketplace_phonehouse",
+    moduleKeys: ["marketplace_phonehouse", "channel_phonehouse"],
+    enabledInUi: true,
+    urls: {
+      prod: "https://phonehousespain-prod.mirakl.net",
+    },
+    defaultEanPriority: ["ean_phonehouse", "ean", "global_unique_id"],
+    defaultLeadtimeToShip: 2,
+    csvProfile: "es_fiscal",
+    officialStates: [
+      { code: 11, label: "11 — Nuevo (Brand New)" },
+      { code: 1, label: "1 — Reacondicionado: Como nuevo / Premium" },
+      { code: 2, label: "2 — Reacondicionado: Excelente / Muy bueno" },
+      { code: 3, label: "3 — Reacondicionado: Bueno / Usado" },
+    ],
+    defaultConditionMappings: {},
+    errorPrefix: "[PhoneHouse] ",
   },
   worten: {
     key: "worten",

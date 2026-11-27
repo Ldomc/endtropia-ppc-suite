@@ -189,6 +189,7 @@ export async function processStoreMarketplaceOrders(params: {
       const def = getMiraklChannel(cfg.channel_key);
       const cred = credsByKey.get(cfg.channel_key);
       if (!def || !cred?.api_key?.trim()) continue;
+      if ((cfg.environment ?? "test") === "test" && !def.urls.test) continue;
       if (!def.moduleKeys.some((k) => enabledModules.has(k))) continue;
       adapters.push(
         new MiraklOrderAdapter({

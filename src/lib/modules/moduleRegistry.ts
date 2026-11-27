@@ -50,6 +50,14 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     defaultEnabled: false,
     requiresIntegration: true,
   },
+  marketplace_phonehouse: {
+    key: "marketplace_phonehouse",
+    name: "PhoneHouse (Mirakl)",
+    description: "Publicación de catálogo y recepción de pedidos en PhoneHouse España.",
+    category: "marketplace",
+    defaultEnabled: false,
+    requiresIntegration: true,
+  },
   marketplace_kuantokusta: {
     key: "marketplace_kuantokusta",
     name: "KuantoKusta (Portugal)",
