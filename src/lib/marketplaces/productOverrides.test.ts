@@ -118,6 +118,7 @@ describe("sortChannelsForProductTab", () => {
         "google_shopping",
         "meta_catalog",
         "openai_feed",
+        "backmarket",
       ]
     );
   });

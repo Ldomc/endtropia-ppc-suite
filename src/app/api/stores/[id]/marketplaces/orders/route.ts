@@ -72,24 +72,30 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 
   // Dynamically project ONLY order-capable channels that THIS store actually has active
   const channelReadiness = CHANNEL_CATALOG.filter(
-    (ch) => ch.implementedInHub && (ch.family === "mirakl" || ch.key === "kuantokusta")
+    (ch) => ch.implementedInHub && (ch.family === "mirakl" || ch.key === "kuantokusta" || ch.key === "backmarket")
   )
     .map((ch) => {
       const cred = credsMap.get(ch.key);
       let modEnabled = false;
       let hasCreds = false;
+      let familyLabel = "Mirakl OR11/OR21";
       if (isMiraklChannelKey(ch.key)) {
         const def = getMiraklChannel(ch.key);
         modEnabled = Boolean(def?.moduleKeys.some((k) => enabledModules.has(k)));
         hasCreds = Boolean(cred?.api_key && cred.api_key.trim().length > 0);
       } else if (ch.key === "kuantokusta") {
+        familyLabel = "KuantoKusta KMS";
         modEnabled = enabledModules.has("marketplace_kuantokusta");
         hasCreds = Boolean(cred?.secondary_api_key && cred.secondary_api_key.trim().length > 0);
+      } else if (ch.key === "backmarket") {
+        familyLabel = "BackMarket API";
+        modEnabled = enabledModules.has("marketplace_backmarket");
+        hasCreds = Boolean(cred?.api_key && cred.api_key.trim().length > 0);
       }
       return {
         key: ch.key,
         label: ch.name,
-        family: ch.family === "mirakl" ? "Mirakl OR11/OR21" : "KuantoKusta KMS",
+        family: familyLabel,
         moduleEnabled: modEnabled,
         channelEnabled: enabledConfigs.get(ch.key) ?? false,
         hasOrderCredentials: hasCreds,

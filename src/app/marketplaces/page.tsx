@@ -15,6 +15,7 @@ import {
   getCatalogFeedChannel,
   parseCatalogFeedExtraSettings,
 } from "@/lib/marketplaces/catalogFeeds/types";
+import { parseBackMarketExtraSettings } from "@/lib/marketplaces/backmarket/types";
 import type { SyncSummary } from "@/lib/marketplaces/mirakl/types";
 import { getSessionContext } from "@/lib/stores/getAccessibleStores";
 
@@ -134,6 +135,18 @@ export default async function MarketplacesPage({ searchParams }: MarketplacesPag
         categoryFilterMode: cfg?.category_filter_mode ?? "all",
         selectedCategoriesCount: Array.isArray(cfg?.selected_categories) ? cfg.selected_categories.length : 0,
         mappedConditionsCount: Object.keys(extra.condition_mappings_kk).length,
+      };
+    } else if (ch.key === "backmarket") {
+      const extra = parseBackMarketExtraSettings(cfg?.extra_settings);
+      initialSnapshots[ch.key] = {
+        channelKey: ch.key,
+        enabled: Boolean(cfg?.enabled),
+        moduleEnabled,
+        lastSyncAt: cfg?.last_sync_at ?? null,
+        lastSyncStatus: cfg?.last_sync_status ?? "idle",
+        lastSyncSummary: cfg?.last_sync_summary ?? {},
+        backmarketMarketsCount: extra.markets.length,
+        mappedConditionsCount: 0,
       };
     } else if (ch.family === "catalog_feed") {
       const feedDef = getCatalogFeedChannel(ch.key);

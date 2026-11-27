@@ -25,6 +25,7 @@ export interface MarketplaceChannelSnapshot {
   selectedCategoriesCount?: number;
   mappedConditionsCount?: number;
   feedFormat?: "XML" | "JSONL";
+  backmarketMarketsCount?: number;
 }
 
 export interface ChannelRequestRecord {

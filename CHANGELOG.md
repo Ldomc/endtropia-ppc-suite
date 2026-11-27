@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.13.0] — Fase 5C · Isla 5C-3a (`M12`): Conector Aislado BackMarket (CSV 20 cols Multi-Mercado UE + Pedidos)
+
+### Añadido y Mejorado
+- **Isla Aislada `src/lib/marketplaces/backmarket/` (`types.ts`, `csvBuilder.ts`, `client.ts`, `orderAdapter.ts`, `syncExecutor.ts`, `README.md`):**
+  - `csvBuilder.ts`: generador puro multi-mercado de 20 columnas (`ean;category_id;title;description;brand;price_new;weight;image1;color;sim_lock;screen_size;model;storage;memory;dual_sim;network;sku;quantity;price;state`) con los 13 mercados UE (`es-es`, `fr-fr`, `de-de`, `sv-se`, etc.), enums localizados por idioma, `CATEGORY_MAP` (`2`, `5`, `170`, `511`, `559`) + `category_id_overrides`, gross-up neto `PVP / (1 - pct/100)` (`calculateOfferPrice`), conversión SEK en `sv-se`, resta de `stock_reservations` + `safety_stock`, y omisión estricta cuando `pa_estado` (`{9,0,1,2,3}`) o `category_id` no están mapeados.
+  - `client.ts` & `syncExecutor.ts`: cliente HTTP `https://www.backmarket.fr` con `Authorization: Basic` aislado en `store_marketplace_credentials` + `User-Agent`, subida `POST /ws/listings` por mercado activo y polling `GET /ws/tasks/{taskId}` con gating fail-closed sobre `store_modules.marketplace_backmarket`.
+  - `orderAdapter.ts` + `orders/orderAdapters.ts`: adaptador `BackMarketOrderAdapter` (`GET /ws/orders?date_creation=...` y `POST /ws/orders/{id}/` con `new_state: 2`) conectado a `orderEngine.ts` (extractando `orderAdapters.ts` para mantener `<= 300` líneas) y a `GET /api/stores/[id]/marketplaces/orders` (`channel_readiness`).
+- **APIs, UI y Hub (`/api/stores/[id]/marketplaces/backmarket/{config,conditions,sync,status}`, `BackMarketChannelWorkspace.tsx`, `BackMarketSettingsCards.tsx`, `useBackMarketChannelState.ts`):**
+  - Espacio de trabajo de 4 pestañas (*Resumen*, *Publicación*, *Reglas*, *Mapeo*), tarjetas Hub SSR (`hubCardMeta.ts`, `page.tsx`), selector multi-mercado UE, visor de tareas `/ws/tasks` y corrección en `ConditionMapperCard.tsx` (`officialStates[0]?.code`).
+- **Migración PG16 & Verificación (`migrations/20261127180000_phase5c3a-backmarket-module.sql`, `csvBuilder.test.ts`):**
+  - Seed idempotente de `marketplace_backmarket` con `enabled = false` en `movilines` y `zomvy`. Suite nativa `csvBuilder.test.ts` integrada en `npm run test:core`.
+
 ## [0.12.0] — Fase 6 · Isla 6B: Radar de Conciliación Semántica de Stock y Títulos (`stock_reconciliation`)
 
 ### Añadido y Mejorado

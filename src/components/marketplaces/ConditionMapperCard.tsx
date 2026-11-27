@@ -24,7 +24,7 @@ export function ConditionMapperCard({
   onToggle,
 }: ConditionMapperCardProps) {
   const [customKey, setCustomKey] = useState("");
-  const [customCode, setCustomCode] = useState<number>(11);
+  const [customCode, setCustomCode] = useState<number>(officialStates[0]?.code ?? 11);
 
   const handleAddCustom = (e: React.FormEvent) => {
     e.preventDefault();

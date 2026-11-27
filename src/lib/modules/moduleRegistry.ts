@@ -106,6 +106,14 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     defaultEnabled: false,
     requiresIntegration: true,
   },
+  marketplace_backmarket: {
+    key: "marketplace_backmarket",
+    name: "BackMarket (API)",
+    description: "Publicación multi-mercado CSV y gestión de pedidos reacondicionados en BackMarket.",
+    category: "marketplace",
+    defaultEnabled: false,
+    requiresIntegration: true,
+  },
   marketplace_wallapop: {
     key: "marketplace_wallapop",
     name: "Wallapop",

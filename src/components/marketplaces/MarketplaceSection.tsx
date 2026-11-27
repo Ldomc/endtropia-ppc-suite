@@ -17,6 +17,7 @@ import { MarketplaceCatalogView } from "./MarketplaceCatalogView";
 import { MiraklChannelWorkspace } from "./MiraklChannelWorkspace";
 import { IdealoChannelWorkspace } from "./IdealoChannelWorkspace";
 import { KuantoKustaChannelWorkspace } from "./KuantoKustaChannelWorkspace";
+import { BackMarketChannelWorkspace } from "./BackMarketChannelWorkspace";
 import { CatalogFeedWorkspace } from "./CatalogFeedWorkspace";
 import { ChannelRequestDialog } from "./ChannelRequestDialog";
 import type {
@@ -130,6 +131,16 @@ export function MarketplaceSection({
           <KuantoKustaChannelWorkspace
             storeId={storeId}
             storeSlug={storeSlug}
+            channel={activeChannel}
+            activeTab={activeTab}
+            onTabChange={handleTabChange}
+            onBackToHub={handleBackToHub}
+            onSwitchChannel={handleOpenChannel}
+            onSnapshotUpdate={handleSnapshotUpdate}
+          />
+        ) : activeChannel.key === "backmarket" ? (
+          <BackMarketChannelWorkspace
+            storeId={storeId}
             channel={activeChannel}
             activeTab={activeTab}
             onTabChange={handleTabChange}

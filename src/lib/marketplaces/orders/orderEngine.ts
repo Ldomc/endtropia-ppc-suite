@@ -2,11 +2,7 @@
 // Fail-closed on store_modules.order_auto_accept and channel modules; uses atomic PostgreSQL reservations
 
 import type { createInsForgeAdminClient } from "@/lib/insforge/server";
-import { parseKuantoKustaExtraSettings } from "../kuantokusta/types";
-import { resolveMiraklEffectiveBaseUrl } from "../mirakl/platformDiscovery";
-import { getMiraklChannel, isMiraklChannelKey } from "../registry";
-import { KuantoKustaOrderAdapter } from "./kuantoKustaAdapter";
-import { MiraklOrderAdapter } from "./miraklAdapter";
+import { buildStoreOrderAdapters } from "./orderAdapters";
 import {
   processChannelOrdersCore,
   type ExistingMarketplaceOrderState,
@@ -15,7 +11,6 @@ import {
 } from "./orderEngineCore";
 import type {
   ChannelOrdersRunResult,
-  MarketplaceOrderAdapter,
   NormalizedOrderLine,
   StoreOrdersRunResult,
 } from "./types";
@@ -177,37 +172,18 @@ export async function processStoreMarketplaceOrders(params: {
     credsByKey.set(c.channel_key, c);
   }
 
-  const adapters: MarketplaceOrderAdapter[] = [];
-  for (const cfg of (configsRes.data as Array<{
-    channel_key: string;
-    environment: "test" | "prod" | null;
-    shop_id: string | null;
-    extra_settings: Record<string, unknown> | null;
-  }> | null) ?? []) {
-    if (channelFilter && cfg.channel_key !== channelFilter) continue;
-
-    if (isMiraklChannelKey(cfg.channel_key)) {
-      const def = getMiraklChannel(cfg.channel_key);
-      const cred = credsByKey.get(cfg.channel_key);
-      if (!def || !cred?.api_key?.trim() || !def.moduleKeys.some((k) => enabledModules.has(k))) continue;
-      let baseUrlOverride: string;
-      try {
-        baseUrlOverride = resolveMiraklEffectiveBaseUrl(def.key, cfg.environment ?? "test", cfg.extra_settings?.custom_api_url);
-      } catch { continue; }
-      adapters.push(
-        new MiraklOrderAdapter({
-          apiKey: cred.api_key.trim(), channelKey: def.key, channelLabel: def.label,
-          environment: cfg.environment ?? "test", baseUrlOverride, shopId: cfg.shop_id,
-        })
-      );
-    } else if (cfg.channel_key === "kuantokusta") {
-      if (!enabledModules.has("marketplace_kuantokusta")) continue;
-      const kmsKey = credsByKey.get("kuantokusta")?.secondary_api_key?.trim();
-      if (!kmsKey) continue;
-      const extra = parseKuantoKustaExtraSettings(cfg.extra_settings);
-      adapters.push(new KuantoKustaOrderAdapter({ kmsApiKey: kmsKey, idSuffix: extra.id_suffix }));
-    }
-  }
+  const adapters = buildStoreOrderAdapters({
+    configs:
+      (configsRes.data as Array<{
+        channel_key: string;
+        environment: "test" | "prod" | null;
+        shop_id: string | null;
+        extra_settings: Record<string, unknown> | null;
+      }> | null) ?? [],
+    credsByKey,
+    enabledModules,
+    channelFilter,
+  });
 
   if (adapters.length === 0) {
     return { ok: true, storeId, moduleEnabled: true, channels: [] };

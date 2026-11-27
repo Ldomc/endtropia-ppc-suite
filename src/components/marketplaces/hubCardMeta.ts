@@ -30,6 +30,7 @@ export function buildHubCardPresentation(
   const isIdealo = channel.key === "idealo";
   const isKuantoKusta = channel.key === "kuantokusta";
   const isCatalogFeed = channel.family === "catalog_feed";
+  const isBackMarket = channel.key === "backmarket";
   const isFeedChannel = isIdealo || isKuantoKusta || isCatalogFeed;
   const summary = snap?.lastSyncSummary ?? {};
   const unmappedCount = summary.skipped_unmapped_condition ?? 0;
@@ -89,6 +90,12 @@ export function buildHubCardPresentation(
         ["Formato", snap?.feedFormat ?? (channel.key === "openai_feed" ? "JSONL" : "XML"), true],
         ["Filtro categorías", filterLabel],
         ["Estados mapeados", `${snap?.mappedConditionsCount ?? 0} reglas`],
+      ]
+    : isBackMarket
+    ? [
+        ["Ofertas exportadas", String(summary.exported_offers ?? "—"), true],
+        ["Mercados UE", `${snap?.backmarketMarketsCount ?? 1} activos`],
+        ["Última sincronización", formatRelativeTime(snap?.lastSyncAt)],
       ]
     : [
         ["Ofertas publicadas", String(summary.lines_in_success ?? summary.exported_offers ?? "—"), true],
