@@ -18,9 +18,9 @@
     "semantic_hash": "45481d6c3a309a35b27bcc0b644ef238"
   },
   "package.json": {
-    "mtime": 1795792405.6602054,
-    "seen": 1795792490.1015494,
-    "ast_hash": "c783f592ae2f4b5f2eb7c8ee938bf58c",
+    "mtime": 1795792797.2367487,
+    "seen": 1795793024.3875687,
+    "ast_hash": "b27198aef4871a3b81a69a10e1325469",
     "semantic_hash": ""
   },
   "postcss.config.mjs": {
@@ -132,21 +132,21 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1795790867.569088,
-    "seen": 1795790915.423861,
-    "ast_hash": "cda5a7c1304717b16753e3dbbcc756a4",
+    "mtime": 1795792945.7814085,
+    "seen": 1795793024.420569,
+    "ast_hash": "9f39341dfd051b2627c8545e27552422",
     "semantic_hash": ""
   },
   "DESARROLLO_POR_FASES.md": {
-    "mtime": 1795792404.5875263,
-    "seen": 1795792490.1528907,
-    "ast_hash": "1de4cf1eb2db63f5b4025e45f94503c6",
+    "mtime": 1795792875.5465093,
+    "seen": 1795793024.4205706,
+    "ast_hash": "147699453c196d30d19f9c7c387bf5dc",
     "semantic_hash": ""
   },
   "MEMORY.md": {
-    "mtime": 1795792404.791151,
-    "seen": 1795792490.153322,
-    "ast_hash": "16e8351ef0adf2fbe4f8c6b7213b8031",
+    "mtime": 1795792874.6325538,
+    "seen": 1795793024.4206793,
+    "ast_hash": "0fe755a62d3be8ce8b3a13eac6598e7b",
     "semantic_hash": ""
   },
   "README.md": {
@@ -240,9 +240,9 @@
     "semantic_hash": "4cde3823536fe4babd5997346ac4d083"
   },
   "src/lib/metrics/commissions.ts": {
-    "mtime": 1795790706.8969,
-    "seen": 1795790915.420923,
-    "ast_hash": "364814eee3d6daa6b62063f9929c10da",
+    "mtime": 1795792792.7716334,
+    "seen": 1795793024.4168034,
+    "ast_hash": "9de91703cfb7299b4b3381a7e9b01efb",
     "semantic_hash": ""
   },
   "src/lib/metrics/orderMetrics.test.ts": {
@@ -1074,9 +1074,9 @@
     "semantic_hash": ""
   },
   "src/lib/modules/moduleRegistry.ts": {
-    "mtime": 1795792410.1102026,
-    "seen": 1795792490.1499116,
-    "ast_hash": "e29974c34d3de12289b8642016f04212",
+    "mtime": 1795792791.972984,
+    "seen": 1795793024.4185028,
+    "ast_hash": "f95557918a26d96699d419919584a5e7",
     "semantic_hash": ""
   },
   "src/types/catalog.ts": {
@@ -1440,9 +1440,9 @@
     "semantic_hash": ""
   },
   "src/lib/marketplaces/mirakl/syncExecutor.ts": {
-    "mtime": 1795790756.4515254,
-    "seen": 1795790915.419233,
-    "ast_hash": "9439b6d52b049b6332166df0a8af3ec6",
+    "mtime": 1795792830.5740118,
+    "seen": 1795793024.41484,
+    "ast_hash": "5079768b0cfc12163929f6780f428463",
     "semantic_hash": ""
   },
   "migrations/20261124202400_get-store-categories-parent.sql": {
@@ -1470,15 +1470,15 @@
     "semantic_hash": ""
   },
   "src/app/api/stores/[id]/marketplaces/[channel]/config/route.ts": {
-    "mtime": 1795702387.2432046,
-    "seen": 1795702434.9549642,
-    "ast_hash": "74c1fa9a13ce053ad553aaace098d7d5",
+    "mtime": 1795792827.5189605,
+    "seen": 1795793024.3907552,
+    "ast_hash": "940eaeedd817b7de7a61e94322f5a5fb",
     "semantic_hash": ""
   },
   "src/app/api/stores/[id]/marketplaces/[channel]/error-report/route.ts": {
-    "mtime": 1795790757.1793187,
-    "seen": 1795790915.3983781,
-    "ast_hash": "9d415bebfb16092b82e1ddc3bee12f1e",
+    "mtime": 1795792832.983232,
+    "seen": 1795793024.3907595,
+    "ast_hash": "2254f37ed8a39c743c7b2fec5cb834c5",
     "semantic_hash": ""
   },
   "src/app/api/stores/[id]/marketplaces/[channel]/status/route.ts": {
@@ -1494,9 +1494,9 @@
     "semantic_hash": ""
   },
   "src/lib/marketplaces/registry.ts": {
-    "mtime": 1795790717.1500757,
-    "seen": 1795790915.4204874,
-    "ast_hash": "d45a9ddb3f319e817e1fb94576c6e193",
+    "mtime": 1795792793.898063,
+    "seen": 1795793024.4161284,
+    "ast_hash": "b86179767fc6be3c009ade47b1575480",
     "semantic_hash": ""
   },
   "src/lib/auth/README.md": {
@@ -1524,9 +1524,9 @@
     "semantic_hash": ""
   },
   "src/lib/marketplaces/README.md": {
-    "mtime": 1795792408.080387,
-    "seen": 1795792490.157851,
-    "ast_hash": "dd662c2e8fc0a1fd2e3abfd1ee85eb71",
+    "mtime": 1795792876.4154727,
+    "seen": 1795793024.4234426,
+    "ast_hash": "8c96f44cea34cb637f1872e68a14b604",
     "semantic_hash": ""
   },
   "src/lib/metrics/README.md": {
@@ -1692,9 +1692,9 @@
     "semantic_hash": ""
   },
   "src/components/marketplaces/MiraklChannelWorkspace.tsx": {
-    "mtime": 1795702388.4373443,
-    "seen": 1795702434.9851205,
-    "ast_hash": "27d6d68fc336b6c7ebc3952cf375079a",
+    "mtime": 1795792913.4703536,
+    "seen": 1795793024.4043326,
+    "ast_hash": "ad47a34d21db26ac99955b4e3ebbf28c",
     "semantic_hash": ""
   },
   "src/components/marketplaces/MiraklPriceSimulatorCard.tsx": {
@@ -1704,15 +1704,15 @@
     "semantic_hash": ""
   },
   "src/components/marketplaces/useMiraklChannelState.ts": {
-    "mtime": 1795702388.544562,
-    "seen": 1795702434.9866152,
-    "ast_hash": "2df4b8f36aad47a3f4562ff2d77a1ef9",
+    "mtime": 1795792869.7338705,
+    "seen": 1795793024.4056509,
+    "ast_hash": "d5fd82c46b4f9a71f52431e24ccd812f",
     "semantic_hash": ""
   },
   "src/lib/marketplaces/channelCatalog.ts": {
-    "mtime": 1795792409.0924354,
-    "seen": 1795792490.1385813,
-    "ast_hash": "0128a6c098769a5d89ebeea4a7bd8137",
+    "mtime": 1795792914.1770296,
+    "seen": 1795793024.4121542,
+    "ast_hash": "67c909b9b69a141f7a9cb52988532b5c",
     "semantic_hash": ""
   },
   "src/lib/marketplaces/configDiff.test.ts": {
@@ -1722,9 +1722,9 @@
     "semantic_hash": ""
   },
   "src/lib/marketplaces/configDiff.ts": {
-    "mtime": 1795792256.4579494,
-    "seen": 1795792490.1387732,
-    "ast_hash": "bcd2169e4e64fd00361a4a9d5e776d3c",
+    "mtime": 1795792873.1202204,
+    "seen": 1795793024.412266,
+    "ast_hash": "947564cbddccd53bf7a371863ccd387a",
     "semantic_hash": ""
   },
   "src/app/api/feeds/kuantokusta/[feedFile]/route.ts": {
@@ -1830,9 +1830,9 @@
     "semantic_hash": ""
   },
   "src/lib/marketplaces/productOverrides.test.ts": {
-    "mtime": 1795792409.4441123,
-    "seen": 1795792490.1458306,
-    "ast_hash": "7f94442bda68705344c5bf9f9e31e69e",
+    "mtime": 1795792796.3463879,
+    "seen": 1795793024.4159808,
+    "ast_hash": "262e7f56d633b83d5c76228bfb87ff16",
     "semantic_hash": ""
   },
   "src/lib/marketplaces/productOverrides.ts": {
@@ -1872,9 +1872,9 @@
     "semantic_hash": ""
   },
   "src/lib/marketplaces/orders/miraklAdapter.ts": {
-    "mtime": 1795710969.568993,
-    "seen": 1795711522.062304,
-    "ast_hash": "2e48efaac6655f935b39683411da3730",
+    "mtime": 1795792833.8376462,
+    "seen": 1795793024.415095,
+    "ast_hash": "0c585138725c15674ca5cba854b29ce7",
     "semantic_hash": ""
   },
   "src/lib/marketplaces/orders/miraklTypes.ts": {
@@ -1884,9 +1884,9 @@
     "semantic_hash": ""
   },
   "src/lib/marketplaces/orders/orderEngine.ts": {
-    "mtime": 1795790758.7008479,
-    "seen": 1795790915.4196362,
-    "ast_hash": "65d487e208e748122c6b7ced2c26b1e9",
+    "mtime": 1795792835.5474968,
+    "seen": 1795793024.4152095,
+    "ast_hash": "04b787c2288eee5b395d67b9d9ac45ce",
     "semantic_hash": ""
   },
   "src/lib/marketplaces/orders/orderEngineCore.test.ts": {
@@ -1908,9 +1908,9 @@
     "semantic_hash": ""
   },
   "src/lib/marketplaces/orders/orderNormalizer.ts": {
-    "mtime": 1795790757.9332573,
-    "seen": 1795790915.4199173,
-    "ast_hash": "5f7b515a683b152fa9308870dd808438",
+    "mtime": 1795792795.4382217,
+    "seen": 1795793024.4155402,
+    "ast_hash": "c60d12e76c3bac4e825eb131318dcafe",
     "semantic_hash": ""
   },
   "src/lib/marketplaces/orders/types.ts": {
@@ -2070,9 +2070,9 @@
     "semantic_hash": ""
   },
   "src/lib/marketplaces/mirakl/esFiscalCsv.test.ts": {
-    "mtime": 1795790812.0191977,
-    "seen": 1795790915.4188132,
-    "ast_hash": "d1a88d17bf38779c97758033cff3d48f",
+    "mtime": 1795792944.9035447,
+    "seen": 1795793024.4142256,
+    "ast_hash": "cbc1f9248d5a902e1e3ad32f9991919a",
     "semantic_hash": ""
   },
   "migrations/20261127161500_phase5c2-catalog-feeds.sql": {
@@ -2157,6 +2157,42 @@
     "mtime": 1795792160.7436366,
     "seen": 1795792490.1461887,
     "ast_hash": "6f92e11ae4d281b37b3abc15def8769f",
+    "semantic_hash": ""
+  },
+  "migrations/20261127164500_phase5c1b-mirakl-expansion.sql": {
+    "mtime": 1795792764.8250725,
+    "seen": 1795793024.387447,
+    "ast_hash": "63d5b425a1357733547ef3886045844b",
+    "semantic_hash": ""
+  },
+  "src/app/api/stores/[id]/marketplaces/[channel]/discover/route.ts": {
+    "mtime": 1795792826.003118,
+    "seen": 1795793024.3907573,
+    "ast_hash": "4065b243ff5d638ab294d6e1d75c5e3d",
+    "semantic_hash": ""
+  },
+  "src/components/marketplaces/MiraklDiscoveryPanel.tsx": {
+    "mtime": 1795792869.108677,
+    "seen": 1795793024.4043348,
+    "ast_hash": "0632cfca5ff0fac3d5d9ff4b476befaf",
+    "semantic_hash": ""
+  },
+  "src/lib/marketplaces/mirakl/platformDiscovery.test.ts": {
+    "mtime": 1795792766.468938,
+    "seen": 1795793024.4145634,
+    "ast_hash": "0d0e81a0288f2a96c2378aebe3cdeb56",
+    "semantic_hash": ""
+  },
+  "src/lib/marketplaces/mirakl/platformDiscovery.ts": {
+    "mtime": 1795792765.6286447,
+    "seen": 1795793024.4145656,
+    "ast_hash": "94c03b7d0e0ad9077245549d230e433c",
+    "semantic_hash": ""
+  },
+  "src/lib/marketplaces/orders/miraklChannelMeta.ts": {
+    "mtime": 1795792767.3197713,
+    "seen": 1795793024.4150968,
+    "ast_hash": "d9ce8dfab1d213bf80f6bf9b86097b44",
     "semantic_hash": ""
   },
   "package-lock.json": {

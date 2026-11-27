@@ -152,7 +152,34 @@ export function useMiraklChannelState({
     } finally {
       setIsSyncing(false);
     }
-  }, [storeId, channelKey, channelName]);
+    }, [storeId, channelKey, channelName]);
+
+  const applyDiscoveredMetadata = useCallback(
+    (payload: {
+      states: ConditionOption[];
+      fields: Array<{ code: string; label: string; type: string; required: boolean; entity: string }>;
+      recommendedProfile: string;
+      discoveredAt: string;
+    }) => {
+      const mergeExtra = (prev: StoreMarketplaceConfigPublic | null) =>
+        prev
+          ? {
+              ...prev,
+              extra_settings: {
+                ...(prev.extra_settings || {}),
+                discovered_states: payload.states,
+                discovered_offer_fields: payload.fields,
+                recommended_csv_profile: payload.recommendedProfile,
+                discovered_at: payload.discoveredAt,
+              },
+            }
+          : prev;
+      setSavedConfig(mergeExtra);
+      setDraftConfig(mergeExtra);
+      if (payload.states.length > 0) setOfficialStates(payload.states);
+    },
+    []
+  );
 
   return {
     savedConfig,
@@ -167,6 +194,7 @@ export function useMiraklChannelState({
     saveSuccess,
     errorMessage,
     patchDraft,
+    applyDiscoveredMetadata,
     handleSave,
     handleDiscard,
     handleTriggerSync,

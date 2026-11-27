@@ -12,6 +12,7 @@ export interface MiraklOrderAdapterOptions {
   channelKey: MiraklChannelKey;
   channelLabel: string;
   environment: MiraklEnvironment;
+  baseUrlOverride?: string;
   shopId?: string | null;
 }
 
@@ -30,6 +31,7 @@ export class MiraklOrderAdapter implements MarketplaceOrderAdapter {
       apiKey: options.apiKey,
       channelKey: options.channelKey,
       environment: options.environment,
+      baseUrlOverride: options.baseUrlOverride,
       shopId: options.shopId,
     });
   }

@@ -6,6 +6,7 @@ import { createInsForgeAdminClient, createInsForgeServerClient } from "@/lib/ins
 import { requireStoreRole } from "@/lib/stores/storeAuth";
 import { getMiraklChannel } from "@/lib/marketplaces/registry";
 import { MiraklMmpClient } from "@/lib/marketplaces/mirakl/client";
+import { resolveMiraklEffectiveBaseUrl } from "@/lib/marketplaces/mirakl/platformDiscovery";
 import type { SyncSummary } from "@/lib/marketplaces/mirakl/types";
 
 interface RouteContext {
@@ -27,7 +28,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   const insforge = await createInsForgeServerClient();
   const { data: config } = await insforge.database
     .from("store_marketplace_configs")
-    .select("environment, shop_id, last_sync_summary")
+    .select("environment, shop_id, extra_settings, last_sync_summary")
     .eq("store_id", storeId)
     .eq("channel_key", channelDef.key)
     .maybeSingle();
@@ -52,10 +53,13 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   }
 
   try {
+    const customUrl = (config?.extra_settings as Record<string, unknown> | null)?.custom_api_url;
+    const baseUrlOverride = resolveMiraklEffectiveBaseUrl(channelDef.key, config?.environment ?? "test", customUrl);
     const client = new MiraklMmpClient({
       apiKey: cred.api_key.trim(),
       channelKey: channelDef.key,
       environment: config?.environment ?? "test",
+      baseUrlOverride,
       shopId: config?.shop_id,
     });
     const csvContent = await client.getErrorReport(importId);

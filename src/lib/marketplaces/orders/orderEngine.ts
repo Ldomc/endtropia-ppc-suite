@@ -3,6 +3,7 @@
 
 import type { createInsForgeAdminClient } from "@/lib/insforge/server";
 import { parseKuantoKustaExtraSettings } from "../kuantokusta/types";
+import { resolveMiraklEffectiveBaseUrl } from "../mirakl/platformDiscovery";
 import { getMiraklChannel, isMiraklChannelKey } from "../registry";
 import { KuantoKustaOrderAdapter } from "./kuantoKustaAdapter";
 import { MiraklOrderAdapter } from "./miraklAdapter";
@@ -188,16 +189,15 @@ export async function processStoreMarketplaceOrders(params: {
     if (isMiraklChannelKey(cfg.channel_key)) {
       const def = getMiraklChannel(cfg.channel_key);
       const cred = credsByKey.get(cfg.channel_key);
-      if (!def || !cred?.api_key?.trim()) continue;
-      if ((cfg.environment ?? "test") === "test" && !def.urls.test) continue;
-      if (!def.moduleKeys.some((k) => enabledModules.has(k))) continue;
+      if (!def || !cred?.api_key?.trim() || !def.moduleKeys.some((k) => enabledModules.has(k))) continue;
+      let baseUrlOverride: string;
+      try {
+        baseUrlOverride = resolveMiraklEffectiveBaseUrl(def.key, cfg.environment ?? "test", cfg.extra_settings?.custom_api_url);
+      } catch { continue; }
       adapters.push(
         new MiraklOrderAdapter({
-          apiKey: cred.api_key.trim(),
-          channelKey: def.key,
-          channelLabel: def.label,
-          environment: cfg.environment ?? "test",
-          shopId: cfg.shop_id,
+          apiKey: cred.api_key.trim(), channelKey: def.key, channelLabel: def.label,
+          environment: cfg.environment ?? "test", baseUrlOverride, shopId: cfg.shop_id,
         })
       );
     } else if (cfg.channel_key === "kuantokusta") {

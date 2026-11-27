@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.11.1] — Fase 5C · Isla 5C-1b: Autodescubrimiento Mirakl (`OF61`/`AF01`), URL API Personalizada SSRF-Safe y 5 Canales Mirakl
+
+### Añadido y Mejorado
+- **Autodescubrimiento Oficial Mirakl (`src/lib/marketplaces/mirakl/platformDiscovery.ts`, `/api/stores/[id]/marketplaces/[channel]/discover`, `MiraklDiscoveryPanel.tsx`):**
+  - Nuevos helpers `discoverMiraklPlatformMetadata()`, `parseOf61StatesResponse()` (`GET /api/offers/states`), `parseAf01OfferFieldsResponse()` (`GET /api/additional_fields?entities=OFFER`) y `recommendCsvProfileFromAf01()` con cacheo seguro en `store_marketplace_configs.extra_settings`.
+  - Validación SSRF estricta (`validateCustomMiraklUrl()` solo HTTPS sin credenciales ni rangos privados/localhost) y `resolveMiraklEffectiveBaseUrl()` conectados en `config` `PUT`, `syncExecutor.ts`, `error-report/route.ts`, `miraklAdapter.ts` y `orderEngine.ts`.
+  - Nuevo panel `MiraklDiscoveryPanel.tsx` en pestaña *Publicación* de `MiraklChannelWorkspace.tsx` + preferencia automática por los estados `OF61` detectados frente a los estáticos.
+- **Expansión Familia Mirakl (`registry.ts`, `channelCatalog.ts`, `moduleRegistry.ts`, `commissions.ts`, `miraklChannelMeta.ts`):**
+  - Activados **`worten`** (`worten-prod.mirakl.net` / `worten-preprod.mirakl.net`), **`elcorteingles`** (`api.marketplace.elcorteingles.es`, `"es_fiscal"`), **`conforama`** (`conforama-prod.mirakl.net`), **`decathlon`** (`marketplace-decathlon-eu.mirakl.net`) y **`pixmania`** (`pixplace.pixmania.com`), manteniendo `fnac` diferido hasta confirmar Mirakl vs API nativa.
+  - Extraído `orders/miraklChannelMeta.ts` con los 9 canales Mirakl para normalización `OR11`/`OR21`.
+- **Migración PG16 & Tests (`migrations/20261127164500_phase5c1b-mirakl-expansion.sql`, `platformDiscovery.test.ts`):**
+  - Seed idempotente en `public.store_modules` con `enabled = false` en `movilines` y `zomvy`; suite nativa `platformDiscovery.test.ts` (`5/5`) y `npm run check` completo (`166/166` tests) en verde.
+
 ## [0.11.0] — Fase 5C · Isla 5C-2 (`M11B`): Familia Feeds de Catálogo & Comercio IA (Google Shopping XML, Meta Catalog XML, OpenAI Product Feed JSONL)
 
 ### Añadido y Mejorado

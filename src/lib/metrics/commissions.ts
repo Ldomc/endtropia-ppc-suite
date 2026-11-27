@@ -85,6 +85,11 @@ export const DEFAULT_MARKETPLACE_CHANNELS: Record<string, MarketplaceChannelConf
   amazon: { label: "Amazon", billingModel: "commission_in_price" },
   carrefour: { label: "Carrefour", billingModel: "commission_in_price" },
   phonehouse: { label: "PhoneHouse", billingModel: "commission_in_price" },
+  worten: { label: "Worten", billingModel: "commission_in_price" },
+  elcorteingles: { label: "El Corte Inglés", billingModel: "commission_in_price" },
+  conforama: { label: "Conforama", billingModel: "commission_in_price" },
+  decathlon: { label: "Decathlon", billingModel: "commission_in_price" },
+  pixmania: { label: "Pixmania", billingModel: "commission_in_price" },
   fnac: { label: "Fnac", billingModel: "commission_in_price" },
   backmarket: { label: "Back Market", billingModel: "commission_in_price" },
 };

@@ -7,6 +7,7 @@ import { assertSameOriginMutation } from "@/lib/auth/requestGuards";
 import { createInsForgeAdminClient, createInsForgeServerClient } from "@/lib/insforge/server";
 import { requireStoreRole } from "@/lib/stores/storeAuth";
 import { getMiraklChannel } from "@/lib/marketplaces/registry";
+import { validateCustomMiraklUrl } from "@/lib/marketplaces/mirakl/platformDiscovery";
 import { marketplaceConfigSchema, type StoreMarketplaceConfigPublic } from "@/lib/marketplaces/mirakl/types";
 
 interface RouteContext {
@@ -118,6 +119,16 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   }
 
   const { api_key, ...configFields } = parsed.data;
+  if (configFields.extra_settings && "custom_api_url" in configFields.extra_settings) {
+    const urlCheck = validateCustomMiraklUrl(configFields.extra_settings.custom_api_url);
+    if (!urlCheck.ok) {
+      return NextResponse.json({ error: urlCheck.error }, { status: 400 });
+    }
+    configFields.extra_settings = {
+      ...configFields.extra_settings,
+      custom_api_url: urlCheck.url,
+    };
+  }
   const insforge = await createInsForgeServerClient();
   const { data: existingRow } = await insforge.database
     .from("store_marketplace_configs")

@@ -60,6 +60,9 @@ export function computeMiraklConfigDiff(
   // Publicación
   if (saved.environment !== draft.environment) recordChange(diff, "environment", "publicacion");
   if ((saved.shop_id ?? "") !== (draft.shop_id ?? "")) recordChange(diff, "shop_id", "publicacion");
+  if (String(saved.extra_settings?.custom_api_url ?? "") !== String(draft.extra_settings?.custom_api_url ?? "")) {
+    recordChange(diff, "custom_api_url", "publicacion");
+  }
   if (pendingApiKey.trim().length > 0) recordChange(diff, "api_key", "publicacion");
   if (saved.category_filter_mode !== draft.category_filter_mode) {
     recordChange(diff, "category_filter_mode", "publicacion");

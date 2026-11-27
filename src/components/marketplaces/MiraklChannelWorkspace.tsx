@@ -18,8 +18,10 @@ import { PricingMarginCard } from "./PricingMarginCard";
 import { CategoryCommissionsCard } from "./CategoryCommissionsCard";
 import { ConditionMapperCard } from "./ConditionMapperCard";
 import { MiraklPriceSimulatorCard } from "./MiraklPriceSimulatorCard";
+import { MiraklDiscoveryPanel } from "./MiraklDiscoveryPanel";
 import { useMiraklChannelState } from "./useMiraklChannelState";
-import type { MarketplaceChannelSnapshot } from "./types";
+import type { ConditionOption, MarketplaceChannelSnapshot } from "./types";
+import type { DiscoveredMiraklField } from "@/lib/marketplaces/mirakl/platformDiscovery";
 
 interface MiraklChannelWorkspaceProps {
   storeId: string;
@@ -108,11 +110,15 @@ export function MiraklChannelWorkspace({
       "recommended-retail-price"
   );
 
-  const categoryMargins =
-    (draft.extra_settings?.category_margins as Record<
-      string,
-      { rate_new: number; rate_refurbished?: number }
-    >) || {};
+  const discoveredStates = Array.isArray(draft.extra_settings?.discovered_states)
+    ? (draft.extra_settings.discovered_states as ConditionOption[])
+    : [];
+  const discoveredFields = Array.isArray(draft.extra_settings?.discovered_offer_fields)
+    ? (draft.extra_settings.discovered_offer_fields as DiscoveredMiraklField[])
+    : [];
+  const effectiveOfficialStates = discoveredStates.length > 0 ? discoveredStates : state.officialStates;
+  const customApiUrl = String(draft.extra_settings?.custom_api_url ?? "");
+  const categoryMargins = (draft.extra_settings?.category_margins as Record<string, { rate_new: number; rate_refurbished?: number }>) || {};
 
   return (
     <ChannelWorkspaceShell
@@ -191,23 +197,25 @@ export function MiraklChannelWorkspace({
       {activeTab === "publicacion" && (
         <div className="space-y-6">
           <PcComponentesConfigCard
-            channel={channel}
-            config={draft}
-            onChange={(patch) => state.patchDraft(patch)}
-            pendingApiKey={state.pendingApiKey}
-            onPendingApiKeyChange={state.setPendingApiKey}
-            hideEnableToggle={true}
-            changedFields={diff.changedFields}
-            disabled={state.isSaving}
-            isOpen={true}
+            channel={channel} config={draft} onChange={(patch) => state.patchDraft(patch)}
+            pendingApiKey={state.pendingApiKey} onPendingApiKeyChange={state.setPendingApiKey}
+            hideEnableToggle changedFields={diff.changedFields} disabled={state.isSaving} isOpen
+          />
+          <MiraklDiscoveryPanel
+            storeId={storeId} channelKey={channel.key} channelLabel={channel.name}
+            environment={draft.environment} shopId={draft.shop_id ?? null} hasApiKey={draft.has_api_key}
+            customApiUrl={customApiUrl} discoveredStates={discoveredStates} discoveredFields={discoveredFields}
+            recommendedProfile={draft.extra_settings?.recommended_csv_profile as "standard" | "mediamarkt" | "es_fiscal" | undefined}
+            discoveredAt={draft.extra_settings?.discovered_at as string | undefined}
+            disabled={state.isSaving} isChanged={diff.changedFields.has("custom_api_url")}
+            onCustomUrlChange={(url) =>
+              state.patchDraft({ extra_settings: { ...(draft.extra_settings || {}), custom_api_url: url } })
+            }
+            onDiscoveryComplete={state.applyDiscoveredMetadata}
           />
           <CategoryFilterCard
-            categoryFilterMode={draft.category_filter_mode}
-            selectedCategories={draft.selected_categories}
-            onChange={(patch) => state.patchDraft(patch)}
-            storeId={storeId}
-            disabled={state.isSaving}
-            isOpen={true}
+            categoryFilterMode={draft.category_filter_mode} selectedCategories={draft.selected_categories}
+            onChange={(patch) => state.patchDraft(patch)} storeId={storeId} disabled={state.isSaving} isOpen
           />
         </div>
       )}
@@ -268,7 +276,7 @@ export function MiraklChannelWorkspace({
           conditionAttribute={draft.condition_attribute}
           conditionMappings={draft.condition_mappings}
           detectedConditions={state.detectedConditions}
-          officialStates={state.officialStates}
+          officialStates={effectiveOfficialStates}
           onAttributeChange={(attr) => state.patchDraft({ condition_attribute: attr })}
           onMappingChange={(name, code) =>
             state.patchDraft({ condition_mappings: { ...draft.condition_mappings, [name]: code } })

@@ -9,6 +9,10 @@ export const miraklChannelKeySchema = z.enum([
   "carrefour",
   "phonehouse",
   "worten",
+  "elcorteingles",
+  "conforama",
+  "decathlon",
+  "pixmania",
 ]);
 export type MiraklChannelKey = z.infer<typeof miraklChannelKeySchema>;
 
@@ -30,10 +34,7 @@ export interface MiraklChannelDefinition {
   moduleKey: string;
   moduleKeys: string[];
   enabledInUi: boolean;
-  urls: {
-    test?: string;
-    prod: string;
-  };
+  urls: { test?: string; prod: string };
   defaultEanPriority: string[];
   defaultLeadtimeToShip: number;
   csvProfile: MiraklCsvProfile;
@@ -44,6 +45,13 @@ export interface MiraklChannelDefinition {
   errorPrefix: string;
 }
 
+const STANDARD_MIRAKL_STATES: MiraklStateOption[] = [
+  { code: 11, label: "11 — Nuevo (Brand New)" },
+  { code: 1, label: "1 — Reacondicionado: Como nuevo" },
+  { code: 2, label: "2 — Reacondicionado: Muy bueno / Excelente" },
+  { code: 3, label: "3 — Reacondicionado: Bueno" },
+];
+
 export const MIRAKL_CHANNELS: Record<MiraklChannelKey, MiraklChannelDefinition> = {
   pccomponentes: {
     key: "pccomponentes",
@@ -51,20 +59,11 @@ export const MIRAKL_CHANNELS: Record<MiraklChannelKey, MiraklChannelDefinition> 
     moduleKey: "marketplace_pccomponentes",
     moduleKeys: ["marketplace_pccomponentes", "channel_pccomponentes"],
     enabledInUi: true,
-    urls: {
-      test: "https://pccomponentes-eval.mirakl.net",
-      prod: "https://pccomponentes-prod.mirakl.net",
-    },
+    urls: { test: "https://pccomponentes-eval.mirakl.net", prod: "https://pccomponentes-prod.mirakl.net" },
     defaultEanPriority: ["ean_pccomponentes", "ean", "global_unique_id"],
     defaultLeadtimeToShip: 1,
     csvProfile: "standard",
-    officialStates: [
-      { code: 11, label: "11 — Nuevo (Brand New)" },
-      { code: 1, label: "1 — Reacondicionado: Como nuevo" },
-      { code: 2, label: "2 — Reacondicionado: Muy bueno / Excelente" },
-      { code: 3, label: "3 — Reacondicionado: Bueno" },
-      { code: 4, label: "4 — Reacondicionado: Correcto" },
-    ],
+    officialStates: [...STANDARD_MIRAKL_STATES, { code: 4, label: "4 — Reacondicionado: Correcto" }],
     defaultConditionMappings: { Nuevo: 11, "Como nuevo": 1, Excelente: 2, Bueno: 3 },
     errorPrefix: "[PcComponentes] ",
   },
@@ -74,23 +73,14 @@ export const MIRAKL_CHANNELS: Record<MiraklChannelKey, MiraklChannelDefinition> 
     moduleKey: "marketplace_mediamarkt",
     moduleKeys: ["marketplace_mediamarkt", "channel_mediamarkt"],
     enabledInUi: true,
-    urls: {
-      test: "https://mediamarktsaturn-sandbox.mirakl.net",
-      prod: "https://mediamarktsaturn.mirakl.net",
-    },
+    urls: { test: "https://mediamarktsaturn-sandbox.mirakl.net", prod: "https://mediamarktsaturn.mirakl.net" },
     defaultEanPriority: ["ean_mediamarkt", "ean", "global_unique_id"],
     defaultLeadtimeToShip: 2,
     csvProfile: "mediamarkt",
     defaultStrikePriceType: "recommended-retail-price",
     strikePriceTypeOptions: [
-      {
-        value: "recommended-retail-price",
-        label: "recommended-retail-price (PVP recomendado / RRP — Validado)",
-      },
-      {
-        value: "lowest-prior-price-according-to-state-law",
-        label: "lowest-prior-price-according-to-state-law (Mínimo 30d — Ómnibus)",
-      },
+      { value: "recommended-retail-price", label: "recommended-retail-price (PVP recomendado / RRP — Validado)" },
+      { value: "lowest-prior-price-according-to-state-law", label: "lowest-prior-price-according-to-state-law (Mínimo 30d — Ómnibus)" },
     ],
     officialStates: [
       { code: 11, label: "11 — Nuevo (Brand New)" },
@@ -98,7 +88,6 @@ export const MIRAKL_CHANNELS: Record<MiraklChannelKey, MiraklChannelDefinition> 
       { code: 8, label: "8 — Reacondicionado: Seminuevo / Muy bueno" },
       { code: 7, label: "7 — Reacondicionado: Funcional / Bueno" },
     ],
-    // Zero hardcoded store-specific defaults; populated strictly from detected pa_estado terms
     defaultConditionMappings: {},
     errorPrefix: "[MediaMarkt] ",
   },
@@ -108,9 +97,7 @@ export const MIRAKL_CHANNELS: Record<MiraklChannelKey, MiraklChannelDefinition> 
     moduleKey: "marketplace_carrefour",
     moduleKeys: ["marketplace_carrefour", "channel_carrefour"],
     enabledInUi: true,
-    urls: {
-      prod: "https://carrefoures-prod.mirakl.net",
-    },
+    urls: { prod: "https://carrefoures-prod.mirakl.net" },
     defaultEanPriority: ["ean_carrefour", "ean", "global_unique_id"],
     defaultLeadtimeToShip: 2,
     csvProfile: "es_fiscal",
@@ -127,18 +114,11 @@ export const MIRAKL_CHANNELS: Record<MiraklChannelKey, MiraklChannelDefinition> 
     moduleKey: "marketplace_phonehouse",
     moduleKeys: ["marketplace_phonehouse", "channel_phonehouse"],
     enabledInUi: true,
-    urls: {
-      prod: "https://phonehousespain-prod.mirakl.net",
-    },
+    urls: { prod: "https://phonehousespain-prod.mirakl.net" },
     defaultEanPriority: ["ean_phonehouse", "ean", "global_unique_id"],
     defaultLeadtimeToShip: 2,
     csvProfile: "es_fiscal",
-    officialStates: [
-      { code: 11, label: "11 — Nuevo (Brand New)" },
-      { code: 1, label: "1 — Reacondicionado: Como nuevo / Premium" },
-      { code: 2, label: "2 — Reacondicionado: Excelente / Muy bueno" },
-      { code: 3, label: "3 — Reacondicionado: Bueno / Usado" },
-    ],
+    officialStates: STANDARD_MIRAKL_STATES,
     defaultConditionMappings: {},
     errorPrefix: "[PhoneHouse] ",
   },
@@ -147,22 +127,70 @@ export const MIRAKL_CHANNELS: Record<MiraklChannelKey, MiraklChannelDefinition> 
     label: "Worten",
     moduleKey: "marketplace_worten",
     moduleKeys: ["marketplace_worten", "channel_worten"],
-    enabledInUi: false,
-    urls: {
-      test: "https://worten-preprod.mirakl.net",
-      prod: "https://worten-prod.mirakl.net",
-    },
+    enabledInUi: true,
+    urls: { test: "https://worten-preprod.mirakl.net", prod: "https://worten-prod.mirakl.net" },
     defaultEanPriority: ["ean_worten", "ean", "global_unique_id"],
     defaultLeadtimeToShip: 1,
     csvProfile: "standard",
-    officialStates: [
-      { code: 11, label: "11 — Nuevo (Brand New)" },
-      { code: 1, label: "1 — Reacondicionado: Como nuevo" },
-      { code: 2, label: "2 — Reacondicionado: Muy bueno" },
-      { code: 3, label: "3 — Reacondicionado: Bueno" },
-    ],
+    officialStates: STANDARD_MIRAKL_STATES,
     defaultConditionMappings: {},
     errorPrefix: "[Worten] ",
+  },
+  elcorteingles: {
+    key: "elcorteingles",
+    label: "El Corte Inglés",
+    moduleKey: "marketplace_elcorteingles",
+    moduleKeys: ["marketplace_elcorteingles", "channel_elcorteingles"],
+    enabledInUi: true,
+    urls: { prod: "https://api.marketplace.elcorteingles.es" },
+    defaultEanPriority: ["ean_elcorteingles", "ean", "global_unique_id"],
+    defaultLeadtimeToShip: 2,
+    csvProfile: "es_fiscal",
+    officialStates: STANDARD_MIRAKL_STATES,
+    defaultConditionMappings: {},
+    errorPrefix: "[El Corte Inglés] ",
+  },
+  conforama: {
+    key: "conforama",
+    label: "Conforama",
+    moduleKey: "marketplace_conforama",
+    moduleKeys: ["marketplace_conforama", "channel_conforama"],
+    enabledInUi: true,
+    urls: { prod: "https://conforama-prod.mirakl.net" },
+    defaultEanPriority: ["ean_conforama", "ean", "global_unique_id"],
+    defaultLeadtimeToShip: 2,
+    csvProfile: "standard",
+    officialStates: STANDARD_MIRAKL_STATES,
+    defaultConditionMappings: {},
+    errorPrefix: "[Conforama] ",
+  },
+  decathlon: {
+    key: "decathlon",
+    label: "Decathlon",
+    moduleKey: "marketplace_decathlon",
+    moduleKeys: ["marketplace_decathlon", "channel_decathlon"],
+    enabledInUi: true,
+    urls: { prod: "https://marketplace-decathlon-eu.mirakl.net" },
+    defaultEanPriority: ["ean_decathlon", "ean", "global_unique_id"],
+    defaultLeadtimeToShip: 2,
+    csvProfile: "standard",
+    officialStates: STANDARD_MIRAKL_STATES,
+    defaultConditionMappings: {},
+    errorPrefix: "[Decathlon] ",
+  },
+  pixmania: {
+    key: "pixmania",
+    label: "Pixmania",
+    moduleKey: "marketplace_pixmania",
+    moduleKeys: ["marketplace_pixmania", "channel_pixmania"],
+    enabledInUi: true,
+    urls: { prod: "https://pixplace.pixmania.com" },
+    defaultEanPriority: ["ean_pixmania", "ean", "global_unique_id"],
+    defaultLeadtimeToShip: 2,
+    csvProfile: "standard",
+    officialStates: STANDARD_MIRAKL_STATES,
+    defaultConditionMappings: {},
+    errorPrefix: "[Pixmania] ",
   },
 };
 

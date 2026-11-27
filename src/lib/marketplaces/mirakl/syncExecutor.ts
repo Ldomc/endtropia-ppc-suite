@@ -5,6 +5,7 @@ import type { createInsForgeAdminClient } from "@/lib/insforge/server";
 import { getMiraklChannel, type MiraklChannelKey } from "../registry";
 import type { StoreCategoryNode } from "./categoryTree";
 import { MiraklMmpClient } from "./client";
+import { resolveMiraklEffectiveBaseUrl } from "./platformDiscovery";
 import {
   buildMiraklOfferCsv,
   type ChannelOverrideItem,
@@ -84,17 +85,15 @@ export async function refreshMiraklImportStatus(params: {
   const { storeId, channelKey, admin } = params;
   const { data: config } = await admin.database
     .from("store_marketplace_configs")
-    .select("environment, shop_id, last_sync_status, last_sync_summary, last_sync_at")
+    .select("environment, shop_id, extra_settings, last_sync_status, last_sync_summary, last_sync_at")
     .eq("store_id", storeId)
     .eq("channel_key", channelKey)
     .maybeSingle();
 
   if (!config) return { status: "idle", last_sync_at: null, summary: {} };
-
   const currentSummary = (config.last_sync_summary as SyncSummary) || {};
   const status = (config.last_sync_status as SyncStatus) || "idle";
   const importId = currentSummary.import_id;
-
   if (status !== "running" || !importId) {
     return { status, last_sync_at: config.last_sync_at, summary: currentSummary };
   }
@@ -111,10 +110,13 @@ export async function refreshMiraklImportStatus(params: {
   }
 
   try {
+    const customUrl = (config.extra_settings as Record<string, unknown> | null)?.custom_api_url;
+    const baseUrlOverride = resolveMiraklEffectiveBaseUrl(channelKey, config.environment ?? "test", customUrl);
     const client = new MiraklMmpClient({
       apiKey: cred.api_key.trim(),
       channelKey,
       environment: config.environment ?? "test",
+      baseUrlOverride,
       shopId: config.shop_id,
     });
     const of02 = await client.getImportStatus(importId);
@@ -190,12 +192,11 @@ export async function executeMiraklChannelSync(params: {
     leadtime_to_ship: channelDef.defaultLeadtimeToShip,
     ...(configRes.data ?? {}),
   });
-  if (config.environment === "test" && !channelDef.urls.test) {
-    return {
-      ok: false,
-      error: `El canal ${channelDef.label} no tiene URL Staging/Test verificada. Selecciona Producción antes de sincronizar.`,
-      statusCode: 400,
-    };
+  let baseUrlOverride: string;
+  try {
+    baseUrlOverride = resolveMiraklEffectiveBaseUrl(channelKey, config.environment, config.extra_settings?.custom_api_url);
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "URL base Mirakl inválida.", statusCode: 400 };
   }
   const apiKey = credRes.data.api_key.trim();
   const nowIso = new Date().toISOString();
@@ -257,7 +258,13 @@ export async function executeMiraklChannelSync(params: {
     };
   }
 
-  const client = new MiraklMmpClient({ apiKey, channelKey, environment: config.environment, shopId: config.shop_id });
+  const client = new MiraklMmpClient({
+    apiKey,
+    channelKey,
+    environment: config.environment,
+    baseUrlOverride,
+    shopId: config.shop_id,
+  });
 
   let importId: number;
   try {
