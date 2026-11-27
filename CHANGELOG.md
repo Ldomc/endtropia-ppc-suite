@@ -2,6 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.12.0] — Fase 6 · Isla 6B: Radar de Conciliación Semántica de Stock y Títulos (`stock_reconciliation`)
+
+### Añadido y Mejorado
+- **Isla `src/lib/reconciliation/` (`types.ts`, `semanticAudit.ts`, `reconciliationService.ts`, `README.md`):**
+  - Motor puro `analyzeStoreReconciliation()` (0 I/O, auditoría 100% pasiva) + `extractStorageGb()` + `detectTitleConditionIntent()` (distinguiendo `"como nuevo"` como `"refurbished"` y nunca `"new"`).
+  - Detecta `stock_status_drift` (`stock_quantity > 0` con `outofstock` o `<= 0` con `instock`), `oversell_risk` (reservas activas > stock o stock al límite), `stale_reservation` (reservas `reserved` caducadas en `stock_reservations`), `semantic_title_mismatch` (contradicciones de capacidad `GB`/`TB` y condición entre título/`custom_title` y ficha), `missing_ean_or_sku` y `channel_sync_error`.
+  - Cargador RLS-scoped paginado `runStoreStockReconciliation()` (`1000/pág`) respetando `store_modules.stock_reconciliation`.
+- **APIs RLS + Liberación Segura de Reservas (`src/app/api/stores/[id]/reconciliation{,/release}/route.ts`):**
+  - `GET /api/stores/[id]/reconciliation`: auditoría bajo demanda (`owner|admin|viewer`, `Cache-Control: no-store`).
+  - `POST /api/stores/[id]/reconciliation/release`: valida CSRF (`assertSameOriginMutation`), rol `owner|admin` y esquema discriminado (`expired_all` | `single`) filtrando siempre por `.eq("store_id", storeId).eq("status", "reserved")` en `stock_reservations`.
+- **UI y Navegación (`/reconciliation`, `ReconciliationWorkspace.tsx`, `ReconciliationFindingsTable.tsx`, `navConfig.ts`):**
+  - Nueva vista **Conciliación Stock** con KPIs ejecutivos, panel de reservas activas/caducadas con liberación en 1 clic, filtros por severidad/categoría/búsqueda y tabla accionable.
+- **Migración PG16 & Verificación (`migrations/20261127173500_phase6b-stock-reconciliation-module.sql`, `semanticAudit.test.ts`):**
+  - Seed idempotente de `stock_reconciliation` en `public.store_modules` manteniendo desactivados todos los módulos Mirakl, feeds y `order_auto_accept` en `movilines`.
+  - `npm run check` completo en verde (`170/170` tests en `21` suites, `tsc --noEmit`, `next lint`, `next build` y `<= 300` líneas en todo `src/`).
+
 ## [0.11.1] — Fase 5C · Isla 5C-1b: Autodescubrimiento Mirakl (`OF61`/`AF01`), URL API Personalizada SSRF-Safe y 5 Canales Mirakl
 
 ### Añadido y Mejorado

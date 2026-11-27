@@ -1,17 +1,17 @@
 # Graph Report - endtropia-hub  (2026-11-27)
 
 ## Corpus Check
-- 333 files · ~1,004,301 words
+- 343 files · ~1,008,247 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 3, .css 2, .example 1)
 
 ## Summary
-- 1963 nodes · 5502 edges · 105 communities (73 shown, 32 thin omitted)
+- 2004 nodes · 5616 edges · 111 communities (79 shown, 32 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 14 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ad1b3341`
+- Built from commit: `1bd6495d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -32,17 +32,17 @@
 - dependencies
 - stores/page.tsx
 - package.json
-- react
+- Button
 - scripts
 - @radix-ui/react-separator
 - MiraklChannelWorkspace.tsx
 - lucide-react
 - next.config.mjs
 - properties
-- KuantoKustaChannelWorkspace.tsx
-- orderEngineCore.ts
 - CatalogFeedWorkspace.tsx
-- MultichannelPnLSection.tsx
+- orderEngine.ts
+- requireStoreRole
+- productOverrides.ts
 - 20261121212027_phase5a-mirakl-pccomponentes.sql
 - getMiraklChannel
 - provision/route.ts
@@ -53,8 +53,8 @@
 - plugin-download/route.ts
 - next
 - extends
-- marketplaces/page.tsx
-- process-orders/route.ts
+- zod
+- Badge
 - public.channel_clicks
 - next.config.mjs
 - csvBuilder.ts
@@ -64,7 +64,7 @@
 - properties
 - type
 - channelCatalog.ts
-- orderEngineCore.ts
+- lib/marketplaces/orders/types.ts
 - AdvancedInsightsSection.tsx
 - auth.users
 - IdealoChannelWorkspace.tsx
@@ -96,30 +96,35 @@
 - twoManHandlingFee
 - kuantokusta/feedBuilder.ts
 - public.marketplace_orders
-- MiraklMmpClient
-- NormalizedMarketplaceOrder
-- marketplaces/types.ts
+- syncExecutor.ts
+- semanticAudit.ts
+- dateRangeUtils.ts
 - feeds/[channel]/config/route.ts
-- feedLoader.ts
+- idealo/feedBuilder.ts
 - public.stores
 - PlatformAttributionTable.tsx
 - TableQueryBuilder
 - StoreModulesManager.tsx
-- select.tsx
+- orderMetrics.ts
 - connectorTemplate.ts
-- @radix-ui/react-tooltip
+- catalogFeeds/feedBuilder.ts
 - OrderSecurityTab.tsx
+- OrdersTableRow.tsx
+- offerHelpers.ts
+- login/page.tsx
+- DateRangeCalendar.tsx
+- separator.tsx
 
 ## God Nodes (most connected - your core abstractions)
-1. `next` - 93 edges
-2. `lucide-react` - 91 edges
-3. `createInsForgeAdminClient()` - 84 edges
-4. `react` - 83 edges
-5. `createInsForgeServerClient()` - 72 edges
-6. `requireStoreRole()` - 66 edges
+1. `next` - 96 edges
+2. `lucide-react` - 92 edges
+3. `createInsForgeAdminClient()` - 86 edges
+4. `react` - 84 edges
+5. `createInsForgeServerClient()` - 75 edges
+6. `requireStoreRole()` - 70 edges
 7. `Badge()` - 55 edges
-8. `Button` - 53 edges
-9. `assertSameOriginMutation()` - 52 edges
+8. `assertSameOriginMutation()` - 54 edges
+9. `Button` - 53 edges
 10. `formatEur()` - 51 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -131,37 +136,37 @@
   src/components/LoginForm.tsx → src/app/actions/auth.ts
 - `POST()` --indirect_call--> `sanitizeCatalogItem()`  [INFERRED]
   src/app/api/stores/[id]/sync-catalog/route.ts → src/lib/catalog/productMappers.ts
-- `CommissionEditDialogProps` --references--> `CustomGatewayFee`  [EXTRACTED]
-  src/components/CommissionEditDialog.tsx → src/types/domain.ts
+- `handleSubmit()` --calls--> `slugifyStoreName()`  [EXTRACTED]
+  src/components/NewStoreDialog.tsx → src/lib/stores/pluginGenerator.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (105 total, 32 thin omitted)
+## Communities (111 total, 32 thin omitted)
 
 ### Community 0 - "next"
 Cohesion: 0.08
-Nodes (41): DELETE(), deleteQuerySchema, expenseUpsertSchema, GET(), POST(), GET(), RouteContext, commissionItemSchema (+33 more)
+Nodes (33): DELETE(), deleteQuerySchema, expenseUpsertSchema, GET(), POST(), GET(), RouteContext, GET() (+25 more)
 
 ### Community 1 - "catalogFeeds/feedBuilder.ts"
-Cohesion: 0.12
-Nodes (30): ConditionMapperProps, FeedUrlCardProps, buildCatalogFeedOutput(), BuildCatalogFeedParams, BuildCatalogFeedResult, CatalogFeedOverrideItem, computePrices(), buildUrlWithUtms() (+22 more)
+Cohesion: 0.11
+Nodes (27): dynamic, GET(), RouteContext, ConditionMapperProps, FeedUrlCardProps, BuildCatalogFeedParams, CatalogFeedProductItem, serveCatalogFeed() (+19 more)
 
 ### Community 2 - "cn"
-Cohesion: 0.14
-Nodes (21): clsx@^2.1.1, clsx, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle (+13 more)
+Cohesion: 0.12
+Nodes (27): clsx@^2.1.1, clsx, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle (+19 more)
 
 ### Community 3 - "idealo/types.ts"
-Cohesion: 0.05
-Nodes (66): dynamic, GET(), RouteContext, dynamic, GET(), dynamic, extractClientIp(), GET() (+58 more)
+Cohesion: 0.06
+Nodes (51): dynamic, GET(), RouteContext, dynamic, GET(), dynamic, extractClientIp(), GET() (+43 more)
 
 ### Community 4 - "OrdersHeatmapSection.tsx"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (26): OrdersDailyCalendar(), OrdersDailyCalendarProps, SHORT_DAYS, OrdersHeatmapSection(), OrdersHeatmapSectionProps, TimingBandsView(), TimingBandsViewProps, TimingPatternView() (+18 more)
 
 ### Community 5 - "orderNormalizer.ts"
-Cohesion: 0.13
-Nodes (28): MiraklClientOptions, MiraklImportStatusResponse, MiraklUploadResponse, MiraklEnvironment, MiraklOrderAdapterOptions, MIRAKL_CHANNEL_META, MiraklChannelMeta, KuantoKustaRawAddress (+20 more)
+Cohesion: 0.11
+Nodes (32): MiraklClientOptions, MiraklImportStatusResponse, MiraklUploadResponse, MiraklEnvironment, MiraklOrderAdapterOptions, MIRAKL_CHANNEL_META, MiraklChannelMeta, KuantoKustaRawAddress (+24 more)
 
 ### Community 6 - "cn"
 Cohesion: 0.11
@@ -180,32 +185,32 @@ Cohesion: 0.15
 Nodes (25): GatewayBentoOverview(), GatewayBentoOverviewProps, GatewayKpiHeader(), GatewayKpiHeaderProps, GatewayAnalyticsSection(), GatewayAnalyticsSectionProps, GatewayCardGrid(), GatewayCardGridProps (+17 more)
 
 ### Community 10 - "productOverrides.ts"
-Cohesion: 0.05
-Nodes (56): RawOverrideRow, CatalogFilterBar(), CatalogFilterBarProps, CatalogMobileCard(), CatalogMobileCardProps, CatalogSection(), CatalogSectionProps, CatalogTable() (+48 more)
+Cohesion: 0.08
+Nodes (30): lucide-react, react, CatalogFilterBar(), CatalogFilterBarProps, CatalogMobileCard(), CatalogMobileCardProps, CatalogSectionProps, CatalogTable() (+22 more)
 
 ### Community 11 - "20261118130920_multitenant-core.sql"
 Cohesion: 0.10
 Nodes (25): idx_channel_expenses_store_period, idx_orders_store_dni, idx_orders_store_email, idx_orders_store_first_platform, idx_orders_store_ip, idx_orders_store_ordered, idx_orders_store_payment_method, idx_orders_store_phone (+17 more)
 
 ### Community 12 - "ingest/orders/route.ts"
-Cohesion: 0.19
-Nodes (17): extractSecret(), normalizeBodyItems(), POST(), safeEqual(), boundedString(), buildOrderUpsertRow(), cleanSpanishPhone(), emptyToNull() (+9 more)
+Cohesion: 0.17
+Nodes (20): extractSecret(), normalizeBodyItems(), POST(), safeEqual(), POST(), RouteContext, syncBodySchema, boundedString() (+12 more)
 
 ### Community 13 - "dependencies"
 Cohesion: 0.07
-Nodes (28): dependencies, @astryxdesign/core@^0.7.16, @astryxdesign/theme-neutral@^0.7.16, class-variance-authority@^0.7.1, lucide-react@^0.511.0, next@^15.3.3, @radix-ui/react-dialog@^1.3.1, @radix-ui/react-dropdown-menu@^2.2.1 (+20 more)
+Nodes (30): dependencies, @astryxdesign/core@^0.7.16, @astryxdesign/theme-neutral@^0.7.16, class-variance-authority@^0.7.1, lucide-react@^0.511.0, next@^15.3.3, @radix-ui/react-dialog@^1.3.1, @radix-ui/react-dropdown-menu@^2.2.1 (+22 more)
 
 ### Community 14 - "stores/page.tsx"
-Cohesion: 0.11
-Nodes (13): StoresPage(), StoresPageProps, StoreGatewayCommissionsCard(), handleReset(), handleSaveCommission(), persistCommissions(), StoreIntegrationCard(), StoreMembersSection() (+5 more)
+Cohesion: 0.09
+Nodes (16): StoresPage(), StoresPageProps, CommissionEditDialogProps, StoreGatewayCommissionsCard(), handleReset(), handleSaveCommission(), persistCommissions(), StoreGatewayCommissionsCardProps (+8 more)
 
 ### Community 15 - "package.json"
 Cohesion: 0.10
 Nodes (27): devDependencies, @astryxdesign/cli@^0.7.16, autoprefixer@^10.4.21, eslint@^9.27.0, eslint-config-next@^15.3.3, postcss@^8.5.3, tailwindcss@3.4.17, @types/node@^22.15.0 (+19 more)
 
-### Community 16 - "react"
-Cohesion: 0.09
-Nodes (36): class-variance-authority, react, ClaimedInvite, MemberWithEmail, dynamic, SignupPage(), AcceptInviteForm(), AcceptInviteFormProps (+28 more)
+### Community 16 - "Button"
+Cohesion: 0.12
+Nodes (18): dynamic, SignupPage(), AcceptInviteForm(), AcceptInviteFormProps, ExpenseDialog(), ExpenseForm(), PRESET_CHANNELS, MultichannelPnLSection() (+10 more)
 
 ### Community 17 - "scripts"
 Cohesion: 0.10
@@ -216,12 +221,12 @@ Cohesion: 0.08
 Nodes (24): idx_products_store_parent, idx_products_store_search, idx_products_store_sku, idx_products_store_title, public.product_channel_overrides, public.products, public.stock_reservations, public.store_modules (+16 more)
 
 ### Community 19 - "MiraklChannelWorkspace.tsx"
-Cohesion: 0.17
-Nodes (17): CategoryFilterCard(), ConditionMapperCard(), formatLastSyncLabel(), MiraklChannelWorkspace(), MiraklDiscoveryPanel(), MiraklDiscoveryPanelProps, MiraklPriceSimulatorCard(), formatMiraklHost() (+9 more)
+Cohesion: 0.13
+Nodes (26): ConfigRow, ConditionMapperCard(), formatLastSyncLabel(), MiraklChannelWorkspace(), MiraklDiscoveryPanel(), MiraklDiscoveryPanelProps, MiraklPriceSimulatorCard(), formatMiraklHost() (+18 more)
 
 ### Community 20 - "lucide-react"
-Cohesion: 0.14
-Nodes (22): lucide-react, AppShellProps, AppSidebar(), AppSidebarProps, buildNavGroups(), NavGroup, NavItem, NavTabsProps (+14 more)
+Cohesion: 0.17
+Nodes (18): AppShellProps, AppSidebar(), AppSidebarProps, buildNavGroups(), NavGroup, NavItem, StoreSwitcher(), StoreSwitcherProps (+10 more)
 
 ### Community 21 - "next.config.mjs"
 Cohesion: 0.11
@@ -231,33 +236,33 @@ Nodes (17): aliases, components, hooks, lib, ui, utils, iconLibrary, rsc (+9 mor
 Cohesion: 0.06
 Nodes (31): type, type, type, type, type, type, type, type (+23 more)
 
-### Community 23 - "KuantoKustaChannelWorkspace.tsx"
-Cohesion: 0.21
-Nodes (15): CategoryCommissionsCard(), KuantoKustaChannelWorkspace(), KuantoKustaConditionMapperCard(), KuantoKustaKmsKeyCard(), KuantoKustaRulesPanel(), KuantoKustaRulesPanelProps, KuantoKustaFeedUrlCard(), KuantoKustaFeedUrlCardProps (+7 more)
+### Community 23 - "CatalogFeedWorkspace.tsx"
+Cohesion: 0.25
+Nodes (9): CatalogFeedConditionMapper(), CatalogFeedUrlCard(), CatalogFeedWorkspace(), CategoryCommissionsCard(), CategoryFilterCard(), CategoryCommissionsCardProps, CategoryFilterCardProps, StoreCategoryItem (+1 more)
 
-### Community 24 - "orderEngineCore.ts"
-Cohesion: 0.12
-Nodes (27): AdminClient, checkSafetyBuffer(), loadStoreProductIndex(), processStoreMarketplaceOrders(), resolveLineProduct(), StoreProductIndex, processChannelOrdersCore(), makePendingOrder() (+19 more)
+### Community 24 - "orderEngine.ts"
+Cohesion: 0.17
+Nodes (18): GET(), handleProcessOrdersCron(), POST(), safeEqual(), verifyCronSecret(), AdminClient, checkSafetyBuffer(), loadStoreProductIndex() (+10 more)
 
-### Community 25 - "CatalogFeedWorkspace.tsx"
-Cohesion: 0.21
-Nodes (14): CatalogFeedConditionMapper(), CatalogFeedUrlCard(), CatalogFeedWorkspace(), CatalogFeedWorkspaceProps, ChannelWorkspaceShell(), ChannelWorkspaceShellProps, STATUS_TONE_CLS, IdealoChannelWorkspaceProps (+6 more)
+### Community 25 - "requireStoreRole"
+Cohesion: 0.09
+Nodes (33): commissionItemSchema, GET(), PUT(), RouteContext, updateCommissionsSchema, POST(), RouteContext, RFC-4180 (+25 more)
 
-### Community 26 - "MultichannelPnLSection.tsx"
-Cohesion: 0.23
-Nodes (9): ExpenseDialog(), ExpenseDialogProps, ExpenseForm(), ExpenseFormProps, PRESET_CHANNELS, MultichannelPnLSectionProps, MultichannelPnLSummary, StoreDashboardData (+1 more)
+### Community 26 - "productOverrides.ts"
+Cohesion: 0.14
+Nodes (28): RawOverrideRow, ChannelOverrideCard(), handleReset(), handleSubmit(), persistOverride(), ChannelOverrideCardProps, DraftState, PUBLISH_OPTIONS (+20 more)
 
 ### Community 27 - "20261121212027_phase5a-mirakl-pccomponentes.sql"
 Cohesion: 0.48
 Nodes (6): public.store_marketplace_configs, public.store_marketplace_credentials, trg_store_marketplace_configs_immutable_store, trg_store_marketplace_configs_updated_at, trg_store_marketplace_credentials_immutable_store, trg_store_marketplace_credentials_updated_at
 
 ### Community 29 - "getMiraklChannel"
-Cohesion: 0.09
-Nodes (40): GET(), handleSyncCron(), POST(), safeEqual(), verifyCronSecret(), GET(), PUT(), RouteContext (+32 more)
+Cohesion: 0.18
+Nodes (19): GET(), PUT(), RouteContext, updateConfigBodySchema, discoverBodySchema, POST(), RouteContext, GET() (+11 more)
 
 ### Community 30 - "provision/route.ts"
-Cohesion: 0.11
-Nodes (33): zod, GET(), DELETE(), POST(), provisionSchema, GET(), PATCH(), RouteContext (+25 more)
+Cohesion: 0.12
+Nodes (30): GET(), DELETE(), POST(), provisionSchema, GET(), PATCH(), RouteContext, toggleModuleSchema (+22 more)
 
 ### Community 31 - "postcss.config.mjs"
 Cohesion: 0.32
@@ -268,32 +273,32 @@ Cohesion: 0.22
 Nodes (9): scripts, build, check, db:migrate, dev, lint, start, test:core (+1 more)
 
 ### Community 33 - "mirakl/types.ts"
-Cohesion: 0.11
-Nodes (24): KuantoKustaConditionMapperCardProps, MiraklPriceSimulatorCardProps, KK_CONDITION_PRESETS, KK_REFERENCE_RATES, KuantoKustaConditionRule, kuantoKustaConditionRuleSchema, KuantoKustaExtraSettings, kuantoKustaExtraSettingsSchema (+16 more)
+Cohesion: 0.10
+Nodes (31): KuantoKustaChannelWorkspace(), KuantoKustaConditionMapperCard(), KuantoKustaConditionMapperCardProps, KuantoKustaKmsKeyCard(), KuantoKustaKmsKeyCardProps, KuantoKustaRulesPanel(), KuantoKustaRulesPanelProps, KuantoKustaFeedUrlCard() (+23 more)
 
 ### Community 34 - "public.store_members"
 Cohesion: 0.18
 Nodes (8): idx_store_members_store, idx_store_members_user_store, public.has_store_role(), public.store_members, trg_store_members_updated_at, public.find_order_forensic_candidates(), public.prevent_last_owner_removal(), trg_store_members_protect_last_owner
 
 ### Community 35 - "plugin-download/route.ts"
-Cohesion: 0.39
-Nodes (5): GET(), RouteContext, getWooConnectorTemplate(), buildConfiguredWooPlugin(), escapePhpSingleQuoted()
+Cohesion: 0.42
+Nodes (6): GET(), RouteContext, getWooConnectorTemplate(), buildConfiguredWooPlugin(), escapePhpSingleQuoted(), WooPluginConfig
 
 ### Community 36 - "next"
-Cohesion: 0.08
-Nodes (37): next, crmUpdateSchema, PATCH(), RouteContext, GET(), maskSecret(), PATCH(), RouteContext (+29 more)
+Cohesion: 0.12
+Nodes (21): GET(), maskSecret(), PATCH(), RouteContext, updateIntegrationSchema, PATCH(), RouteContext, updateProductSchema (+13 more)
 
 ### Community 37 - "extends"
 Cohesion: 0.50
 Nodes (3): extends, next/core-web-vitals, next/typescript
 
-### Community 38 - "marketplaces/page.tsx"
-Cohesion: 0.15
-Nodes (16): generateFeedHash32(), GET(), PUT(), putBodySchema, RouteContext, generateFeedHash32(), GET(), PUT() (+8 more)
+### Community 38 - "zod"
+Cohesion: 0.22
+Nodes (9): zod, crmUpdateSchema, PATCH(), RouteContext, generateFeedHash32(), GET(), PUT(), putBodySchema (+1 more)
 
-### Community 39 - "process-orders/route.ts"
-Cohesion: 0.48
-Nodes (6): GET(), handleProcessOrdersCron(), POST(), safeEqual(), verifyCronSecret(), StoreOrdersRunResult
+### Community 39 - "Badge"
+Cohesion: 0.12
+Nodes (18): class-variance-authority, AdminPage(), ClaimedInvite, MemberWithEmail, StoreModulesManager(), AdminDirectorySection(), AdminDirectorySectionProps, AdminStoreRow (+10 more)
 
 ### Community 40 - "public.channel_clicks"
 Cohesion: 0.18
@@ -301,15 +306,15 @@ Nodes (7): idx_channel_clicks_dedup, idx_channel_clicks_store_channel_time, publ
 
 ### Community 42 - "csvBuilder.ts"
 Cohesion: 0.16
-Nodes (22): addNodeIdentifiers(), buildCategoryHierarchyIndex(), CategoryHierarchyIndex, getProductCategoryLayers(), buildMiraklOfferCsv(), ChannelOverrideItem, ProductCatalogItem, ProductCsvError (+14 more)
+Nodes (19): BuildMiraklCsvParams, buildMiraklOfferCsv(), ProductCatalogItem, RFC-4180, formatMiraklCsvRow(), FormatMiraklCsvRowParams, getMiraklCsvHeader(), escapeCsvField() (+11 more)
 
 ### Community 47 - "sync-catalog/route.ts"
 Cohesion: 0.18
 Nodes (13): extractSecret(), POST(), safeEqual(), computeProductContentHash(), HashableProductData, RawWooCatalogItem, sanitizeCatalogItem(), SanitizedProductPayload (+5 more)
 
 ### Community 48 - "getStoreMetricsData.ts"
-Cohesion: 0.05
-Nodes (79): GET(), RouteContext, GET(), ordersQuerySchema, getGatewayLabel(), getStatusBadgeStyle(), OrderSecurityTab(), VECTOR_TITLES (+71 more)
+Cohesion: 0.09
+Nodes (39): GET(), ordersQuerySchema, ExpenseDialogProps, ExpenseFormProps, KpiSummaryCardsProps, MultichannelPnLSectionProps, computePeriodComparison(), formatDayOfWeek() (+31 more)
 
 ### Community 49 - "properties"
 Cohesion: 0.09
@@ -320,36 +325,36 @@ Cohesion: 0.09
 Nodes (22): items, type, items, type, items, type, items, type (+14 more)
 
 ### Community 51 - "channelCatalog.ts"
-Cohesion: 0.14
-Nodes (24): ChannelRequestDialog(), ChannelRequestDialogProps, buildHubCardPresentation(), formatRelativeTime(), HubCardPresentation, formatShortDate(), MarketplaceCatalogView(), MarketplaceCatalogViewProps (+16 more)
+Cohesion: 0.12
+Nodes (33): MarketplacesPage(), MarketplacesPageProps, ModuleRow, CatalogFeedWorkspaceProps, ChannelRequestDialog(), ChannelRequestDialogProps, ChannelWorkspaceShellProps, buildHubCardPresentation() (+25 more)
 
-### Community 52 - "orderEngineCore.ts"
-Cohesion: 0.26
-Nodes (11): ChannelRunOptions, formatShortagesError(), notifyShortageOnce(), primaryProductTitle(), processSingleOrder(), summarizeLines(), StockShortageItem, WooOrderLinePayload (+3 more)
+### Community 52 - "lib/marketplaces/orders/types.ts"
+Cohesion: 0.12
+Nodes (26): KuantoKustaOrderAdapter, KuantoKustaOrderAdapterOptions, ChannelRunOptions, formatShortagesError(), notifyShortageOnce(), primaryProductTitle(), processSingleOrder(), summarizeLines() (+18 more)
 
 ### Community 53 - "AdvancedInsightsSection.tsx"
-Cohesion: 0.21
-Nodes (10): AdvancedInsightsSectionProps, InsightTab, CityDistributionSection(), CityDistributionSectionProps, DeviceAnalyticsSection(), DeviceAnalyticsSectionProps, getDeviceMeta(), AdvancedInsightsData (+2 more)
+Cohesion: 0.23
+Nodes (11): AdvancedInsightsSection(), AdvancedInsightsSectionProps, InsightTab, CityDistributionSection(), CityDistributionSectionProps, DeviceAnalyticsSection(), DeviceAnalyticsSectionProps, getDeviceMeta() (+3 more)
 
 ### Community 54 - "auth.users"
 Cohesion: 0.24
 Nodes (9): auth.sessions, auth.users, idx_auth_sessions_expires_at, idx_auth_sessions_user_id, idx_auth_users_email_lower, system.update_updated_at(), trg_auth_users_updated_at, public.get_store_members_with_email() (+1 more)
 
 ### Community 55 - "IdealoChannelWorkspace.tsx"
-Cohesion: 0.33
-Nodes (10): IdealoChannelWorkspace(), IdealoConditionMapperCard(), IdealoFeedUrlCard(), IdealoFeedUrlCardProps, IdealoRulesTab(), IdealoRulesTabProps, IdealoSummaryTab(), IdealoSummaryTabProps (+2 more)
+Cohesion: 0.24
+Nodes (13): ChannelWorkspaceShell(), STATUS_TONE_CLS, IdealoChannelWorkspace(), IdealoConditionMapperCard(), IdealoFeedUrlCard(), IdealoFeedUrlCardProps, IdealoRulesTab(), IdealoRulesTabProps (+5 more)
 
 ### Community 56 - "SidebarPeriodSelector.tsx"
-Cohesion: 0.08
-Nodes (54): CommissionEditDialog(), CommissionEditDialogProps, DateRangeCalendar(), renderMonthGrid(), DateRangeCalendarProps, DOW_LABELS, isSameDay(), MONTH_NAMES (+46 more)
+Cohesion: 0.15
+Nodes (28): CommissionEditDialog(), PRIMARY_PRESETS, SidebarPeriodSelector(), applyPresetKey(), applySelection(), buildHref(), getTargetPath(), openDialog() (+20 more)
 
 ### Community 60 - "eans"
 Cohesion: 0.67
 Nodes (3): items, type, eans
 
 ### Community 61 - "app/page.tsx"
-Cohesion: 0.11
-Nodes (25): AdminPage(), CatalogPage(), CatalogPageProps, LoginPage(), LoginPageProps, MarketplaceOrdersPage(), MarketplaceOrdersPageProps, OperationsPage() (+17 more)
+Cohesion: 0.16
+Nodes (19): CatalogPage(), CatalogPageProps, MarketplaceOrdersPage(), MarketplaceOrdersPageProps, OperationsPage(), OperationsPageProps, HomePage(), HomePageProps (+11 more)
 
 ### Community 62 - "eanWaterfall.ts"
 Cohesion: 0.43
@@ -368,88 +373,112 @@ Cohesion: 0.67
 Nodes (3): enum, type, fulfillmentType
 
 ### Community 76 - "MarketplaceOrdersWorkspace.tsx"
-Cohesion: 0.14
-Nodes (24): ActiveReservationsPanel(), ActiveReservationsPanelProps, formatDate(), MarketplaceOrdersWorkspace(), MarketplaceOrdersWorkspaceProps, OrdersTabId, OrdersConfigTab(), OrdersConfigTabProps (+16 more)
+Cohesion: 0.13
+Nodes (24): ActiveReservationsPanel(), ActiveReservationsPanelProps, formatDate(), MarketplaceOrdersWorkspaceProps, OrdersTabId, OrdersConfigTab(), OrdersConfigTabProps, formatDate() (+16 more)
 
 ### Community 83 - "configDiff.ts"
-Cohesion: 0.36
-Nodes (11): computeCatalogFeedConfigDiff(), computeIdealoConfigDiff(), computeKuantoKustaConfigDiff(), computeMiraklConfigDiff(), recordChange(), sameStringSet(), stableStringify(), baseIdealo (+3 more)
+Cohesion: 0.35
+Nodes (11): ChannelConfigDiff, computeCatalogFeedConfigDiff(), computeIdealoConfigDiff(), computeKuantoKustaConfigDiff(), computeMiraklConfigDiff(), recordChange(), sameStringSet(), stableStringify() (+3 more)
 
 ### Community 86 - "kuantokusta/feedBuilder.ts"
-Cohesion: 0.12
-Nodes (26): dynamic, GET(), RouteContext, buildKuantoKustaXmlFeed(), BuildKuantoKustaXmlParams, BuildKuantoKustaXmlResult, buildLinkWithUtms(), computeOfferPrices() (+18 more)
+Cohesion: 0.11
+Nodes (29): dynamic, GET(), RouteContext, buildKuantoKustaXmlFeed(), BuildKuantoKustaXmlParams, BuildKuantoKustaXmlResult, buildLinkWithUtms(), computeOfferPrices() (+21 more)
 
 ### Community 87 - "public.marketplace_orders"
 Cohesion: 0.60
 Nodes (5): idx_marketplace_orders_store_recent, idx_marketplace_orders_store_status, public.marketplace_orders, trg_marketplace_orders_immutable_store, trg_marketplace_orders_updated_at
 
-### Community 89 - "MiraklMmpClient"
-Cohesion: 0.26
-Nodes (3): getMiraklBaseUrl(), MiraklMmpClient, MiraklOrderAdapter
+### Community 89 - "syncExecutor.ts"
+Cohesion: 0.13
+Nodes (16): GET(), handleSyncCron(), POST(), safeEqual(), verifyCronSecret(), getMiraklBaseUrl(), MiraklMmpClient, ChannelOverrideItem (+8 more)
 
-### Community 90 - "NormalizedMarketplaceOrder"
-Cohesion: 0.31
-Nodes (4): KuantoKustaOrderAdapter, KuantoKustaOrderAdapterOptions, MarketplaceOrderAdapter, NormalizedMarketplaceOrder
+### Community 90 - "semanticAudit.ts"
+Cohesion: 0.18
+Nodes (20): CATEGORY_LABELS, ReconciliationFindingsTable(), ReconciliationFindingsTableProps, SEVERITY_BADGE, ReconciliationWorkspaceProps, analyzeStoreReconciliation(), detectConditionAttrIntent(), detectTitleConditionIntent() (+12 more)
 
-### Community 91 - "marketplaces/types.ts"
-Cohesion: 0.23
-Nodes (10): ConfigRow, CategoryFilterCardProps, ConditionMapperCardProps, PricingMarginCardProps, StoreCategoryItem, SyncStatusCardProps, BuildMiraklCsvResult, SyncExecutionResult (+2 more)
+### Community 91 - "dateRangeUtils.ts"
+Cohesion: 0.16
+Nodes (17): FraudAndOrdersWorkspaceProps, OrdersTableSectionProps, isSameDay(), PeriodDialogSidebar(), PeriodDialogSidebarProps, PeriodFilterBarProps, CAPITAL_SPANISH_MONTHS, compute12MonthOptions() (+9 more)
 
 ### Community 92 - "feeds/[channel]/config/route.ts"
-Cohesion: 0.29
-Nodes (9): GET(), RouteContext, generateFeedHash32(), GET(), PUT(), putBodySchema, RouteContext, getCatalogFeedChannel() (+1 more)
-
-### Community 93 - "feedLoader.ts"
 Cohesion: 0.17
-Nodes (15): dynamic, GET(), RouteContext, CatalogFeedProductItem, serveCatalogFeed(), catalogFeedConfigInputSchema, parseCatalogFeedExtraSettings(), StoreCategoryNode (+7 more)
+Nodes (13): next, GET(), RouteContext, generateFeedHash32(), GET(), PUT(), putBodySchema, RouteContext (+5 more)
+
+### Community 93 - "idealo/feedBuilder.ts"
+Cohesion: 0.15
+Nodes (22): buildDirectLinkWithUtms(), buildIdealoXmlFeed(), BuildIdealoXmlParams, BuildIdealoXmlResult, escapeXml(), formatCategoryPath(), formatIdealoTitle(), formatShippingCost() (+14 more)
 
 ### Community 94 - "public.stores"
 Cohesion: 0.29
 Nodes (9): public.stores, trg_stores_updated_at, idx_store_invitations_email_lower, idx_store_invitations_store_pending, public.admin_list_stores(), public.admin_list_users(), public.platform_admins, public.store_invitations (+1 more)
 
 ### Community 95 - "PlatformAttributionTable.tsx"
-Cohesion: 0.17
-Nodes (16): AttributionCrossFlowMatrix(), AttributionCrossFlowMatrixProps, AttributionDetailDrilldown(), AttributionDetailDrilldownProps, AttributionDetailedTable(), AttributionDetailedTableProps, AttributionExecutiveCallout(), AttributionExecutiveCalloutProps (+8 more)
+Cohesion: 0.13
+Nodes (26): AttributionCrossFlowMatrix(), AttributionCrossFlowMatrixProps, AttributionDetailDrilldown(), AttributionDetailDrilldownProps, AttributionDetailedTable(), AttributionDetailedTableProps, AttributionExecutiveCallout(), AttributionExecutiveCalloutProps (+18 more)
 
 ### Community 96 - "TableQueryBuilder"
 Cohesion: 0.05
-Nodes (49): AuthFormState, signInAction(), signInSchema, signOutAction(), POST(), getAuthCookieOptions(), isHttpsRequest(), hashPassword() (+41 more)
+Nodes (46): signInAction(), signInSchema, signOutAction(), POST(), getAuthCookieOptions(), isHttpsRequest(), hashPassword(), verifyPassword() (+38 more)
 
 ### Community 97 - "StoreModulesManager.tsx"
-Cohesion: 0.20
-Nodes (7): CATEGORY_TITLES, StoreModulesManager(), StoreOption, UiModule, MODULE_REGISTRY, ModuleCategory, ModuleDefinition
+Cohesion: 0.28
+Nodes (6): CATEGORY_TITLES, StoreOption, UiModule, MODULE_REGISTRY, ModuleCategory, ModuleDefinition
 
-### Community 98 - "select.tsx"
-Cohesion: 0.32
-Nodes (7): @radix-ui/react-select@^2.4.1, @radix-ui/react-select, SelectContent, SelectItem, SelectScrollDownButton, SelectScrollUpButton, SelectTrigger
+### Community 98 - "orderMetrics.ts"
+Cohesion: 0.27
+Nodes (14): ChannelBillingModel, CommissionRule, DEFAULT_GATEWAY_COMMISSIONS, DEFAULT_MARKETPLACE_CHANNELS, estimateGatewayFee(), MarketplaceChannelConfig, normalizeChannelSlug(), resolveGatewayKey() (+6 more)
 
 ### Community 100 - "connectorTemplate.ts"
-Cohesion: 0.33
+Cohesion: 0.28
 Nodes (4): pg@^8.23.1, pg, loadDatabaseUrl(), main()
 
+### Community 101 - "catalogFeeds/feedBuilder.ts"
+Cohesion: 0.27
+Nodes (14): buildCatalogFeedOutput(), BuildCatalogFeedResult, CatalogFeedOverrideItem, computePrices(), buildUrlWithUtms(), escapeXml(), formatCategoriesBreadcrumb(), NormalizedFeedItem (+6 more)
+
 ### Community 102 - "OrderSecurityTab.tsx"
-Cohesion: 0.15
-Nodes (20): FraudAndOrdersWorkspaceProps, FraudRadarSectionProps, LEAD_OPTIONS, OrderCommercialTab(), OrderCommercialTabProps, ForensicPayload, OrderForensicDialog(), OrderForensicDialogProps (+12 more)
+Cohesion: 0.12
+Nodes (38): GET(), RouteContext, LEAD_OPTIONS, OrderCommercialTab(), OrderCommercialTabProps, ForensicPayload, OrderForensicDialogProps, TabId (+30 more)
+
+### Community 105 - "OrdersTableRow.tsx"
+Cohesion: 0.26
+Nodes (10): FraudAndOrdersWorkspace(), FraudRadarSection(), FraudRadarSectionProps, OrderForensicDialog(), OrdersTableRow(), OrdersTableRowProps, OrdersTableSection(), StatusFilter (+2 more)
+
+### Community 106 - "offerHelpers.ts"
+Cohesion: 0.33
+Nodes (8): MiraklPriceSimulatorCardProps, ConditionResolution, MiraklPricingResolution, RFC-4180, CalculatePriceParams, CategoryMarginRule, PriceStrategy, RoundStrategy
+
+### Community 107 - "login/page.tsx"
+Cohesion: 0.31
+Nodes (7): AuthFormState, LoginPage(), LoginPageProps, initialState, LoginForm(), LoginFormProps, sanitizeNextPath()
+
+### Community 108 - "DateRangeCalendar.tsx"
+Cohesion: 0.32
+Nodes (7): DateRangeCalendar(), renderMonthGrid(), DateRangeCalendarProps, DOW_LABELS, isSameDay(), MONTH_NAMES, startOfDay()
+
+### Community 109 - "separator.tsx"
+Cohesion: 0.50
+Nodes (3): @radix-ui/react-separator@^1.2.0, @radix-ui/react-separator, Separator
 
 ## Knowledge Gaps
 - **8 isolated node(s):** `next/core-web-vitals`, `next/typescript`, `RFC-4180`, `RFC-4180`, `RFC-4180` (+3 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 506 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 515 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **32 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `next` to `next`, `idealo/types.ts`, `formatEur`, `productOverrides.ts`, `ingest/orders/route.ts`, `dependencies`, `stores/page.tsx`, `package.json`, `react`, `MiraklChannelWorkspace.tsx`, `lucide-react`, `KuantoKustaChannelWorkspace.tsx`, `MultichannelPnLSection.tsx`, `getMiraklChannel`, `provision/route.ts`, `postcss.config.mjs`, `plugin-download/route.ts`, `marketplaces/page.tsx`, `process-orders/route.ts`, `sync-catalog/route.ts`, `getStoreMetricsData.ts`, `channelCatalog.ts`, `IdealoChannelWorkspace.tsx`, `SidebarPeriodSelector.tsx`, `app/page.tsx`, `MarketplaceOrdersWorkspace.tsx`, `kuantokusta/feedBuilder.ts`, `feeds/[channel]/config/route.ts`, `feedLoader.ts`, `TableQueryBuilder`, `OrderSecurityTab.tsx`?**
-  _High betweenness centrality (0.128) - this node is a cross-community bridge._
+- **Why does `next` connect `feeds/[channel]/config/route.ts` to `next`, `catalogFeeds/feedBuilder.ts`, `idealo/types.ts`, `formatEur`, `productOverrides.ts`, `ingest/orders/route.ts`, `dependencies`, `stores/page.tsx`, `package.json`, `Button`, `MiraklChannelWorkspace.tsx`, `lucide-react`, `orderEngine.ts`, `requireStoreRole`, `getMiraklChannel`, `provision/route.ts`, `postcss.config.mjs`, `mirakl/types.ts`, `plugin-download/route.ts`, `next`, `zod`, `Badge`, `sync-catalog/route.ts`, `getStoreMetricsData.ts`, `channelCatalog.ts`, `IdealoChannelWorkspace.tsx`, `SidebarPeriodSelector.tsx`, `app/page.tsx`, `MarketplaceOrdersWorkspace.tsx`, `kuantokusta/feedBuilder.ts`, `syncExecutor.ts`, `TableQueryBuilder`, `OrderSecurityTab.tsx`, `OrdersTableRow.tsx`, `login/page.tsx`?**
+  _High betweenness centrality (0.120) - this node is a cross-community bridge._
 - **What connects `next/core-web-vitals`, `next/typescript`, `RFC-4180` to the rest of the system?**
   _8 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `next` be split into smaller, more focused modules?**
-  _Cohesion score 0.08127721335268505 - nodes in this community are weakly interconnected._
-- **Why does `lucide-react` connect `lucide-react` to `catalogFeeds/feedBuilder.ts`, `idealo/types.ts`, `OrdersHeatmapSection.tsx`, `formatEur`, `productOverrides.ts`, `dependencies`, `stores/page.tsx`, `package.json`, `react`, `MiraklChannelWorkspace.tsx`, `KuantoKustaChannelWorkspace.tsx`, `CatalogFeedWorkspace.tsx`, `MultichannelPnLSection.tsx`, `provision/route.ts`, `mirakl/types.ts`, `getStoreMetricsData.ts`, `channelCatalog.ts`, `AdvancedInsightsSection.tsx`, `IdealoChannelWorkspace.tsx`, `SidebarPeriodSelector.tsx`, `app/page.tsx`, `MarketplaceOrdersWorkspace.tsx`, `marketplaces/types.ts`, `PlatformAttributionTable.tsx`, `StoreModulesManager.tsx`, `select.tsx`, `OrderSecurityTab.tsx`?**
-  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+  _Cohesion score 0.08139534883720931 - nodes in this community are weakly interconnected._
+- **Why does `lucide-react` connect `productOverrides.ts` to `catalogFeeds/feedBuilder.ts`, `cn`, `idealo/types.ts`, `OrdersHeatmapSection.tsx`, `formatEur`, `dependencies`, `stores/page.tsx`, `package.json`, `Button`, `MiraklChannelWorkspace.tsx`, `lucide-react`, `CatalogFeedWorkspace.tsx`, `productOverrides.ts`, `provision/route.ts`, `mirakl/types.ts`, `Badge`, `channelCatalog.ts`, `AdvancedInsightsSection.tsx`, `IdealoChannelWorkspace.tsx`, `SidebarPeriodSelector.tsx`, `app/page.tsx`, `MarketplaceOrdersWorkspace.tsx`, `semanticAudit.ts`, `PlatformAttributionTable.tsx`, `StoreModulesManager.tsx`, `OrderSecurityTab.tsx`, `OrdersTableRow.tsx`, `offerHelpers.ts`, `login/page.tsx`, `DateRangeCalendar.tsx`?**
+  _High betweenness centrality (0.061) - this node is a cross-community bridge._
 - **Should `catalogFeeds/feedBuilder.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.12121212121212122 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `catalogFeeds/feedBuilder.ts`, `cn`, `idealo/types.ts`, `OrdersHeatmapSection.tsx`, `formatEur`, `productOverrides.ts`, `dependencies`, `stores/page.tsx`, `package.json`, `MiraklChannelWorkspace.tsx`, `lucide-react`, `KuantoKustaChannelWorkspace.tsx`, `CatalogFeedWorkspace.tsx`, `MultichannelPnLSection.tsx`, `postcss.config.mjs`, `mirakl/types.ts`, `marketplaces/page.tsx`, `getStoreMetricsData.ts`, `channelCatalog.ts`, `AdvancedInsightsSection.tsx`, `IdealoChannelWorkspace.tsx`, `SidebarPeriodSelector.tsx`, `MarketplaceOrdersWorkspace.tsx`, `marketplaces/types.ts`, `PlatformAttributionTable.tsx`, `StoreModulesManager.tsx`, `select.tsx`, `OrderSecurityTab.tsx`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+  _Cohesion score 0.1051693404634581 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `productOverrides.ts` to `catalogFeeds/feedBuilder.ts`, `cn`, `idealo/types.ts`, `OrdersHeatmapSection.tsx`, `formatEur`, `dependencies`, `stores/page.tsx`, `package.json`, `Button`, `MiraklChannelWorkspace.tsx`, `lucide-react`, `CatalogFeedWorkspace.tsx`, `productOverrides.ts`, `postcss.config.mjs`, `mirakl/types.ts`, `Badge`, `channelCatalog.ts`, `IdealoChannelWorkspace.tsx`, `SidebarPeriodSelector.tsx`, `MarketplaceOrdersWorkspace.tsx`, `semanticAudit.ts`, `dateRangeUtils.ts`, `PlatformAttributionTable.tsx`, `StoreModulesManager.tsx`, `OrderSecurityTab.tsx`, `OrdersTableRow.tsx`, `offerHelpers.ts`, `login/page.tsx`, `DateRangeCalendar.tsx`, `separator.tsx`?**
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._
 - **Should `cn` be split into smaller, more focused modules?**
-  _Cohesion score 0.1396011396011396 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.11553030303030302 - nodes in this community are weakly interconnected._
