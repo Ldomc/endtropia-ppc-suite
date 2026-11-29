@@ -34,6 +34,7 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
 | **M11 Comparadores & Feeds XML/IA** | `src/lib/marketplaces/{idealo,kuantokusta,catalogFeeds,shared}/`, `/api/feeds/{idealo,kuantokusta,catalog}/`, `/c/idealo/[storeSlug]/[productId]` | `channel_clicks`, `get_channel_click_audit()`, `store_marketplace_configs`, `store_marketplace_credentials`, `store_modules` (`feed_*`) | Idealo + KuantoKusta + Google Shopping + Meta + OpenAI (`v0.13.1`) |
 | **M12 BackMarket API** | `src/lib/marketplaces/backmarket/`, `/api/stores/[id]/marketplaces/backmarket/*` | `store_marketplace_configs`, `store_marketplace_credentials` (aislada `REVOKE ALL`), `store_modules` (`marketplace_backmarket`), `marketplace_orders` | Activa (`v0.13.1`) |
 | **M06B Conciliación Stock** | `src/lib/reconciliation/`, `src/components/reconciliation/`, `/reconciliation` | `products`, `product_channel_overrides`, `stock_reservations`, `store_modules` (`stock_reconciliation`) | Activa (`v0.12.0`) |
+| **M07 Incidencias & Mensajería** | `src/lib/incidents/`, `src/components/incidents/`, `/incidents`, `/api/stores/[id]/incidents*` | `marketplace_threads`, `marketplace_messages`, Mirakl `M11`/`M12`/`OR64`, `store_modules` (`incident_center`) | Activa (`v0.14.0`) |
 
 ---
 
@@ -69,7 +70,7 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
   - **Isla 5C-2 Feeds Catálogo & Comercio IA (`M11B`, con `shared/feedLoader.ts`) `[COMPLETADA — v0.11.0]`:** Google Shopping (Merchant Center XML RSS 2.0, sin Google Ads API), Meta Catalog (XML RSS 2.0) y OpenAI Product Feed (JSONL ChatGPT Shopping) con Capability URL `hash32`, herencia de categorías, resta de `stock_reservations` y mapeo estricto de `pa_estado` (`enabled = false` en `movilines`).
   - **Isla 5C-3 APIs Propias (`M12+`):** **`5C-3a` BackMarket `[COMPLETADA — v0.13.0]`** (`src/lib/marketplaces/backmarket/`, CSV 20 cols multi-mercado UE, `POST /ws/listings` + `GET /ws/tasks/{id}` + pedidos `/ws/orders` en Isla 6A, `enabled = false` en `movilines`); pendientes: Wallapop (`5C-3b`), Amazon (SP-API), Temu, AliExpress, Shein.
 * **Fase 6 (Pedidos & Stock):** **`6A` Motor Unificado de Pedidos & Auto-Aceptación de Marketplaces `[COMPLETADA — v0.9.1]`** (`marketplace_orders` + `reserve_stock_for_marketplace_order()` + `commit_marketplace_order_reservations()` + Mirakl `OR11`/`OR21` + KuantoKusta KMS paginado + conector WP v3.6.1 `order-create` + Telegram opcional por tienda) · **`6B` Radar de Conciliación Semántica de Stock `[COMPLETADA — v0.12.0]`** (`src/lib/reconciliation/`, ruta `/reconciliation`, auditoría pasiva de descuadres/semántica + liberación limpia de `stock_reservations` caducadas).
-* **Fase 7:** Centro Unificado de Incidencias y Mensajería.
+* **Fase 7 — Centro Unificado de Incidencias y Mensajería `[COMPLETADA — v0.14.0]`:** Bandeja `/incidents` con `marketplace_threads`/`marketplace_messages` (RLS estricto), sync fail-closed Mirakl `M11`, respuestas `M12`, resolución `OR64` y tickets internos (`incident_center` en `defaultEnabled: false`).
 
 ---
 

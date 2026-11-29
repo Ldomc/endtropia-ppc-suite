@@ -239,5 +239,5 @@ flowchart LR
   - [x] **Isla 6B — Radar de Conciliación Semántica de Stock y Títulos `[COMPLETADA — v0.12.0]`:**
     - Detección automática pasiva (`src/lib/reconciliation/semanticAudit.ts` + `reconciliationService.ts` + `semanticAudit.test.ts`): descuadres `stock_quantity`/`stock_status`, riesgo de sobreventa, reservas caducadas, contradicciones semánticas entre título/`custom_title` y ficha (`GB`/`TB` y condición `"nuevo"` vs `"como nuevo"`/`"reacondicionado"`), SKU/EAN faltante y errores de sincronización.
     - Ruta `/reconciliation` + `/api/stores/[id]/reconciliation{,/release}` para auditar bajo demanda y liberar `stock_reservations` caducadas en BD sin llamadas externas (`migración 20261127173500_phase6b-stock-reconciliation-module.sql`).
-* **Fase 7 — Centro Unificado de Incidencias y Mensajería:**
-  - Inbox unificado de mensajes y reclamaciones de clientes de marketplaces sin tener que entrar a los paneles individuales.
+* **Fase 7 — Centro Unificado de Incidencias y Mensajería `[COMPLETADA — v0.14.0]`:**
+  - [x] Inbox unificado `/incidents` con `marketplace_threads` y `marketplace_messages` (RLS estricto, `migrations/20261129140000_phase7-incident-center.sql`), sync Mirakl `M11`, respuesta `M12`, resolución `OR64` y tickets manuales (`src/lib/incidents/`).

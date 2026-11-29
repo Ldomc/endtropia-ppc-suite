@@ -2,6 +2,20 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.14.0] — 2026-11-29 — Fase 7: Centro Unificado de Incidencias y Mensajería
+
+### Añadido y Mejorado
+- **Migración PG16 (`migrations/20261129140000_phase7-incident-center.sql`):**
+  - Nuevas tablas multi-tenant `public.marketplace_threads` y `public.marketplace_messages` con índices por `(store_id, status, last_message_at DESC)` y `external_order_id`, triggers `prevent_store_id_change()` y RLS estricto (`has_store_role()`).
+- **Isla `src/lib/incidents/` (`types.ts`, `miraklInboxClient.ts`, `incidentSync.ts`, `incidentService.ts`, `incidentCore.test.ts`, `README.md`):**
+  - Cliente Mirakl oficial para mensajería e incidencias: `M11` (`GET /api/inbox/threads?with_messages=true`), `M12` (`POST /api/inbox/threads/{thread_id}/message` vía `multipart/form-data` `message_input`) y `OR64` (`PUT /api/orders/{order_id}/lines/{line}/resolve_incident`).
+  - Sync fail-closed por `store_modules` + `store_marketplace_configs.enabled = true`, normalización de estados (`awaiting_shop`, `awaiting_customer`, `resolved`), resolución de destinatarios `to` y creación de tickets internos manuales.
+- **API & UI (`/incidents`, `/api/stores/[id]/incidents*`, `AppSidebar`, `MODULE_REGISTRY`):**
+  - Endpoints protegidos con `requireStoreRole` + Zod (`GET/POST /api/stores/[id]/incidents`, `GET .../[threadId]`, `POST .../[threadId]/reply`, `POST .../[threadId]/resolve`).
+  - Nueva vista `/incidents` (`IncidentCenterWorkspace`, `IncidentThreadList`, `IncidentThreadDetail`, `NewIncidentDialog`) con KPIs de bandeja, filtros, sincronización Mirakl, respuesta directa y cierre `OR64`.
+  - Módulo `incident_center` promovido a `implemented: true` (`defaultEnabled: false`, respetando el *freeze* de `movilines`) y tests actualizados en `moduleRegistry.test.ts`.
+- **Verificación:** `npm run check` en verde (`tsc --noEmit`, `next lint`, `node --test` con `incidentCore.test.ts`, `next build` y `<= 300` líneas en todo `src/`).
+
 ## [0.13.6] — 2026-11-29 — Bloque 4: Escala BD (`store_daily_kpis` + caché Redis REST)
 
 ### Añadido y Mejorado

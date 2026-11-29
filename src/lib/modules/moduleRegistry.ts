@@ -166,7 +166,7 @@ export const MODULE_REGISTRY: Record<string, ModuleDefinition> = {
     description: "Bandeja unificada de atención al cliente y reclamaciones de marketplaces.",
     category: "operations",
     defaultEnabled: false,
-    implemented: false,
+    implemented: true,
   },
   feed_google_shopping: {
     key: "feed_google_shopping",

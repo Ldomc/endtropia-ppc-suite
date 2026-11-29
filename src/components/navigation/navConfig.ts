@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Crown,
+  MessageSquareWarning,
   Package,
   PackageCheck,
   Scale,
@@ -50,6 +51,12 @@ export function buildNavGroups(
           href: `/marketplace-orders${storeQuery}`,
           icon: PackageCheck,
           active: pathname === "/marketplace-orders",
+        },
+        {
+          label: "Incidencias & Mensajes",
+          href: `/incidents${storeQuery}`,
+          icon: MessageSquareWarning,
+          active: pathname === "/incidents",
         },
       ],
     },

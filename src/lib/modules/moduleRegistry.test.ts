@@ -20,21 +20,20 @@ function buildStoreModules(dbState: Record<string, boolean>): ModuleStateItem[] 
 }
 
 describe("moduleRegistry SaaS governance", () => {
-  it("classifies 18 implemented and 7 unimplemented modules accurately", () => {
+  it("classifies 19 implemented and 6 unimplemented modules accurately", () => {
     const all = Object.values(MODULE_REGISTRY);
     const implemented = all.filter((m) => m.implemented);
     const upcoming = all.filter((m) => !m.implemented);
 
     assert.equal(all.length, 25);
-    assert.equal(implemented.length, 18);
-    assert.equal(upcoming.length, 7);
+    assert.equal(implemented.length, 19);
+    assert.equal(upcoming.length, 6);
     assert.deepEqual(
       upcoming.map((m) => m.key).sort(),
       [
         "abandoned_cart",
         "cookies_consent",
         "google_reviews",
-        "incident_center",
         "marketplace_wallapop",
         "post_purchase_reviews",
         "social_auto_post",
@@ -63,10 +62,10 @@ describe("moduleRegistry SaaS governance", () => {
   it("resolves legacyKeys (channel_pccomponentes) and forces unimplemented modules off", () => {
     const map = new Map<string, boolean>([
       ["channel_pccomponentes", true],
-      ["incident_center", true], // stale row must still fail closed
+      ["marketplace_wallapop", true], // stale row must still fail closed
     ]);
     assert.equal(resolveModuleEnabled(MODULE_REGISTRY.marketplace_pccomponentes!, map), true);
-    assert.equal(resolveModuleEnabled(MODULE_REGISTRY.incident_center!, map), false);
+    assert.equal(resolveModuleEnabled(MODULE_REGISTRY.marketplace_wallapop!, map), false);
 
     const disabledLegacy = new Map<string, boolean>([["channel_pccomponentes", false]]);
     assert.equal(resolveModuleEnabled(MODULE_REGISTRY.marketplace_pccomponentes!, disabledLegacy), false);
@@ -82,8 +81,8 @@ describe("moduleRegistry SaaS governance", () => {
 
     const stats = computeModuleStats(items);
     assert.equal(stats.total, 25);
-    assert.equal(stats.implemented, 18);
-    assert.equal(stats.upcoming, 7);
+    assert.equal(stats.implemented, 19);
+    assert.equal(stats.upcoming, 6);
     assert.equal(stats.active, 4);
     assert.equal(stats.byCategory.base.active, 1);
     assert.equal(stats.byCategory.marketplace.active, 1);
@@ -91,8 +90,8 @@ describe("moduleRegistry SaaS governance", () => {
     assert.equal(stats.byCategory.operations.active, 1);
 
     assert.equal(filterModules(items, { status: "enabled" }).length, 4);
-    assert.equal(filterModules(items, { status: "upcoming" }).length, 7);
-    assert.equal(filterModules(items, { status: "disabled" }).length, 14);
+    assert.equal(filterModules(items, { status: "upcoming" }).length, 6);
+    assert.equal(filterModules(items, { status: "disabled" }).length, 15);
     assert.equal(filterModules(items, { category: "marketplace", query: "of61" }).length, 5);
     assert.equal(filterModules(items, { query: "pccomponentes" })[0]?.key, "marketplace_pccomponentes");
   });
