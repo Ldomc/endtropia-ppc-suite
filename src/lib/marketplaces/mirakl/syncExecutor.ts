@@ -3,6 +3,7 @@
 
 import type { createInsForgeAdminClient } from "@/lib/insforge/server";
 import { getMiraklChannel, type MiraklChannelKey } from "../registry";
+import { persistChannelSyncStates } from "../shared/channelStateStore";
 import type { StoreCategoryNode } from "./categoryTree";
 import { MiraklMmpClient } from "./client";
 import { resolveMiraklEffectiveBaseUrl } from "./platformDiscovery";
@@ -217,12 +218,8 @@ export async function executeMiraklChannelSync(params: {
     admin.database.rpc("get_store_categories", { p_store_id: storeId }),
   ]);
 
-  if (overridesRes.error) {
-    return { ok: false, error: `Error al cargar overrides: ${overridesRes.error.message}`, statusCode: 500 };
-  }
-  if (reservationsRes.error) {
-    return { ok: false, error: `Error al cargar reservas: ${reservationsRes.error.message}`, statusCode: 500 };
-  }
+  if (overridesRes.error) return { ok: false, error: `Error al cargar overrides: ${overridesRes.error.message}`, statusCode: 500 };
+  if (reservationsRes.error) return { ok: false, error: `Error al cargar reservas: ${reservationsRes.error.message}`, statusCode: 500 };
 
   const overridesMap: Record<string, ChannelOverrideItem> = {};
   for (const row of (overridesRes.data as unknown as ChannelOverrideItem[]) || []) {
@@ -247,15 +244,13 @@ export async function executeMiraklChannelSync(params: {
     defaultStrikePriceType: channelDef.defaultStrikePriceType,
   });
 
-  await persistProductSyncFeedback(admin, storeId, channelDef.errorPrefix, exportedProductIds, productErrors);
+  await Promise.all([
+    persistChannelSyncStates({ admin, storeId, channelKey, exportedIds: exportedProductIds, productErrors }),
+    persistProductSyncFeedback(admin, storeId, channelDef.errorPrefix, exportedProductIds, productErrors),
+  ]);
 
   if (rowCount === 0) {
-    return {
-      ok: false,
-      error: "No se generaron ofertas válidas. Revisa los errores en productos (EAN, estado sin mapear o precio).",
-      summary,
-      statusCode: 400,
-    };
+    return { ok: false, error: "No se generaron ofertas válidas (EAN, estado sin mapear o precio).", summary, statusCode: 400 };
   }
 
   const client = new MiraklMmpClient({

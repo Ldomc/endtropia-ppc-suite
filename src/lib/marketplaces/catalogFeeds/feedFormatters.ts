@@ -12,7 +12,7 @@ export interface NormalizedFeedItem {
   regularPrice: string;
   salePrice: string;
   currency: string;
-  availability: "in_stock";
+  availability: "in_stock" | "out_of_stock";
   inventoryQuantity: number;
   condition: CatalogConditionValue;
   brand: string;

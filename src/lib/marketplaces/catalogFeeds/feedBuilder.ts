@@ -3,7 +3,12 @@
 
 import { calculateOfferPrice } from "../shared/pricing.ts";
 import { resolveOfferEan } from "../shared/eanWaterfall.ts";
-import { buildCategoryHierarchyIndex, type StoreCategoryNode } from "../shared/categoryTree.ts";
+import {
+  buildCategoryHierarchyIndex,
+  getProductCategoryLayers,
+  type CategoryHierarchyIndex,
+  type StoreCategoryNode,
+} from "../shared/categoryTree.ts";
 import { isProductInCategoryFilter, resolveCategoryMarkupPct } from "../shared/offerHelpers.ts";
 import {
   buildUrlWithUtms,
@@ -99,6 +104,23 @@ function computePrices(
   return { regularPrice, salePrice, finalPrice: salePrice ? Number(salePrice) : Number(regularPrice) };
 }
 
+function resolveGoogleProductCategory(
+  attrs: Record<string, unknown>,
+  categoryRules: Record<string, string>,
+  fallback: string,
+  hierarchyIndex?: CategoryHierarchyIndex
+): string {
+  if (categoryRules && Object.keys(categoryRules).length > 0) {
+    for (const layer of getProductCategoryLayers(attrs, hierarchyIndex)) {
+      for (const [key, val] of Object.entries(categoryRules)) {
+        const cleanVal = val.trim();
+        if (cleanVal && layer.has(key.trim().toLowerCase())) return cleanVal;
+      }
+    }
+  }
+  return fallback;
+}
+
 export function buildCatalogFeedOutput(params: BuildCatalogFeedParams): BuildCatalogFeedResult {
   const { channelKey, storeName, storeBaseUrl, products, overrides = {}, activeReservations = {}, storeCategories = [], config } = params;
   const def = CATALOG_FEED_CHANNELS[channelKey];
@@ -118,13 +140,15 @@ export function buildCatalogFeedOutput(params: BuildCatalogFeedParams): BuildCat
     const override = overrides[product.id];
     const availableStock = Math.max(0, (product.stock_quantity || 0) - (activeReservations[product.id] ?? 0) - (override?.safety_stock ?? 0));
     const minStock = Math.max(1, config.min_stock_threshold || 1);
-    if (
-      product.status !== "publish" ||
-      override?.publish_status === "excluded" ||
-      override?.publish_status === "paused" ||
-      product.stock_status === "outofstock" ||
-      availableStock < minStock
-    ) {
+    if (product.status !== "publish" || override?.publish_status === "excluded") {
+      stats.skippedOutOfStock += 1;
+      continue;
+    }
+    const isAvailable =
+      override?.publish_status !== "paused" &&
+      product.stock_status !== "outofstock" &&
+      availableStock >= minStock;
+    if (!isAvailable && !extra.emit_out_of_stock) {
       stats.skippedOutOfStock += 1;
       continue;
     }
@@ -182,14 +206,19 @@ export function buildCatalogFeedOutput(params: BuildCatalogFeedParams): BuildCat
       regularPrice,
       salePrice,
       currency: extra.currency || "EUR",
-      availability: "in_stock",
-      inventoryQuantity: availableStock,
+      availability: isAvailable ? "in_stock" : "out_of_stock",
+      inventoryQuantity: isAvailable ? availableStock : 0,
       condition: mappedCond.condition,
       brand: (product.brand || String(attrs.pa_marca ?? attrs.brand ?? extra.default_brand ?? "")).trim(),
       gtin: eanResult.ean || "",
       mpn: (product.sku || String(product.woo_product_id)).trim(),
       productType: formatCategoriesBreadcrumb(attrs),
-      googleProductCategory: extra.google_product_category,
+      googleProductCategory: resolveGoogleProductCategory(
+        attrs,
+        extra.category_google_categories,
+        extra.google_product_category,
+        hierarchyIndex
+      ),
       shippingCountry: extra.shipping_country || "ES",
       shippingPrice: shipCost.toFixed(2),
     });

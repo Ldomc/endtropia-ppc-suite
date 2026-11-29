@@ -9,9 +9,10 @@ Utilidades canónicas transversales para todos los canales: cálculo de comisió
 - `categoryTree.ts`: `buildCategoryHierarchyIndex()`, `getProductCategoryLayers()` y `formatCategoryBreadcrumb()`.
 - `offerHelpers.ts`: `escapeCsvField()`, `resolveConditionStateCode()`, `resolveCategoryMarkupPct()`, `isProductInCategoryFilter()`, `resolveMiraklVatRate()` y `resolveMiraklOfferPricing()`.
 - `feedParsing.ts` & `feedLoader.ts`: `parseCapabilityFeedFilename()`, `safeTokenEqual()` (`timingSafeEqual`), `loadStoreFeedContext()` y `scanStoreConditions()`.
+- `channelStateStore.ts`: `buildChannelStateRows()` y `persistChannelSyncStates()` sobre `product_channel_states`.
 
 ## Tablas/RPCs/Endpoints
-- Tablas/RPCs: `stores`, `store_modules`, `store_marketplace_configs`, `store_marketplace_credentials` (admin), `store_integrations`, `products`, `product_channel_overrides`, `stock_reservations`, `get_store_categories()`.
+- Tablas/RPCs: `stores`, `store_modules`, `store_marketplace_configs`, `store_marketplace_credentials` (admin), `store_integrations`, `products`, `product_channel_overrides`, `product_channel_states`, `stock_reservations`, `get_store_categories()`.
 
 ## Invariantes (NO romper)
 - Cero imports hacia `mirakl/`, `idealo/`, `kuantokusta/`, `catalogFeeds/` o `backmarket/`.
@@ -19,4 +20,4 @@ Utilidades canónicas transversales para todos los canales: cálculo de comisió
 - Auth `hash32` siempre con `safeTokenEqual()` (`timingSafeEqual`) y gating fail-closed en `store_modules`.
 
 ## Comando `node --test`
-`node --test src/lib/marketplaces/mirakl/pricing.test.ts src/lib/marketplaces/mirakl/eanWaterfall.test.ts src/lib/marketplaces/mirakl/categoryTree.test.ts`
+`node --test src/lib/marketplaces/mirakl/pricing.test.ts src/lib/marketplaces/mirakl/eanWaterfall.test.ts src/lib/marketplaces/mirakl/categoryTree.test.ts src/lib/marketplaces/shared/channelStateStore.test.ts`

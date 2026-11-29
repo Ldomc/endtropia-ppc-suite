@@ -43,9 +43,7 @@ export function SyncStatusCard({
             <UploadCloud className="h-4 w-4 text-primary" />
             <h3 className="font-semibold text-foreground text-base">Publicación & Sincronización</h3>
           </div>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Genera el catálogo de ofertas CSV y lo envía a Mirakl MMP (OF01) aplicando tus reglas comerciales.
-          </p>
+          <p className="text-xs text-muted-foreground mt-0.5">Exportación OF01 a Mirakl MMP</p>
         </div>
 
         <button

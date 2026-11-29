@@ -271,6 +271,7 @@ export function computeCatalogFeedConfigDiff(
   const exS = saved.extra_settings;
   const exD = draft.extra_settings;
   if (exS.strip_title_after_dash !== exD.strip_title_after_dash) recordChange(diff, "strip_title_after_dash", "publicacion");
+  if (exS.emit_out_of_stock !== exD.emit_out_of_stock) recordChange(diff, "emit_out_of_stock", "publicacion");
   if (exS.enable_checkout !== exD.enable_checkout) recordChange(diff, "enable_checkout", "publicacion");
   if (saved.category_filter_mode !== draft.category_filter_mode) recordChange(diff, "category_filter_mode", "publicacion");
   if (!sameStringSet(saved.selected_categories, draft.selected_categories)) recordChange(diff, "selected_categories", "publicacion");
@@ -286,7 +287,8 @@ export function computeCatalogFeedConfigDiff(
     exS.default_brand !== exD.default_brand ||
     exS.google_product_category !== exD.google_product_category ||
     exS.utm_campaign !== exD.utm_campaign ||
-    stableStringify(exS.category_margins) !== stableStringify(exD.category_margins);
+    stableStringify(exS.category_margins) !== stableStringify(exD.category_margins) ||
+    stableStringify(exS.category_google_categories) !== stableStringify(exD.category_google_categories);
   if (rulesChanged) recordChange(diff, "feed_rules", "reglas");
 
   if (saved.condition_attribute !== draft.condition_attribute || stableStringify(exS.condition_mappings) !== stableStringify(exD.condition_mappings)) {

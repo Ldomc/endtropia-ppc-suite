@@ -91,9 +91,7 @@ export function ReconciliationWorkspace({ storeId, storeSlug, storeName, canEdit
             <Scale className="h-6 w-6 text-primary" />
             <span>Conciliación Semántica de Stock</span>
           </h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Auditoría pasiva de inventario, reservas efímeras y coherencia título/atributos en <strong>{storeName}</strong>.
-          </p>
+          <p className="text-sm text-muted-foreground mt-0.5">{storeName}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {canEdit && (report?.staleReservationsCount ?? 0) > 0 && (

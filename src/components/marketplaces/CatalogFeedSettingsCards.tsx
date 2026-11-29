@@ -8,6 +8,7 @@ import type {
   CatalogConditionValue,
   CatalogFeedChannelDefinition,
   CatalogFeedConfigPublic,
+  CatalogFeedStats,
 } from "@/lib/marketplaces/catalogFeeds/types";
 
 interface FeedUrlCardProps {
@@ -162,6 +163,48 @@ export function CatalogFeedConditionMapper({
           <Plus className="h-3.5 w-3.5" />
           <span>Añadir</span>
         </button>
+      </div>
+    </div>
+  );
+}
+
+export function CatalogFeedDiagnosticCard({
+  stats,
+  onGoToMapping,
+}: {
+  stats: CatalogFeedStats | null;
+  onGoToMapping: () => void;
+}) {
+  if (!stats) return null;
+  return (
+    <div className="space-y-3">
+      {stats.exported === 0 && stats.skippedUnmappedCondition > 0 && (
+        <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
+          <span>
+            El feed está vacío porque <strong>{stats.skippedUnmappedCondition}</strong> productos con stock tienen un estado sin mapear.
+          </span>
+          <button type="button" onClick={onGoToMapping} className="font-semibold underline cursor-pointer">
+            Ir a Mapeo de estados →
+          </button>
+        </div>
+      )}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div className="rounded-xl border border-border/70 bg-card p-3.5">
+          <div className="text-muted-foreground">Exportados en feed</div>
+          <div className="text-base font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">{stats.exported}</div>
+        </div>
+        <div className="rounded-xl border border-border/70 bg-card p-3.5">
+          <div className="text-muted-foreground">Omitidos (sin stock)</div>
+          <div className="text-base font-bold font-mono text-foreground mt-0.5">{stats.skippedOutOfStock}</div>
+        </div>
+        <div className="rounded-xl border border-border/70 bg-card p-3.5">
+          <div className="text-muted-foreground">Omitidos (estado)</div>
+          <div className="text-base font-bold font-mono text-amber-600 dark:text-amber-400 mt-0.5">{stats.skippedUnmappedCondition}</div>
+        </div>
+        <div className="rounded-xl border border-border/70 bg-card p-3.5">
+          <div className="text-muted-foreground">Omitidos (EAN / URL)</div>
+          <div className="text-base font-bold font-mono text-muted-foreground mt-0.5">{stats.skippedEan + stats.skippedNoUrl}</div>
+        </div>
       </div>
     </div>
   );

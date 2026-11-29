@@ -1,9 +1,10 @@
 // Endtropia Hub — Automated Marketplace Sync Cron Route Handler
 // Triggered by external schedulers (e.g. n8n, Vercel Cron) via header secret only
 
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { createInsForgeAdminClient } from "@/lib/insforge/server";
+import { enqueueActiveMarketplaceSyncJobs } from "@/lib/jobs/jobWorker";
+import { verifyCronRequestSecret } from "@/lib/jobs/queueCore";
 import { runMarketplaceCronSync, type CronMarketplaceConfigRow } from "@/lib/marketplaces/cronSync";
 import {
   executeBackMarketSync,
@@ -14,36 +15,23 @@ import {
   refreshMiraklImportStatus,
 } from "@/lib/marketplaces/mirakl/syncExecutor";
 
-function safeEqual(a: string, b: string): boolean {
-  const bufA = Buffer.from(a);
-  const bufB = Buffer.from(b);
-  if (bufA.length !== bufB.length) return false;
-  return timingSafeEqual(bufA, bufB);
-}
-
-function verifyCronSecret(request: NextRequest): boolean {
-  const configuredSecret = (process.env.CRON_SECRET || process.env.CRON_API_KEY || "").trim();
-  if (!configuredSecret) {
-    return process.env.NODE_ENV !== "production";
-  }
-
-  const authHeader = request.headers.get("authorization");
-  if (authHeader && authHeader.startsWith("Bearer ")) {
-    if (safeEqual(authHeader.slice(7).trim(), configuredSecret)) return true;
-  }
-
-  const customHeader = request.headers.get("x-cron-secret");
-  if (customHeader && safeEqual(customHeader.trim(), configuredSecret)) return true;
-
-  return false;
-}
-
 async function handleSyncCron(request: NextRequest) {
-  if (!verifyCronSecret(request)) {
+  if (!verifyCronRequestSecret(request.headers)) {
     return NextResponse.json({ error: "Unauthorized: Invalid or missing cron secret." }, { status: 401 });
   }
 
   const admin = createInsForgeAdminClient();
+  const useQueue =
+    request.nextUrl.searchParams.get("enqueue") === "1" ||
+    request.headers.get("x-cron-mode") === "queue";
+
+  if (useQueue) {
+    const queued = await enqueueActiveMarketplaceSyncJobs(admin);
+    return NextResponse.json(
+      { ok: true, mode: "queued", timestamp: new Date().toISOString(), ...queued },
+      { status: 202 }
+    );
+  }
 
   const [configsRes, activeStoresRes, modulesRes] = await Promise.all([
     admin.database

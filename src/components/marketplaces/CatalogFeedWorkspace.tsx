@@ -9,11 +9,13 @@ import {
   CATALOG_FEED_CHANNELS,
   type CatalogFeedChannelKey,
   type CatalogFeedConfigPublic,
+  type CatalogFeedStats,
 } from "@/lib/marketplaces/catalogFeeds/types";
 import { computeCatalogFeedConfigDiff } from "@/lib/marketplaces/configDiff";
 import { CategoryCommissionsCard } from "./CategoryCommissionsCard";
 import { CategoryFilterCard } from "./CategoryFilterCard";
-import { CatalogFeedConditionMapper, CatalogFeedUrlCard } from "./CatalogFeedSettingsCards";
+import { CategoryGoogleCategoryCard } from "./CategoryGoogleCategoryCard";
+import { CatalogFeedConditionMapper, CatalogFeedDiagnosticCard, CatalogFeedUrlCard } from "./CatalogFeedSettingsCards";
 import { ChannelWorkspaceShell } from "./ChannelWorkspaceShell";
 import type { MarketplaceChannelSnapshot } from "./types";
 
@@ -42,6 +44,7 @@ export function CatalogFeedWorkspace({
   const [savedConfig, setSavedConfig] = useState<CatalogFeedConfigPublic | null>(null);
   const [draftConfig, setDraftConfig] = useState<CatalogFeedConfigPublic | null>(null);
   const [detectedConditions, setDetectedConditions] = useState<string[]>([]);
+  const [previewStats, setPreviewStats] = useState<CatalogFeedStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -50,9 +53,10 @@ export function CatalogFeedWorkspace({
   const fetchConfig = useCallback(async () => {
     setIsLoading(true);
     try {
-      const [cfgRes, condRes] = await Promise.all([
+      const [cfgRes, condRes, prevRes] = await Promise.all([
         fetch(`/api/stores/${storeId}/marketplaces/feeds/${channel.key}/config`),
         fetch(`/api/stores/${storeId}/marketplaces/feeds/${channel.key}/conditions`),
+        fetch(`/api/stores/${storeId}/marketplaces/feeds/${channel.key}/preview`),
       ]);
       if (cfgRes.ok) {
         const loaded = (await cfgRes.json()).config as CatalogFeedConfigPublic;
@@ -71,6 +75,7 @@ export function CatalogFeedWorkspace({
         setErrorMessage(`No se pudo cargar la configuración de ${channel.name}.`);
       }
       if (condRes.ok) setDetectedConditions((await condRes.json()).detectedConditions ?? []);
+      if (prevRes.ok) setPreviewStats((await prevRes.json()).stats ?? null);
     } catch {
       setErrorMessage(`Error de red al cargar ${channel.name}.`);
     } finally {
@@ -162,20 +167,7 @@ export function CatalogFeedWorkspace({
       {activeTab === "resumen" && (
         <div className="space-y-6">
           <CatalogFeedUrlCard def={feedDef} storeSlug={storeSlug} config={draftConfig} disabled={isSaving} onRegenerateToken={() => savePayload(true)} />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-            <div className="rounded-xl border border-border/70 bg-card p-4">
-              <div className="text-muted-foreground">Formato del feed</div>
-              <div className="text-base font-bold font-mono text-foreground mt-1">{feedDef.formatLabel}</div>
-            </div>
-            <div className="rounded-xl border border-border/70 bg-card p-4">
-              <div className="text-muted-foreground">Markup comisión base</div>
-              <div className="text-base font-bold font-mono text-foreground mt-1">{draftConfig.price_markup_pct}%</div>
-            </div>
-            <div className="rounded-xl border border-border/70 bg-card p-4">
-              <div className="text-muted-foreground">Estados mapeados</div>
-              <div className="text-base font-bold text-foreground mt-1">{Object.keys(extra.condition_mappings).length} reglas</div>
-            </div>
-          </div>
+          <CatalogFeedDiagnosticCard stats={previewStats} onGoToMapping={() => onTabChange("mapeo")} />
         </div>
       )}
 
@@ -191,6 +183,10 @@ export function CatalogFeedWorkspace({
               <label className="inline-flex items-center gap-2 font-medium cursor-pointer">
                 <input type="checkbox" checked={extra.enable_utms} onChange={(e) => updateExtra({ enable_utms: e.target.checked })} className="h-4 w-4 rounded border-border text-primary" />
                 <span>Inyectar UTMs de atribución ({extra.utm_source}/{extra.utm_medium})</span>
+              </label>
+              <label className="inline-flex items-center gap-2 font-medium cursor-pointer">
+                <input type="checkbox" checked={extra.emit_out_of_stock} onChange={(e) => updateExtra({ emit_out_of_stock: e.target.checked })} className="h-4 w-4 rounded border-border text-primary" />
+                <span>Incluir productos agotados como <code>out_of_stock</code></span>
               </label>
               {channel.key === "openai_feed" && (
                 <label className="inline-flex items-center gap-2 font-medium cursor-pointer">
@@ -250,6 +246,13 @@ export function CatalogFeedWorkspace({
             defaultMarkupPct={draftConfig.price_markup_pct}
             storeId={storeId}
             onChange={(nextMargins) => updateExtra({ category_margins: nextMargins })}
+          />
+          <CategoryGoogleCategoryCard
+            storeId={storeId}
+            categoryGoogleCategories={extra.category_google_categories}
+            defaultGoogleCategory={extra.google_product_category}
+            disabled={isSaving}
+            onChange={(next) => updateExtra({ category_google_categories: next })}
           />
         </div>
       )}

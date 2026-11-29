@@ -19,6 +19,7 @@ import { CategoryCommissionsCard } from "./CategoryCommissionsCard";
 import { ConditionMapperCard } from "./ConditionMapperCard";
 import { MiraklPriceSimulatorCard } from "./MiraklPriceSimulatorCard";
 import { MiraklDiscoveryPanel } from "./MiraklDiscoveryPanel";
+import { MiraklBackofficeLinksCard } from "./MiraklBackofficeLinksCard";
 import { useMiraklChannelState } from "./useMiraklChannelState";
 import type { ConditionOption, MarketplaceChannelSnapshot } from "./types";
 import type { DiscoveredMiraklField } from "@/lib/marketplaces/mirakl/platformDiscovery";
@@ -182,14 +183,14 @@ export function MiraklChannelWorkspace({
           )}
 
           <SyncStatusCard
-            syncStatus={draft.last_sync_status}
-            lastSyncAt={draft.last_sync_at}
-            summary={draft.last_sync_summary}
-            onTriggerSync={state.handleTriggerSync}
-            isSyncing={state.isSyncing}
-            storeId={storeId}
-            channelKey={channel.key}
-            channelLabel={channel.name}
+            syncStatus={draft.last_sync_status} lastSyncAt={draft.last_sync_at}
+            summary={draft.last_sync_summary} onTriggerSync={state.handleTriggerSync}
+            isSyncing={state.isSyncing} storeId={storeId}
+            channelKey={channel.key} channelLabel={channel.name}
+          />
+          <MiraklBackofficeLinksCard
+            channelKey={channel.key} channelLabel={channel.name}
+            environment={draft.environment} customApiUrl={customApiUrl}
           />
         </div>
       )}

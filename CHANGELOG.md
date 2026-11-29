@@ -2,6 +2,46 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.13.5] — 2026-11-29 — Bloque 2: Estado Aislado por Canal (`product_channel_states`)
+
+### Añadido y Mejorado
+- **Migración PG16 (`migrations/20261129131500_product-channel-states.sql`):**
+  - Nueva tabla `public.product_channel_states` (`UNIQUE (store_id, product_id, channel_key)`, `sync_status IN ('synced', 'omitted', 'error')`, `published_price`, `published_stock`, `last_sync_error`, `last_synced_at`) con RLS estricto (`has_store_role()`) y trigger `prevent_store_id_change()`.
+- **Helper Compartido (`src/lib/marketplaces/shared/channelStateStore.ts`, `channelStateStore.test.ts`):**
+  - `buildChannelStateRows()` + `persistChannelSyncStates()` (upsert por lotes de 250 filas), integrados en `mirakl/syncExecutor.ts` y `backmarket/syncExecutor.ts` para aislar errores y estados por canal sin sobrescribirse entre sí.
+- **Verificación:** `npm run check` en verde (`tsc --noEmit`, `next lint`, `node --test` con `channelStateStore.test.ts`, `next build` y `<= 300` líneas en todo `src/`).
+
+## [0.13.4] — 2026-11-29 — Bloque 1: Worker Transaccional de Colas (`system_jobs`)
+
+### Añadido y Mejorado
+- **Migración SQL PG16 (`migrations/20261129130000_system-jobs-worker-rpcs.sql`):**
+  - Índice parcial `idx_system_jobs_processing_stale` y RPC `public.claim_system_jobs(p_limit, p_stale_minutes)` (`SECURITY DEFINER`, `FOR UPDATE SKIP LOCKED`) que reclama lotes atómicos sin contención y recupera jobs huérfanos en `processing > 15 min`.
+- **Isla `src/lib/jobs/` (`types.ts`, `queueCore.ts`, `jobWorker.ts`, `jobQueue.test.ts`, `README.md`):**
+  - `enqueueSystemJob()` con deduplicación por `idempotency_key` y `enqueueActiveMarketplaceSyncJobs()` fail-closed (`stores.active` + `store_modules`).
+  - `processJobsBatchCore()` con backoff exponencial (`30s`, `60s`, `120s`… hasta `3600s`) y handlers para `marketplace_sync` (Mirakl `OF01` / BackMarket `/ws/listings`, auto-encolando `marketplace_poll` en +60s), `marketplace_poll` (`OF02` / `/ws/tasks`) y `orders_process` (Fase 6A).
+- **Endpoints Cron (`/api/cron/process-jobs`, `/api/cron/sync-marketplaces?enqueue=1`):**
+  - Nuevo `GET|POST /api/cron/process-jobs` protegido con `CRON_SECRET` (`verifyCronRequestSecret`) + modo cola opcional `?enqueue=1` (`202 Accepted`) en `sync-marketplaces`.
+- **Verificación:** `npm run check` en verde (`tsc --noEmit`, `next lint`, `node --test` con `jobQueue.test.ts`, `next build` y `<= 300` líneas en todo `src/`).
+
+## [0.13.3] — 2026-11-29 — Mejoras `catalogFeeds` (Google Shopping, Meta Catalog, OpenAI)
+
+### Añadido y Mejorado
+- **Disponibilidad `out_of_stock` y Categorías Google Jerárquicas (`src/lib/marketplaces/catalogFeeds/{types,feedFormatters,feedBuilder,feedServer}.ts`):**
+  - Nueva opción `emit_out_of_stock` en `extra_settings`: cuando está activa, los productos con stock `0` o `outofstock` se emiten con `<g:availability>out_of_stock</g:availability>` en lugar de omitirse del feed.
+  - Nuevo mapa jerárquico `category_google_categories` con herencia Padre → Subcategoría (`getProductCategoryLayers()`) y fallback a `google_product_category` global, configurable desde `CategoryGoogleCategoryCard.tsx`.
+- **Diagnóstico en Vivo de Feeds (`/api/stores/[id]/marketplaces/feeds/[channel]/preview`, `CatalogFeedSettingsCards.tsx`, `CatalogFeedWorkspace.tsx`):**
+  - Nuevo endpoint RLS-scoped `GET .../preview` (`computeCatalogFeedStatsForStore()`) y bloque en *Resumen* con contadores de exportados vs omitidos por stock / estado / EAN-URL y aviso directo a *Mapeo de estados* si `exported === 0` por `pa_estado` sin mapear.
+- **Verificación:** `feedBuilder.test.ts` ampliado y `npm run check` completo en verde (`tsc --noEmit`, `next lint`, `node --test`, `next build` y `<= 300` líneas en todo `src/`).
+
+## [0.13.2] — 2026-11-28 — Bloque 3: Deep-Links Mirakl y Limpieza UX
+
+### Añadido y Mejorado
+- **Deep-Links al Portal Seller Mirakl (`src/lib/marketplaces/mirakl/backofficeLinks.ts`, `backofficeLinks.test.ts`, `MiraklBackofficeLinksCard.tsx`, `MiraklChannelWorkspace.tsx`):**
+  - Generador puro SSRF-safe (compatible con cliente y servidor, sin `node:net`) que resuelve el origen HTTPS efectivo del canal (`custom_api_url` o host `prod`/`test`) y construye los 8 accesos directos agrupados en **Operativa y Catálogo** (`Pedidos`, `Devoluciones`, `Incidencias`, `Calificaciones`, `Catálogo MCM`) y **Contabilidad y Extractos** (`Mis extractos`, `Documentos contables`, `Transacciones`), visibles en la pestaña *Resumen* de cualquier canal Mirakl.
+- **Limpieza UX (eliminación de textos de relleno redundantes):**
+  - Compactadas cabeceras y subtítulos en `src/app/admin/page.tsx`, `MarketplaceOrdersWorkspace.tsx`, `ReconciliationWorkspace.tsx` y `SyncStatusCard.tsx` sin alterar Rendimiento, Operaciones, Catálogo Maestro, Idealo ni PcComponentes.
+- **Verificación:** `npm run check` en verde (`tsc --noEmit`, `next lint`, `197/197` tests en `29` suites incluyendo `backofficeLinks.test.ts`, `next build` y `<= 300` líneas en todo `src/`).
+
 ## [0.13.1] — 2026-11-27 — Auditoría Bloques 1 & 2: Refactor `/admin`, Visibilidad SaaS `/marketplaces`, Cron BackMarket y `shared/`
 
 ### Añadido y Mejorado

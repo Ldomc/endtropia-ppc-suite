@@ -82,6 +82,8 @@ export const categoryMarginRuleSchema = z.object({
 export const catalogFeedExtraSettingsSchema = z.object({
   condition_mappings: z.record(catalogConditionSchema).default({}),
   category_margins: z.record(categoryMarginRuleSchema).default({}),
+  category_google_categories: z.record(z.string().trim().max(250)).default({}),
+  emit_out_of_stock: z.boolean().default(false),
   shipping_cost_eur: z.coerce.number().min(0).max(999).default(0),
   free_shipping_threshold_eur: z.coerce.number().min(0).max(99999).default(0),
   shipping_country: z.string().trim().min(2).max(4).default("ES"),

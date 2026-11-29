@@ -165,9 +165,7 @@ export function MarketplaceOrdersWorkspace({
               {data.module_enabled ? "Auto-aceptación activa" : "Módulo inactivo"}
             </span>
           </div>
-          <p className="text-xs text-muted-foreground">
-            {storeName} · Auto-aceptación con reserva atómica e inyección idempotente a WooCommerce
-          </p>
+          <p className="text-xs text-muted-foreground">{storeName}</p>
         </div>
 
         <div className="flex items-center gap-2">

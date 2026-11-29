@@ -40,13 +40,9 @@ export default async function AdminPage() {
   return (
     <AppShell user={user} stores={stores} activeStore={stores[0] ?? null}>
       <div className="space-y-8">
-        <header className="border-b border-border/80 pb-5">
-          <p className="text-xs font-medium uppercase tracking-wider text-amber-600 dark:text-amber-400">
-            Super Admin · Plataforma SaaS Multitienda
-          </p>
-          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-foreground">
-            Gobernanza Global y Control de Módulos
-          </h1>
+        <header className="border-b border-border/80 pb-4">
+          <p className="text-xs font-medium uppercase tracking-wider text-amber-600 dark:text-amber-400">Super Admin</p>
+          <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-foreground">Gobernanza y Módulos</h1>
         </header>
 
         {/* 1. Module Feature Flags Manager across all SaaS stores */}

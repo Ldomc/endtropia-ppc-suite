@@ -102,6 +102,46 @@ describe("Catalog & AI Commerce Feeds (Isla 5C-2)", () => {
     assert.match(result.body, /<g:price>0\.00 EUR<\/g:price>/);
   });
 
+  it("emits out_of_stock when emit_out_of_stock=true and resolves hierarchical category_google_categories", () => {
+    const config = catalogFeedConfigInputSchema.parse({
+      enabled: true,
+      extra_settings: parseCatalogFeedExtraSettings(
+        {
+          condition_mappings: { "como nuevo": "refurbished" },
+          emit_out_of_stock: true,
+          google_product_category: "GlobalFallback",
+          category_google_categories: { "10": "267", "11": "Smartphones Apple" },
+        },
+        "google_shopping"
+      ),
+    });
+
+    const result = buildCatalogFeedOutput({
+      channelKey: "google_shopping",
+      storeName: "Movilines",
+      storeBaseUrl: "https://movilines.com",
+      storeCategories: [
+        { id: 10, name: "Móviles", slug: "moviles", parent_id: 0 },
+        { id: 11, name: "iPhone", slug: "iphone", parent_id: 10 },
+        { id: 12, name: "Samsung", slug: "samsung", parent_id: 10 },
+      ],
+      products: [
+        makeProduct({ id: "oos-1", sku: "OOS-1", stock_quantity: 0, stock_status: "outofstock" }),
+        makeProduct({
+          id: "parent-inherit",
+          sku: "SAM-1",
+          attributes: { pa_estado: "Como Nuevo", categories: [{ id: 12, name: "Samsung" }] },
+        }),
+      ],
+      config,
+    });
+
+    assert.equal(result.stats.exported, 2);
+    assert.match(result.body, /<g:availability>out_of_stock<\/g:availability>/);
+    assert.match(result.body, /<g:google_product_category>Smartphones Apple<\/g:google_product_category>/);
+    assert.match(result.body, /<g:google_product_category>267<\/g:google_product_category>/);
+  });
+
   it("emits valid JSONL lines for openai_feed and respects overrides & safety stock", () => {
     const config = catalogFeedConfigInputSchema.parse({
       enabled: true,

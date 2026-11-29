@@ -3,6 +3,7 @@
 
 import type { createInsForgeAdminClient } from "@/lib/insforge/server";
 import type { StoreCategoryNode } from "../shared/categoryTree";
+import { persistChannelSyncStates } from "../shared/channelStateStore";
 import { BackMarketClient } from "./client";
 import {
   buildBackMarketMarketCsvs,
@@ -110,7 +111,10 @@ export async function executeBackMarketSync(params: {
   const { csvByMarket, summary, exportedProductIds, productErrors } = buildBackMarketMarketCsvs({
     products, config, overrides, activeReservations: reservations, storeCategories,
   });
-  await persistBackMarketProductErrors(admin, storeId, exportedProductIds, productErrors);
+  await Promise.all([
+    persistChannelSyncStates({ admin, storeId, channelKey: "backmarket", exportedIds: exportedProductIds, productErrors }),
+    persistBackMarketProductErrors(admin, storeId, exportedProductIds, productErrors),
+  ]);
 
   if (!summary.exported_offers) {
     return { ok: false, error: "No hay ofertas válidas para BackMarket (revisa EAN, estado y categoría).", summary, statusCode: 400 };
