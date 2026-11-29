@@ -4,13 +4,11 @@ import { useState } from "react";
 import Image from "next/image";
 import { AlertCircle, CheckCircle2, ExternalLink, Loader2, Package } from "lucide-react";
 import type { Product, ProductStatus } from "@/types/catalog";
-import { ChannelStatePill } from "./ChannelStatePill";
 
 interface CatalogMobileCardProps {
   product: Product;
   isSaving: boolean;
   onOpenDetail?: () => void;
-  onOpenChannelDrawer?: (channelKey?: string) => void;
   onSave: (patch: {
     title?: string;
     regular_price?: number;
@@ -24,7 +22,6 @@ export function CatalogMobileCard({
   product: p,
   isSaving,
   onOpenDetail,
-  onOpenChannelDrawer,
   onSave,
 }: CatalogMobileCardProps) {
   const [stock, setStock] = useState<string>(String(p.stock_quantity));
@@ -109,28 +106,6 @@ export function CatalogMobileCard({
               <span className="rounded bg-muted/60 px-1.5 py-0.2 font-mono text-[9px] text-foreground">
                 {String(p.attributes.pa_almacenamiento)}
               </span>
-            )}
-          </div>
-
-          {/* Channel Pills Row */}
-          <div className="mt-2 flex flex-wrap items-center gap-1">
-            {(p.channel_states && p.channel_states.length > 0) ? (
-              p.channel_states.map((st) => (
-                <ChannelStatePill
-                  key={st.channel_key}
-                  channelKey={st.channel_key}
-                  state={st}
-                  onClick={() => onOpenChannelDrawer?.(st.channel_key)}
-                />
-              ))
-            ) : (
-              <button
-                type="button"
-                onClick={() => onOpenChannelDrawer?.()}
-                className="text-[10px] text-muted-foreground hover:text-foreground border border-dashed border-border rounded px-1.5 py-0.5"
-              >
-                + Canales
-              </button>
             )}
           </div>
         </div>

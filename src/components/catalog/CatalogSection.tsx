@@ -19,9 +19,6 @@ export function CatalogSection({ storeId }: CatalogSectionProps) {
   const [search, setSearch] = useState<string>("");
   const [status, setStatus] = useState<string>("all");
   const [stockStatus, setStockStatus] = useState<string>("all");
-  const [channel, setChannel] = useState<string>("all");
-  const [channelStatus, setChannelStatus] = useState<string>("all");
-  const [activeChannels, setActiveChannels] = useState<string[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [syncingMode, setSyncingMode] = useState<"recent" | "full" | null>(null);
@@ -35,8 +32,6 @@ export function CatalogSection({ storeId }: CatalogSectionProps) {
       if (search) params.set("q", search);
       if (status && status !== "all") params.set("status", status);
       if (stockStatus && stockStatus !== "all") params.set("stock_status", stockStatus);
-      if (channel && channel !== "all") params.set("channel", channel);
-      if (channelStatus && channelStatus !== "all") params.set("channel_status", channelStatus);
       params.set("page", String(page));
       params.set("limit", "25");
 
@@ -46,15 +41,12 @@ export function CatalogSection({ storeId }: CatalogSectionProps) {
       setProducts(data.products || []);
       setTotal(data.total || 0);
       setTotalPages(data.totalPages || 1);
-      if (Array.isArray(data.activeChannels)) {
-        setActiveChannels(data.activeChannels);
-      }
     } catch {
       setSyncFeedback({ ok: false, message: "No se pudieron cargar los productos." });
     } finally {
       setLoading(false);
     }
-  }, [storeId, search, status, stockStatus, channel, channelStatus, page]);
+  }, [storeId, search, status, stockStatus, page]);
 
   useEffect(() => {
     loadProducts();
@@ -137,8 +129,6 @@ export function CatalogSection({ storeId }: CatalogSectionProps) {
     setSearch("");
     setStatus("all");
     setStockStatus("all");
-    setChannel("all");
-    setChannelStatus("all");
     setPage(1);
   };
 
@@ -238,11 +228,6 @@ export function CatalogSection({ storeId }: CatalogSectionProps) {
         onStatusChange={(v) => { setStatus(v); setPage(1); }}
         stockStatus={stockStatus}
         onStockStatusChange={(v) => { setStockStatus(v); setPage(1); }}
-        channel={channel}
-        onChannelChange={(v) => { setChannel(v); setChannelStatus("all"); setPage(1); }}
-        channelStatus={channelStatus}
-        onChannelStatusChange={(v) => { setChannelStatus(v); setPage(1); }}
-        activeChannels={activeChannels}
         onReset={handleResetFilters}
       />
 
@@ -252,12 +237,7 @@ export function CatalogSection({ storeId }: CatalogSectionProps) {
           <span className="text-xs">Cargando catálogo...</span>
         </div>
       ) : (
-        <CatalogTable
-          storeId={storeId}
-          products={products}
-          onUpdateProduct={handleUpdateProduct}
-          onRefresh={loadProducts}
-        />
+        <CatalogTable storeId={storeId} products={products} onUpdateProduct={handleUpdateProduct} />
       )}
 
       {totalPages > 1 && (

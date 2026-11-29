@@ -5,10 +5,9 @@ Normalización de productos WooCommerce, prevención de bucles de sincronizació
 ## Archivos clave
 - `productMappers.ts`: `sanitizeCatalogItem()` (limpieza HTML, SKU sintético `WC-<id>`, validación `sale_price < regular_price`, preservación de `categories`, `channel_eans` y `pa_*`).
 - `contentHash.ts`: `computeProductContentHash()` (SHA-256 sobre precios, stock y estado para evitar ecos).
-- `channelBadges.ts`: formateo y estilos de pills compactos (`BM · OK`, `Pc · Err`, etc.) para la columna única `Canales`.
 
 ## Tablas BD / Endpoints conectados
-- Tablas: `public.products`, `public.product_channel_overrides`, `public.product_channel_states`, `public.stock_reservations`.
+- Tablas: `public.products`, `public.product_channel_overrides`, `public.stock_reservations`.
 - RPCs: `public.upsert_products_batch`, `public.get_store_categories`.
 - Rutas: `/api/stores/[id]/products`, `/api/stores/[id]/products/[productId]`, `/api/stores/[id]/products/[productId]/overrides`, `/api/stores/[id]/sync-catalog`, `/api/stores/[id]/categories`.
 
@@ -18,5 +17,5 @@ Normalización de productos WooCommerce, prevención de bucles de sincronizació
 
 ## Tests nativos
 ```bash
-node --test src/lib/catalog/contentHash.test.ts src/lib/catalog/productMappers.test.ts src/lib/catalog/channelBadges.test.ts
+node --test src/lib/catalog/contentHash.test.ts src/lib/catalog/productMappers.test.ts
 ```
