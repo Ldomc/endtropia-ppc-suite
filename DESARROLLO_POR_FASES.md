@@ -241,3 +241,9 @@ flowchart LR
     - Ruta `/reconciliation` + `/api/stores/[id]/reconciliation{,/release}` para auditar bajo demanda y liberar `stock_reservations` caducadas en BD sin llamadas externas (`migración 20261127173500_phase6b-stock-reconciliation-module.sql`).
 * **Fase 7 — Centro Unificado de Incidencias y Mensajería `[COMPLETADA — v0.14.0]`:**
   - [x] Inbox unificado `/incidents` con `marketplace_threads` y `marketplace_messages` (RLS estricto, `migrations/20261129140000_phase7-incident-center.sql`), sync Mirakl `M11`, respuesta `M12`, resolución `OR64` y tickets manuales (`src/lib/incidents/`).
+* **Arquitectura de Escala SaaS 1.000+ Tiendas (Consolidación de Blueprint) `[COMPLETADA — v0.13.6]`:**
+  - [x] **Bloque 1 (Worker Transaccional `system_jobs`, v0.13.4):** Encolador asíncrono con `claim_system_jobs()` (`FOR UPDATE SKIP LOCKED`), backoff exponencial y endpoint `/api/cron/process-jobs`.
+  - [x] **Bloque 2 (Estado Aislado por Canal `product_channel_states`, v0.13.5):** Tabla `public.product_channel_states` que aísla precio, stock y errores de sincronización por canal sin sobrescribir `products`.
+  - [x] **Bloque 3 (Mirakl Deep-Links Contables, v0.13.2):** 8 accesos directos dinámicos en `MiraklBackofficeLinksCard` (extractos, facturas, documentos contables y calificaciones).
+  - [x] **Bloque 4 (Pre-agregados `store_daily_kpis` + Redis REST, v0.13.6):** Tabla agregada diaria + RPC `refresh_store_daily_kpis()`, cliente `storeCache` (L1 Map + Redis REST opcional fail-open) y job asíncrono tras ingesta de pedidos.
+  - [ ] **UX Pendiente (Catálogo Maestro):** Columna única compacta `Canales` con pills interactivos por canal contratado (`BM`, `Pc`, `MM`, `Id`, etc.) y drawer lateral para evitar tablas horizontales colapsadas al escalar canales.

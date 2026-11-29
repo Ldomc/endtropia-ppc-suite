@@ -18,8 +18,8 @@
     "semantic_hash": "45481d6c3a309a35b27bcc0b644ef238"
   },
   "package.json": {
-    "mtime": 1795955450.2894979,
-    "seen": 1795955661.6962001,
+    "mtime": 1795956042.305562,
+    "seen": 1795964382.8815243,
     "ast_hash": "02306d3dca40a17026cac2dbdc773ad3",
     "semantic_hash": ""
   },
@@ -132,20 +132,20 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1795955610.7873585,
-    "seen": 1795955661.84193,
-    "ast_hash": "5aba9a72a08f55a549454e7e563dde28",
+    "mtime": 1795964369.2641068,
+    "seen": 1795964382.9557066,
+    "ast_hash": "9f24b1e301b086749dbc94749fa8116d",
     "semantic_hash": ""
   },
   "DESARROLLO_POR_FASES.md": {
-    "mtime": 1795955613.3838542,
-    "seen": 1795955661.8419354,
-    "ast_hash": "12ef0c2cc3ecff139f28a5fae1cf1530",
+    "mtime": 1795964308.0672748,
+    "seen": 1795964382.9557097,
+    "ast_hash": "ed0b81f2bed3459c52473739cd64276c",
     "semantic_hash": ""
   },
   "MEMORY.md": {
-    "mtime": 1795955612.605255,
-    "seen": 1795955661.8423805,
+    "mtime": 1795956042.0812902,
+    "seen": 1795964382.9558687,
     "ast_hash": "f1ce84784f4cb4f45ceca7c2f9f70a53",
     "semantic_hash": ""
   },
@@ -1068,8 +1068,8 @@
     "semantic_hash": ""
   },
   "src/lib/modules/moduleRegistry.ts": {
-    "mtime": 1795955311.72161,
-    "seen": 1795955661.832202,
+    "mtime": 1795956044.0449579,
+    "seen": 1795964382.9524293,
     "ast_hash": "757e088e71573397bc84ed44d64151e4",
     "semantic_hash": ""
   },
@@ -2454,8 +2454,8 @@
     "semantic_hash": ""
   },
   "src/lib/modules/moduleRegistry.test.ts": {
-    "mtime": 1795955384.7247057,
-    "seen": 1795955661.832195,
+    "mtime": 1795956043.9648955,
+    "seen": 1795964382.9524255,
     "ast_hash": "ab60f5133d19acaa93350c71f59621f1",
     "semantic_hash": ""
   },
@@ -2553,42 +2553,6 @@
     "mtime": 1795892249.152605,
     "seen": 1795892395.5282621,
     "ast_hash": "354290d45b9a8a99b14cbbd1a6e789d0",
-    "semantic_hash": ""
-  },
-  "proyecto0/00_GUIA_OPERATIVA_CHATS.md": {
-    "mtime": 1795861049.8283584,
-    "seen": 1795892395.5705638,
-    "ast_hash": "9edd56cb695a39057ba5a73ef551dee5",
-    "semantic_hash": ""
-  },
-  "proyecto0/01_ARQUITECTURA_Y_ESCALABILIDAD.md": {
-    "mtime": 1795860917.8551946,
-    "seen": 1795892395.5705678,
-    "ast_hash": "27153631aef9dc82df6333244c6125d5",
-    "semantic_hash": ""
-  },
-  "proyecto0/02_UX_Y_PRODUCTO.md": {
-    "mtime": 1795860919.0527222,
-    "seen": 1795892395.5705714,
-    "ast_hash": "e2e81ca3e3fcb693f34137dd4389b347",
-    "semantic_hash": ""
-  },
-  "proyecto0/03_PROMPTS_POR_FASES.md": {
-    "mtime": 1795861050.474025,
-    "seen": 1795892395.570575,
-    "ast_hash": "27ff04a42b2034f9091179b197942690",
-    "semantic_hash": ""
-  },
-  "proyecto0/04_MODELO_DATOS_POSTGRES.md": {
-    "mtime": 1795859826.1766236,
-    "seen": 1795892395.570579,
-    "ast_hash": "ef7d0cd1c068271da9818f98df23a936",
-    "semantic_hash": ""
-  },
-  "proyecto0/README.md": {
-    "mtime": 1795859828.8224232,
-    "seen": 1795892395.570582,
-    "ast_hash": "f4a1539ca17270af1c13082600239ff1",
     "semantic_hash": ""
   },
   "src/app/api/stores/[id]/marketplaces/feeds/[channel]/preview/route.ts": {

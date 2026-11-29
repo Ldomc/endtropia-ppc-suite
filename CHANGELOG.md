@@ -14,6 +14,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
   - Endpoints protegidos con `requireStoreRole` + Zod (`GET/POST /api/stores/[id]/incidents`, `GET .../[threadId]`, `POST .../[threadId]/reply`, `POST .../[threadId]/resolve`).
   - Nueva vista `/incidents` (`IncidentCenterWorkspace`, `IncidentThreadList`, `IncidentThreadDetail`, `NewIncidentDialog`) con KPIs de bandeja, filtros, sincronización Mirakl, respuesta directa y cierre `OR64`.
   - Módulo `incident_center` promovido a `implemented: true` (`defaultEnabled: false`, respetando el *freeze* de `movilines`) y tests actualizados en `moduleRegistry.test.ts`.
+- **Consolidación de Blueprint:** Eliminada la carpeta provisional `proyecto0/` tras haber absorbido e implementado íntegramente sus especificaciones de escala (worker `system_jobs`, `product_channel_states`, `store_daily_kpis` + Redis REST y Centro de Incidencias) dentro de la arquitectura modular del repositorio, trasladando los ítems de UI futuros a `DESARROLLO_POR_FASES.md`.
 - **Verificación:** `npm run check` en verde (`tsc --noEmit`, `next lint`, `node --test` con `incidentCore.test.ts`, `next build` y `<= 300` líneas en todo `src/`).
 
 ## [0.13.6] — 2026-11-29 — Bloque 4: Escala BD (`store_daily_kpis` + caché Redis REST)

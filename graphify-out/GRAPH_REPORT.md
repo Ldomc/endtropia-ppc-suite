@@ -1,7 +1,7 @@
 # Graph Report - endtropia-hub  (2026-11-29)
 
 ## Corpus Check
-- 408 files · ~1,043,341 words
+- 408 files · ~1,039,466 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 3, .css 2, .example 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e245c117`
+- Built from commit: `5a22e80e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -131,14 +131,14 @@
 10. `formatEur()` - 51 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `public.get_store_kpi_bundle()` --reads_from--> `public.orders`  [EXTRACTED]
-  migrations/20261118141322_scalability-rpcs.sql → migrations/20261118130920_multitenant-core.sql
-- `public.find_order_forensic_candidates()` --reads_from--> `public.orders`  [EXTRACTED]
-  migrations/20261118163539_security-hardening.sql → migrations/20261118130920_multitenant-core.sql
-- `public.refresh_store_daily_kpis()` --reads_from--> `public.orders`  [EXTRACTED]
-  migrations/20261129133000_store-daily-kpis.sql → migrations/20261118130920_multitenant-core.sql
-- `LoginForm()` --indirect_call--> `signInAction()`  [INFERRED]
-  src/components/LoginForm.tsx → src/app/actions/auth.ts
+- `UseMiraklChannelStateParams` --references--> `MarketplaceChannelSnapshot`  [EXTRACTED]
+  src/components/marketplaces/useMiraklChannelState.ts → src/components/marketplaces/types.ts
+- `StoreProductIndex` --references--> `PimProductMatch`  [EXTRACTED]
+  src/lib/marketplaces/orders/orderEngine.ts → src/lib/marketplaces/orders/types.ts
+- `MiraklCronExecutors` --references--> `MiraklChannelKey`  [EXTRACTED]
+  src/lib/marketplaces/cronSync.ts → src/lib/marketplaces/registry.ts
+- `MiraklBackofficeLinksCardProps` --references--> `MiraklEnvironment`  [EXTRACTED]
+  src/components/marketplaces/MiraklBackofficeLinksCard.tsx → src/lib/marketplaces/mirakl/types.ts
 - `GET()` --calls--> `createInsForgeServerClient()`  [EXTRACTED]
   src/app/api/expenses/route.ts → src/lib/insforge/server.ts
 
@@ -476,7 +476,7 @@ Cohesion: 0.15
 Nodes (18): HomePage(), HomePageProps, AdvancedInsightsSection(), AdvancedInsightsSectionProps, InsightTab, CityDistributionSection(), CityDistributionSectionProps, DeviceAnalyticsSection() (+10 more)
 
 ## Knowledge Gaps
-- **8 isolated node(s):** `next/core-web-vitals`, `next/typescript`, `RFC-4180`, `RFC-4180`, `RFC-4180` (+3 more)
+- **8 isolated node(s):** `RFC-4180`, `RFC-4180`, `next/core-web-vitals`, `next/typescript`, `RFC-4180` (+3 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 582 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **33 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -484,16 +484,16 @@ Nodes (18): HomePage(), HomePageProps, AdvancedInsightsSection(), AdvancedInsigh
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `createInsForgeServerClient` to `createInsForgeAdminClient`, `idealo/types.ts`, `formatEur`, `productOverrides.ts`, `dependencies`, `package.json`, `MultichannelPnLSection.tsx`, `channelCatalog.ts`, `orderEngine.ts`, `cn`, `createInsForgeAdminClient`, `assertSameOriginMutation`, `postcss.config.mjs`, `KuantoKustaChannelWorkspace.tsx`, `jobWorker.ts`, `assertSafeExternalUrl`, `sync-catalog/route.ts`, `QuickProvisionCard.tsx`, `userProvisioning.ts`, `cn`, `marketplaces/page.tsx`, `MarketplaceOrdersWorkspace.tsx`, `IdealoChannelWorkspace.tsx`, `kuantokusta/feedBuilder.ts`, `incidents/types.ts`, `semanticAudit.ts`, `getStoreMetricsData.ts`, `platformDiscovery.ts`, `MiraklChannelWorkspace.tsx`, `PlatformAttributionTable.tsx`, `TableQueryBuilder`, `ref_node_crypto`, `OrderSecurityTab.tsx`, `react`, `AppShell.tsx`, `catalogFeeds/feedBuilder.ts`, `app/page.tsx`?**
-  _High betweenness centrality (0.119) - this node is a cross-community bridge._
-- **What connects `next/core-web-vitals`, `next/typescript`, `RFC-4180` to the rest of the system?**
+  _High betweenness centrality (0.106) - this node is a cross-community bridge._
+- **What connects `RFC-4180`, `RFC-4180`, `next/core-web-vitals` to the rest of the system?**
   _8 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `createInsForgeServerClient` be split into smaller, more focused modules?**
   _Cohesion score 0.07191961924907457 - nodes in this community are weakly interconnected._
 - **Why does `lucide-react` connect `PlatformAttributionTable.tsx` to `idealo/types.ts`, `OrdersHeatmapSection.tsx`, `formatEur`, `productOverrides.ts`, `dependencies`, `StoreGatewayCommissionsCard.tsx`, `package.json`, `MultichannelPnLSection.tsx`, `CatalogFeedWorkspace.tsx`, `channelCatalog.ts`, `cn`, `KuantoKustaChannelWorkspace.tsx`, `backmarket/csvBuilder.ts`, `QuickProvisionCard.tsx`, `userProvisioning.ts`, `KpiSummaryCards.tsx`, `cn`, `marketplaces/page.tsx`, `MarketplaceOrdersWorkspace.tsx`, `IdealoChannelWorkspace.tsx`, `semanticAudit.ts`, `MiraklChannelWorkspace.tsx`, `moduleRegistry.ts`, `OrderSecurityTab.tsx`, `react`, `AppShell.tsx`, `app/page.tsx`?**
-  _High betweenness centrality (0.085) - this node is a cross-community bridge._
+  _High betweenness centrality (0.081) - this node is a cross-community bridge._
 - **Should `createInsForgeAdminClient` be split into smaller, more focused modules?**
   _Cohesion score 0.10952380952380952 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `OrdersHeatmapSection.tsx`, `formatEur`, `productOverrides.ts`, `dependencies`, `StoreGatewayCommissionsCard.tsx`, `package.json`, `MultichannelPnLSection.tsx`, `CatalogFeedWorkspace.tsx`, `channelCatalog.ts`, `cn`, `postcss.config.mjs`, `KuantoKustaChannelWorkspace.tsx`, `backmarket/csvBuilder.ts`, `csvBuilder.ts`, `QuickProvisionCard.tsx`, `cn`, `marketplaces/page.tsx`, `MarketplaceOrdersWorkspace.tsx`, `IdealoChannelWorkspace.tsx`, `semanticAudit.ts`, `MiraklChannelWorkspace.tsx`, `PlatformAttributionTable.tsx`, `moduleRegistry.ts`, `OrderSecurityTab.tsx`, `AppShell.tsx`, `app/page.tsx`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
 - **Should `idealo/types.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.05228105228105228 - nodes in this community are weakly interconnected._
