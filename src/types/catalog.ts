@@ -4,6 +4,15 @@ export type StockStatus = "instock" | "outofstock" | "onbackorder";
 export type ProductStatus = "publish" | "draft" | "pending" | "private";
 export type SyncStatus = "synced" | "pending" | "error";
 
+export interface ProductChannelStateSummary {
+  channel_key: string;
+  sync_status: "synced" | "omitted" | "error";
+  published_price: number | null;
+  published_stock: number | null;
+  last_sync_error: string | null;
+  last_synced_at: string;
+}
+
 export interface Product {
   id: string;
   store_id: string;
@@ -33,6 +42,7 @@ export interface Product {
   sync_status: SyncStatus;
   last_sync_error: string | null;
   last_synced_at: string | null;
+  channel_states?: ProductChannelStateSummary[];
   created_at: string;
   updated_at: string;
 }
