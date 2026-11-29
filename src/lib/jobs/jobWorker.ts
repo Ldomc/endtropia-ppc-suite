@@ -2,6 +2,7 @@
 // Executes marketplace_sync, marketplace_poll, and orders_process out of HTTP request hot paths
 
 import type { createInsForgeAdminClient } from "@/lib/insforge/server";
+import { buildStoreMetricsPrefix, storeCache } from "@/lib/cache/storeCache";
 import { executeBackMarketSync, refreshBackMarketTaskStatus } from "@/lib/marketplaces/backmarket/syncExecutor";
 import { executeMiraklChannelSync, refreshMiraklImportStatus } from "@/lib/marketplaces/mirakl/syncExecutor";
 import { processStoreMarketplaceOrders } from "@/lib/marketplaces/orders/orderEngine";
@@ -110,6 +111,20 @@ async function executeClaimedJob(admin: AdminClient, job: SystemJobRecord): Prom
   if (job.job_type === "orders_process") {
     const res = await processStoreMarketplaceOrders({ storeId: job.store_id, admin });
     if (!res.ok) throw new Error(res.error || "Fallo procesando pedidos de tienda");
+    return;
+  }
+
+  if (job.job_type === "refresh_daily_kpis") {
+    const rawFrom =
+      job.payload && typeof job.payload.from_date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(job.payload.from_date)
+        ? job.payload.from_date
+        : null;
+    const { error } = await admin.database.rpc("refresh_store_daily_kpis", {
+      p_store_id: job.store_id,
+      p_from_date: rawFrom,
+    });
+    if (error) throw new Error(error.message || "Fallo refrescando store_daily_kpis");
+    await storeCache.invalidateCachePrefix(buildStoreMetricsPrefix(job.store_id));
     return;
   }
 

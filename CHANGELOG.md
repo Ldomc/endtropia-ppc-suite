@@ -2,6 +2,19 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.13.6] — 2026-11-29 — Bloque 4: Escala BD (`store_daily_kpis` + caché Redis REST)
+
+### Añadido y Mejorado
+- **Migración PG16 (`migrations/20261129133000_store-daily-kpis.sql`):**
+  - Nueva tabla pre-agregada `public.store_daily_kpis` (`PRIMARY KEY (store_id, kpi_date)`, `paid_orders`, `failed_orders`, `pending_orders`, `paid_revenue`, `failed_revenue`, `avg_days_to_purchase`, `platform_breakdown jsonb`) con RLS estricto (`has_store_role()`) y trigger `prevent_store_id_change()`.
+  - RPC idempotente `public.refresh_store_daily_kpis(p_store_id uuid, p_from_date date DEFAULT NULL)` (`SECURITY DEFINER`, revocada para `PUBLIC`/`anon`/`authenticated`) para recalcular agregados diarios sin escanear `orders` en vivo.
+- **Isla Caché Distribuida (`src/lib/cache/storeCache.ts`, `storeCache.test.ts`, `README.md`):**
+  - Cliente de caché sin dependencias externas compatible con Redis REST (`REDIS_REST_URL` + `REDIS_REST_TOKEN` documentados en `.env.example`) con L1 acotado en memoria (`Map`, máx. 300 entradas) y comportamiento fail-open.
+  - Integrado en `src/lib/stores/getStoreMetricsData.ts` (`buildMetricsCacheKey`, `invalidateMetricsCache`) preservando intacta la forma de `StoreDashboardData` en **Rendimiento (`/`)**.
+- **Job Asíncrono `refresh_daily_kpis` (`src/lib/jobs/types.ts`, `jobWorker.ts`, `src/app/api/ingest/orders/route.ts`):**
+  - Nuevo tipo de job `refresh_daily_kpis` en `system_jobs` que invoca `refresh_store_daily_kpis` e invalida la caché de la tienda, encolado de forma no bloqueante tras la ingesta de pedidos.
+- **Verificación:** `npm run check` en verde (`tsc --noEmit`, `next lint`, `node --test` con `storeCache.test.ts`, `next build` y `<= 300` líneas en todo `src/`).
+
 ## [0.13.5] — 2026-11-29 — Bloque 2: Estado Aislado por Canal (`product_channel_states`)
 
 ### Añadido y Mejorado

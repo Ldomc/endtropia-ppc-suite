@@ -26,7 +26,7 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
 | **M00 Capa SQL & RLS** | `src/lib/db/` (`pool.ts`, `queryBuilder.ts`, `queryExecutor.ts`, `sqlCompiler.ts`) | `auth.uid()`, `public.*`, `npm run db:migrate` (`_schema_migrations`) | Activa (`v0.10.0`) |
 | **M01 Auth & RLS** | `src/lib/auth/`, `src/lib/insforge/` (factory alias) | `auth.users`, `auth.sessions`, `stores`, `store_members`, `platform_admins`, `store_invitations`, `has_store_role()` | Activa (`v0.10.0`) |
 | **M02 Tiendas, Módulos & Onboarding** | `src/lib/stores/`, `src/lib/modules/` (`moduleRegistry.ts`, `moduleFilters.ts`), `wordpress/endtropia-woo-connector.php` (v3.6.1) | `store_integrations` (aislada `REVOKE ALL`, incluye `telegram_bot_token` opcional), `store_modules` | Activa (`v0.13.1`) |
-| **M03 Métricas & P&L** | `src/lib/metrics/` | `orders`, `channel_expenses`, `get_store_kpi_bundle()`, `get_store_advanced_insights()` | Activa |
+| **M03 Métricas & P&L** | `src/lib/metrics/`, `src/lib/cache/` | `orders`, `store_daily_kpis`, `channel_expenses`, `get_store_kpi_bundle()`, `get_store_advanced_insights()`, `refresh_store_daily_kpis()` | Activa (`v0.13.6`) |
 | **M04 Antifraude & CRM** | `src/lib/fraud/` | `orders`, `find_order_forensic_candidates()` | Activa |
 | **M05 Catálogo PIM** | `src/lib/catalog/`, `src/lib/ingest/` | `products`, `product_channel_overrides`, `product_channel_states`, `stock_reservations`, `upsert_products_batch()`, `get_store_categories()` | Activa |
 | **M06 Cola `system_jobs`** | `src/lib/jobs/`, `/api/cron/process-jobs` | `system_jobs`, `claim_system_jobs()` (`FOR UPDATE SKIP LOCKED`) | Activa (`v0.13.4`) |

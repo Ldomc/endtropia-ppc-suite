@@ -18,9 +18,9 @@
     "semantic_hash": "45481d6c3a309a35b27bcc0b644ef238"
   },
   "package.json": {
-    "mtime": 1795954434.613963,
-    "seen": 1795954496.6308777,
-    "ast_hash": "0454db011da54ebb9326941cfd8ccc70",
+    "mtime": 1795954622.7435083,
+    "seen": 1795954681.3014977,
+    "ast_hash": "e27b7333a0720eab6d269b18e158f8c2",
     "semantic_hash": ""
   },
   "postcss.config.mjs": {
@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1795954482.4179852,
-    "seen": 1795954496.6827354,
-    "ast_hash": "6cf8bb98ecd581edc009b6c055a244cb",
+    "mtime": 1795954657.9975846,
+    "seen": 1795954681.358534,
+    "ast_hash": "b287fc46d9dec102af384104ddd081b7",
     "semantic_hash": ""
   },
   "DESARROLLO_POR_FASES.md": {
@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "MEMORY.md": {
-    "mtime": 1795954483.3074684,
-    "seen": 1795954496.6829684,
-    "ast_hash": "7ea22b03d7bc60ac2702f3bce86c0491",
+    "mtime": 1795954677.182618,
+    "seen": 1795954681.3588,
+    "ast_hash": "26abb47dc717f3090998e49361765428",
     "semantic_hash": ""
   },
   "README.md": {
@@ -162,10 +162,10 @@
     "semantic_hash": "ffc2c247f8e925e6bfff848782bb2906"
   },
   "src/app/api/ingest/orders/route.ts": {
-    "mtime": 1795020171.871611,
-    "seen": 1795031653.6765914,
-    "ast_hash": "7b38b40f51a415dd6be07c2a6ee8e3e9",
-    "semantic_hash": "7b38b40f51a415dd6be07c2a6ee8e3e9"
+    "mtime": 1795954634.5358524,
+    "seen": 1795954681.3040214,
+    "ast_hash": "644058694aed4a036b1e74882fd4390b",
+    "semantic_hash": ""
   },
   "src/app/api/stores/[id]/sync-orders/route.ts": {
     "mtime": 1795020174.0757658,
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "src/lib/stores/getStoreMetricsData.ts": {
-    "mtime": 1795282266.999542,
-    "seen": 1795282343.4082427,
-    "ast_hash": "e041781331e3cc6acc6479a6e112b0e7",
+    "mtime": 1795954631.6221685,
+    "seen": 1795954681.3570533,
+    "ast_hash": "33ccf449ca3803ed5769e8688178798b",
     "semantic_hash": ""
   },
   "migrations/20261118141322_scalability-rpcs.sql": {
@@ -2526,9 +2526,9 @@
     "semantic_hash": ""
   },
   "src/lib/marketplaces/shared/README.md": {
-    "mtime": 1795801918.4655678,
-    "seen": 1795814970.9928594,
-    "ast_hash": "4b601a2143aa3f9b882876dfbedadc18",
+    "mtime": 1795954676.864758,
+    "seen": 1795954681.3649147,
+    "ast_hash": "75f04018c493911b798fbf3a2e821aa4",
     "semantic_hash": ""
   },
   "src/lib/modules/README.md": {
@@ -2622,9 +2622,9 @@
     "semantic_hash": ""
   },
   "src/lib/jobs/jobWorker.ts": {
-    "mtime": 1795953476.428857,
-    "seen": 1795953620.5601285,
-    "ast_hash": "899c2dd87e6a12215ea8c4b03371e891",
+    "mtime": 1795954633.360257,
+    "seen": 1795954681.3418753,
+    "ast_hash": "8f3f0f9af78fd68c19bb10fa2cdb5bb2",
     "semantic_hash": ""
   },
   "src/lib/jobs/queueCore.ts": {
@@ -2634,15 +2634,15 @@
     "semantic_hash": ""
   },
   "src/lib/jobs/types.ts": {
-    "mtime": 1795953474.6692536,
-    "seen": 1795953620.5601354,
-    "ast_hash": "d0f2d187c5ca2c89e8c4f5f8081e998a",
+    "mtime": 1795954621.0523975,
+    "seen": 1795954681.3420777,
+    "ast_hash": "52032c9426aeab29785f2606ad5c4869",
     "semantic_hash": ""
   },
   "src/lib/jobs/README.md": {
-    "mtime": 1795953478.553887,
-    "seen": 1795953620.5829117,
-    "ast_hash": "ddd2f8bd00f2bd1c73b13172e8f99e1a",
+    "mtime": 1795954659.6978545,
+    "seen": 1795954681.3638084,
+    "ast_hash": "ed19ac2adb8279f4cc6de43a1357ef50",
     "semantic_hash": ""
   },
   "migrations/20261129131500_product-channel-states.sql": {
@@ -2661,6 +2661,30 @@
     "mtime": 1795954415.6084442,
     "seen": 1795954496.6760159,
     "ast_hash": "ba8ae857f8340ded8aa8bed4a8eb9bed",
+    "semantic_hash": ""
+  },
+  "migrations/20261129133000_store-daily-kpis.sql": {
+    "mtime": 1795954579.8022516,
+    "seen": 1795954681.3013458,
+    "ast_hash": "393cc563cbff1982f721e4f9faf2d3d4",
+    "semantic_hash": ""
+  },
+  "src/lib/cache/storeCache.test.ts": {
+    "mtime": 1795954603.4218237,
+    "seen": 1795954681.3376553,
+    "ast_hash": "11c3af1f3557bdc55ebf9dcab616e4ad",
+    "semantic_hash": ""
+  },
+  "src/lib/cache/storeCache.ts": {
+    "mtime": 1795954602.7267807,
+    "seen": 1795954681.337658,
+    "ast_hash": "81bb8c11bda8b7716317bc8a3c6e9a43",
+    "semantic_hash": ""
+  },
+  "src/lib/cache/README.md": {
+    "mtime": 1795954604.5565548,
+    "seen": 1795954681.3631978,
+    "ast_hash": "5b11e30dadecc036b4939c19aa3525fb",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -1,4 +1,9 @@
 import { analyzeStoreFraudRadar, type FraudRadarSummary } from "@/lib/fraud/fraudRadar";
+import {
+  buildMetricsCacheKey,
+  buildStoreMetricsPrefix,
+  storeCache,
+} from "@/lib/cache/storeCache";
 import type { FraudOrderInput } from "@/lib/fraud/identityMatching";
 import { createInsForgeServerClient } from "@/lib/insforge/server";
 import {
@@ -74,18 +79,9 @@ export interface StoreMetricsOptions {
 }
 
 const METRICS_CACHE_TTL_MS = 25_000;
-const metricsCache = new Map<string, { timestamp: number; data: StoreDashboardData }>();
 
 export function invalidateMetricsCache(storeId?: string) {
-  if (!storeId) {
-    metricsCache.clear();
-    return;
-  }
-  for (const key of metricsCache.keys()) {
-    if (key.startsWith(`${storeId}:`)) {
-      metricsCache.delete(key);
-    }
-  }
+  void storeCache.invalidateCachePrefix(storeId ? buildStoreMetricsPrefix(storeId) : undefined);
 }
 
 export async function getStoreMetricsData(
@@ -99,10 +95,18 @@ export async function getStoreMetricsData(
   const includeInsights = options.includeInsights ?? true;
   const includeOrders = options.includeOrders ?? true;
 
-  const cacheKey = `${storeId}:${period}:${customStart ?? ""}:${customEnd ?? ""}:${includeRadar}:${includeInsights}:${includeOrders}`;
-  const cached = metricsCache.get(cacheKey);
-  if (cached && Date.now() - cached.timestamp < METRICS_CACHE_TTL_MS) {
-    return cached.data;
+  const cacheKey = buildMetricsCacheKey({
+    storeId,
+    period,
+    customStart,
+    customEnd,
+    includeRadar,
+    includeInsights,
+    includeOrders,
+  });
+  const cached = await storeCache.getCachedJson<StoreDashboardData>(cacheKey);
+  if (cached) {
+    return cached;
   }
 
   const insforge = await createInsForgeServerClient();
@@ -270,11 +274,7 @@ export async function getStoreMetricsData(
         : null,
   };
 
-  if (metricsCache.size > 200) {
-    const oldestKey = metricsCache.keys().next().value;
-    if (oldestKey) metricsCache.delete(oldestKey);
-  }
-  metricsCache.set(cacheKey, { timestamp: Date.now(), data: result });
+  await storeCache.setCachedJson(cacheKey, result, METRICS_CACHE_TTL_MS);
 
   return result;
 }

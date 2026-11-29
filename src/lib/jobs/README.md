@@ -1,7 +1,7 @@
 # Isla Cola de Trabajos (`src/lib/jobs/`)
 
 ## Propósito
-Worker transaccional desacoplado sobre `public.system_jobs` (`FOR UPDATE SKIP LOCKED`) para ejecutar sincronizaciones Mirakl/BackMarket, polling asíncrono y procesado de pedidos fuera del hilo HTTP.
+Worker transaccional desacoplado sobre `public.system_jobs` (`FOR UPDATE SKIP LOCKED`) para ejecutar sincronizaciones Mirakl/BackMarket, polling asíncrono, procesado de pedidos y refresco de KPIs diarios (`refresh_daily_kpis`) fuera del hilo HTTP.
 
 ## Archivos clave
 - `types.ts`: `systemJobTypeSchema`, `marketplaceJobPayloadSchema`, `computeRetryBackoffSeconds()`.

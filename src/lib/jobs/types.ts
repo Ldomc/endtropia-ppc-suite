@@ -7,6 +7,7 @@ export const systemJobTypeSchema = z.enum([
   "marketplace_sync",
   "marketplace_poll",
   "orders_process",
+  "refresh_daily_kpis",
 ]);
 export type SystemJobType = z.infer<typeof systemJobTypeSchema>;
 

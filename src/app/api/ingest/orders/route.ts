@@ -3,7 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createInsForgeAdminClient } from "@/lib/insforge/server";
 import { incomingOrderSchema, type IncomingOrderInput } from "@/lib/ingest/ordersIngest";
 import { upsertIncomingOrders } from "@/lib/ingest/upsertOrders";
+import { enqueueSystemJob } from "@/lib/jobs/jobWorker";
 import { sendOptionalTelegramRescueAlert } from "@/lib/notifications/telegramRescue";
+import { invalidateMetricsCache } from "@/lib/stores/getStoreMetricsData";
 
 const MAX_BODY_BYTES = 512 * 1024;
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -124,6 +126,16 @@ export async function POST(request: NextRequest) {
     console.error("[ingest/orders] upsert error:", result.error);
     return NextResponse.json({ error: "Failed to persist orders." }, { status: 500 });
   }
+
+  invalidateMetricsCache(storeRow.id);
+  const todayIsoDate = new Date().toISOString().slice(0, 10);
+  void enqueueSystemJob({
+    admin,
+    storeId: storeRow.id,
+    jobType: "refresh_daily_kpis",
+    payload: { from_date: todayIsoDate },
+    idempotencyKey: `kpi:${storeRow.id}:${todayIsoDate}`,
+  }).catch(() => {});
 
   if (integration.telegram_chat_id && parsedOrders.length <= 5) {
     await Promise.all(
