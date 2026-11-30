@@ -18,9 +18,9 @@
     "semantic_hash": "45481d6c3a309a35b27bcc0b644ef238"
   },
   "package.json": {
-    "mtime": 1795956042.305562,
-    "seen": 1795964382.8815243,
-    "ast_hash": "02306d3dca40a17026cac2dbdc773ad3",
+    "mtime": 1796024255.2446046,
+    "seen": 1796024390.0889235,
+    "ast_hash": "1a65c15eff33a957bfe2dbeecac8f1a3",
     "semantic_hash": ""
   },
   "postcss.config.mjs": {
@@ -132,15 +132,15 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1795964369.2641068,
-    "seen": 1795964382.9557066,
-    "ast_hash": "9f24b1e301b086749dbc94749fa8116d",
+    "mtime": 1796024289.1706512,
+    "seen": 1796024390.2658298,
+    "ast_hash": "ee1ad357243be704aca56a298768542e",
     "semantic_hash": ""
   },
   "DESARROLLO_POR_FASES.md": {
-    "mtime": 1795964308.0672748,
-    "seen": 1795964382.9557097,
-    "ast_hash": "ed0b81f2bed3459c52473739cd64276c",
+    "mtime": 1796024288.8809822,
+    "seen": 1796024390.2658374,
+    "ast_hash": "97d1f3de65d1e02514ffda40a6c28b49",
     "semantic_hash": ""
   },
   "MEMORY.md": {
@@ -1002,8 +1002,8 @@
     "semantic_hash": ""
   },
   "src/app/api/stores/[id]/products/route.ts": {
-    "mtime": 1795528979.822971,
-    "seen": 1795529822.2785678,
+    "mtime": 1795967629.1515443,
+    "seen": 1796024390.1104586,
     "ast_hash": "271f2296a767fc669af46554a416e011",
     "semantic_hash": ""
   },
@@ -1026,21 +1026,21 @@
     "semantic_hash": ""
   },
   "src/components/catalog/CatalogFilterBar.tsx": {
-    "mtime": 1795280322.5340478,
-    "seen": 1795280427.4635305,
+    "mtime": 1795967629.1284864,
+    "seen": 1796024390.151791,
     "ast_hash": "94513c8d5e948604fc25c524a5f09159",
     "semantic_hash": ""
   },
   "src/components/catalog/CatalogSection.tsx": {
-    "mtime": 1795705064.1198227,
-    "seen": 1795711522.0251992,
-    "ast_hash": "2905ac492783f0a8a8392d454d3169b4",
+    "mtime": 1796024254.38829,
+    "seen": 1796024390.1518068,
+    "ast_hash": "51a1e1266aea131487cfd851885ebe74",
     "semantic_hash": ""
   },
   "src/components/catalog/CatalogTable.tsx": {
-    "mtime": 1795705064.292833,
-    "seen": 1795711522.0252037,
-    "ast_hash": "bdb514e76744fd179a68f3b22a5c8313",
+    "mtime": 1796024255.060358,
+    "seen": 1796024390.151813,
+    "ast_hash": "a6f11270dd1f9c8db2168b93cd0294d4",
     "semantic_hash": ""
   },
   "src/lib/catalog/contentHash.test.ts": {
@@ -1074,8 +1074,8 @@
     "semantic_hash": ""
   },
   "src/types/catalog.ts": {
-    "mtime": 1795282721.467259,
-    "seen": 1795282728.7974894,
+    "mtime": 1795967629.158607,
+    "seen": 1796024390.26258,
     "ast_hash": "f9fcf3727c8104defaef9057e669353f",
     "semantic_hash": ""
   },
@@ -1188,8 +1188,8 @@
     "semantic_hash": ""
   },
   "src/components/catalog/CatalogMobileCard.tsx": {
-    "mtime": 1795292455.8406782,
-    "seen": 1795296880.9823494,
+    "mtime": 1795967629.13671,
+    "seen": 1796024390.1518004,
     "ast_hash": "0a8ca6a22a2acf5ee910bdb0b02e77e6",
     "semantic_hash": ""
   },
@@ -1500,9 +1500,9 @@
     "semantic_hash": ""
   },
   "src/lib/catalog/README.md": {
-    "mtime": 1795705065.1655688,
-    "seen": 1795711522.0822532,
-    "ast_hash": "c17eced86e906aa5bb5aa62cbe05b78e",
+    "mtime": 1796024288.534578,
+    "seen": 1796024390.2753444,
+    "ast_hash": "088460693c3ed7d8e64bb556c3a34ee6",
     "semantic_hash": ""
   },
   "src/lib/fraud/README.md": {
@@ -2745,6 +2745,30 @@
     "mtime": 1795955614.3980277,
     "seen": 1795955661.8692229,
     "ast_hash": "57314067eacff4db4a79efd3ce23c5e5",
+    "semantic_hash": ""
+  },
+  "src/app/api/stores/[id]/products/channel-states/route.ts": {
+    "mtime": 1796024228.682822,
+    "seen": 1796024390.1104527,
+    "ast_hash": "b192677fda56b7f198d314446d3d68f7",
+    "semantic_hash": ""
+  },
+  "src/components/catalog/CatalogChannelPills.tsx": {
+    "mtime": 1796024228.7927358,
+    "seen": 1796024390.151781,
+    "ast_hash": "16fa3340b7c9ea52da2b5fee3f1781e1",
+    "semantic_hash": ""
+  },
+  "src/lib/catalog/channelPills.test.ts": {
+    "mtime": 1796024228.5098913,
+    "seen": 1796024390.1899745,
+    "ast_hash": "1b792d85598b75779c4fe0f5d4cbca95",
+    "semantic_hash": ""
+  },
+  "src/lib/catalog/channelPills.ts": {
+    "mtime": 1796024228.393754,
+    "seen": 1796024390.1899824,
+    "ast_hash": "e5d5f57ee8a7044ec60bd93e0d2ef0a9",
     "semantic_hash": ""
   },
   "package-lock.json": {

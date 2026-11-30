@@ -2,6 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.14.1] — 2026-11-30 — Catálogo Maestro: columna `Canales`
+
+### Añadido y Mejorado
+- **Columna `Canales` (`CatalogTable.tsx`, `CatalogChannelPills.tsx`, `CatalogSection.tsx`):** pills compactos por canal con estado (`synced`/`omitted`/`error`), motivo en tooltip y apertura de la ficha existente (`ProductDetailDialog`, pestaña *Marketplaces*) al hacer clic.
+- **Dominio puro `src/lib/catalog/channelPills.ts` (+ `channelPills.test.ts`):** `groupChannelPills()` agrupa por producto y ordena error > omitido > publicado.
+- **Endpoint `GET /api/stores/[id]/products/channel-states?ids=`:** lectura RLS-scoped de `product_channel_states` para los (máx. 100, uuid validados con Zod) productos de la página; la carga es no bloqueante y falla en silencio sin afectar al catálogo.
+- **Sin cambios de BD ni en los contratos de `/api/stores/[id]/products`.**
+
 ## [0.14.0] — 2026-11-29 — Fase 7: Centro Unificado de Incidencias y Mensajería
 
 ### Añadido y Mejorado
