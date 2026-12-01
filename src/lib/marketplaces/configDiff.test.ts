@@ -157,6 +157,7 @@ const baseKuantoKusta: KuantoKustaConfigPublic = {
   feed_token: "a1b2c3d4e5f60718293a4b5c6d7e8f90",
   extra_settings: {
     tariff_plan: "mkp",
+    kms_environment: "prod",
     include_bnpl: false,
     commission_vat_pct: 0,
     shipping_cost_eur: 7.44,

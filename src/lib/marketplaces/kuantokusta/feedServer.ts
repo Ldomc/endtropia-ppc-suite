@@ -7,10 +7,15 @@ import { createInsForgeAdminClient } from "@/lib/insforge/server";
 import type { StoreCategoryNode } from "../shared/categoryTree";
 import {
   buildKuantoKustaXmlFeed,
+  type BuildKuantoKustaXmlResult,
   type KuantoKustaChannelOverride,
   type KuantoKustaProductItem,
 } from "./feedBuilder";
-import { kuantoKustaConfigInputSchema, parseKuantoKustaExtraSettings } from "./types";
+import {
+  kuantoKustaConfigInputSchema,
+  parseKuantoKustaExtraSettings,
+  type KuantoKustaFeedStats,
+} from "./types";
 
 function safeTokenEqual(provided: string, expected: string): boolean {
   const a = Buffer.from(provided);
@@ -41,6 +46,102 @@ async function fetchStoreProducts(
     if (batch.length < PAGE_SIZE) break;
   }
   return all;
+}
+
+async function buildKuantoKustaFeedForStore(params: {
+  admin: ReturnType<typeof createInsForgeAdminClient>;
+  storeId: string;
+  storeDomain?: string | null;
+  cfgRow: Record<string, unknown> | null;
+  wooBaseUrl?: string | null;
+}): Promise<BuildKuantoKustaXmlResult> {
+  const { admin, storeId, storeDomain, cfgRow, wooBaseUrl } = params;
+  const extra = parseKuantoKustaExtraSettings(cfgRow?.extra_settings);
+  const config = kuantoKustaConfigInputSchema.parse({
+    enabled: Boolean(cfgRow?.enabled),
+    condition_attribute: (cfgRow?.condition_attribute as string) || "pa_estado",
+    ean_priority: Array.isArray(cfgRow?.ean_priority)
+      ? cfgRow.ean_priority
+      : ["ean_kuantokusta", "ean", "global_unique_id"],
+    require_valid_ean: Boolean(cfgRow?.require_valid_ean),
+    category_filter_mode: (cfgRow?.category_filter_mode as string) || "all",
+    selected_categories: Array.isArray(cfgRow?.selected_categories)
+      ? cfgRow.selected_categories
+      : [],
+    price_markup_pct: cfgRow?.price_markup_pct ?? 7,
+    price_strategy: (cfgRow?.price_strategy as string) || "prefer_sale",
+    round_strategy: (cfgRow?.round_strategy as string) || "exact",
+    min_stock_threshold: cfgRow?.min_stock_threshold ?? 1,
+    extra_settings: extra,
+  });
+
+  const [products, overridesRes, reservationsRes, categoriesRes] = await Promise.all([
+    fetchStoreProducts(admin, storeId),
+    admin.database
+      .from("product_channel_overrides")
+      .select("product_id, custom_title, custom_price, safety_stock, publish_status")
+      .eq("store_id", storeId)
+      .eq("channel_key", "kuantokusta"),
+    admin.database
+      .from("stock_reservations")
+      .select("product_id, quantity")
+      .eq("store_id", storeId)
+      .eq("status", "reserved")
+      .gt("expires_at", new Date().toISOString()),
+    admin.database.rpc("get_store_categories", { p_store_id: storeId }),
+  ]);
+
+  const overrides: Record<string, KuantoKustaChannelOverride> = {};
+  for (const row of (overridesRes.data as KuantoKustaChannelOverride[] | null) || []) {
+    overrides[row.product_id] = row;
+  }
+
+  const activeReservations: Record<string, number> = {};
+  for (const row of (reservationsRes.data as Array<{ product_id: string; quantity: number }> | null) || []) {
+    activeReservations[row.product_id] =
+      (activeReservations[row.product_id] || 0) + (Number(row.quantity) || 0);
+  }
+
+  const storeBaseUrl =
+    wooBaseUrl || (storeDomain ? `https://${storeDomain}` : null);
+
+  return buildKuantoKustaXmlFeed({
+    storeBaseUrl,
+    products,
+    overrides,
+    activeReservations,
+    storeCategories: (categoriesRes.data as StoreCategoryNode[] | null) || [],
+    config,
+  });
+}
+
+export async function computeKuantoKustaFeedStatsForStore(
+  storeId: string
+): Promise<KuantoKustaFeedStats> {
+  const admin = createInsForgeAdminClient();
+  const [storeRes, cfgRes, integRes] = await Promise.all([
+    admin.database.from("stores").select("domain").eq("id", storeId).maybeSingle(),
+    admin.database
+      .from("store_marketplace_configs")
+      .select("*")
+      .eq("store_id", storeId)
+      .eq("channel_key", "kuantokusta")
+      .maybeSingle(),
+    admin.database
+      .from("store_integrations")
+      .select("woo_base_url")
+      .eq("store_id", storeId)
+      .maybeSingle(),
+  ]);
+
+  const { stats } = await buildKuantoKustaFeedForStore({
+    admin,
+    storeId,
+    storeDomain: storeRes.data?.domain,
+    cfgRow: (cfgRes.data as Record<string, unknown> | null) ?? null,
+    wooBaseUrl: integRes.data?.woo_base_url,
+  });
+  return stats;
 }
 
 export async function serveKuantoKustaXmlFeed(params: {
@@ -108,62 +209,12 @@ export async function serveKuantoKustaXmlFeed(params: {
     );
   }
 
-  const extra = parseKuantoKustaExtraSettings(cfgRes.data.extra_settings);
-  const config = kuantoKustaConfigInputSchema.parse({
-    enabled: cfgRes.data.enabled,
-    condition_attribute: cfgRes.data.condition_attribute || "pa_estado",
-    ean_priority: Array.isArray(cfgRes.data.ean_priority)
-      ? cfgRes.data.ean_priority
-      : ["ean_kuantokusta", "ean", "global_unique_id"],
-    require_valid_ean: Boolean(cfgRes.data.require_valid_ean),
-    category_filter_mode: cfgRes.data.category_filter_mode || "all",
-    selected_categories: Array.isArray(cfgRes.data.selected_categories)
-      ? cfgRes.data.selected_categories
-      : [],
-    price_markup_pct: cfgRes.data.price_markup_pct ?? 7,
-    price_strategy: cfgRes.data.price_strategy || "prefer_sale",
-    round_strategy: cfgRes.data.round_strategy || "exact",
-    min_stock_threshold: cfgRes.data.min_stock_threshold ?? 1,
-    extra_settings: extra,
-  });
-
-  const [products, overridesRes, reservationsRes, categoriesRes] = await Promise.all([
-    fetchStoreProducts(admin, store.id),
-    admin.database
-      .from("product_channel_overrides")
-      .select("product_id, custom_title, custom_price, safety_stock, publish_status")
-      .eq("store_id", store.id)
-      .eq("channel_key", "kuantokusta"),
-    admin.database
-      .from("stock_reservations")
-      .select("product_id, quantity")
-      .eq("store_id", store.id)
-      .eq("status", "reserved")
-      .gt("expires_at", new Date().toISOString()),
-    admin.database.rpc("get_store_categories", { p_store_id: store.id }),
-  ]);
-
-  const overrides: Record<string, KuantoKustaChannelOverride> = {};
-  for (const row of (overridesRes.data as KuantoKustaChannelOverride[] | null) || []) {
-    overrides[row.product_id] = row;
-  }
-
-  const activeReservations: Record<string, number> = {};
-  for (const row of (reservationsRes.data as Array<{ product_id: string; quantity: number }> | null) || []) {
-    activeReservations[row.product_id] =
-      (activeReservations[row.product_id] || 0) + (Number(row.quantity) || 0);
-  }
-
-  const storeBaseUrl =
-    integRes.data?.woo_base_url || (store.domain ? `https://${store.domain}` : null);
-
-  const { xml, stats } = buildKuantoKustaXmlFeed({
-    storeBaseUrl,
-    products,
-    overrides,
-    activeReservations,
-    storeCategories: (categoriesRes.data as StoreCategoryNode[] | null) || [],
-    config,
+  const { xml, stats } = await buildKuantoKustaFeedForStore({
+    admin,
+    storeId: store.id,
+    storeDomain: store.domain,
+    cfgRow: cfgRes.data as Record<string, unknown>,
+    wooBaseUrl: integRes.data?.woo_base_url,
   });
 
   return new NextResponse(xml, {

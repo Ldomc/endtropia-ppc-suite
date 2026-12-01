@@ -3,10 +3,12 @@
 // Endtropia Hub — KuantoKusta Summary Tab & Publication Feed URL Card
 // Extracted to keep KuantoKustaChannelWorkspace modular and strictly <= 300 lines
 
-import { AlertTriangle, ArrowRight, Check, Copy, ExternalLink, Link2, RefreshCw, ShieldCheck } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { AlertTriangle, ArrowRight, Check, Copy, ExternalLink, RefreshCw, UploadCloud } from "lucide-react";
 import type { ChannelTabId } from "@/lib/marketplaces/channelCatalog";
-import type { KuantoKustaConfigPublic } from "@/lib/marketplaces/kuantokusta/types";
+import type { KuantoKustaConfigPublic, KuantoKustaFeedStats } from "@/lib/marketplaces/kuantokusta/types";
+import { KuantoKustaBackofficeLinksCard } from "./KuantoKustaBackofficeLinksCard";
+
+export { KuantoKustaFeedUrlCard } from "./KuantoKustaFeedUrlCard";
 
 interface KuantoKustaSummaryTabProps {
   config: KuantoKustaConfigPublic;
@@ -16,6 +18,9 @@ interface KuantoKustaSummaryTabProps {
   detectedCount: number;
   unmappedCount: number;
   orphanCount: number;
+  previewStats: KuantoKustaFeedStats | null;
+  isRefreshingPreview?: boolean;
+  onRefreshPreview: () => void;
   onCopyUrl: () => void;
   onNavigateTab: (tab: ChannelTabId) => void;
 }
@@ -28,6 +33,9 @@ export function KuantoKustaSummaryTab({
   detectedCount,
   unmappedCount,
   orphanCount,
+  previewStats,
+  isRefreshingPreview,
+  onRefreshPreview,
   onCopyUrl,
   onNavigateTab,
 }: KuantoKustaSummaryTabProps) {
@@ -97,157 +105,89 @@ export function KuantoKustaSummaryTab({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border/80 bg-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="min-w-0 space-y-0.5">
-          <span className="text-xs font-semibold text-foreground">URL privada del Feed XML</span>
-          <p className="text-xs font-mono text-muted-foreground truncate">{feedUrl}</p>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            disabled={!config.feed_token}
-            onClick={onCopyUrl}
-            className="min-h-[38px] px-3.5 rounded-xl border border-border/80 bg-background text-xs font-medium hover:bg-muted disabled:opacity-40 inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-            <span>{copied ? "Copiada" : "Copiar URL"}</span>
-          </button>
-          {config.feed_token && (
-            <a
-              href={feedUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-h-[38px] px-3.5 rounded-xl border border-border/80 bg-background text-xs font-medium hover:bg-muted inline-flex items-center gap-1.5"
+      <div className="rounded-xl border border-border/70 bg-card p-6 space-y-5 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/60 pb-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <UploadCloud className="h-4 w-4 text-primary" />
+              <h3 className="font-semibold text-foreground text-base">Publicación &amp; Sincronización</h3>
+            </div>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Feed XML privado <code className="font-mono">hash32</code> en tiempo real (sin FTP)
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={isRefreshingPreview}
+              onClick={onRefreshPreview}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
             >
-              <ExternalLink className="h-3.5 w-3.5" />
-              <span>Probar XML</span>
-            </a>
-          )}
+              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshingPreview ? "animate-spin" : ""}`} />
+              <span>{isRefreshingPreview ? "Calculando..." : "Actualizar diagnóstico"}</span>
+            </button>
+            <button
+              type="button"
+              disabled={!config.feed_token}
+              onClick={onCopyUrl}
+              className="min-h-[34px] px-3 rounded-xl border border-border/80 bg-background text-xs font-medium hover:bg-muted disabled:opacity-40 inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+              <span>{copied ? "Copiada" : "Copiar URL"}</span>
+            </button>
+            {config.feed_token && (
+              <a
+                href={feedUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[34px] px-3 rounded-xl border border-border/80 bg-background text-xs font-medium hover:bg-muted inline-flex items-center gap-1.5"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span>Probar XML</span>
+              </a>
+            )}
+          </div>
         </div>
-      </div>
-    </div>
-  );
-}
 
-interface KuantoKustaFeedUrlCardProps {
-  feedUrl: string;
-  hasToken: boolean;
-  copied: boolean;
-  isSaving: boolean;
-  idSuffix: string;
-  defaultFamily: string;
-  stripTitleAfterDash: boolean;
-  changedFields: Set<string>;
-  onCopy: () => void;
-  onRotate: () => void;
-  onUpdateExtra: (patch: Partial<KuantoKustaConfigPublic["extra_settings"]>) => void;
-}
+        <p className="text-xs font-mono text-muted-foreground truncate bg-muted/40 rounded-lg px-3 py-2 border border-border/50">
+          {feedUrl}
+        </p>
 
-export function KuantoKustaFeedUrlCard({
-  feedUrl,
-  hasToken,
-  copied,
-  isSaving,
-  idSuffix,
-  defaultFamily,
-  stripTitleAfterDash,
-  changedFields,
-  onCopy,
-  onRotate,
-  onUpdateExtra,
-}: KuantoKustaFeedUrlCardProps) {
-  const inputCls = (key: string) =>
-    `w-full min-h-[40px] rounded-xl border px-3 text-xs text-foreground focus:outline-none transition-colors ${
-      changedFields.has(key)
-        ? "border-primary bg-primary/[0.05] ring-1 ring-primary/30"
-        : "border-border/80 bg-background focus:border-primary"
-    }`;
-
-  return (
-    <div className="rounded-2xl border border-border/80 bg-card p-6 space-y-5 shadow-sm">
-      <div className="flex flex-wrap items-center gap-2">
-        <Link2 className="h-4 w-4 text-primary" />
-        <h2 className="text-sm font-semibold text-foreground">Feed XML KuantoKusta (URL Privada)</h2>
-        <Badge
-          variant="outline"
-          className="text-[11px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 gap-1"
-        >
-          <ShieldCheck className="h-3 w-3" /> Protegida (hash32)
-        </Badge>
-      </div>
-
-      <div className="flex flex-col sm:flex-row gap-2">
-        <input
-          type="text"
-          readOnly
-          value={feedUrl}
-          className="flex-1 min-h-[42px] rounded-xl border border-border/80 bg-muted/40 px-3 text-xs font-mono text-foreground"
-        />
-        <button
-          type="button"
-          disabled={!hasToken}
-          onClick={onCopy}
-          className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl border border-border/80 bg-background text-xs font-medium hover:bg-muted disabled:opacity-40 transition-colors cursor-pointer"
-        >
-          {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-          <span>{copied ? "Copiada" : "Copiar URL"}</span>
-        </button>
-        {hasToken && (
-          <a
-            href={feedUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl border border-border/80 bg-background text-xs font-medium hover:bg-muted transition-colors"
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-            <span>Probar XML</span>
-          </a>
-        )}
-        {hasToken && (
-          <button
-            type="button"
-            disabled={isSaving}
-            onClick={onRotate}
-            className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl border border-border/80 bg-background text-xs font-medium hover:bg-muted disabled:opacity-40 transition-colors cursor-pointer"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            <span>Rotar URL</span>
-          </button>
+        {previewStats && (
+          <div className="space-y-3">
+            {previewStats.exported === 0 && previewStats.skippedUnmappedCondition > 0 && (
+              <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  El feed XML está vacío porque <strong>{previewStats.skippedUnmappedCondition}</strong> productos con stock tienen un estado sin mapear.
+                </span>
+                <button type="button" onClick={() => onNavigateTab("mapeo")} className="font-semibold underline cursor-pointer">
+                  Ir a Mapeo de estados →
+                </button>
+              </div>
+            )}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div className="rounded-xl border border-border/70 bg-background/60 p-3.5">
+                <div className="text-muted-foreground">Exportados en XML</div>
+                <div className="text-base font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">{previewStats.exported}</div>
+              </div>
+              <div className="rounded-xl border border-border/70 bg-background/60 p-3.5">
+                <div className="text-muted-foreground">Omitidos (sin stock)</div>
+                <div className="text-base font-bold font-mono text-foreground mt-0.5">{previewStats.skippedOutOfStock}</div>
+              </div>
+              <div className="rounded-xl border border-border/70 bg-background/60 p-3.5">
+                <div className="text-muted-foreground">Omitidos (estado)</div>
+                <div className="text-base font-bold font-mono text-amber-600 dark:text-amber-400 mt-0.5">{previewStats.skippedUnmappedCondition + previewStats.skippedExcludedCondition}</div>
+              </div>
+              <div className="rounded-xl border border-border/70 bg-background/60 p-3.5">
+                <div className="text-muted-foreground">Omitidos (EAN / URL)</div>
+                <div className="text-base font-bold font-mono text-muted-foreground mt-0.5">{previewStats.skippedEan + previewStats.skippedNoUrl}</div>
+              </div>
+            </div>
+          </div>
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-border/50 text-xs">
-        <label className="space-y-1.5">
-          <span className="text-muted-foreground font-medium">Familia raíz por defecto (&lt;family&gt;)</span>
-          <input
-            type="text"
-            value={defaultFamily}
-            placeholder="Dispositivos"
-            onChange={(e) => onUpdateExtra({ default_family: e.target.value })}
-            className={inputCls("default_family")}
-          />
-        </label>
-        <label className="space-y-1.5">
-          <span className="text-muted-foreground font-medium">Sufijo opcional en &lt;id&gt; (recomendado: vacío)</span>
-          <input
-            type="text"
-            value={idSuffix}
-            placeholder="Vacío (o ej. 001 para migraciones)"
-            onChange={(e) => onUpdateExtra({ id_suffix: e.target.value })}
-            className={`${inputCls("id_suffix")} font-mono`}
-          />
-        </label>
-      </div>
-
-      <label className="inline-flex items-center gap-2.5 text-xs cursor-pointer text-foreground">
-        <input
-          type="checkbox"
-          checked={stripTitleAfterDash}
-          onChange={(e) => onUpdateExtra({ strip_title_after_dash: e.target.checked })}
-          className="h-4 w-4 rounded border-border text-primary"
-        />
-        <span>Cortar todos los títulos tras &quot; - &quot;</span>
-      </label>
+      <KuantoKustaBackofficeLinksCard />
     </div>
   );
 }

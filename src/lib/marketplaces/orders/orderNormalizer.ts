@@ -183,12 +183,15 @@ function mapKkAddress(
   const city = cleanStr(addr.city, 120);
   if (!street1 && !city) return null;
   const { first_name, last_name } = splitFullName(cleanStr(addr.customerName, 140));
+  const rawAddr2 = cleanStr(addr.address2, 140);
+  const spName = cleanStr(addr.servicePoint?.name, 80);
+  const address_2 = spName ? (rawAddr2 ? `${rawAddr2} · DHL: ${spName}` : `DHL: ${spName}`) : rawAddr2;
   return {
     first_name,
     last_name,
     company: "",
     address_1: street1,
-    address_2: cleanStr(addr.address2, 200),
+    address_2: address_2.slice(0, 200),
     city,
     state: "",
     postcode: cleanStr(addr.zipCode, 32),
@@ -204,7 +207,7 @@ export function normalizeKuantoKustaOrder(
 ): NormalizedMarketplaceOrder {
   const state = cleanStr(order.orderState, 64);
   const action =
-    state === "Waiting Approval"
+    state === "WaitingApproval" || state === "Waiting Approval"
       ? "pending_acceptance"
       : state === "Approved"
       ? "ready_for_woo"
@@ -253,6 +256,11 @@ export function normalizeKuantoKustaOrder(
     paymentMethodTitle: "KuantoKusta",
     sourceDomain: "kuantokusta.pt",
     externalOrderMetaKey: "ID Pedido KuantoKusta",
+    commissionTotal:
+      order.commission?.totalValue != null
+        ? Number(toNumber(order.commission.totalValue, 0).toFixed(2))
+        : null,
+    servicePointName: cleanStr(order.deliveryAddress?.servicePoint?.name, 120) || undefined,
     lines,
   };
 }

@@ -2,6 +2,35 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.14.3] — 2026-12-01 — Auditoría oficial KuantoKusta KMS (`doc_kuantokusta/`) + Preview XML + Rechazo manual
+
+### Añadido y Mejorado
+- **Corrección crítica y hardening KMS (`src/lib/marketplaces/orders/`):**
+  - `orderNormalizer.ts` & `miraklTypes.ts` & `types.ts`: corregido `orderState === "WaitingApproval"` (sin espacio, conforme a OpenAPI KK Seller API v1.2.0; mantiene compatibilidad con `"Waiting Approval"`), extracción de `commission.totalValue` (`commissionTotal`) y `deliveryAddress.servicePoint` (puntos DHL en `address_2` + `servicePointName`).
+  - `kuantoKustaAdapter.ts` & `orderAdapters.ts`: soporte de entorno **Producción / Sandbox** (`https://seller.kuantokusta.pt` vs `https://seller-sandbox.kuantokusta.pt` vía `extra_settings.kms_environment`, default `"prod"`), manejo de rate limits `HTTP 429` (`Retry-After`) + pausa entre páginas, `getOrdersCount()` (`GET /api/kms/orders/count`), `getCancellationReasons()` (`GET /api/kms/cancellation-reasons`) y `cancelOrder()` (`PATCH /api/kms/orders/{id}/cancel`).
+- **Endpoints & Rechazo manual en `/marketplace-orders`:**
+  - `POST /api/stores/[id]/marketplaces/kuantokusta/kms-test`: prueba en vivo de conexión KMS (`x-api-key` + entorno).
+  - `GET /api/stores/[id]/marketplaces/kuantokusta/preview`: diagnóstico en vivo de exportados vs omitidos del Feed XML (`computeKuantoKustaFeedStatsForStore()` en `feedServer.ts`).
+  - `GET|POST /api/stores/[id]/marketplaces/orders/kuantokusta-cancel` + `KuantoKustaRejectModal.tsx` + `OrdersInboxTab.tsx` + `MarketplaceOrdersWorkspace.tsx`: rechazo manual desde el Hub con motivos oficiales KMS, actualización a `manual_resolved` y liberación de reservas en `stock_reservations`.
+- **UI KuantoKusta en `/marketplaces` (`KuantoKustaSettingsCards.tsx`, `KuantoKustaFeedUrlCard.tsx`, `KuantoKustaBackofficeLinksCard.tsx`, `KuantoKustaChannelWorkspace.tsx`, `KuantoKustaKmsKeyCard.tsx`):**
+  - Bloque **Publicación & Sincronización** con diagnóstico en vivo de exportación XML (`Actualizar diagnóstico`, `Copiar URL`, `Probar XML`) + tarjeta **Accesos directos · KuantoKusta** (8 enlaces al Seller Portal agrupados en *Operativa y Catálogo* y *Envíos y Cuenta*).
+  - Selector **Producción / Sandbox** y botón **Probar conexión** en la tarjeta de clave KMS (`config/route.ts` con `kms_environment`).
+- **Verificación:** `npm run check` en verde (`tsc --noEmit`, `next lint`, `210` tests en `31` suites incluyendo `orderNormalizer.test.ts` y `feedBuilder.test.ts`, `next build`) y `<= 300` líneas en todo `src/`.
+
+## [0.14.2] — 2026-12-01 — Especialización individual de Google Shopping, Meta Catalog y OpenAI Feed
+
+### Añadido y Mejorado
+- **Formateadores dedicados por canal (`src/lib/marketplaces/catalogFeeds/`):**
+  - **Meta Catalog (`metaFormatter.ts`, conforme a `doc_meta/meta-especificaciones-datos-productos-catalogo.md`):** `<g:availability>` con espacio (`in stock`/`out of stock`), `<g:additional_image_link>` consolidado separado por comas (máx. 20 URLs), `<g:shipping>` en formato `ES::Estandar:<precio>`, `<g:description>` distinta del título si falta descripción en WooCommerce y exclusión de `<g:identifier_exists>`.
+  - **OpenAI Product Feed (`openaiFormatter.ts`, conforme a `doc_openia/doc_openia_products_feed.md`):** esquema JSONL oficial (`is_eligible_search`, `is_eligible_checkout`, `item_id`, `url`, `image_url`, `additional_image_urls`, `shipping_price`, `target_countries`, `store_country`, `mpn` condicionado a `brand`, sin `inventory_quantity`).
+  - **Google Shopping (`feedFormatters.ts`):** preservado en `renderCatalogRssXml` con `<g:availability>` (`in_stock`/`out_of_stock`).
+- **Reglas limpias & PVP exacto (`feedBuilder.ts`, `CatalogFeedWorkspace.tsx`):**
+  - Eliminados **Comisión / Margen (%)** y **Comisiones y Márgenes por Categoría** en los 3 feeds (`markupPct = 0` obligatorio para emitir siempre el PVP de WooCommerce y evitar *price mismatch*).
+  - Ocultado **Google Product Category** en `openai_feed` por no usarse en JSONL.
+- **UI & Accesos directos (`ChannelWorkspaceShell.tsx`, `CatalogFeedSettingsCards.tsx`):**
+  - Eliminados subtítulos técnicos innecesarios en cabecera y bloque URL del feed; añadidos accesos directos en 1 clic a **Google Merchant Center**, **Meta Commerce Manager** y **ChatGPT Business Hub**.
+- **Verificación:** `npm run check` en verde (`tsc --noEmit`, `next lint`, `209` tests en `node --test` y `next build`) y `<= 300` líneas en todo `src/`.
+
 ## [0.14.1] — 2026-11-30 — Catálogo Maestro: columna `Canales`
 
 ### Añadido y Mejorado

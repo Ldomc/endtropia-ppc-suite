@@ -21,6 +21,7 @@ const putBodySchema = kuantoKustaConfigInputSchema.partial().extend({
   regenerate_feed_token: z.boolean().optional(),
   kms_api_key: z.string().trim().max(256).optional(),
   clear_kms_api_key: z.boolean().optional(),
+  kms_environment: z.enum(["prod", "test"]).optional(),
 });
 
 function generateFeedHash32(): string {
@@ -142,14 +143,14 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     );
   }
 
-  const { regenerate_feed_token, kms_api_key, clear_kms_api_key, ...fields } = parsed.data;
+  const { regenerate_feed_token, kms_api_key, clear_kms_api_key, kms_environment, ...fields } = parsed.data;
   const insforge = await createInsForgeServerClient();
   const admin = createInsForgeAdminClient();
 
-  if (Object.keys(fields).length > 0) {
+  if (Object.keys(fields).length > 0 || kms_environment !== undefined) {
     const { data: existingCfg } = await insforge.database
       .from("store_marketplace_configs")
-      .select("channel_key")
+      .select("channel_key, extra_settings")
       .eq("store_id", storeId)
       .eq("channel_key", "kuantokusta")
       .maybeSingle();
@@ -162,12 +163,21 @@ export async function PUT(request: NextRequest, context: RouteContext) {
           price_markup_pct: 7,
         };
 
+    const mergedExtra =
+      kms_environment !== undefined
+        ? {
+            ...parseKuantoKustaExtraSettings(fields.extra_settings ?? existingCfg?.extra_settings),
+            kms_environment,
+          }
+        : fields.extra_settings;
+
     const { error: upsertError } = await insforge.database.from("store_marketplace_configs").upsert(
       {
         store_id: storeId,
         channel_key: "kuantokusta",
         ...insertDefaults,
         ...fields,
+        ...(mergedExtra !== undefined ? { extra_settings: mergedExtra } : {}),
         updated_at: new Date().toISOString(),
       },
       { onConflict: "store_id,channel_key" }

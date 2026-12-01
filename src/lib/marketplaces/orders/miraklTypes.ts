@@ -68,6 +68,14 @@ export interface MiraklGetOrdersParams {
   offset?: number;
 }
 
+export interface KuantoKustaServicePoint {
+  id?: string | null;
+  harmonisedId?: string | null;
+  psfKey?: string | null;
+  name?: string | null;
+  keyword?: string | null;
+}
+
 export interface KuantoKustaRawAddress {
   customerName?: string | null;
   address1?: string | null;
@@ -77,6 +85,7 @@ export interface KuantoKustaRawAddress {
   country?: string | null;
   contact?: string | null;
   vat?: string | null;
+  servicePoint?: KuantoKustaServicePoint | null;
 }
 
 export interface KuantoKustaRawProduct {
@@ -96,4 +105,5 @@ export interface KuantoKustaRawOrder {
   billingAddress?: KuantoKustaRawAddress | null;
   deliveryAddress?: KuantoKustaRawAddress | null;
   products?: KuantoKustaRawProduct[] | null;
+  commission?: { totalValue?: number | string | null } | null;
 }

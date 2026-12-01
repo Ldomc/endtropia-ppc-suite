@@ -7,7 +7,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Clock, Inbox, PackageCheck, RefreshCw, Settings, ShieldAlert } from "lucide-react";
 import type { OrderAutoAcceptSettings } from "@/lib/marketplaces/orders/settings";
-import type { StoreOrdersRunResult } from "@/lib/marketplaces/orders/types";
+import type { MarketplaceOrderRecord, StoreOrdersRunResult } from "@/lib/marketplaces/orders/types";
+import { KuantoKustaRejectModal } from "./KuantoKustaRejectModal";
 import { OrdersConfigTab } from "./OrdersConfigTab";
 import { OrdersInboxTab } from "./OrdersInboxTab";
 import { MarketplaceOpsBridgeBar } from "../MarketplaceOpsBridgeBar";
@@ -33,6 +34,7 @@ export function MarketplaceOrdersWorkspace({
   const [isSavingConfig, setIsSavingConfig] = useState(false);
   const [busyOrderId, setBusyOrderId] = useState<string | null>(null);
   const [busyReservationId, setBusyReservationId] = useState<string | null>(null);
+  const [rejectingKkOrder, setRejectingKkOrder] = useState<MarketplaceOrderRecord | null>(null);
   const [runNotice, setRunNotice] = useState<string | null>(null);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
 
@@ -230,39 +232,27 @@ export function MarketplaceOrdersWorkspace({
 
       {/* ARIA Tabs */}
       <div role="tablist" aria-label="Secciones de Pedidos Marketplaces" className="flex items-center gap-1 border-b border-border/80">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "inbox"}
-          onClick={() => setActiveTab("inbox")}
-          className={`px-4 py-2.5 text-xs font-semibold border-b-2 inline-flex items-center gap-2 transition-colors cursor-pointer ${
-            activeTab === "inbox"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <Inbox className="h-3.5 w-3.5" />
-          <span>Bandeja de Pedidos</span>
-          {data.insufficient_stock_count > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500/20 text-amber-800 dark:text-amber-300">
-              {data.insufficient_stock_count}
-            </span>
-          )}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "config"}
-          onClick={() => setActiveTab("config")}
-          className={`px-4 py-2.5 text-xs font-semibold border-b-2 inline-flex items-center gap-2 transition-colors cursor-pointer ${
-            activeTab === "config"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <Settings className="h-3.5 w-3.5" />
-          <span>Configuración</span>
-        </button>
+        {([
+          { id: "inbox", label: "Bandeja de Pedidos", Icon: Inbox, badge: data.insufficient_stock_count },
+          { id: "config", label: "Configuración", Icon: Settings, badge: 0 },
+        ] as const).map(({ id, label, Icon, badge }) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === id}
+            onClick={() => setActiveTab(id)}
+            className={`px-4 py-2.5 text-xs font-semibold border-b-2 inline-flex items-center gap-2 transition-colors cursor-pointer ${
+              activeTab === id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Icon className="h-3.5 w-3.5" />
+            <span>{label}</span>
+            {badge > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500/20 text-amber-800 dark:text-amber-300">{badge}</span>
+            )}
+          </button>
+        ))}
       </div>
 
       {activeTab === "inbox" ? (
@@ -275,6 +265,7 @@ export function MarketplaceOrdersWorkspace({
           busyReservationId={busyReservationId}
           onRetryOrder={(id) => handleOrderAction(id, "retry_order")}
           onMarkResolved={(id) => handleOrderAction(id, "mark_resolved")}
+          onRejectKuantoKustaOrder={setRejectingKkOrder}
           onReleaseReservation={handleReleaseReservation}
         />
       ) : (
@@ -290,6 +281,15 @@ export function MarketplaceOrdersWorkspace({
           onSave={handleSaveConfig}
         />
       )}
+      <KuantoKustaRejectModal
+        storeId={storeId}
+        order={rejectingKkOrder}
+        onClose={() => setRejectingKkOrder(null)}
+        onRejected={async (extId) => {
+          setRunNotice(`Pedido ${extId} rechazado manualmente en KuantoKusta.`);
+          await loadData();
+        }}
+      />
     </div>
   );
 }

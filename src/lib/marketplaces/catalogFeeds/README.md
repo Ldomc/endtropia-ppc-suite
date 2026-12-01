@@ -1,7 +1,7 @@
 # Isla Feeds de Catálogo & Comercio IA (`src/lib/marketplaces/catalogFeeds/`)
 
 ## Propósito
-Motor unificado de feeds privados (`hash32`) para **Google Shopping** (XML RSS 2.0 `g:*`), **Meta Catalog** (XML RSS 2.0) y **OpenAI Product Feed** (JSONL ChatGPT Shopping), con comisión neta, reservas de stock y mapeo estricto de `pa_estado`.
+Motor de feeds privados (`hash32`) para **Google Shopping** (XML RSS 2.0 `g:*`), **Meta Catalog** (`metaFormatter.ts`) y **OpenAI Product Feed** (`openaiFormatter.ts`), con PVP exacto sin márgenes, reservas de stock y mapeo estricto de `pa_estado`.
 
 ## Archivos clave
 - `types.ts`: `CATALOG_FEED_CHANNELS` (`google_shopping`, `meta_catalog`, `openai_feed`), esquemas Zod y matching de condición.

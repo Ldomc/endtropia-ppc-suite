@@ -8,6 +8,10 @@ import {
   normalizeMiraklOrder,
   stripOrderIdSuffix,
 } from "./orderNormalizer.ts";
+import {
+  KuantoKustaOrderAdapter,
+  resolveKuantoKustaKmsBaseUrl,
+} from "./kuantoKustaAdapter.ts";
 
 test("stripOrderIdSuffix removes configured suffix safely without emptying value", () => {
   assert.equal(stripOrderIdSuffix("12345001", "001"), "12345");
@@ -145,10 +149,23 @@ test("normalizeKuantoKustaOrder strips id_suffix, splits customerName and maps A
 test("formatInsufficientStockTelegramHtml escapes HTML safely", () => {
   const order = normalizeKuantoKustaOrder({
     orderId: "KK-<1>",
-    orderState: "Waiting Approval",
+    orderState: "WaitingApproval",
     totalPrice: 99,
+    commission: { totalValue: 8.53 },
+    deliveryAddress: {
+      customerName: "Ana Costa",
+      address1: "Rua Central 1",
+      city: "Lisboa",
+      zipCode: "1000-001",
+      country: "PT",
+      servicePoint: { id: "sp-1", name: "DHL Parcel Shop Chiado" },
+    },
     products: [{ sellerProductId: "10", name: "Phone <Pro>", quantity: 2, price: 49.5 }],
   });
+  assert.equal(order.action, "pending_acceptance");
+  assert.equal(order.commissionTotal, 8.53);
+  assert.equal(order.servicePointName, "DHL Parcel Shop Chiado");
+  assert.ok(order.shipping?.address_2.includes("DHL: DHL Parcel Shop Chiado"));
   const html = formatInsufficientStockTelegramHtml({
     storeName: "Movilines & Co",
     order,
@@ -207,4 +224,60 @@ test("normalizeMiraklOrder maps Carrefour & PhoneHouse OR11 metadata and NIF cle
   assert.ok(phPayload);
   assert.equal(phPayload.payment_method, "phonehouse_mirakl");
   assert.ok(phPayload.meta_data.some((m) => m.key === "ID Pedido PhoneHouse" && m.value === "PH-4001-A"));
+});
+
+test("KuantoKustaOrderAdapter resolves prod/sandbox URLs, retries 429 and calls count/reasons/cancel", async () => {
+  assert.equal(resolveKuantoKustaKmsBaseUrl("prod"), "https://seller.kuantokusta.pt");
+  assert.equal(resolveKuantoKustaKmsBaseUrl("test"), "https://seller-sandbox.kuantokusta.pt");
+
+  const originalFetch = globalThis.fetch;
+  const calls: Array<{ url: string; method: string; body?: string }> = [];
+  let countAttempt = 0;
+
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+    const method = init?.method ?? "GET";
+    calls.push({ url, method, body: typeof init?.body === "string" ? init.body : undefined });
+
+    if (url.endsWith("/api/kms/orders/count")) {
+      countAttempt += 1;
+      if (countAttempt === 1) {
+        return new Response(JSON.stringify({ error: { code: "KMS0429" } }), {
+          status: 429,
+          headers: { "Retry-After": "1" },
+        });
+      }
+      return new Response(JSON.stringify({ count: 14 }), { status: 200 });
+    }
+    if (url.includes("/api/kms/cancellation-reasons")) {
+      return new Response(JSON.stringify([{ id: "R1", reason: "Out of stock" }]), { status: 200 });
+    }
+    if (url.endsWith("/api/kms/orders/KK-55/cancel") && method === "PATCH") {
+      return new Response(null, { status: 200 });
+    }
+    return new Response("Not found", { status: 404 });
+  }) as typeof fetch;
+
+  try {
+    const adapter = new KuantoKustaOrderAdapter({
+      kmsApiKey: "kk-test-key",
+      environment: "test",
+      pageDelayMs: 0,
+      max429RetryMs: 50,
+    });
+    assert.equal(await adapter.getOrdersCount(), 14);
+    assert.equal(countAttempt, 2);
+    const reasons = await adapter.getCancellationReasons();
+    assert.deepEqual(reasons, [{ id: "R1", reason: "Out of stock" }]);
+    await adapter.cancelOrder("KK-55", "R1");
+    assert.ok(
+      calls.some(
+        (c) =>
+          c.url.startsWith("https://seller-sandbox.kuantokusta.pt/api/kms/orders/KK-55/cancel") &&
+          c.body === '{"reasonId":"R1"}'
+      )
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

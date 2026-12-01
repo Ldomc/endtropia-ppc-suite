@@ -17,6 +17,7 @@ interface OrdersInboxTabProps {
   busyReservationId: string | null;
   onRetryOrder: (id: string) => void;
   onMarkResolved: (id: string) => void;
+  onRejectKuantoKustaOrder: (order: MarketplaceOrderRecord) => void;
   onReleaseReservation: (reservationId: string) => void;
 }
 
@@ -60,6 +61,7 @@ export function OrdersInboxTab({
   busyReservationId,
   onRetryOrder,
   onMarkResolved,
+  onRejectKuantoKustaOrder,
   onReleaseReservation,
 }: OrdersInboxTabProps) {
   const [search, setSearch] = useState("");
@@ -166,6 +168,9 @@ export function OrdersInboxTab({
                   const badge = STATUS_BADGE[order.sync_status] ?? STATUS_BADGE.pending_acceptance!;
                   const isBusy = busyOrderId === order.id;
                   const canRetry = order.sync_status === "insufficient_stock" || order.sync_status === "failed";
+                  const canRejectKk =
+                    order.channel_key === "kuantokusta" &&
+                    (order.sync_status === "insufficient_stock" || order.sync_status === "pending_acceptance");
                   return (
                     <tr key={order.id} className="hover:bg-muted/30">
                       <td className="py-3 pr-3 font-semibold capitalize text-foreground">{order.channel_key}</td>
@@ -209,17 +214,29 @@ export function OrdersInboxTab({
                         )}
                       </td>
                       <td className="py-3 text-right whitespace-nowrap">
-                        {canManage && canRetry ? (
+                        {canManage && (canRetry || canRejectKk) ? (
                           <div className="inline-flex items-center gap-2.5">
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() => onRetryOrder(order.id)}
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline disabled:opacity-40 cursor-pointer"
-                            >
-                              <RotateCw className={`h-3 w-3 ${isBusy ? "animate-spin" : ""}`} />
-                              <span>Reintentar</span>
-                            </button>
+                            {canRetry && (
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => onRetryOrder(order.id)}
+                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline disabled:opacity-40 cursor-pointer"
+                              >
+                                <RotateCw className={`h-3 w-3 ${isBusy ? "animate-spin" : ""}`} />
+                                <span>Reintentar</span>
+                              </button>
+                            )}
+                            {canRejectKk && (
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => onRejectKuantoKustaOrder(order)}
+                                className="text-[11px] font-semibold text-red-600 dark:text-red-400 hover:underline disabled:opacity-40 cursor-pointer"
+                              >
+                                Rechazar en KK
+                              </button>
+                            )}
                             {order.sync_status === "insufficient_stock" && (
                               <button
                                 type="button"

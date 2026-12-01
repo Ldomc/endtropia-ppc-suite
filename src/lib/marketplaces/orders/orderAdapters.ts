@@ -62,7 +62,13 @@ export function buildStoreOrderAdapters(params: {
       const kmsKey = credsByKey.get("kuantokusta")?.secondary_api_key?.trim();
       if (!kmsKey) continue;
       const extra = parseKuantoKustaExtraSettings(cfg.extra_settings);
-      adapters.push(new KuantoKustaOrderAdapter({ kmsApiKey: kmsKey, idSuffix: extra.id_suffix }));
+      adapters.push(
+        new KuantoKustaOrderAdapter({
+          kmsApiKey: kmsKey,
+          environment: extra.kms_environment,
+          idSuffix: extra.id_suffix,
+        })
+      );
     } else if (cfg.channel_key === "backmarket") {
       if (!enabledModules.has("marketplace_backmarket")) continue;
       const apiKey = credsByKey.get("backmarket")?.api_key?.trim();

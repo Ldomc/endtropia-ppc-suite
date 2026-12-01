@@ -60,6 +60,8 @@ export interface NormalizedMarketplaceOrder {
   paymentMethodTitle: string;
   sourceDomain: string;
   externalOrderMetaKey: string;
+  commissionTotal?: number | null;
+  servicePointName?: string;
   lines: NormalizedOrderLine[];
 }
 

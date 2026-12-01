@@ -1,0 +1,3467 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/kms/orders": {
+      "get": {
+        "description": "Retrieves a list of orders with filters and pagination.",
+        "operationId": "OrderController_findAll",
+        "parameters": [
+          {
+            "name": "createdAt",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by creation date. The following properties can be added to change filter behavior (_gte,_lte,_lt,_gt). Examples: \"createdAt_gte=2018-11-01T02:22:00.667\" , \"createdAt_lt=2018-11-01\"",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdAt_gte",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by creation date. Greater than or equal, >=",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdAt_gt",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by creation date. Greater than, >",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdAt_lte",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by creation date. Less than or equal, <=",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdAt_lt",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by creation date. Less than, <",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedAt",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by update date. The following properties can be added to change filter behavior (_gte,_lte,_lt,_gt). Examples: \"updatedAt_gte=2018-11-01T02:22:00.667\" , \"updatedAt_lt=2018-11-01\"",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedAt_gte",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by update date. Greater than or equal, >=",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedAt_gt",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by update date. Greater than, >",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedAt_lte",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by update date. Less than or equal, <=",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedAt_lt",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by update date. Less than, <",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "orderState",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by its state.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Approved",
+                "Canceled",
+                "WaitingPayment",
+                "WaitingApproval",
+                "InTransit",
+                "Delivered"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Specify the page of results to return.",
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "maxResultsPerPage",
+            "required": false,
+            "in": "query",
+            "description": "Specify the number of records to return in one request, specified as an integer from 1 to 100.",
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A list of orders.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Retrieve all orders",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/kms/orders/count": {
+      "get": {
+        "description": "Returns the total number of orders with filters.",
+        "operationId": "OrderController_count",
+        "parameters": [
+          {
+            "name": "createdAt",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by creation date. The following properties can be added to change filter behavior (_gte,_lte,_lt,_gt). Examples: \"createdAt_gte=2018-11-01T02:22:00.667\" , \"createdAt_lt=2018-11-01\"",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdAt_gte",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by creation date. Greater than or equal, >=",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdAt_gt",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by creation date. Greater than, >",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdAt_lte",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by creation date. Less than or equal, <=",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "createdAt_lt",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by creation date. Less than, <",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedAt",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by update date. The following properties can be added to change filter behavior (_gte,_lte,_lt,_gt). Examples: \"updatedAt_gte=2018-11-01T02:22:00.667\" , \"updatedAt_lt=2018-11-01\"",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedAt_gte",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by update date. Greater than or equal, >=",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedAt_gt",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by update date. Greater than, >",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedAt_lte",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by update date. Less than or equal, <=",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedAt_lt",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by update date. Less than, <",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "orderState",
+            "required": false,
+            "in": "query",
+            "description": "Filter orders by its state.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Approved",
+                "Canceled",
+                "WaitingPayment",
+                "WaitingApproval",
+                "InTransit",
+                "Delivered"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The total number of orders.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderCountDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Count orders",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/kms/orders/{id}": {
+      "get": {
+        "description": "Retrieves an order by its ID.",
+        "operationId": "OrderController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The ID of the order to retrieve.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Retrieve a single order by ID",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/kms/orders/{id}/approve": {
+      "patch": {
+        "description": "Approves an order.",
+        "operationId": "OrderController_approveOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The ID of the order to approve.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Approve an order",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/kms/orders/{id}/send": {
+      "patch": {
+        "description": "Marks an order as sent.",
+        "operationId": "OrderController_sendOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The ID of the order to send.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The data required to send the order.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Send an order",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/kms/orders/{id}/cancel": {
+      "patch": {
+        "description": "Cancels an order.",
+        "operationId": "OrderController_cancelOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "The ID of the order to cancel.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The data required to cancel the order.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Cancel an order",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/kms/offers/{productId}": {
+      "get": {
+        "deprecated": true,
+        "operationId": "OfferController_readOne",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "offers"
+        ]
+      }
+    },
+    "/kms/offers": {
+      "get": {
+        "deprecated": true,
+        "operationId": "OfferController_readMany",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Specify the page of results to return.",
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "maxResultsPerPage",
+            "required": false,
+            "in": "query",
+            "description": "Specify the number of records to return in one request, specified as an integer from 1 to 100.",
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          },
+          {
+            "name": "offerSku",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "importAuto",
+            "required": false,
+            "in": "query",
+            "description": "Filter offers by automatic import status",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "isBlacklisted",
+            "required": false,
+            "in": "query",
+            "description": "Filter offers by blacklist status",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OfferDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "offers"
+        ]
+      }
+    },
+    "/kms/offers/{productId}/price": {
+      "patch": {
+        "deprecated": true,
+        "operationId": "OfferController_updatePrice",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "description": "Product ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Update offer price data",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOfferPriceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The price has been successfully updated"
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "offers"
+        ]
+      }
+    },
+    "/kms/offers/{productId}/stock": {
+      "patch": {
+        "deprecated": true,
+        "operationId": "OfferController_updateStock",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "description": "Product ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Update offer stock data",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOfferStockDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The stock has been successfully updated"
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "",
+        "tags": [
+          "offers"
+        ]
+      }
+    },
+    "/v2/kms/offers": {
+      "get": {
+        "description": "Retrieves offers",
+        "operationId": "OfferV2Controller_readMany_v2",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Specify the page of results to return.",
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "maxResultsPerPage",
+            "required": false,
+            "in": "query",
+            "description": "Specify the number of records to return in one request, specified as an integer from 1 to 100.",
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          },
+          {
+            "name": "importAuto",
+            "required": false,
+            "in": "query",
+            "description": "Filter offers by automatic import status",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "isBlacklisted",
+            "required": false,
+            "in": "query",
+            "description": "Filter offers by blacklist status",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of offers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OfferV2Dto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Retrieve offers",
+        "tags": [
+          "offers"
+        ]
+      }
+    },
+    "/v2/kms/offers/{sellerProductId}": {
+      "get": {
+        "description": "Retrieves offer by ID",
+        "operationId": "OfferV2Controller_readOne_v2",
+        "parameters": [
+          {
+            "name": "sellerProductId",
+            "required": true,
+            "in": "path",
+            "description": "Seller product ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The offer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferV2Dto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Retrieve offer by ID",
+        "tags": [
+          "offers"
+        ]
+      }
+    },
+    "/v2/kms/offers/{sellerProductId}/price": {
+      "patch": {
+        "description": "Updates offer price",
+        "operationId": "OfferV2Controller_updatePrice_v2",
+        "parameters": [
+          {
+            "name": "sellerProductId",
+            "required": true,
+            "in": "path",
+            "description": "Seller product ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Data to update price",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOfferPriceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Price updated"
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Update offer price",
+        "tags": [
+          "offers"
+        ]
+      }
+    },
+    "/v2/kms/offers/{sellerProductId}/stock": {
+      "patch": {
+        "description": "Updates offer stock",
+        "operationId": "OfferV2Controller_updateStock_v2",
+        "parameters": [
+          {
+            "name": "sellerProductId",
+            "required": true,
+            "in": "path",
+            "description": "Seller product ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Data to update stock",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOfferStockDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stock updated"
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Update offer stock",
+        "tags": [
+          "offers"
+        ]
+      }
+    },
+    "/kms/cancellation-reasons": {
+      "get": {
+        "operationId": "CancellationReasonsController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Specify the page of results to return.",
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "maxResultsPerPage",
+            "required": false,
+            "in": "query",
+            "description": "Specify the number of records to return in one request, specified as an integer from 1 to 100.",
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CancellationReasonDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Retrieve all cancellation reasons",
+        "tags": [
+          "cancellation-reasons"
+        ]
+      }
+    },
+    "/kms/couriers": {
+      "get": {
+        "operationId": "CouriersController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Specify the page of results to return.",
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "maxResultsPerPage",
+            "required": false,
+            "in": "query",
+            "description": "Specify the number of records to return in one request, specified as an integer from 1 to 100.",
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CourierDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Retrieve all couriers",
+        "tags": [
+          "couriers"
+        ]
+      }
+    },
+    "/kms/offer-management/import-packages": {
+      "post": {
+        "operationId": "OfferManagementController_createImportPackages",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateImportPackageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPackageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Creates a new import package in the WAITING_OFFERS state and returns its ID.",
+        "tags": [
+          "offer-management"
+        ]
+      },
+      "get": {
+        "operationId": "OfferManagementController_getImportPackageList",
+        "parameters": [
+          {
+            "name": "state",
+            "required": false,
+            "in": "query",
+            "description": "Filter by import state",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "WAITING_OFFERS",
+                "READY",
+                "CANCELLED",
+                "IMPORTING",
+                "IMPORTED"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number",
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "description": "Number of results per page",
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            }
+          },
+          {
+            "name": "updatedAfter",
+            "required": false,
+            "in": "query",
+            "description": "Filter imports updated after a specific date",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updatedBefore",
+            "required": false,
+            "in": "query",
+            "description": "Filter imports updated before a specific date",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetImportPackageListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Returns a list of import packages, sorted by the latest update time.",
+        "tags": [
+          "offer-management"
+        ]
+      }
+    },
+    "/kms/offer-management/import-packages/{id}/offers": {
+      "post": {
+        "description": "Maximum 500 offers and 1 MiB JSON payload per request.",
+        "operationId": "OfferManagementController_addOffersToImportPackage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "maxItems": 500,
+                    "items": {
+                      "$ref": "#/components/schemas/OfferManagementUpsertOfferDto"
+                    },
+                    "description": "Use this format for UPSERT import type"
+                  },
+                  {
+                    "type": "array",
+                    "maxItems": 500,
+                    "items": {
+                      "$ref": "#/components/schemas/OfferManagementUpdateOfferDto"
+                    },
+                    "description": "Use this format for UPDATE import type"
+                  },
+                  {
+                    "type": "array",
+                    "maxItems": 500,
+                    "items": {
+                      "$ref": "#/components/schemas/OfferManagementDeleteOfferDto"
+                    },
+                    "description": "Use this format for DELETE import type"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Adds offers to an import package. The required fields depend on the type specified in the import package.",
+        "tags": [
+          "offer-management"
+        ]
+      }
+    },
+    "/kms/offer-management/import-packages/{id}": {
+      "patch": {
+        "description": "\n            **Import Package State Machine**\n            The Import Package follows a state machine pattern with the following states and transitions:\n\n            **States:**\n            - WAITING_OFFERS: Initial state after creation, waiting for offers to be added\n            - READY: All offers added, package ready for processing\n            - IMPORTING: Import process currently in progress\n            - IMPORTED: Import completed successfully (final state)\n            - CANCELLED: Import was cancelled or failed (final state)\n\n            **Valid Transitions:**\n            - WAITING_OFFERS → READY: When seller has added all necessary offers\n            - WAITING_OFFERS → CANCELLED: If seller cancels before processing\n            - READY → IMPORTING: When processing begins\n            - IMPORTING → IMPORTED: When processing completes successfully\n            - IMPORTING → CANCELLED: If processing fails or is cancelled\n\n            **Business Rules:**\n            - Offers can only be added in WAITING_OFFERS state\n            - READY packages can start processing and cannot be modified\n            - IMPORTED and CANCELLED are final states with no further transitions",
+        "operationId": "OfferManagementController_updateImportPackageState",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateImportPackageStateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPackageDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Updates the state of an import package.",
+        "tags": [
+          "offer-management"
+        ]
+      },
+      "get": {
+        "operationId": "OfferManagementController_getImportPackage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetImportPackageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Retrieves the details of a specific import package.",
+        "tags": [
+          "offer-management"
+        ]
+      }
+    },
+    "/kms/offer-management/import-packages/{id}/offers-results": {
+      "get": {
+        "operationId": "OfferManagementController_getImportPackageResults",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number",
+            "schema": {
+              "type": "number",
+              "default": 1
+            }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "description": "Number of results per page",
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetImportPackageOffersResultResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Retrieves the result of an import package.",
+        "tags": [
+          "offer-management"
+        ]
+      }
+    },
+    "/kms/offer-management/offers": {
+      "get": {
+        "operationId": "OfferManagementController_getAllOffers",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number",
+            "schema": {
+              "type": "number",
+              "default": 1
+            }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "description": "Number of results per page",
+            "schema": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetOfferListResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Returns a paginated list of all offers that have been imported successfully with the minimum required data structure.\n            These offers may not yet have been matched with KuantoKusta products.",
+        "tags": [
+          "offer-management"
+        ]
+      }
+    },
+    "/kms/offer-management/offers/{id}": {
+      "get": {
+        "operationId": "OfferManagementController_getOfferById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OfferManagementOfferDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KMSErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "x-api-key": []
+          }
+        ],
+        "summary": "Returns the details of a specific offer.",
+        "tags": [
+          "offer-management"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "KK SELLER API",
+    "description": "KK SELLER API\n\n\n    KMS rate limits apply per API key: 5 requests per 1 second,\n    20 per 10 seconds, and\n    30 per 60 seconds.\n    When enforced, exceeding a limit returns HTTP 429 (KMS0429) with a Retry-After header and blocks the API key for\n    30 seconds.\n",
+    "version": "1.2.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [
+    {
+      "url": "https://seller-sandbox.kuantokusta.pt/api/",
+      "description": "SANDBOX"
+    },
+    {
+      "url": "https://seller.kuantokusta.pt/api/",
+      "description": "PRODUCTION"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "x-api-key": {
+        "type": "apiKey",
+        "name": "x-api-key",
+        "in": "header",
+        "description": "API Key For External calls"
+      }
+    },
+    "schemas": {
+      "ErrorDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "KmsError": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Error message"
+          },
+          "code": {
+            "type": "string",
+            "description": "\n        **General Errors:**\n        - KMS0000: Internal Error - Unexpected system error occurred\n        - KMS0001: Import Configuration not found - Requested import configuration does not exist\n        - KMS0002: Import package not found - Specified import package ID not found\n        - KMS0003: Offer not found - Requested offer does not exist\n        - KMS0004: Duplicate identifier - Identifier already exists in the system\n\n        **State Management Errors:**\n        - KMS0005: Import package must be in WAITING_OFFERS state to add offers\n        - KMS0006: Cannot update state of import package that is not in WAITING_OFFERS state\n\n        **Rate Limit Errors:**\n        - KMS0429: Too many requests - KMS API key rate limit exceeded\n\n        **Validation Errors:**\n        - KMS0700: Invalid payload - Request data format or content is invalid"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "KMSErrorDto": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/KmsError"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "ServicePointDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "harmonisedId": {
+            "type": "string"
+          },
+          "psfKey": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "keyword": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "harmonisedId",
+          "psfKey",
+          "name",
+          "keyword"
+        ]
+      },
+      "Address": {
+        "type": "object",
+        "properties": {
+          "customerName": {
+            "type": "string"
+          },
+          "address1": {
+            "type": "string"
+          },
+          "address2": {
+            "type": "string",
+            "nullable": true
+          },
+          "zipCode": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "contact": {
+            "type": "string"
+          },
+          "vat": {
+            "type": "string",
+            "nullable": true
+          },
+          "servicePoint": {
+            "description": "DHL Service point data. This property is only defined for Service point deliveries, otherwise is omitted.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ServicePointDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "customerName",
+          "address1",
+          "address2",
+          "zipCode",
+          "city",
+          "country",
+          "contact",
+          "vat"
+        ]
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sellerProductId": {
+            "type": "string"
+          },
+          "offerSku": {
+            "type": "string",
+            "deprecated": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "price": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "sellerProductId",
+          "offerSku",
+          "id",
+          "quantity",
+          "price"
+        ]
+      },
+      "OrderShipping": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "value"
+        ]
+      },
+      "Commission": {
+        "type": "object",
+        "properties": {
+          "totalValue": {
+            "type": "number",
+            "description": "KuantoKusta commission total value with tax."
+          }
+        },
+        "required": [
+          "totalValue"
+        ]
+      },
+      "OrderDto": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "deliveryAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "billingAddress": {
+            "$ref": "#/components/schemas/Address"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Product"
+            }
+          },
+          "additionalInfo": {
+            "type": "string",
+            "nullable": true
+          },
+          "productsPrice": {
+            "type": "number"
+          },
+          "shippingsPrice": {
+            "type": "number",
+            "deprecated": true
+          },
+          "totalPrice": {
+            "type": "number"
+          },
+          "deliveryTime": {
+            "type": "number"
+          },
+          "shipping": {
+            "$ref": "#/components/schemas/OrderShipping"
+          },
+          "approvalDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "shippedDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cancelDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "orderState": {
+            "type": "string"
+          },
+          "commission": {
+            "description": "Commission data object. Older orders may not have this field.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Commission"
+              }
+            ]
+          }
+        },
+        "required": [
+          "orderId",
+          "deliveryAddress",
+          "billingAddress",
+          "products",
+          "additionalInfo",
+          "productsPrice",
+          "shippingsPrice",
+          "totalPrice",
+          "deliveryTime",
+          "shipping",
+          "createdAt",
+          "updatedAt",
+          "orderState"
+        ]
+      },
+      "OrderCountDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "count"
+        ]
+      },
+      "SendProduct": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "description": "ID of the product."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the product."
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Quantity of the product sent on this order."
+          }
+        },
+        "required": [
+          "productId",
+          "name",
+          "quantity"
+        ]
+      },
+      "SendOrderDto": {
+        "type": "object",
+        "properties": {
+          "trackingId": {
+            "type": "string",
+            "description": "ID for tracking the order."
+          },
+          "weight": {
+            "type": "number",
+            "default": 1,
+            "description": "Physical weight of the package."
+          },
+          "courierId": {
+            "type": "string",
+            "description": "ID of the courier."
+          },
+          "products": {
+            "nullable": true,
+            "description": "Products for shipping. If the products are not sent, all the products in the order are considered as shipped.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SendProduct"
+            }
+          },
+          "volumes": {
+            "type": "number",
+            "default": 1,
+            "description": "Number of volumes"
+          }
+        },
+        "required": [
+          "trackingId",
+          "weight",
+          "courierId",
+          "volumes"
+        ]
+      },
+      "CancelOrderDto": {
+        "type": "object",
+        "properties": {
+          "reasonId": {
+            "type": "string",
+            "description": "ID of the cancellation reason."
+          }
+        },
+        "required": [
+          "reasonId"
+        ]
+      },
+      "ShippingTimes": {
+        "type": "object",
+        "properties": {
+          "min": {
+            "type": "number",
+            "nullable": true
+          },
+          "max": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "min",
+          "max"
+        ]
+      },
+      "ShippingTimesAndValue": {
+        "type": "object",
+        "properties": {
+          "delivery": {
+            "$ref": "#/components/schemas/ShippingTimes"
+          },
+          "preparation": {
+            "$ref": "#/components/schemas/ShippingTimes"
+          },
+          "value": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "delivery",
+          "preparation",
+          "value"
+        ]
+      },
+      "OfferShipping": {
+        "type": "object",
+        "properties": {
+          "normal": {
+            "$ref": "#/components/schemas/ShippingTimesAndValue"
+          },
+          "express": {
+            "$ref": "#/components/schemas/ShippingTimesAndValue"
+          }
+        },
+        "required": [
+          "normal",
+          "express"
+        ]
+      },
+      "OfferDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "offerSku": {
+            "type": "string",
+            "deprecated": true
+          },
+          "cpc": {
+            "type": "number",
+            "nullable": true
+          },
+          "importAuto": {
+            "type": "boolean"
+          },
+          "price": {
+            "type": "number"
+          },
+          "oldPrice": {
+            "type": "number"
+          },
+          "stock": {
+            "type": "number"
+          },
+          "shipping": {
+            "$ref": "#/components/schemas/OfferShipping"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "productUrl": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "number"
+          },
+          "commission": {
+            "type": "number"
+          },
+          "isBlacklisted": {
+            "type": "boolean"
+          },
+          "isTopBox": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "productId",
+          "productName",
+          "url",
+          "offerSku",
+          "cpc",
+          "importAuto",
+          "price",
+          "oldPrice",
+          "stock",
+          "shipping",
+          "updatedAt",
+          "productUrl",
+          "categoryId",
+          "commission",
+          "isBlacklisted",
+          "isTopBox"
+        ]
+      },
+      "UpdateOfferPriceDto": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 999999.99,
+            "multipleOf": 0.01
+          }
+        },
+        "required": [
+          "price"
+        ]
+      },
+      "UpdateOfferStockDto": {
+        "type": "object",
+        "properties": {
+          "stock": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "stock"
+        ]
+      },
+      "OfferV2Dto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "sellerProductId": {
+            "type": "string"
+          },
+          "cpc": {
+            "type": "number",
+            "nullable": true
+          },
+          "importAuto": {
+            "type": "boolean"
+          },
+          "price": {
+            "type": "number"
+          },
+          "oldPrice": {
+            "type": "number"
+          },
+          "stock": {
+            "type": "number"
+          },
+          "shipping": {
+            "$ref": "#/components/schemas/OfferShipping"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "productUrl": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "number"
+          },
+          "commission": {
+            "type": "number"
+          },
+          "isBlacklisted": {
+            "type": "boolean"
+          },
+          "isTopBox": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "productId",
+          "productName",
+          "url",
+          "sellerProductId",
+          "cpc",
+          "importAuto",
+          "price",
+          "oldPrice",
+          "stock",
+          "shipping",
+          "updatedAt",
+          "productUrl",
+          "categoryId",
+          "commission",
+          "isBlacklisted",
+          "isTopBox"
+        ]
+      },
+      "CancellationReasonDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "reason"
+        ]
+      },
+      "CourierDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "trackingRegex": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "CreateImportPackageDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "UPSERT",
+              "DELETE",
+              "UPDATE"
+            ]
+          },
+          "replaceCatalog": {
+            "type": "object",
+            "default": false,
+            "description": "For UPSERT only, remove the offers omitted from this package."
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "ImportPackageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "WAITING_OFFERS",
+              "READY",
+              "CANCELLED",
+              "IMPORTING",
+              "IMPORTED"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "state"
+        ]
+      },
+      "OfferManagementUpsertOfferDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Product ID",
+            "example": "PRD001"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string",
+            "format": "uri"
+          },
+          "imageLink": {
+            "type": "string",
+            "format": "uri"
+          },
+          "additionalImageLinks": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "strikethroughPrice": {
+            "type": "number",
+            "minimum": 1
+          },
+          "price": {
+            "type": "number",
+            "minimum": 1
+          },
+          "stock": {
+            "type": "number",
+            "minimum": 0
+          },
+          "category": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "gtin": {
+            "type": "string"
+          },
+          "mpn": {
+            "type": "string"
+          },
+          "condition": {
+            "type": "string",
+            "default": "NEW",
+            "enum": [
+              "NEW",
+              "USED",
+              "REFURBISHED"
+            ]
+          },
+          "shippingPrice": {
+            "type": "number",
+            "minimum": 0
+          },
+          "deliveryTime": {
+            "type": "number",
+            "minimum": 1
+          },
+          "expressShippingPrice": {
+            "type": "number",
+            "minimum": 0
+          },
+          "expressDeliveryTime": {
+            "type": "number",
+            "minimum": 1
+          },
+          "shippingPriceIslands": {
+            "type": "number",
+            "minimum": 0
+          },
+          "deliveryTimeIslands": {
+            "type": "number",
+            "minimum": 1
+          },
+          "expressShippingPriceIslands": {
+            "type": "number",
+            "minimum": 0
+          },
+          "expressDeliveryTimeIslands": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "price",
+          "stock",
+          "category",
+          "brand",
+          "gtin",
+          "mpn",
+          "shippingPrice",
+          "deliveryTime"
+        ]
+      },
+      "OfferManagementUpdateOfferDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Product ID",
+            "example": "PRD001"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string",
+            "format": "uri"
+          },
+          "imageLink": {
+            "type": "string",
+            "format": "uri"
+          },
+          "additionalImageLinks": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "strikethroughPrice": {
+            "type": "number",
+            "minimum": 1
+          },
+          "price": {
+            "type": "number",
+            "minimum": 1
+          },
+          "stock": {
+            "type": "number",
+            "minimum": 0
+          },
+          "category": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "gtin": {
+            "type": "string"
+          },
+          "mpn": {
+            "type": "string"
+          },
+          "condition": {
+            "type": "string",
+            "default": "NEW",
+            "enum": [
+              "NEW",
+              "USED",
+              "REFURBISHED"
+            ]
+          },
+          "shippingPrice": {
+            "type": "number",
+            "minimum": 0
+          },
+          "deliveryTime": {
+            "type": "number",
+            "minimum": 1
+          },
+          "expressShippingPrice": {
+            "type": "number",
+            "minimum": 0
+          },
+          "expressDeliveryTime": {
+            "type": "number",
+            "minimum": 1
+          },
+          "shippingPriceIslands": {
+            "type": "number",
+            "minimum": 0
+          },
+          "deliveryTimeIslands": {
+            "type": "number",
+            "minimum": 1
+          },
+          "expressShippingPriceIslands": {
+            "type": "number",
+            "minimum": 0
+          },
+          "expressDeliveryTimeIslands": {
+            "type": "number",
+            "minimum": 1
+          }
+        }
+      },
+      "OfferManagementDeleteOfferDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Product ID",
+            "example": "PRD001"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "UpdateImportPackageStateDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "READY",
+              "CANCELLED"
+            ]
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "GetImportPackageResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "UPSERT",
+              "DELETE",
+              "UPDATE"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "WAITING_OFFERS",
+              "READY",
+              "CANCELLED",
+              "IMPORTING",
+              "IMPORTED"
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "state",
+          "updatedAt"
+        ]
+      },
+      "GetImportPackageListResponseDto": {
+        "type": "object",
+        "properties": {
+          "imports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetImportPackageResponseDto"
+            }
+          },
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "size": {
+            "type": "number",
+            "example": 10
+          },
+          "total": {
+            "type": "number",
+            "example": 10
+          }
+        },
+        "required": [
+          "imports",
+          "page",
+          "size",
+          "total"
+        ]
+      },
+      "OfferManagementOfferDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Product ID",
+            "example": "PRD001"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string",
+            "format": "uri"
+          },
+          "imageLink": {
+            "type": "string",
+            "format": "uri"
+          },
+          "additionalImageLinks": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "strikethroughPrice": {
+            "type": "number",
+            "minimum": 1
+          },
+          "price": {
+            "type": "number",
+            "minimum": 1
+          },
+          "stock": {
+            "type": "number",
+            "minimum": 0
+          },
+          "category": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "gtin": {
+            "type": "string"
+          },
+          "mpn": {
+            "type": "string"
+          },
+          "condition": {
+            "type": "string",
+            "default": "NEW",
+            "enum": [
+              "NEW",
+              "USED",
+              "REFURBISHED"
+            ]
+          },
+          "shippingPrice": {
+            "type": "number",
+            "minimum": 0
+          },
+          "deliveryTime": {
+            "type": "number",
+            "minimum": 1
+          },
+          "expressShippingPrice": {
+            "type": "number",
+            "minimum": 0
+          },
+          "expressDeliveryTime": {
+            "type": "number",
+            "minimum": 1
+          },
+          "shippingPriceIslands": {
+            "type": "number",
+            "minimum": 0
+          },
+          "deliveryTimeIslands": {
+            "type": "number",
+            "minimum": 1
+          },
+          "expressShippingPriceIslands": {
+            "type": "number",
+            "minimum": 0
+          },
+          "expressDeliveryTimeIslands": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "price",
+          "stock",
+          "category",
+          "brand",
+          "gtin",
+          "mpn",
+          "shippingPrice",
+          "deliveryTime"
+        ]
+      },
+      "GetImportPackageOffersResultResponseDto": {
+        "type": "object",
+        "properties": {
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OfferManagementOfferDto"
+            }
+          },
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "size": {
+            "type": "number",
+            "example": 10
+          },
+          "total": {
+            "type": "number",
+            "example": 10
+          }
+        },
+        "required": [
+          "offers",
+          "page",
+          "size",
+          "total"
+        ]
+      },
+      "GetOfferListResponseDto": {
+        "type": "object",
+        "properties": {
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OfferManagementOfferDto"
+            }
+          },
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "size": {
+            "type": "number",
+            "example": 10
+          },
+          "total": {
+            "type": "number",
+            "example": 10
+          }
+        },
+        "required": [
+          "offers",
+          "page",
+          "size",
+          "total"
+        ]
+      }
+    }
+  }
+}

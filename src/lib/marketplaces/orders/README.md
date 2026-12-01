@@ -11,10 +11,11 @@ Motor secuencial multi-canal (`order_auto_accept`) para ingesta, reserva atómic
 
 ## Tablas/RPCs/Endpoints
 - BD/RPCs: `marketplace_orders`, `stock_reservations`, `reserve_stock_for_marketplace_order()`, `commit_marketplace_order_reservations()`, `store_modules` (`order_auto_accept`), `store_integrations`.
-- Endpoints: `/api/cron/process-orders`, `/api/stores/[id]/marketplaces/orders{,/config}`.
+- Endpoints: `/api/cron/process-orders`, `/api/stores/[id]/marketplaces/orders{,/config,/kuantokusta-cancel}`.
 
 ## Invariantes (NO romper)
-- Reservar stock atómicamente (`FOR UPDATE`) **antes** de aceptar en API; rollback a `released` si falla la aceptación; rechazo **siempre manual** en `insufficient_stock`.
+- Reservar stock atómicamente (`FOR UPDATE`) **antes** de aceptar en API; rollback a `released` si falla la aceptación; rechazo **siempre manual** en `insufficient_stock` (y en KK vía `PATCH /api/kms/orders/{id}/cancel`).
+- En KuantoKusta KMS, normalizar `WaitingApproval` (sin espacio) y respetar `HTTP 429` (`Retry-After`) + entorno `kms_environment` (`prod`/`test`).
 - Proteger `manual_resolved` frente a re-procesado cron; commit sincronizado de stock tras inyectar en WooCommerce.
 
 ## Comando `node --test`

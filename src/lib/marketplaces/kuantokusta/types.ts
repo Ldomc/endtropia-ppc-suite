@@ -46,8 +46,12 @@ export const KK_REFERENCE_RATES: Array<{
   { label: "Casa, Moda, Auto, Outros", mkpPct: 13, duoPct: 7.5 },
 ];
 
+export const kuantoKustaEnvironmentSchema = z.enum(["prod", "test"]);
+export type KuantoKustaEnvironment = z.infer<typeof kuantoKustaEnvironmentSchema>;
+
 export const kuantoKustaExtraSettingsSchema = z.object({
   tariff_plan: kuantoKustaTariffPlanSchema.default("mkp"),
+  kms_environment: kuantoKustaEnvironmentSchema.default("prod"),
   include_bnpl: z.boolean().default(false),
   commission_vat_pct: z.coerce.number().min(0).max(30).default(0),
   shipping_cost_eur: z.coerce.number().min(0).max(500).default(7.44),

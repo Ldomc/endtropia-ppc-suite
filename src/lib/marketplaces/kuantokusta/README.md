@@ -9,8 +9,8 @@ Feed XML privado `hash32` para KuantoKusta con cálculo de comisión neta según
 - `feedServer.ts`: servidor `serveKuantoKustaXmlFeed()` con Capability URL `hash32`, `timingSafeEqual` y paginación de productos.
 
 ## Tablas/RPCs/Endpoints
-- BD/RPCs: `store_modules` (`marketplace_kuantokusta`), `store_marketplace_configs`, `store_marketplace_credentials` (`api_key` `hash32` + `secondary_api_key` KMS), `products`, `product_channel_overrides`, `stock_reservations`, `get_store_categories()`.
-- Endpoints: `/api/feeds/kuantokusta/[feedFile]`, `/api/stores/[id]/marketplaces/kuantokusta/{config,conditions}`.
+- BD/RPCs: `store_modules` (`marketplace_kuantokusta`), `store_marketplace_configs` (`extra_settings.kms_environment`), `store_marketplace_credentials` (`api_key` `hash32` + `secondary_api_key` KMS), `products`, `product_channel_overrides`, `stock_reservations`, `get_store_categories()`.
+- Endpoints: `/api/feeds/kuantokusta/[feedFile]`, `/api/stores/[id]/marketplaces/kuantokusta/{config,conditions,preview,kms-test}`, `/api/stores/[id]/marketplaces/orders/kuantokusta-cancel`.
 
 ## Invariantes (NO romper)
 - Fórmula `tasaEfectiva = (tasaBase + recargoBnpl) * (1 + ivaComision/100)` y gross-up `PVP / (1 - tasaEfectiva/100)`.

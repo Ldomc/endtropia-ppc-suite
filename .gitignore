@@ -33,6 +33,7 @@ google ads agent.json
 # Local scripts, connectors and automation flows (keep strictly local)
 wordpress/
 flujos/
+doc_kuantokusta/kk flujo.txt
 
 # Logs & OS
 *.log

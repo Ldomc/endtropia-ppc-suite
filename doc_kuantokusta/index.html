@@ -1,0 +1,3565 @@
+<!doctype html><html lang='es'><meta charset='utf-8'><title>KK Seller API</title><style>body{font-family:system-ui,sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#222}table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.9rem}th,td{border:1px solid #ccc;padding:.35rem .5rem;text-align:left;vertical-align:top}th{background:#f3f3f3}code{background:#f3f3f3;padding:0 .25rem;border-radius:3px}h3{margin-top:2rem}</style><body><h1 id="kk-seller-api-v120">KK SELLER API — v1.2.0</h1>
+<p>Documentación offline reconstruida desde la especificación OpenAPI incrustada en <code>https://seller.kuantokusta.pt/api/kms/</code> (<code>swagger-ui-init.js</code>).</p>
+<h2 id="servidores">Servidores</h2>
+<ul>
+<li><strong>SANDBOX</strong>: <code>https://seller-sandbox.kuantokusta.pt/api/</code></li>
+<li><strong>PRODUCTION</strong>: <code>https://seller.kuantokusta.pt/api/</code></li>
+</ul>
+<h2 id="autenticacion">Autenticación</h2>
+<p>Cabecera HTTP <code>x-api-key: &lt;tu API key&gt;</code> en todos los endpoints.</p>
+<h2 id="rate-limits">Rate limits</h2>
+<p>Por API key: <strong>5 req/1 s</strong>, <strong>20 req/10 s</strong> y <strong>30 req/60 s</strong>. Al superar un límite se devuelve <strong>HTTP 429</strong> (<code>KMS0429</code>) con cabecera <code>Retry-After</code> y la API key queda bloqueada <strong>30 segundos</strong>.</p>
+<h2 id="indice-de-endpoints">Índice de endpoints</h2>
+<h3 id="orders">orders</h3>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Ruta</th>
+<th>Resumen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/kms/orders</code></td>
+<td>Retrieve all orders</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/kms/orders/count</code></td>
+<td>Count orders</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/kms/orders/{id}</code></td>
+<td>Retrieve a single order by ID</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/kms/orders/{id}/approve</code></td>
+<td>Approve an order</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/kms/orders/{id}/send</code></td>
+<td>Send an order</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/kms/orders/{id}/cancel</code></td>
+<td>Cancel an order</td>
+</tr>
+</tbody>
+</table>
+<h3 id="offers">offers</h3>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Ruta</th>
+<th>Resumen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/kms/offers/{productId}</code></td>
+<td>⚠️ deprecated</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/kms/offers</code></td>
+<td>⚠️ deprecated</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/kms/offers/{productId}/price</code></td>
+<td>⚠️ deprecated</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/kms/offers/{productId}/stock</code></td>
+<td>⚠️ deprecated</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v2/kms/offers</code></td>
+<td>Retrieve offers</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/v2/kms/offers/{sellerProductId}</code></td>
+<td>Retrieve offer by ID</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/v2/kms/offers/{sellerProductId}/price</code></td>
+<td>Update offer price</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/v2/kms/offers/{sellerProductId}/stock</code></td>
+<td>Update offer stock</td>
+</tr>
+</tbody>
+</table>
+<h3 id="cancellation-reasons">cancellation-reasons</h3>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Ruta</th>
+<th>Resumen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/kms/cancellation-reasons</code></td>
+<td>Retrieve all cancellation reasons</td>
+</tr>
+</tbody>
+</table>
+<h3 id="couriers">couriers</h3>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Ruta</th>
+<th>Resumen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET</code></td>
+<td><code>/kms/couriers</code></td>
+<td>Retrieve all couriers</td>
+</tr>
+</tbody>
+</table>
+<h3 id="offer-management">offer-management</h3>
+<table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Ruta</th>
+<th>Resumen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST</code></td>
+<td><code>/kms/offer-management/import-packages</code></td>
+<td>Creates a new import package in the WAITING_OFFERS state and returns its ID.</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/kms/offer-management/import-packages</code></td>
+<td>Returns a list of import packages, sorted by the latest update time.</td>
+</tr>
+<tr>
+<td><code>POST</code></td>
+<td><code>/kms/offer-management/import-packages/{id}/offers</code></td>
+<td>Adds offers to an import package. The required fields depend on the type specified in the import package.</td>
+</tr>
+<tr>
+<td><code>PATCH</code></td>
+<td><code>/kms/offer-management/import-packages/{id}</code></td>
+<td>Updates the state of an import package.</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/kms/offer-management/import-packages/{id}</code></td>
+<td>Retrieves the details of a specific import package.</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/kms/offer-management/import-packages/{id}/offers-results</code></td>
+<td>Retrieves the result of an import package.</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/kms/offer-management/offers</code></td>
+<td>Returns a paginated list of all offers that have been imported successfully with the minimum required data structure.             These offers may not yet have been matched with KuantoKusta products.</td>
+</tr>
+<tr>
+<td><code>GET</code></td>
+<td><code>/kms/offer-management/offers/{id}</code></td>
+<td>Returns the details of a specific offer.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="endpoints">Endpoints</h2>
+<h2 id="tag-orders">Tag: orders</h2>
+<h3 id="get-kmsorders"><code>GET /kms/orders</code></h3>
+<p><code>operationId</code>: <code>OrderController_findAll</code></p>
+<p><strong>Retrieve all orders</strong></p>
+<p>Retrieves a list of orders with filters and pagination.</p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>createdAt</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by creation date. The following properties can be added to change filter behavior (_gte,_lte,_lt,_gt). Examples: "createdAt_gte=2018-11-01T02:22:00.667" , "createdAt_lt=2018-11-01"</td>
+</tr>
+<tr>
+<td><code>createdAt_gte</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by creation date. Greater than or equal, &gt;=</td>
+</tr>
+<tr>
+<td><code>createdAt_gt</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by creation date. Greater than, &gt;</td>
+</tr>
+<tr>
+<td><code>createdAt_lte</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by creation date. Less than or equal, &lt;=</td>
+</tr>
+<tr>
+<td><code>createdAt_lt</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by creation date. Less than, &lt;</td>
+</tr>
+<tr>
+<td><code>updatedAt</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by update date. The following properties can be added to change filter behavior (_gte,_lte,_lt,_gt). Examples: "updatedAt_gte=2018-11-01T02:22:00.667" , "updatedAt_lt=2018-11-01"</td>
+</tr>
+<tr>
+<td><code>updatedAt_gte</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by update date. Greater than or equal, &gt;=</td>
+</tr>
+<tr>
+<td><code>updatedAt_gt</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by update date. Greater than, &gt;</td>
+</tr>
+<tr>
+<td><code>updatedAt_lte</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by update date. Less than or equal, &lt;=</td>
+</tr>
+<tr>
+<td><code>updatedAt_lt</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by update date. Less than, &lt;</td>
+</tr>
+<tr>
+<td><code>orderState</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (enum: <code>Approved</code>, <code>Canceled</code>, <code>WaitingPayment</code>, <code>WaitingApproval</code>, <code>InTransit</code>, <code>Delivered</code>)</td>
+<td>Filter orders by its state.</td>
+</tr>
+<tr>
+<td><code>page</code></td>
+<td>query</td>
+<td>no</td>
+<td>number (minimum=1; default=1)</td>
+<td>Specify the page of results to return.</td>
+</tr>
+<tr>
+<td><code>maxResultsPerPage</code></td>
+<td>query</td>
+<td>no</td>
+<td>number (minimum=1; maximum=100; default=10)</td>
+<td>Specify the number of records to return in one request, specified as an integer from 1 to 100.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>A list of orders.</td>
+<td>array of <a href="#orderdto"><code>OrderDto</code></a></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h3 id="get-kmsorderscount"><code>GET /kms/orders/count</code></h3>
+<p><code>operationId</code>: <code>OrderController_count</code></p>
+<p><strong>Count orders</strong></p>
+<p>Returns the total number of orders with filters.</p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>createdAt</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by creation date. The following properties can be added to change filter behavior (_gte,_lte,_lt,_gt). Examples: "createdAt_gte=2018-11-01T02:22:00.667" , "createdAt_lt=2018-11-01"</td>
+</tr>
+<tr>
+<td><code>createdAt_gte</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by creation date. Greater than or equal, &gt;=</td>
+</tr>
+<tr>
+<td><code>createdAt_gt</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by creation date. Greater than, &gt;</td>
+</tr>
+<tr>
+<td><code>createdAt_lte</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by creation date. Less than or equal, &lt;=</td>
+</tr>
+<tr>
+<td><code>createdAt_lt</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by creation date. Less than, &lt;</td>
+</tr>
+<tr>
+<td><code>updatedAt</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by update date. The following properties can be added to change filter behavior (_gte,_lte,_lt,_gt). Examples: "updatedAt_gte=2018-11-01T02:22:00.667" , "updatedAt_lt=2018-11-01"</td>
+</tr>
+<tr>
+<td><code>updatedAt_gte</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by update date. Greater than or equal, &gt;=</td>
+</tr>
+<tr>
+<td><code>updatedAt_gt</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by update date. Greater than, &gt;</td>
+</tr>
+<tr>
+<td><code>updatedAt_lte</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by update date. Less than or equal, &lt;=</td>
+</tr>
+<tr>
+<td><code>updatedAt_lt</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter orders by update date. Less than, &lt;</td>
+</tr>
+<tr>
+<td><code>orderState</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (enum: <code>Approved</code>, <code>Canceled</code>, <code>WaitingPayment</code>, <code>WaitingApproval</code>, <code>InTransit</code>, <code>Delivered</code>)</td>
+<td>Filter orders by its state.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>The total number of orders.</td>
+<td><a href="#ordercountdto"><code>OrderCountDto</code></a></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h3 id="get-kmsordersid"><code>GET /kms/orders/{id}</code></h3>
+<p><code>operationId</code>: <code>OrderController_findOne</code></p>
+<p><strong>Retrieve a single order by ID</strong></p>
+<p>Retrieves an order by its ID.</p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>path</td>
+<td>sí</td>
+<td>string</td>
+<td>The ID of the order to retrieve.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>The order.</td>
+<td><a href="#orderdto"><code>OrderDto</code></a></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h3 id="patch-kmsordersidapprove"><code>PATCH /kms/orders/{id}/approve</code></h3>
+<p><code>operationId</code>: <code>OrderController_approveOrder</code></p>
+<p><strong>Approve an order</strong></p>
+<p>Approves an order.</p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>path</td>
+<td>sí</td>
+<td>string</td>
+<td>The ID of the order to approve.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h3 id="patch-kmsordersidsend"><code>PATCH /kms/orders/{id}/send</code></h3>
+<p><code>operationId</code>: <code>OrderController_sendOrder</code></p>
+<p><strong>Send an order</strong></p>
+<p>Marks an order as sent.</p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>path</td>
+<td>sí</td>
+<td>string</td>
+<td>The ID of the order to send.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Request body</strong> (<code>application/json</code>, obligatorio): The data required to send the order.</p>
+<ul>
+<li><a href="#sendorderdto"><code>SendOrderDto</code></a></li>
+</ul>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h3 id="patch-kmsordersidcancel"><code>PATCH /kms/orders/{id}/cancel</code></h3>
+<p><code>operationId</code>: <code>OrderController_cancelOrder</code></p>
+<p><strong>Cancel an order</strong></p>
+<p>Cancels an order.</p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>path</td>
+<td>sí</td>
+<td>string</td>
+<td>The ID of the order to cancel.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Request body</strong> (<code>application/json</code>, obligatorio): The data required to cancel the order.</p>
+<ul>
+<li><a href="#cancelorderdto"><code>CancelOrderDto</code></a></li>
+</ul>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h2 id="tag-offers">Tag: offers</h2>
+<h3 id="get-kmsoffersproductid-deprecated"><code>GET /kms/offers/{productId}</code> — DEPRECATED</h3>
+<p><code>operationId</code>: <code>OfferController_readOne</code></p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>productId</code></td>
+<td>path</td>
+<td>sí</td>
+<td>string</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td></td>
+<td><a href="#offerdto"><code>OfferDto</code></a></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h3 id="get-kmsoffers-deprecated"><code>GET /kms/offers</code> — DEPRECATED</h3>
+<p><code>operationId</code>: <code>OfferController_readMany</code></p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>page</code></td>
+<td>query</td>
+<td>no</td>
+<td>number (minimum=1; default=1)</td>
+<td>Specify the page of results to return.</td>
+</tr>
+<tr>
+<td><code>maxResultsPerPage</code></td>
+<td>query</td>
+<td>no</td>
+<td>number (minimum=1; maximum=100; default=10)</td>
+<td>Specify the number of records to return in one request, specified as an integer from 1 to 100.</td>
+</tr>
+<tr>
+<td><code>offerSku</code></td>
+<td>query</td>
+<td>no</td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>importAuto</code></td>
+<td>query</td>
+<td>no</td>
+<td>boolean</td>
+<td>Filter offers by automatic import status</td>
+</tr>
+<tr>
+<td><code>isBlacklisted</code></td>
+<td>query</td>
+<td>no</td>
+<td>boolean</td>
+<td>Filter offers by blacklist status</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td></td>
+<td>array of <a href="#offerdto"><code>OfferDto</code></a></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h3 id="patch-kmsoffersproductidprice-deprecated"><code>PATCH /kms/offers/{productId}/price</code> — DEPRECATED</h3>
+<p><code>operationId</code>: <code>OfferController_updatePrice</code></p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>productId</code></td>
+<td>path</td>
+<td>sí</td>
+<td>string</td>
+<td>Product ID</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Request body</strong> (<code>application/json</code>, obligatorio): Update offer price data</p>
+<ul>
+<li><a href="#updateofferpricedto"><code>UpdateOfferPriceDto</code></a></li>
+</ul>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>The price has been successfully updated</td>
+<td></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h3 id="patch-kmsoffersproductidstock-deprecated"><code>PATCH /kms/offers/{productId}/stock</code> — DEPRECATED</h3>
+<p><code>operationId</code>: <code>OfferController_updateStock</code></p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>productId</code></td>
+<td>path</td>
+<td>sí</td>
+<td>string</td>
+<td>Product ID</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Request body</strong> (<code>application/json</code>, obligatorio): Update offer stock data</p>
+<ul>
+<li><a href="#updateofferstockdto"><code>UpdateOfferStockDto</code></a></li>
+</ul>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>The stock has been successfully updated</td>
+<td></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h3 id="get-v2kmsoffers"><code>GET /v2/kms/offers</code></h3>
+<p><code>operationId</code>: <code>OfferV2Controller_readMany_v2</code></p>
+<p><strong>Retrieve offers</strong></p>
+<p>Retrieves offers</p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>page</code></td>
+<td>query</td>
+<td>no</td>
+<td>number (minimum=1; default=1)</td>
+<td>Specify the page of results to return.</td>
+</tr>
+<tr>
+<td><code>maxResultsPerPage</code></td>
+<td>query</td>
+<td>no</td>
+<td>number (minimum=1; maximum=100; default=10)</td>
+<td>Specify the number of records to return in one request, specified as an integer from 1 to 100.</td>
+</tr>
+<tr>
+<td><code>importAuto</code></td>
+<td>query</td>
+<td>no</td>
+<td>boolean</td>
+<td>Filter offers by automatic import status</td>
+</tr>
+<tr>
+<td><code>isBlacklisted</code></td>
+<td>query</td>
+<td>no</td>
+<td>boolean</td>
+<td>Filter offers by blacklist status</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>List of offers</td>
+<td>array of <a href="#offerv2dto"><code>OfferV2Dto</code></a></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h3 id="get-v2kmsofferssellerproductid"><code>GET /v2/kms/offers/{sellerProductId}</code></h3>
+<p><code>operationId</code>: <code>OfferV2Controller_readOne_v2</code></p>
+<p><strong>Retrieve offer by ID</strong></p>
+<p>Retrieves offer by ID</p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sellerProductId</code></td>
+<td>path</td>
+<td>sí</td>
+<td>string</td>
+<td>Seller product ID</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>The offer</td>
+<td><a href="#offerv2dto"><code>OfferV2Dto</code></a></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h3 id="patch-v2kmsofferssellerproductidprice"><code>PATCH /v2/kms/offers/{sellerProductId}/price</code></h3>
+<p><code>operationId</code>: <code>OfferV2Controller_updatePrice_v2</code></p>
+<p><strong>Update offer price</strong></p>
+<p>Updates offer price</p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sellerProductId</code></td>
+<td>path</td>
+<td>sí</td>
+<td>string</td>
+<td>Seller product ID</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Request body</strong> (<code>application/json</code>, obligatorio): Data to update price</p>
+<ul>
+<li><a href="#updateofferpricedto"><code>UpdateOfferPriceDto</code></a></li>
+</ul>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>Price updated</td>
+<td></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h3 id="patch-v2kmsofferssellerproductidstock"><code>PATCH /v2/kms/offers/{sellerProductId}/stock</code></h3>
+<p><code>operationId</code>: <code>OfferV2Controller_updateStock_v2</code></p>
+<p><strong>Update offer stock</strong></p>
+<p>Updates offer stock</p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sellerProductId</code></td>
+<td>path</td>
+<td>sí</td>
+<td>string</td>
+<td>Seller product ID</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Request body</strong> (<code>application/json</code>, obligatorio): Data to update stock</p>
+<ul>
+<li><a href="#updateofferstockdto"><code>UpdateOfferStockDto</code></a></li>
+</ul>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td>Stock updated</td>
+<td></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h2 id="tag-cancellation-reasons">Tag: cancellation-reasons</h2>
+<h3 id="get-kmscancellation-reasons"><code>GET /kms/cancellation-reasons</code></h3>
+<p><code>operationId</code>: <code>CancellationReasonsController_findAll</code></p>
+<p><strong>Retrieve all cancellation reasons</strong></p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>page</code></td>
+<td>query</td>
+<td>no</td>
+<td>number (minimum=1; default=1)</td>
+<td>Specify the page of results to return.</td>
+</tr>
+<tr>
+<td><code>maxResultsPerPage</code></td>
+<td>query</td>
+<td>no</td>
+<td>number (minimum=1; maximum=100; default=10)</td>
+<td>Specify the number of records to return in one request, specified as an integer from 1 to 100.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td></td>
+<td>array of <a href="#cancellationreasondto"><code>CancellationReasonDto</code></a></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h2 id="tag-couriers">Tag: couriers</h2>
+<h3 id="get-kmscouriers"><code>GET /kms/couriers</code></h3>
+<p><code>operationId</code>: <code>CouriersController_findAll</code></p>
+<p><strong>Retrieve all couriers</strong></p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>page</code></td>
+<td>query</td>
+<td>no</td>
+<td>number (minimum=1; default=1)</td>
+<td>Specify the page of results to return.</td>
+</tr>
+<tr>
+<td><code>maxResultsPerPage</code></td>
+<td>query</td>
+<td>no</td>
+<td>number (minimum=1; maximum=100; default=10)</td>
+<td>Specify the number of records to return in one request, specified as an integer from 1 to 100.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td></td>
+<td>array of <a href="#courierdto"><code>CourierDto</code></a></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#errordto"><code>ErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h2 id="tag-offer-management">Tag: offer-management</h2>
+<h3 id="post-kmsoffer-managementimport-packages"><code>POST /kms/offer-management/import-packages</code></h3>
+<p><code>operationId</code>: <code>OfferManagementController_createImportPackages</code></p>
+<p><strong>Creates a new import package in the WAITING_OFFERS state and returns its ID.</strong></p>
+<p><strong>Request body</strong> (<code>application/json</code>, obligatorio)</p>
+<ul>
+<li><a href="#createimportpackagedto"><code>CreateImportPackageDto</code></a></li>
+</ul>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>201</td>
+<td></td>
+<td><a href="#importpackagedto"><code>ImportPackageDto</code></a></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h3 id="get-kmsoffer-managementimport-packages"><code>GET /kms/offer-management/import-packages</code></h3>
+<p><code>operationId</code>: <code>OfferManagementController_getImportPackageList</code></p>
+<p><strong>Returns a list of import packages, sorted by the latest update time.</strong></p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>state</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (enum: <code>WAITING_OFFERS</code>, <code>READY</code>, <code>CANCELLED</code>, <code>IMPORTING</code>, <code>IMPORTED</code>)</td>
+<td>Filter by import state</td>
+</tr>
+<tr>
+<td><code>page</code></td>
+<td>query</td>
+<td>no</td>
+<td>number (minimum=1; default=1)</td>
+<td>Page number</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>query</td>
+<td>no</td>
+<td>number (minimum=1; maximum=50; default=10)</td>
+<td>Number of results per page</td>
+</tr>
+<tr>
+<td><code>updatedAfter</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter imports updated after a specific date</td>
+</tr>
+<tr>
+<td><code>updatedBefore</code></td>
+<td>query</td>
+<td>no</td>
+<td>string (date-time)</td>
+<td>Filter imports updated before a specific date</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td></td>
+<td><a href="#getimportpackagelistresponsedto"><code>GetImportPackageListResponseDto</code></a></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h3 id="post-kmsoffer-managementimport-packagesidoffers"><code>POST /kms/offer-management/import-packages/{id}/offers</code></h3>
+<p><code>operationId</code>: <code>OfferManagementController_addOffersToImportPackage</code></p>
+<p><strong>Adds offers to an import package. The required fields depend on the type specified in the import package.</strong></p>
+<p>Maximum 500 offers and 1 MiB JSON payload per request.</p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>path</td>
+<td>sí</td>
+<td>string</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Request body</strong> (<code>application/json</code>, obligatorio)</p>
+<ul>
+<li>array of <a href="#offermanagementupsertofferdto"><code>OfferManagementUpsertOfferDto</code></a> (maxItems=500) — Use this format for UPSERT import type</li>
+<li>array of <a href="#offermanagementupdateofferdto"><code>OfferManagementUpdateOfferDto</code></a> (maxItems=500) — Use this format for UPDATE import type</li>
+<li>array of <a href="#offermanagementdeleteofferdto"><code>OfferManagementDeleteOfferDto</code></a> (maxItems=500) — Use this format for DELETE import type</li>
+</ul>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>201</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h3 id="patch-kmsoffer-managementimport-packagesid"><code>PATCH /kms/offer-management/import-packages/{id}</code></h3>
+<p><code>operationId</code>: <code>OfferManagementController_updateImportPackageState</code></p>
+<p><strong>Updates the state of an import package.</strong></p>
+<p><strong>Import Package State Machine</strong>
+The Import Package follows a state machine pattern with the following states and transitions:</p>
+<p><strong>States:</strong>
+- WAITING_OFFERS: Initial state after creation, waiting for offers to be added
+- READY: All offers added, package ready for processing
+- IMPORTING: Import process currently in progress
+- IMPORTED: Import completed successfully (final state)
+- CANCELLED: Import was cancelled or failed (final state)</p>
+<p><strong>Valid Transitions:</strong>
+- WAITING_OFFERS → READY: When seller has added all necessary offers
+- WAITING_OFFERS → CANCELLED: If seller cancels before processing
+- READY → IMPORTING: When processing begins
+- IMPORTING → IMPORTED: When processing completes successfully
+- IMPORTING → CANCELLED: If processing fails or is cancelled</p>
+<p><strong>Business Rules:</strong>
+- Offers can only be added in WAITING_OFFERS state
+- READY packages can start processing and cannot be modified
+- IMPORTED and CANCELLED are final states with no further transitions</p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>path</td>
+<td>sí</td>
+<td>string</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Request body</strong> (<code>application/json</code>, obligatorio)</p>
+<ul>
+<li><a href="#updateimportpackagestatedto"><code>UpdateImportPackageStateDto</code></a></li>
+</ul>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td></td>
+<td><a href="#importpackagedto"><code>ImportPackageDto</code></a></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h3 id="get-kmsoffer-managementimport-packagesid"><code>GET /kms/offer-management/import-packages/{id}</code></h3>
+<p><code>operationId</code>: <code>OfferManagementController_getImportPackage</code></p>
+<p><strong>Retrieves the details of a specific import package.</strong></p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>path</td>
+<td>sí</td>
+<td>string</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td></td>
+<td><a href="#getimportpackageresponsedto"><code>GetImportPackageResponseDto</code></a></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h3 id="get-kmsoffer-managementimport-packagesidoffers-results"><code>GET /kms/offer-management/import-packages/{id}/offers-results</code></h3>
+<p><code>operationId</code>: <code>OfferManagementController_getImportPackageResults</code></p>
+<p><strong>Retrieves the result of an import package.</strong></p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>path</td>
+<td>sí</td>
+<td>string</td>
+<td></td>
+</tr>
+<tr>
+<td><code>page</code></td>
+<td>query</td>
+<td>no</td>
+<td>number (default=1)</td>
+<td>Page number</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>query</td>
+<td>no</td>
+<td>number (minimum=1; maximum=50; default=10)</td>
+<td>Number of results per page</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td></td>
+<td><a href="#getimportpackageoffersresultresponsedto"><code>GetImportPackageOffersResultResponseDto</code></a></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h3 id="get-kmsoffer-managementoffers"><code>GET /kms/offer-management/offers</code></h3>
+<p><code>operationId</code>: <code>OfferManagementController_getAllOffers</code></p>
+<p><strong>Returns a paginated list of all offers that have been imported successfully with the minimum required data structure.
+            These offers may not yet have been matched with KuantoKusta products.</strong></p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>page</code></td>
+<td>query</td>
+<td>no</td>
+<td>number (default=1)</td>
+<td>Page number</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>query</td>
+<td>no</td>
+<td>number (minimum=1; maximum=50; default=10)</td>
+<td>Number of results per page</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td></td>
+<td><a href="#getofferlistresponsedto"><code>GetOfferListResponseDto</code></a></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h3 id="get-kmsoffer-managementoffersid"><code>GET /kms/offer-management/offers/{id}</code></h3>
+<p><code>operationId</code>: <code>OfferManagementController_getOfferById</code></p>
+<p><strong>Returns the details of a specific offer.</strong></p>
+<p><strong>Parámetros</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nombre</th>
+<th>En</th>
+<th>Obligatorio</th>
+<th>Tipo</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>path</td>
+<td>sí</td>
+<td>string</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Respuestas</strong></p>
+<table>
+<thead>
+<tr>
+<th>Código</th>
+<th>Descripción</th>
+<th>Schema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>200</td>
+<td></td>
+<td><a href="#offermanagementofferdto"><code>OfferManagementOfferDto</code></a></td>
+</tr>
+<tr>
+<td>400</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>401</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>404</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+<tr>
+<td>429</td>
+<td></td>
+<td><a href="#kmserrordto"><code>KMSErrorDto</code></a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seguridad:</strong> <code>x-api-key</code></p>
+<hr />
+<h2 id="schemas">Schemas</h2>
+<h3 id="errordto">ErrorDto</h3>
+<p><em>Objeto sin propiedades definidas.</em></p>
+<h3 id="kmserror">KmsError</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>message</code></td>
+<td>string</td>
+<td>no</td>
+<td>Error message</td>
+</tr>
+<tr>
+<td><code>code</code></td>
+<td>string</td>
+<td>sí</td>
+<td><strong>General Errors:</strong> - KMS0000: Internal Error - Unexpected system error occurred - KMS0001: Import Configuration not found - Requested import configuration does not exist - KMS0002: Import package not found - Specified import package ID not found - KMS0003: Offer not found - Requested offer does not exist - KMS0004: Duplicate identifier - Identifier already exists in the system  <strong>State Management Errors:</strong> - KMS0005: Import package must be in WAITING_OFFERS state to add offers - KMS0006: Cannot update state of import package that is not in WAITING_OFFERS state  <strong>Rate Limit Errors:</strong> - KMS0429: Too many requests - KMS API key rate limit exceeded  <strong>Validation Errors:</strong> - KMS0700: Invalid payload - Request data format or content is invalid</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Códigos de error KMS:</strong></p>
+<p><strong>General Errors:</strong>
+- KMS0000: Internal Error - Unexpected system error occurred
+- KMS0001: Import Configuration not found - Requested import configuration does not exist
+- KMS0002: Import package not found - Specified import package ID not found
+- KMS0003: Offer not found - Requested offer does not exist
+- KMS0004: Duplicate identifier - Identifier already exists in the system</p>
+<p><strong>State Management Errors:</strong>
+- KMS0005: Import package must be in WAITING_OFFERS state to add offers
+- KMS0006: Cannot update state of import package that is not in WAITING_OFFERS state</p>
+<p><strong>Rate Limit Errors:</strong>
+- KMS0429: Too many requests - KMS API key rate limit exceeded</p>
+<p><strong>Validation Errors:</strong>
+- KMS0700: Invalid payload - Request data format or content is invalid</p>
+<h3 id="kmserrordto">KMSErrorDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>error</code></td>
+<td><a href="#kmserror"><code>KmsError</code></a></td>
+<td>sí</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="servicepointdto">ServicePointDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>harmonisedId</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>psfKey</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>keyword</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="address">Address</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>customerName</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>address1</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>address2</code></td>
+<td>string (nullable)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>zipCode</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>city</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>country</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>contact</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>vat</code></td>
+<td>string (nullable)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>servicePoint</code></td>
+<td><a href="#servicepointdto"><code>ServicePointDto</code></a></td>
+<td>no</td>
+<td>DHL Service point data. This property is only defined for Service point deliveries, otherwise is omitted.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="product">Product</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>sellerProductId</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>offerSku</code></td>
+<td>string (deprecated)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>quantity</code></td>
+<td>number</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>price</code></td>
+<td>number</td>
+<td>sí</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="ordershipping">OrderShipping</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>number</td>
+<td>sí</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="commission">Commission</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>totalValue</code></td>
+<td>number</td>
+<td>sí</td>
+<td>KuantoKusta commission total value with tax.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="orderdto">OrderDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>orderId</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>deliveryAddress</code></td>
+<td><a href="#address"><code>Address</code></a></td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>billingAddress</code></td>
+<td><a href="#address"><code>Address</code></a></td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>products</code></td>
+<td>array of <a href="#product"><code>Product</code></a></td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>additionalInfo</code></td>
+<td>string (nullable)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>productsPrice</code></td>
+<td>number</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>shippingsPrice</code></td>
+<td>number (deprecated)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>totalPrice</code></td>
+<td>number</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>deliveryTime</code></td>
+<td>number</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>shipping</code></td>
+<td><a href="#ordershipping"><code>OrderShipping</code></a></td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>approvalDate</code></td>
+<td>string (date-time; nullable)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>shippedDate</code></td>
+<td>string (date-time; nullable)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>cancelDate</code></td>
+<td>string (date-time; nullable)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>createdAt</code></td>
+<td>string (date-time)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>updatedAt</code></td>
+<td>string (date-time)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>orderState</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>commission</code></td>
+<td><a href="#commission"><code>Commission</code></a></td>
+<td>no</td>
+<td>Commission data object. Older orders may not have this field.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ordercountdto">OrderCountDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>count</code></td>
+<td>number</td>
+<td>sí</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="sendproduct">SendProduct</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>productId</code></td>
+<td>string</td>
+<td>sí</td>
+<td>ID of the product.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>sí</td>
+<td>Name of the product.</td>
+</tr>
+<tr>
+<td><code>quantity</code></td>
+<td>number</td>
+<td>sí</td>
+<td>Quantity of the product sent on this order.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sendorderdto">SendOrderDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>trackingId</code></td>
+<td>string</td>
+<td>sí</td>
+<td>ID for tracking the order.</td>
+</tr>
+<tr>
+<td><code>weight</code></td>
+<td>number (default=1)</td>
+<td>sí</td>
+<td>Physical weight of the package.</td>
+</tr>
+<tr>
+<td><code>courierId</code></td>
+<td>string</td>
+<td>sí</td>
+<td>ID of the courier.</td>
+</tr>
+<tr>
+<td><code>products</code></td>
+<td>array of <a href="#sendproduct"><code>SendProduct</code></a> (nullable)</td>
+<td>no</td>
+<td>Products for shipping. If the products are not sent, all the products in the order are considered as shipped.</td>
+</tr>
+<tr>
+<td><code>volumes</code></td>
+<td>number (default=1)</td>
+<td>sí</td>
+<td>Number of volumes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="cancelorderdto">CancelOrderDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reasonId</code></td>
+<td>string</td>
+<td>sí</td>
+<td>ID of the cancellation reason.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="shippingtimes">ShippingTimes</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>min</code></td>
+<td>number (nullable)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>max</code></td>
+<td>number (nullable)</td>
+<td>sí</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="shippingtimesandvalue">ShippingTimesAndValue</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>delivery</code></td>
+<td><a href="#shippingtimes"><code>ShippingTimes</code></a></td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>preparation</code></td>
+<td><a href="#shippingtimes"><code>ShippingTimes</code></a></td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>number (nullable)</td>
+<td>sí</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="offershipping">OfferShipping</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>normal</code></td>
+<td><a href="#shippingtimesandvalue"><code>ShippingTimesAndValue</code></a></td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>express</code></td>
+<td><a href="#shippingtimesandvalue"><code>ShippingTimesAndValue</code></a></td>
+<td>sí</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="offerdto">OfferDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>productId</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>productName</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>offerSku</code></td>
+<td>string (deprecated)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>cpc</code></td>
+<td>number (nullable)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>importAuto</code></td>
+<td>boolean</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>price</code></td>
+<td>number</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>oldPrice</code></td>
+<td>number</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>stock</code></td>
+<td>number</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>shipping</code></td>
+<td><a href="#offershipping"><code>OfferShipping</code></a></td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>updatedAt</code></td>
+<td>string (date-time)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>productUrl</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>categoryId</code></td>
+<td>number</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>commission</code></td>
+<td>number</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>isBlacklisted</code></td>
+<td>boolean</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>isTopBox</code></td>
+<td>boolean</td>
+<td>sí</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="updateofferpricedto">UpdateOfferPriceDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>price</code></td>
+<td>number (minimum=0.01; maximum=999999.99; multipleOf=0.01)</td>
+<td>sí</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="updateofferstockdto">UpdateOfferStockDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stock</code></td>
+<td>integer (minimum=0; maximum=1000000)</td>
+<td>sí</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="offerv2dto">OfferV2Dto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>productId</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>productName</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>sellerProductId</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>cpc</code></td>
+<td>number (nullable)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>importAuto</code></td>
+<td>boolean</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>price</code></td>
+<td>number</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>oldPrice</code></td>
+<td>number</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>stock</code></td>
+<td>number</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>shipping</code></td>
+<td><a href="#offershipping"><code>OfferShipping</code></a></td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>updatedAt</code></td>
+<td>string (date-time)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>productUrl</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>categoryId</code></td>
+<td>number</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>commission</code></td>
+<td>number</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>isBlacklisted</code></td>
+<td>boolean</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>isTopBox</code></td>
+<td>boolean</td>
+<td>sí</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="cancellationreasondto">CancellationReasonDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>reason</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="courierdto">CourierDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>trackingRegex</code></td>
+<td>string</td>
+<td>no</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="createimportpackagedto">CreateImportPackageDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td>string (enum: <code>UPSERT</code>, <code>DELETE</code>, <code>UPDATE</code>)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>replaceCatalog</code></td>
+<td>object (default=False)</td>
+<td>no</td>
+<td>For UPSERT only, remove the offers omitted from this package.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="importpackagedto">ImportPackageDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>string (enum: <code>WAITING_OFFERS</code>, <code>READY</code>, <code>CANCELLED</code>, <code>IMPORTING</code>, <code>IMPORTED</code>)</td>
+<td>sí</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="offermanagementupsertofferdto">OfferManagementUpsertOfferDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>sí</td>
+<td>Product ID Ej.: <code>PRD001</code></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>link</code></td>
+<td>string (uri)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>imageLink</code></td>
+<td>string (uri)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>additionalImageLinks</code></td>
+<td>array of string (uri) (maxItems=5)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>strikethroughPrice</code></td>
+<td>number (minimum=1)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>price</code></td>
+<td>number (minimum=1)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>stock</code></td>
+<td>number (minimum=0)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>brand</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>gtin</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mpn</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>condition</code></td>
+<td>string (enum: <code>NEW</code>, <code>USED</code>, <code>REFURBISHED</code>; default=NEW)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>shippingPrice</code></td>
+<td>number (minimum=0)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>deliveryTime</code></td>
+<td>number (minimum=1)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>expressShippingPrice</code></td>
+<td>number (minimum=0)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>expressDeliveryTime</code></td>
+<td>number (minimum=1)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>shippingPriceIslands</code></td>
+<td>number (minimum=0)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>deliveryTimeIslands</code></td>
+<td>number (minimum=1)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>expressShippingPriceIslands</code></td>
+<td>number (minimum=0)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>expressDeliveryTimeIslands</code></td>
+<td>number (minimum=1)</td>
+<td>no</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="offermanagementupdateofferdto">OfferManagementUpdateOfferDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>no</td>
+<td>Product ID Ej.: <code>PRD001</code></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>link</code></td>
+<td>string (uri)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>imageLink</code></td>
+<td>string (uri)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>additionalImageLinks</code></td>
+<td>array of string (uri) (maxItems=5)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>strikethroughPrice</code></td>
+<td>number (minimum=1)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>price</code></td>
+<td>number (minimum=1)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>stock</code></td>
+<td>number (minimum=0)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td>string</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>brand</code></td>
+<td>string</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>gtin</code></td>
+<td>string</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mpn</code></td>
+<td>string</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>condition</code></td>
+<td>string (enum: <code>NEW</code>, <code>USED</code>, <code>REFURBISHED</code>; default=NEW)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>shippingPrice</code></td>
+<td>number (minimum=0)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>deliveryTime</code></td>
+<td>number (minimum=1)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>expressShippingPrice</code></td>
+<td>number (minimum=0)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>expressDeliveryTime</code></td>
+<td>number (minimum=1)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>shippingPriceIslands</code></td>
+<td>number (minimum=0)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>deliveryTimeIslands</code></td>
+<td>number (minimum=1)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>expressShippingPriceIslands</code></td>
+<td>number (minimum=0)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>expressDeliveryTimeIslands</code></td>
+<td>number (minimum=1)</td>
+<td>no</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="offermanagementdeleteofferdto">OfferManagementDeleteOfferDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>sí</td>
+<td>Product ID Ej.: <code>PRD001</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="updateimportpackagestatedto">UpdateImportPackageStateDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>state</code></td>
+<td>string (enum: <code>READY</code>, <code>CANCELLED</code>)</td>
+<td>sí</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="getimportpackageresponsedto">GetImportPackageResponseDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>string (enum: <code>UPSERT</code>, <code>DELETE</code>, <code>UPDATE</code>)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>string (enum: <code>WAITING_OFFERS</code>, <code>READY</code>, <code>CANCELLED</code>, <code>IMPORTING</code>, <code>IMPORTED</code>)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>updatedAt</code></td>
+<td>string (date-time)</td>
+<td>sí</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="getimportpackagelistresponsedto">GetImportPackageListResponseDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>imports</code></td>
+<td>array of <a href="#getimportpackageresponsedto"><code>GetImportPackageResponseDto</code></a></td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>page</code></td>
+<td>number</td>
+<td>sí</td>
+<td>Ej.: <code>1</code></td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>number</td>
+<td>sí</td>
+<td>Ej.: <code>10</code></td>
+</tr>
+<tr>
+<td><code>total</code></td>
+<td>number</td>
+<td>sí</td>
+<td>Ej.: <code>10</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="offermanagementofferdto">OfferManagementOfferDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>string</td>
+<td>sí</td>
+<td>Product ID Ej.: <code>PRD001</code></td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>link</code></td>
+<td>string (uri)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>imageLink</code></td>
+<td>string (uri)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>additionalImageLinks</code></td>
+<td>array of string (uri) (maxItems=5)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>strikethroughPrice</code></td>
+<td>number (minimum=1)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>price</code></td>
+<td>number (minimum=1)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>stock</code></td>
+<td>number (minimum=0)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>brand</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>gtin</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mpn</code></td>
+<td>string</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>condition</code></td>
+<td>string (enum: <code>NEW</code>, <code>USED</code>, <code>REFURBISHED</code>; default=NEW)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>shippingPrice</code></td>
+<td>number (minimum=0)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>deliveryTime</code></td>
+<td>number (minimum=1)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>expressShippingPrice</code></td>
+<td>number (minimum=0)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>expressDeliveryTime</code></td>
+<td>number (minimum=1)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>shippingPriceIslands</code></td>
+<td>number (minimum=0)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>deliveryTimeIslands</code></td>
+<td>number (minimum=1)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>expressShippingPriceIslands</code></td>
+<td>number (minimum=0)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>expressDeliveryTimeIslands</code></td>
+<td>number (minimum=1)</td>
+<td>no</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="getimportpackageoffersresultresponsedto">GetImportPackageOffersResultResponseDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>offers</code></td>
+<td>array of <a href="#offermanagementofferdto"><code>OfferManagementOfferDto</code></a></td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>page</code></td>
+<td>number</td>
+<td>sí</td>
+<td>Ej.: <code>1</code></td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>number</td>
+<td>sí</td>
+<td>Ej.: <code>10</code></td>
+</tr>
+<tr>
+<td><code>total</code></td>
+<td>number</td>
+<td>sí</td>
+<td>Ej.: <code>10</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="getofferlistresponsedto">GetOfferListResponseDto</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Obligatorio</th>
+<th>Descripción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>offers</code></td>
+<td>array of <a href="#offermanagementofferdto"><code>OfferManagementOfferDto</code></a></td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>page</code></td>
+<td>number</td>
+<td>sí</td>
+<td>Ej.: <code>1</code></td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td>number</td>
+<td>sí</td>
+<td>Ej.: <code>10</code></td>
+</tr>
+<tr>
+<td><code>total</code></td>
+<td>number</td>
+<td>sí</td>
+<td>Ej.: <code>10</code></td>
+</tr>
+</tbody>
+</table></body></html>

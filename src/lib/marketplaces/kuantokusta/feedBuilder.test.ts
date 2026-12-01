@@ -164,5 +164,6 @@ describe("KuantoKusta strict filtering, id_suffix, stock reservations and capabi
     assert.equal(parseKuantoKustaFeedFilename("zomvy_short.xml"), null);
     assert.equal(parseKuantoKustaFeedFilename(`../etc_${token}.xml`), null);
     assert.equal(parseKuantoKustaFeedFilename(`zomvy_${token}.csv`), null);
+    assert.equal(kuantoKustaConfigInputSchema.parse({}).extra_settings.kms_environment, "prod");
   });
 });

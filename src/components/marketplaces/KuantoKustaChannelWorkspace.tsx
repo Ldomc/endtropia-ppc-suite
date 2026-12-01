@@ -12,6 +12,7 @@ import {
   computeEffectiveKuantoKustaPct,
   findKkConditionRuleCaseInsensitive,
   type KuantoKustaConfigPublic,
+  type KuantoKustaFeedStats,
 } from "@/lib/marketplaces/kuantokusta/types";
 import { ChannelWorkspaceShell } from "./ChannelWorkspaceShell";
 import { CategoryFilterCard } from "./CategoryFilterCard";
@@ -45,6 +46,8 @@ export function KuantoKustaChannelWorkspace({
   const [savedConfig, setSavedConfig] = useState<KuantoKustaConfigPublic | null>(null);
   const [draftConfig, setDraftConfig] = useState<KuantoKustaConfigPublic | null>(null);
   const [detectedConditions, setDetectedConditions] = useState<string[]>([]);
+  const [previewStats, setPreviewStats] = useState<KuantoKustaFeedStats | null>(null);
+  const [isRefreshingPreview, setIsRefreshingPreview] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -54,9 +57,10 @@ export function KuantoKustaChannelWorkspace({
   const fetchConfig = useCallback(async () => {
     setIsLoading(true);
     try {
-      const [cfgRes, condRes] = await Promise.all([
+      const [cfgRes, condRes, prevRes] = await Promise.all([
         fetch(`/api/stores/${storeId}/marketplaces/kuantokusta/config`),
         fetch(`/api/stores/${storeId}/marketplaces/kuantokusta/conditions`),
+        fetch(`/api/stores/${storeId}/marketplaces/kuantokusta/preview`),
       ]);
       if (cfgRes.ok) {
         const loaded = (await cfgRes.json()).config as KuantoKustaConfigPublic;
@@ -80,6 +84,7 @@ export function KuantoKustaChannelWorkspace({
         setErrorMessage("No se pudo cargar la configuración de KuantoKusta.");
       }
       if (condRes.ok) setDetectedConditions((await condRes.json()).detectedConditions ?? []);
+      if (prevRes.ok) setPreviewStats(((await prevRes.json()).stats as KuantoKustaFeedStats) ?? null);
     } catch {
       setErrorMessage("Error de red al cargar KuantoKusta.");
     } finally {
@@ -107,21 +112,13 @@ export function KuantoKustaChannelWorkspace({
     setSaveSuccess(false);
     setErrorMessage(null);
     try {
+      const { enabled, condition_attribute, ean_priority, require_valid_ean, category_filter_mode, selected_categories, price_markup_pct, price_strategy, round_strategy, min_stock_threshold, extra_settings } = draftConfig;
       const res = await fetch(`/api/stores/${storeId}/marketplaces/kuantokusta/config`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          enabled: draftConfig.enabled,
-          condition_attribute: draftConfig.condition_attribute,
-          ean_priority: draftConfig.ean_priority,
-          require_valid_ean: draftConfig.require_valid_ean,
-          category_filter_mode: draftConfig.category_filter_mode,
-          selected_categories: draftConfig.selected_categories,
-          price_markup_pct: draftConfig.price_markup_pct,
-          price_strategy: draftConfig.price_strategy,
-          round_strategy: draftConfig.round_strategy,
-          min_stock_threshold: draftConfig.min_stock_threshold,
-          extra_settings: draftConfig.extra_settings,
+          enabled, condition_attribute, ean_priority, require_valid_ean, category_filter_mode,
+          selected_categories, price_markup_pct, price_strategy, round_strategy, min_stock_threshold, extra_settings,
         }),
       });
       if (!res.ok) {
@@ -143,6 +140,16 @@ export function KuantoKustaChannelWorkspace({
     setDraftConfig(structuredClone(savedConfig));
     setErrorMessage(null);
   };
+
+  const refreshPreview = useCallback(async () => {
+    setIsRefreshingPreview(true);
+    try {
+      const res = await fetch(`/api/stores/${storeId}/marketplaces/kuantokusta/preview`, { cache: "no-store" });
+      if (res.ok) setPreviewStats(((await res.json()).stats as KuantoKustaFeedStats) ?? null);
+    } finally {
+      setIsRefreshingPreview(false);
+    }
+  }, [storeId]);
 
   if (isLoading || !draftConfig) {
     return (
@@ -246,7 +253,8 @@ export function KuantoKustaChannelWorkspace({
         <KuantoKustaSummaryTab
           config={draftConfig} effectiveBasePct={effectiveBasePct} feedUrl={feedUrl} copied={copied}
           detectedCount={detectedConditions.length} unmappedCount={unmappedCount} orphanCount={orphanCount}
-          onCopyUrl={handleCopyUrl} onNavigateTab={onTabChange}
+          previewStats={previewStats} isRefreshingPreview={isRefreshingPreview}
+          onRefreshPreview={refreshPreview} onCopyUrl={handleCopyUrl} onNavigateTab={onTabChange}
         />
       )}
 
@@ -260,7 +268,8 @@ export function KuantoKustaChannelWorkspace({
           />
           <KuantoKustaKmsKeyCard
             storeId={storeId} hasKmsKey={Boolean(draftConfig.has_kms_api_key)}
-            kmsKeyLast4={draftConfig.kms_api_key_last4 ?? null} disabled={isSaving} onUpdated={fetchConfig}
+            kmsKeyLast4={draftConfig.kms_api_key_last4 ?? null} kmsEnvironment={extra.kms_environment}
+            disabled={isSaving} onUpdated={fetchConfig}
           />
           <CategoryFilterCard
             categoryFilterMode={draftConfig.category_filter_mode} selectedCategories={draftConfig.selected_categories}
