@@ -125,26 +125,27 @@ export function renderOpenAiJsonl(
   return items
     .map((item) =>
       JSON.stringify({
-        enable_search: true,
-        enable_checkout: enableCheckout,
-        id: item.id,
+        is_eligible_search: true,
+        ...(enableCheckout ? { is_eligible_checkout: true } : {}),
+        item_id: item.id,
         ...(item.gtin ? { gtin: item.gtin } : {}),
-        ...(item.mpn ? { mpn: item.mpn } : {}),
+        ...(item.mpn && item.brand ? { mpn: item.mpn } : {}),
         title: item.title,
         description: item.description,
-        link: item.link,
+        url: item.link,
         condition: item.condition,
         ...(item.productType ? { product_category: item.productType } : {}),
         ...(item.brand ? { brand: item.brand } : {}),
         price: `${item.regularPrice} ${item.currency}`,
         ...(item.salePrice ? { sale_price: `${item.salePrice} ${item.currency}` } : {}),
         availability: item.availability,
-        inventory_quantity: item.inventoryQuantity,
-        image_link: item.imageLink,
-        ...(item.additionalImages.length > 0 ? { additional_image_link: item.additionalImages } : {}),
+        image_url: item.imageLink,
+        ...(item.additionalImages.length > 0 ? { additional_image_urls: item.additionalImages } : {}),
         seller_name: storeName,
         seller_url: storeUrl,
-        shipping: `${item.shippingCountry}:::${item.shippingPrice} ${item.currency}`,
+        target_countries: [item.shippingCountry],
+        store_country: item.shippingCountry,
+        shipping_price: `${item.shippingPrice} ${item.currency}`,
       })
     )
     .join("\n");

@@ -184,14 +184,20 @@ describe("Catalog & AI Commerce Feeds (Isla 5C-2)", () => {
     const lines = result.body.split("\n").filter(Boolean);
     assert.equal(lines.length, 1);
     const obj = JSON.parse(lines[0]!) as Record<string, unknown>;
-    assert.equal(obj.enable_search, true);
-    assert.equal(obj.enable_checkout, true);
+    assert.equal(obj.is_eligible_search, true);
+    assert.equal(obj.is_eligible_checkout, true);
+    assert.equal(obj.item_id, "ZMV-1");
     assert.equal(obj.title, "Título AI Personalizado");
     assert.equal(obj.price, "249.99 EUR");
-    assert.equal(obj.inventory_quantity, 3);
+    assert.equal(obj.availability, "in_stock");
     assert.equal(obj.condition, "new");
     assert.equal(obj.seller_name, "Zomvy");
-    assert.match(String(obj.link), /utm_source=chatgpt/);
+    assert.deepEqual(obj.target_countries, ["ES"]);
+    assert.equal(obj.store_country, "ES");
+    assert.equal(obj.image_url, "https://tienda.test/img/main.jpg");
+    assert.deepEqual(obj.additional_image_urls, ["https://tienda.test/img/side.jpg"]);
+    assert.equal(obj.shipping_price, "5.00 EUR");
+    assert.match(String(obj.url), /utm_source=chatgpt/);
   });
 
   it("emits Meta Commerce availability with spaces and exact PVP (0% markup)", () => {

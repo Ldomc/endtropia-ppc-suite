@@ -38,22 +38,35 @@ export function CatalogFeedUrlCard({ def, storeSlug, config, disabled, onRegener
         <div>
           <h2 className="text-sm font-semibold text-foreground">URL privada del feed ({def.formatLabel})</h2>
         </div>
-        {fullUrl && (
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={handleCopy} className="min-h-[36px] px-3 rounded-xl border border-border/80 bg-background hover:bg-muted/60 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copied ? "Copiada" : "Copiar URL"}</span>
-            </button>
-            <a href={fullUrl} target="_blank" rel="noreferrer" className="min-h-[36px] px-3 rounded-xl border border-border/80 bg-background hover:bg-muted/60 text-xs font-medium inline-flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
+          {def.key === "openai_feed" && (
+            <a
+              href="https://chatgpt.com/business-hub/"
+              target="_blank"
+              rel="noreferrer"
+              className="min-h-[36px] px-3 rounded-xl border border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300 hover:bg-violet-500/20 text-xs font-medium inline-flex items-center gap-1.5"
+            >
               <ExternalLink className="h-3.5 w-3.5" />
-              <span>Abrir</span>
+              <span>ChatGPT Business Hub</span>
             </a>
-            <button type="button" disabled={disabled} onClick={onRegenerateToken} className="min-h-[36px] px-3 rounded-xl border border-border/80 bg-background hover:bg-muted/60 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
-              <RefreshCw className="h-3.5 w-3.5" />
-              <span>Rotar token</span>
-            </button>
-          </div>
-        )}
+          )}
+          {fullUrl && (
+            <>
+              <button type="button" onClick={handleCopy} className="min-h-[36px] px-3 rounded-xl border border-border/80 bg-background hover:bg-muted/60 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
+                {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+                <span>{copied ? "Copiada" : "Copiar URL"}</span>
+              </button>
+              <a href={fullUrl} target="_blank" rel="noreferrer" className="min-h-[36px] px-3 rounded-xl border border-border/80 bg-background hover:bg-muted/60 text-xs font-medium inline-flex items-center gap-1.5">
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span>Abrir</span>
+              </a>
+              <button type="button" disabled={disabled} onClick={onRegenerateToken} className="min-h-[36px] px-3 rounded-xl border border-border/80 bg-background hover:bg-muted/60 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
+                <RefreshCw className="h-3.5 w-3.5" />
+                <span>Rotar token</span>
+              </button>
+            </>
+          )}
+        </div>
       </div>
       <div className="rounded-xl border border-border/60 bg-muted/40 px-3.5 py-2.5 font-mono text-xs text-foreground break-all">
         {fullUrl || "Token solo visible para administradores/propietarios de la tienda."}
