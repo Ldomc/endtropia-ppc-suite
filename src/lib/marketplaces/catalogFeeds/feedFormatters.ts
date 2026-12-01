@@ -72,8 +72,11 @@ export function renderCatalogRssXml(
   storeName: string,
   storeUrl: string,
   channelLabel: string,
-  items: NormalizedFeedItem[]
+  items: NormalizedFeedItem[],
+  options?: { spaceAvailability?: boolean }
 ): string {
+  const formatAvailability = (val: NormalizedFeedItem["availability"]) =>
+    options?.spaceAvailability ? (val === "in_stock" ? "in stock" : "out of stock") : val;
   const xmlItems = items.map((item) =>
     [
       "    <item>",
@@ -83,7 +86,7 @@ export function renderCatalogRssXml(
       `      <g:link>${escapeXml(item.link)}</g:link>`,
       `      <g:image_link>${escapeXml(item.imageLink)}</g:image_link>`,
       ...item.additionalImages.map((img) => `      <g:additional_image_link>${escapeXml(img)}</g:additional_image_link>`),
-      `      <g:availability>${item.availability}</g:availability>`,
+      `      <g:availability>${formatAvailability(item.availability)}</g:availability>`,
       `      <g:price>${escapeXml(`${item.regularPrice} ${item.currency}`)}</g:price>`,
       ...(item.salePrice ? [`      <g:sale_price>${escapeXml(`${item.salePrice} ${item.currency}`)}</g:sale_price>`] : []),
       `      <g:condition>${item.condition}</g:condition>`,

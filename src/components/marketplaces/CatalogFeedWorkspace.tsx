@@ -12,7 +12,6 @@ import {
   type CatalogFeedStats,
 } from "@/lib/marketplaces/catalogFeeds/types";
 import { computeCatalogFeedConfigDiff } from "@/lib/marketplaces/configDiff";
-import { CategoryCommissionsCard } from "./CategoryCommissionsCard";
 import { CategoryFilterCard } from "./CategoryFilterCard";
 import { CategoryGoogleCategoryCard } from "./CategoryGoogleCategoryCard";
 import { CatalogFeedConditionMapper, CatalogFeedDiagnosticCard, CatalogFeedUrlCard } from "./CatalogFeedSettingsCards";
@@ -140,7 +139,6 @@ export function CatalogFeedWorkspace({
       onSwitchChannel={onSwitchChannel}
       statusLabel={statusLabel}
       statusTone={statusTone}
-      subtitle={`${channel.familyLabel} · Formato ${feedDef.formatLabel} bajo demanda`}
       enabled={draftConfig.enabled}
       enabledLabel="Feed activo"
       onToggleEnabled={(next) => setDraftConfig((prev) => (prev ? { ...prev, enabled: next } : prev))}
@@ -209,12 +207,12 @@ export function CatalogFeedWorkspace({
       {activeTab === "reglas" && (
         <div className="space-y-6">
           <div className="rounded-2xl border border-border/80 bg-card p-6 space-y-4 shadow-sm text-xs">
-            <h2 className="text-sm font-semibold text-foreground">Precios, envío, EAN y atribución</h2>
+            <h2 className="text-sm font-semibold text-foreground">
+              {channel.key === "openai_feed"
+                ? "Envío, stock, EAN y marca"
+                : "Envío, stock, EAN y categoría"}
+            </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <label className="space-y-1">
-                <span className="text-muted-foreground font-medium">Comisión / Margen (%)</span>
-                <input type="number" step="0.1" min="0" max="95" value={draftConfig.price_markup_pct} onChange={(e) => setDraftConfig((p) => (p ? { ...p, price_markup_pct: Number(e.target.value) || 0 } : p))} className="w-full min-h-[38px] rounded-xl border border-border/80 bg-background px-3 font-mono" />
-              </label>
               <label className="space-y-1">
                 <span className="text-muted-foreground font-medium">Envío estándar (€)</span>
                 <input type="number" step="0.01" min="0" value={extra.shipping_cost_eur} onChange={(e) => updateExtra({ shipping_cost_eur: Number(e.target.value) || 0 })} className="w-full min-h-[38px] rounded-xl border border-border/80 bg-background px-3 font-mono" />
@@ -231,29 +229,27 @@ export function CatalogFeedWorkspace({
                 <span className="text-muted-foreground font-medium">Marca por defecto</span>
                 <input type="text" value={extra.default_brand} onChange={(e) => updateExtra({ default_brand: e.target.value })} placeholder="Opcional" className="w-full min-h-[38px] rounded-xl border border-border/80 bg-background px-3" />
               </label>
-              <label className="space-y-1">
-                <span className="text-muted-foreground font-medium">Google Product Category</span>
-                <input type="text" value={extra.google_product_category} onChange={(e) => updateExtra({ google_product_category: e.target.value })} placeholder="Ej. 267 (Smartphones)" className="w-full min-h-[38px] rounded-xl border border-border/80 bg-background px-3" />
-              </label>
+              {channel.key !== "openai_feed" && (
+                <label className="space-y-1">
+                  <span className="text-muted-foreground font-medium">Google Product Category</span>
+                  <input type="text" value={extra.google_product_category} onChange={(e) => updateExtra({ google_product_category: e.target.value })} placeholder="Ej. 267 (Smartphones)" className="w-full min-h-[38px] rounded-xl border border-border/80 bg-background px-3" />
+                </label>
+              )}
             </div>
             <label className="inline-flex items-center gap-2 pt-2 font-medium cursor-pointer">
               <input type="checkbox" checked={draftConfig.require_valid_ean} onChange={(e) => setDraftConfig((p) => (p ? { ...p, require_valid_ean: e.target.checked } : p))} className="h-4 w-4 rounded border-border text-primary" />
               <span>Exigir EAN válido (8/12/13/14 dígitos)</span>
             </label>
           </div>
-          <CategoryCommissionsCard
-            categoryMargins={extra.category_margins}
-            defaultMarkupPct={draftConfig.price_markup_pct}
-            storeId={storeId}
-            onChange={(nextMargins) => updateExtra({ category_margins: nextMargins })}
-          />
-          <CategoryGoogleCategoryCard
-            storeId={storeId}
-            categoryGoogleCategories={extra.category_google_categories}
-            defaultGoogleCategory={extra.google_product_category}
-            disabled={isSaving}
-            onChange={(next) => updateExtra({ category_google_categories: next })}
-          />
+          {channel.key !== "openai_feed" && (
+            <CategoryGoogleCategoryCard
+              storeId={storeId}
+              categoryGoogleCategories={extra.category_google_categories}
+              defaultGoogleCategory={extra.google_product_category}
+              disabled={isSaving}
+              onChange={(next) => updateExtra({ category_google_categories: next })}
+            />
+          )}
         </div>
       )}
 

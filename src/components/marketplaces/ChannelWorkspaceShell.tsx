@@ -20,7 +20,7 @@ interface ChannelWorkspaceShellProps {
   onSwitchChannel: (channelKey: string) => void;
   statusLabel: string;
   statusTone: "ok" | "warn" | "error" | "running" | "muted";
-  subtitle: string;
+  subtitle?: string;
   enabled: boolean;
   enabledLabel: string;
   onToggleEnabled: (next: boolean) => void;
@@ -181,7 +181,7 @@ export function ChannelWorkspaceShell({
               <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${STATUS_TONE_CLS[statusTone]}`}>
                 {statusLabel}
               </span>
-              <span className="text-xs text-muted-foreground">{subtitle}</span>
+              {subtitle && <span className="text-xs text-muted-foreground">{subtitle}</span>}
             </div>
 
             <div className="flex items-center gap-3">

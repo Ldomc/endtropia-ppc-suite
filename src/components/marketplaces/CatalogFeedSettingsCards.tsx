@@ -37,9 +37,6 @@ export function CatalogFeedUrlCard({ def, storeSlug, config, disabled, onRegener
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-foreground">URL privada del feed ({def.formatLabel})</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Capability URL protegida por token criptográfico <code>hash32</code> sin credenciales expuestas.
-          </p>
         </div>
         {fullUrl && (
           <div className="flex items-center gap-2">

@@ -93,13 +93,13 @@ describe("Catalog & AI Commerce Feeds (Isla 5C-2)", () => {
 
     assert.match(result.body, /xmlns:g="http:\/\/base\.google\.com\/ns\/1\.0"/);
     assert.match(result.body, /<g:title>iPhone 15 Pro 256GB<\/g:title>/);
-    // Child rule rate_refurbished = 15%: 900 / 0.85 = 1058.82; 800 / 0.85 = 941.18
-    assert.match(result.body, /<g:price>1058\.82 EUR<\/g:price>/);
-    assert.match(result.body, /<g:sale_price>941\.18 EUR<\/g:sale_price>/);
+    // Google Shopping always emits exact WooCommerce PVP (0% markup) to prevent Merchant Center price mismatch
+    assert.match(result.body, /<g:price>900\.00 EUR<\/g:price>/);
+    assert.match(result.body, /<g:sale_price>800\.00 EUR<\/g:sale_price>/);
     assert.match(result.body, /<g:condition>refurbished<\/g:condition>/);
     assert.match(result.body, /<g:additional_image_link>https:\/\/tienda\.test\/img\/side\.jpg<\/g:additional_image_link>/);
     assert.match(result.body, /utm_source=google&amp;utm_medium=shopping/);
-    assert.match(result.body, /<g:price>0\.00 EUR<\/g:price>/);
+    assert.match(result.body, /<g:price>4\.95 EUR<\/g:price>/);
   });
 
   it("emits out_of_stock when emit_out_of_stock=true and resolves hierarchical category_google_categories", () => {
@@ -192,5 +192,43 @@ describe("Catalog & AI Commerce Feeds (Isla 5C-2)", () => {
     assert.equal(obj.condition, "new");
     assert.equal(obj.seller_name, "Zomvy");
     assert.match(String(obj.link), /utm_source=chatgpt/);
+  });
+
+  it("emits Meta Commerce availability with spaces and exact PVP (0% markup)", () => {
+    const config = catalogFeedConfigInputSchema.parse({
+      enabled: true,
+      price_markup_pct: 12,
+      extra_settings: parseCatalogFeedExtraSettings(
+        {
+          condition_mappings: { nuevo: "new" },
+          emit_out_of_stock: true,
+        },
+        "meta_catalog"
+      ),
+    });
+
+    const result = buildCatalogFeedOutput({
+      channelKey: "meta_catalog",
+      storeName: "Movilines",
+      storeBaseUrl: "https://movilines.com",
+      products: [
+        makeProduct({ id: "m-1", sku: "M1", regular_price: 500, sale_price: null, attributes: { pa_estado: "Nuevo" } }),
+        makeProduct({
+          id: "m-2",
+          sku: "M2",
+          regular_price: 400,
+          sale_price: null,
+          stock_quantity: 0,
+          stock_status: "outofstock",
+          attributes: { pa_estado: "Nuevo" },
+        }),
+      ],
+      config,
+    });
+
+    assert.equal(result.stats.exported, 2);
+    assert.match(result.body, /<g:availability>in stock<\/g:availability>/);
+    assert.match(result.body, /<g:availability>out of stock<\/g:availability>/);
+    assert.match(result.body, /<g:price>500\.00 EUR<\/g:price>/);
   });
 });

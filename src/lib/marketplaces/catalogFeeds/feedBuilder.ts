@@ -9,7 +9,7 @@ import {
   type CategoryHierarchyIndex,
   type StoreCategoryNode,
 } from "../shared/categoryTree.ts";
-import { isProductInCategoryFilter, resolveCategoryMarkupPct } from "../shared/offerHelpers.ts";
+import { isProductInCategoryFilter } from "../shared/offerHelpers.ts";
 import {
   buildUrlWithUtms,
   formatCategoriesBreadcrumb,
@@ -171,13 +171,8 @@ export function buildCatalogFeedOutput(params: BuildCatalogFeedParams): BuildCat
     });
     if (config.require_valid_ean && !eanResult.isValid) { stats.skippedEan += 1; continue; }
 
-    const markupPct = resolveCategoryMarkupPct(
-      attrs,
-      mappedCond.condition === "new" ? 11 : 1,
-      config.price_markup_pct,
-      extra.category_margins,
-      hierarchyIndex
-    );
+    // Catalog & AI feeds redirect to WooCommerce; always emit exact PVP (0% markup) to prevent price mismatch
+    const markupPct = 0;
     const { regularPrice, salePrice, finalPrice } = computePrices(product, override, markupPct, config);
     if (finalPrice <= 0) { stats.skippedInvalidPrice += 1; continue; }
 
@@ -228,7 +223,9 @@ export function buildCatalogFeedOutput(params: BuildCatalogFeedParams): BuildCat
   const body =
     channelKey === "openai_feed"
       ? renderOpenAiJsonl(storeName, cleanBase || "https://endtropia.com", extra.enable_checkout, items)
-      : renderCatalogRssXml(storeName, cleanBase || "https://endtropia.com", def.label, items);
+      : renderCatalogRssXml(storeName, cleanBase || "https://endtropia.com", def.label, items, {
+          spaceAvailability: channelKey === "meta_catalog",
+        });
 
   return { body, contentType: def.contentType, stats };
 }
