@@ -19,11 +19,33 @@ interface FeedUrlCardProps {
   onRegenerateToken: () => void;
 }
 
+const EXTERNAL_PORTAL_BY_CHANNEL: Record<
+  CatalogFeedChannelDefinition["key"],
+  { label: string; href: string; cls: string }
+> = {
+  google_shopping: {
+    label: "Google Merchant Center",
+    href: "https://merchants.google.com/",
+    cls: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20",
+  },
+  meta_catalog: {
+    label: "Meta Commerce Manager",
+    href: "https://business.facebook.com/commerce/",
+    cls: "border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20",
+  },
+  openai_feed: {
+    label: "ChatGPT Business Hub",
+    href: "https://chatgpt.com/business-hub/",
+    cls: "border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300 hover:bg-violet-500/20",
+  },
+};
+
 export function CatalogFeedUrlCard({ def, storeSlug, config, disabled, onRegenerateToken }: FeedUrlCardProps) {
   const [copied, setCopied] = useState(false);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const relativeUrl = config.feed_token ? `/api/feeds/catalog/${def.key}/${storeSlug}_${config.feed_token}.${def.ext}` : "";
   const fullUrl = relativeUrl ? `${origin}${relativeUrl}` : "";
+  const portal = EXTERNAL_PORTAL_BY_CHANNEL[def.key];
 
   const handleCopy = async () => {
     if (!fullUrl) return;
@@ -39,17 +61,15 @@ export function CatalogFeedUrlCard({ def, storeSlug, config, disabled, onRegener
           <h2 className="text-sm font-semibold text-foreground">URL privada del feed ({def.formatLabel})</h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {def.key === "openai_feed" && (
-            <a
-              href="https://chatgpt.com/business-hub/"
-              target="_blank"
-              rel="noreferrer"
-              className="min-h-[36px] px-3 rounded-xl border border-violet-500/30 bg-violet-500/10 text-violet-700 dark:text-violet-300 hover:bg-violet-500/20 text-xs font-medium inline-flex items-center gap-1.5"
-            >
-              <ExternalLink className="h-3.5 w-3.5" />
-              <span>ChatGPT Business Hub</span>
-            </a>
-          )}
+          <a
+            href={portal.href}
+            target="_blank"
+            rel="noreferrer"
+            className={`min-h-[36px] px-3 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 ${portal.cls}`}
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            <span>{portal.label}</span>
+          </a>
           {fullUrl && (
             <>
               <button type="button" onClick={handleCopy} className="min-h-[36px] px-3 rounded-xl border border-border/80 bg-background hover:bg-muted/60 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">

@@ -14,11 +14,12 @@ import {
   buildUrlWithUtms,
   formatCategoriesBreadcrumb,
   renderCatalogRssXml,
-  renderOpenAiJsonl,
   sanitizeUrl,
   stripHtml,
   type NormalizedFeedItem,
 } from "./feedFormatters.ts";
+import { renderMetaCatalogXml } from "./metaFormatter.ts";
+import { renderOpenAiJsonl } from "./openaiFormatter.ts";
 import {
   CATALOG_FEED_CHANNELS,
   findCatalogConditionCaseInsensitive,
@@ -220,12 +221,13 @@ export function buildCatalogFeedOutput(params: BuildCatalogFeedParams): BuildCat
     stats.exported += 1;
   }
 
+  const baseUrl = cleanBase || "https://endtropia.com";
   const body =
     channelKey === "openai_feed"
-      ? renderOpenAiJsonl(storeName, cleanBase || "https://endtropia.com", extra.enable_checkout, items)
-      : renderCatalogRssXml(storeName, cleanBase || "https://endtropia.com", def.label, items, {
-          spaceAvailability: channelKey === "meta_catalog",
-        });
+      ? renderOpenAiJsonl(storeName, baseUrl, extra.enable_checkout, items)
+      : channelKey === "meta_catalog"
+      ? renderMetaCatalogXml(storeName, baseUrl, def.label, items)
+      : renderCatalogRssXml(storeName, baseUrl, def.label, items);
 
   return { body, contentType: def.contentType, stats };
 }

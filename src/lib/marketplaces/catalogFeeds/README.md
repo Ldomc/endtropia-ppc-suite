@@ -5,8 +5,9 @@ Motor unificado de feeds privados (`hash32`) para **Google Shopping** (XML RSS 2
 
 ## Archivos clave
 - `types.ts`: `CATALOG_FEED_CHANNELS` (`google_shopping`, `meta_catalog`, `openai_feed`), esquemas Zod y matching de condición.
-- `feedFormatters.ts`: renderizadores XML RSS 2.0 (`renderCatalogRssXml`) y JSONL (`renderOpenAiJsonl`), UTMs y breadcrumbs.
-- `feedBuilder.ts`: `buildCatalogFeedOutput()` (`emit_out_of_stock`, `category_google_categories` Padre→Hijo) usando `../shared/`.
+- `feedFormatters.ts`: utilidades XML/UTM y renderizador Google Shopping (`renderCatalogRssXml`).
+- `metaFormatter.ts` / `openaiFormatter.ts`: renderizadores aislados por canal conforme a `doc_meta/` y `doc_openia/`.
+- `feedBuilder.ts`: `buildCatalogFeedOutput()` (PVP exacto sin márgenes, `emit_out_of_stock`, `category_google_categories` Padre→Hijo) usando `../shared/`.
 - `feedServer.ts`: `serveCatalogFeed()` y `computeCatalogFeedStatsForStore()` apoyados en `../shared/feedLoader.ts`.
 
 ## Tablas/RPCs/Endpoints

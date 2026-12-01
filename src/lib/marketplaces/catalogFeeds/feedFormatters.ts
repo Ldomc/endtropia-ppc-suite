@@ -72,11 +72,8 @@ export function renderCatalogRssXml(
   storeName: string,
   storeUrl: string,
   channelLabel: string,
-  items: NormalizedFeedItem[],
-  options?: { spaceAvailability?: boolean }
+  items: NormalizedFeedItem[]
 ): string {
-  const formatAvailability = (val: NormalizedFeedItem["availability"]) =>
-    options?.spaceAvailability ? (val === "in_stock" ? "in stock" : "out of stock") : val;
   const xmlItems = items.map((item) =>
     [
       "    <item>",
@@ -86,7 +83,7 @@ export function renderCatalogRssXml(
       `      <g:link>${escapeXml(item.link)}</g:link>`,
       `      <g:image_link>${escapeXml(item.imageLink)}</g:image_link>`,
       ...item.additionalImages.map((img) => `      <g:additional_image_link>${escapeXml(img)}</g:additional_image_link>`),
-      `      <g:availability>${formatAvailability(item.availability)}</g:availability>`,
+      `      <g:availability>${item.availability}</g:availability>`,
       `      <g:price>${escapeXml(`${item.regularPrice} ${item.currency}`)}</g:price>`,
       ...(item.salePrice ? [`      <g:sale_price>${escapeXml(`${item.salePrice} ${item.currency}`)}</g:sale_price>`] : []),
       `      <g:condition>${item.condition}</g:condition>`,
@@ -114,39 +111,4 @@ export function renderCatalogRssXml(
     "  </channel>",
     "</rss>",
   ].join("\n");
-}
-
-export function renderOpenAiJsonl(
-  storeName: string,
-  storeUrl: string,
-  enableCheckout: boolean,
-  items: NormalizedFeedItem[]
-): string {
-  return items
-    .map((item) =>
-      JSON.stringify({
-        is_eligible_search: true,
-        ...(enableCheckout ? { is_eligible_checkout: true } : {}),
-        item_id: item.id,
-        ...(item.gtin ? { gtin: item.gtin } : {}),
-        ...(item.mpn && item.brand ? { mpn: item.mpn } : {}),
-        title: item.title,
-        description: item.description,
-        url: item.link,
-        condition: item.condition,
-        ...(item.productType ? { product_category: item.productType } : {}),
-        ...(item.brand ? { brand: item.brand } : {}),
-        price: `${item.regularPrice} ${item.currency}`,
-        ...(item.salePrice ? { sale_price: `${item.salePrice} ${item.currency}` } : {}),
-        availability: item.availability,
-        image_url: item.imageLink,
-        ...(item.additionalImages.length > 0 ? { additional_image_urls: item.additionalImages } : {}),
-        seller_name: storeName,
-        seller_url: storeUrl,
-        target_countries: [item.shippingCountry],
-        store_country: item.shippingCountry,
-        shipping_price: `${item.shippingPrice} ${item.currency}`,
-      })
-    )
-    .join("\n");
 }

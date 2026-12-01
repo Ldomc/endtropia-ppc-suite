@@ -218,7 +218,16 @@ describe("Catalog & AI Commerce Feeds (Isla 5C-2)", () => {
       storeName: "Movilines",
       storeBaseUrl: "https://movilines.com",
       products: [
-        makeProduct({ id: "m-1", sku: "M1", regular_price: 500, sale_price: null, attributes: { pa_estado: "Nuevo" } }),
+        makeProduct({
+          id: "m-1",
+          sku: "M1",
+          regular_price: 500,
+          sale_price: null,
+          description: "",
+          short_description: "",
+          gallery_urls: ["https://tienda.test/img/1.jpg", "https://tienda.test/img/2.jpg"],
+          attributes: { pa_estado: "Nuevo" },
+        }),
         makeProduct({
           id: "m-2",
           sku: "M2",
@@ -236,5 +245,9 @@ describe("Catalog & AI Commerce Feeds (Isla 5C-2)", () => {
     assert.match(result.body, /<g:availability>in stock<\/g:availability>/);
     assert.match(result.body, /<g:availability>out of stock<\/g:availability>/);
     assert.match(result.body, /<g:price>500\.00 EUR<\/g:price>/);
+    assert.match(result.body, /<g:additional_image_link>https:\/\/tienda\.test\/img\/1\.jpg,https:\/\/tienda\.test\/img\/2\.jpg<\/g:additional_image_link>/);
+    assert.match(result.body, /<g:shipping>ES::Estandar:0\.00 EUR<\/g:shipping>/);
+    assert.match(result.body, /Disponible en Movilines<\/g:description>/);
+    assert.doesNotMatch(result.body, /<g:identifier_exists>/);
   });
 });
