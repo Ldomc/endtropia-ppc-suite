@@ -25,7 +25,8 @@ function formatRelativeTime(iso?: string | null): string {
 
 export function buildHubCardPresentation(
   channel: ChannelCatalogEntry,
-  snap?: MarketplaceChannelSnapshot
+  snap?: MarketplaceChannelSnapshot,
+  isSuperAdmin = false
 ): HubCardPresentation {
   const isIdealo = channel.key === "idealo";
   const isKuantoKusta = channel.key === "kuantokusta";
@@ -57,9 +58,15 @@ export function buildHubCardPresentation(
 
   let alertText: string | null = null;
   if (snap && !snap.moduleEnabled) {
-    alertText = isFeedChannel
-      ? `Activa el módulo en /admin para servir el ${snap.feedFormat ?? "XML"}`
-      : "Activa el módulo en /admin para sincronizar ofertas";
+    if (isSuperAdmin) {
+      alertText = isFeedChannel
+        ? `Activa el módulo en /admin para servir el ${snap.feedFormat ?? "XML"}`
+        : "Activa el módulo en /admin para sincronizar ofertas";
+    } else {
+      alertText = isFeedChannel
+        ? `Módulo desactivado; contacta con administración para servir el ${snap.feedFormat ?? "XML"}`
+        : "Módulo desactivado; contacta con administración para activarlo";
+    }
   } else if (!isFeedChannel && errorLines > 0) {
     alertText = `${errorLines} ofertas con errores en Mirakl`;
   } else if (!isFeedChannel && unmappedCount > 0) {

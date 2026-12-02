@@ -3,12 +3,13 @@
 // Endtropia Hub — Radar de Conciliación Semántica de Stock y Títulos (Isla 6B)
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { AlertCircle, AlertTriangle, Clock, RefreshCw, Scale, Search, Unlock } from "lucide-react";
+import { AlertCircle, Clock, RefreshCw, Scale, Search, Unlock } from "lucide-react";
 import type {
   ReconciliationCategory,
   ReconciliationReport,
   ReconciliationSeverity,
 } from "@/lib/reconciliation/types";
+import { ModuleDisabledBanner } from "../marketplaces/ModuleDisabledBanner";
 import { CATEGORY_LABELS, ReconciliationFindingsTable } from "./ReconciliationFindingsTable";
 import { MarketplaceOpsBridgeBar } from "../marketplaces/MarketplaceOpsBridgeBar";
 
@@ -17,9 +18,16 @@ interface ReconciliationWorkspaceProps {
   storeSlug: string;
   storeName: string;
   canEdit: boolean;
+  isSuperAdmin?: boolean;
 }
 
-export function ReconciliationWorkspace({ storeId, storeSlug, storeName, canEdit }: ReconciliationWorkspaceProps) {
+export function ReconciliationWorkspace({
+  storeId,
+  storeSlug,
+  storeName,
+  canEdit,
+  isSuperAdmin = false,
+}: ReconciliationWorkspaceProps) {
   const [report, setReport] = useState<ReconciliationReport | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isReleasing, setIsReleasing] = useState(false);
@@ -129,10 +137,11 @@ export function ReconciliationWorkspace({ storeId, storeSlug, storeName, canEdit
       {isLoading && !report ? (
         <div className="h-64 rounded-2xl border border-border/60 bg-card animate-pulse" />
       ) : report && !report.moduleEnabled ? (
-        <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-6 text-xs text-amber-900 dark:text-amber-200 flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4 shrink-0" />
-          <span>El módulo <code>stock_reconciliation</code> está desactivado en <code>/admin</code> para esta tienda.</span>
-        </div>
+        <ModuleDisabledBanner
+          moduleName="Conciliación de Stock"
+          actionDescription="para auditar el catálogo."
+          isSuperAdmin={isSuperAdmin}
+        />
       ) : report ? (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs">

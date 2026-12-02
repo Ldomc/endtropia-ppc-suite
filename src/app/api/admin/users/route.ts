@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { adminResetUserTotp } from "@/lib/auth/mfaStore";
 import { createPasswordResetRecord } from "@/lib/auth/passwordReset";
 import {
   assertSameOriginMutation,
@@ -59,6 +60,27 @@ export async function POST(request: NextRequest) {
     },
     { status: 201, headers: { "Cache-Control": "no-store" } }
   );
+}
+
+export async function PATCH(request: NextRequest) {
+  const csrf = assertSameOriginMutation(request);
+  if (!csrf.ok) {
+    return NextResponse.json({ error: csrf.error }, { status: csrf.status });
+  }
+
+  const auth = await requireSuperAdmin();
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
+  const body = await request.json().catch(() => null);
+  const parsed = resetRequestSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Identificador de usuario inválido." }, { status: 400 });
+  }
+
+  await adminResetUserTotp(parsed.data.user_id);
+  return NextResponse.json({ ok: true });
 }
 
 export async function DELETE(request: NextRequest) {

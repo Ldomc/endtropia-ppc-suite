@@ -4,8 +4,7 @@
 // Preserves 100% of Idealo XML feed, hash32 rotation, CPC/shipping rules, condition mapping, categories & forensic audit
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { AlertCircle, AlertTriangle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { computeIdealoConfigDiff } from "@/lib/marketplaces/configDiff";
 import type { ChannelCatalogEntry, ChannelTabId } from "@/lib/marketplaces/channelCatalog";
 import { findConditionRuleCaseInsensitive, type IdealoConfigPublic } from "@/lib/marketplaces/idealo/types";
@@ -15,6 +14,7 @@ import { IdealoClickAuditCard } from "./IdealoClickAuditCard";
 import { IdealoConditionMapperCard } from "./IdealoConditionMapperCard";
 import { IdealoFeedUrlCard, IdealoRulesTab } from "./IdealoSettingsCards";
 import { IdealoSummaryTab } from "./IdealoSummaryTab";
+import { ModuleDisabledBanner } from "./ModuleDisabledBanner";
 import type { MarketplaceChannelSnapshot } from "./types";
 
 interface IdealoChannelWorkspaceProps {
@@ -22,6 +22,7 @@ interface IdealoChannelWorkspaceProps {
   storeSlug: string;
   channel: ChannelCatalogEntry;
   activeTab: ChannelTabId;
+  isSuperAdmin?: boolean;
   onTabChange: (tab: ChannelTabId) => void;
   onBackToHub: () => void;
   onSwitchChannel: (channelKey: string) => void;
@@ -33,6 +34,7 @@ export function IdealoChannelWorkspace({
   storeSlug,
   channel,
   activeTab,
+  isSuperAdmin = false,
   onTabChange,
   onBackToHub,
   onSwitchChannel,
@@ -210,17 +212,11 @@ export function IdealoChannelWorkspace({
       banner={
         <>
           {!draftConfig.module_enabled && (
-            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 shrink-0" />
-                <span>
-                  El módulo <strong>Idealo (CPC)</strong> está desactivado en Gobernanza Global. Actívalo en Super Admin para que el Feed XML responda.
-                </span>
-              </div>
-              <Link href="/admin" className="font-semibold underline hover:opacity-80">
-                Ir a /admin →
-              </Link>
-            </div>
+            <ModuleDisabledBanner
+              moduleName="Idealo (CPC)"
+              actionDescription="para que el Feed XML responda."
+              isSuperAdmin={isSuperAdmin}
+            />
           )}
           {errorMessage && (
             <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400 flex items-center gap-2">

@@ -18,6 +18,7 @@ interface MarketplaceOrdersWorkspaceProps {
   storeId: string;
   storeSlug: string;
   storeName: string;
+  isSuperAdmin?: boolean;
 }
 
 type OrdersTabId = "inbox" | "config";
@@ -26,6 +27,7 @@ export function MarketplaceOrdersWorkspace({
   storeId,
   storeSlug,
   storeName,
+  isSuperAdmin = false,
 }: MarketplaceOrdersWorkspaceProps) {
   const [data, setData] = useState<OrdersWorkspaceApiPayload | null>(null);
   const [activeTab, setActiveTab] = useState<OrdersTabId>("inbox");
@@ -171,13 +173,18 @@ export function MarketplaceOrdersWorkspace({
         </div>
 
         <div className="flex items-center gap-2">
-          {!data.module_enabled && (
+          {!data.module_enabled && isSuperAdmin && (
             <Link
               href="/admin"
               className="min-h-[40px] px-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold inline-flex items-center"
             >
               Activar en /admin →
             </Link>
+          )}
+          {!data.module_enabled && !isSuperAdmin && (
+            <span className="px-3 py-2 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-medium">
+              Módulo pendiente de activación por administración
+            </span>
           )}
           {data.can_manage && (
             <button
@@ -271,6 +278,7 @@ export function MarketplaceOrdersWorkspace({
       ) : (
         <OrdersConfigTab
           storeSlug={storeSlug}
+          isSuperAdmin={isSuperAdmin}
           settings={data.settings}
           channelReadiness={data.channel_readiness}
           wooConnected={data.woo_connected}

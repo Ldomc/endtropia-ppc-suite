@@ -2,6 +2,29 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.14.6] — 2026-12-02 — Gobernanza de Roles (`admin` vs `owner`) y Ocultación de `/admin` al Cliente
+
+### Añadido y Corregido
+- **Gestión de equipo para `admin` con blindaje de `owner` y `platform_admins` (`src/lib/stores/memberPermissions.ts`, `memberPermissions.test.ts`, `src/app/api/stores/[id]/members/route.ts`, `StoreMembersSection.tsx`, `src/app/stores/page.tsx`):**
+  - El rol `admin` (dueño de tienda) ahora puede invitar, cambiar roles (`admin`/`viewer`) y eliminar miembros `admin`/`viewer` en `/stores`.
+  - Bloqueado estrictamente en backend y UI que `admin` asigne rol `owner`, modifique/elimine a un `owner` o a una cuenta `platform_admins`, o revoque invitaciones de `owner`; la integración WooCommerce sigue reservada exclusivamente a `owner`.
+- **Limpieza de visibilidad `/admin` (`ModuleDisabledBanner.tsx`, `IdealoChannelWorkspace.tsx`, `KuantoKustaChannelWorkspace.tsx`, `MiraklChannelWorkspace.tsx`, `MarketplaceHubView.tsx`, `hubCardMeta.ts`, `MarketplaceOrdersWorkspace.tsx`, `OrdersConfigTab.tsx`, `ReconciliationWorkspace.tsx`):**
+  - Eliminados los enlaces y referencias directas a `/admin` para usuarios que no son Super Admin (`!isSuperAdmin`), sustituidos por mensajes claros de contacto con administración.
+
+## [0.14.5] — 2026-12-02 — Bloque B: Autenticación 2FA (TOTP RFC 6238 + Códigos de Recuperación)
+
+### Añadido
+- **Migración PG16 (`migrations/20261202142500_auth-totp-mfa.sql`):**
+  - Tablas `auth.user_mfa` (secreto TOTP cifrado, `totp_enabled`, `last_used_step`, `recovery_code_hashes`) y `auth.mfa_challenges` (retos temporales de 5 min, máx. 5 intentos), revocadas de `PUBLIC`, `anon` y `authenticated`.
+  - Actualizada `public.admin_list_users()` para exponer `totp_enabled`.
+- **Motor TOTP & Ciclo de Retos (`src/lib/auth/totp.ts`, `mfaStore.ts`, `mfaChallenges.ts`, `totp.test.ts`):**
+  - Implementación RFC 6238 pura con `node:crypto` (Base32 + HMAC-SHA1, ventana ±1 paso, protección anti-replay `last_used_step`), cifrado AES-256-GCM sobre `AUTH_SESSION_SECRET`, generación de QR con `qrcode` y 8 códigos de recuperación SHA-256 de un solo uso.
+- **Flujo Login 2FA & Autogestión `/security` (`src/app/actions/auth.ts`, `src/app/login/verify/page.tsx`, `MfaVerifyForm.tsx`, `src/app/api/auth/mfa/{route,verify/route}.ts`, `src/app/security/page.tsx`, `SecurityTotpSection.tsx`, `navConfig.ts`):**
+  - Reto intermedio con cookie `et_mfa` `httpOnly` antes de emitir `et_session` para usuarios con 2FA activo (protegido por `auth.rate_limits`).
+  - Nueva vista `/security` en la navegación para activar 2FA con QR/clave manual, regenerar códigos o desactivar 2FA validando contraseña + código actual.
+- **Super Admin `/admin` (`src/app/api/admin/users/route.ts`, `AdminDirectorySection.tsx`, `SuperAdminConsole.tsx`):**
+  - Badge `2FA` en el directorio de usuarios y acción `Reset 2FA` con diálogo de confirmación (elimina TOTP/códigos y revoca sesiones en `auth.sessions`).
+
 ## [0.14.4] — 2026-12-02 — Hardening Auth (Bloque A): Invitaciones Atómicas, Anti-Fuerza Bruta y Gestión de Usuarios `/admin`
 
 ### Añadido y Corregido

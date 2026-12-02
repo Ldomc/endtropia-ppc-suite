@@ -38,6 +38,7 @@ export default async function MarketplaceOrdersPage({
         storeId={activeStore.id}
         storeSlug={activeStore.slug}
         storeName={activeStore.name}
+        isSuperAdmin={Boolean(user.isSuperAdmin)}
       />
     </AppShell>
   );

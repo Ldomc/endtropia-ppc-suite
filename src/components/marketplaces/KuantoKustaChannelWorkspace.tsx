@@ -4,8 +4,7 @@
 // Manages hash32 XML feed, MKP/DUO net commission pricing, category rules, and strict pa_estado mapping
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { AlertCircle, AlertTriangle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { computeKuantoKustaConfigDiff } from "@/lib/marketplaces/configDiff";
 import type { ChannelCatalogEntry, ChannelTabId } from "@/lib/marketplaces/channelCatalog";
 import {
@@ -20,6 +19,7 @@ import { KuantoKustaConditionMapperCard } from "./KuantoKustaConditionMapperCard
 import { KuantoKustaKmsKeyCard } from "./KuantoKustaKmsKeyCard";
 import { KuantoKustaRulesPanel } from "./KuantoKustaRulesPanel";
 import { KuantoKustaFeedUrlCard, KuantoKustaSummaryTab } from "./KuantoKustaSettingsCards";
+import { ModuleDisabledBanner } from "./ModuleDisabledBanner";
 import type { MarketplaceChannelSnapshot } from "./types";
 
 interface KuantoKustaChannelWorkspaceProps {
@@ -27,6 +27,7 @@ interface KuantoKustaChannelWorkspaceProps {
   storeSlug: string;
   channel: ChannelCatalogEntry;
   activeTab: ChannelTabId;
+  isSuperAdmin?: boolean;
   onTabChange: (tab: ChannelTabId) => void;
   onBackToHub: () => void;
   onSwitchChannel: (channelKey: string) => void;
@@ -38,6 +39,7 @@ export function KuantoKustaChannelWorkspace({
   storeSlug,
   channel,
   activeTab,
+  isSuperAdmin = false,
   onTabChange,
   onBackToHub,
   onSwitchChannel,
@@ -230,15 +232,11 @@ export function KuantoKustaChannelWorkspace({
       banner={
         <>
           {!draftConfig.module_enabled && (
-            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 shrink-0" />
-                <span>
-                  El módulo <strong>KuantoKusta</strong> está desactivado en Gobernanza Global. Actívalo en Super Admin para que el Feed XML responda.
-                </span>
-              </div>
-              <Link href="/admin" className="font-semibold underline hover:opacity-80">Ir a /admin →</Link>
-            </div>
+            <ModuleDisabledBanner
+              moduleName="KuantoKusta"
+              actionDescription="para que el Feed XML responda."
+              isSuperAdmin={isSuperAdmin}
+            />
           )}
           {errorMessage && (
             <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400 flex items-center gap-2">

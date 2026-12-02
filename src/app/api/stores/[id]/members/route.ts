@@ -7,6 +7,17 @@ import {
 import { createStoreInvitationRecord } from "@/lib/auth/userProvisioning";
 import { createInsForgeAdminClient } from "@/lib/insforge/server";
 import { invalidateSessionCache } from "@/lib/stores/getAccessibleStores";
+import {
+  canAssignStoreRole,
+  canManageStoreMembers,
+  canModifyStoreMember,
+  canRevokeStoreInvitation,
+  getAssignableRoles,
+} from "@/lib/stores/memberPermissions";
+import {
+  authorizeTargetMemberMutation,
+  getPlatformAdminIdSet,
+} from "@/lib/stores/memberQueries";
 import { requireStoreRole } from "@/lib/stores/storeAuth";
 import type { StoreRole } from "@/types/domain";
 
@@ -33,6 +44,14 @@ interface MemberWithEmail {
   created_at: string;
 }
 
+interface PendingInviteRow {
+  id: string;
+  email: string;
+  role: StoreRole;
+  expires_at: string;
+  created_at: string;
+}
+
 export async function GET(_request: NextRequest, context: RouteContext) {
   const { id: storeId } = await context.params;
   const auth = await requireStoreRole(storeId, ["owner", "admin", "viewer"]);
@@ -41,9 +60,11 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   }
 
   const admin = createInsForgeAdminClient();
-  const [membersRes, invitesRes] = await Promise.all([
+  const canManage = canManageStoreMembers(auth.role);
+
+  const [membersRes, invitesRes, platformAdminIds] = await Promise.all([
     admin.database.rpc("get_store_members_with_email", { p_store_id: storeId }),
-    auth.role === "owner"
+    canManage
       ? admin.database
           .from("store_invitations")
           .select("id, email, role, expires_at, created_at")
@@ -53,6 +74,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
           .order("created_at", { ascending: false })
           .limit(30)
       : Promise.resolve({ data: [], error: null }),
+    getPlatformAdminIdSet(),
   ]);
 
   if (membersRes.error) {
@@ -60,18 +82,30 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: "No se pudieron cargar los miembros." }, { status: 500 });
   }
 
+  const actorIsSuperAdmin = platformAdminIds.has(auth.userId);
   const allMembers = (membersRes.data ?? []) as MemberWithEmail[];
-  // Match RLS boundary: viewers can only inspect their own membership row
-  const visibleMembers =
-    auth.role === "viewer"
-      ? allMembers.filter((m) => m.user_id === auth.userId)
-      : allMembers;
+  const visibleMembers = (
+    auth.role === "viewer" ? allMembers.filter((m) => m.user_id === auth.userId) : allMembers
+  ).map((m) => ({
+    ...m,
+    can_manage: canModifyStoreMember({
+      actorRole: auth.role,
+      actorIsSuperAdmin,
+      targetRole: m.role,
+      targetIsPlatformAdmin: platformAdminIds.has(m.user_id),
+    }),
+  }));
+
+  const visibleInvites = ((invitesRes.data ?? []) as PendingInviteRow[]).filter((inv) =>
+    canRevokeStoreInvitation(auth.role, inv.role)
+  );
 
   return NextResponse.json(
     {
       members: visibleMembers,
-      pendingInvitations: invitesRes.data ?? [],
+      pendingInvitations: visibleInvites,
       callerRole: auth.role,
+      assignableRoles: getAssignableRoles(auth.role),
     },
     { headers: { "Cache-Control": "no-store" } }
   );
@@ -84,7 +118,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
   }
 
   const { id: storeId } = await context.params;
-  const auth = await requireStoreRole(storeId, ["owner"]);
+  const auth = await requireStoreRole(storeId, ["owner", "admin"]);
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
@@ -98,11 +132,38 @@ export async function POST(request: NextRequest, context: RouteContext) {
     );
   }
 
-  // Always issue an explicit invitation token so store owners cannot pre-squat global accounts,
-  // enumerate platform emails, or attach external users without consent.
+  if (!canAssignStoreRole(auth.role, parsed.data.role)) {
+    return NextResponse.json(
+      { error: "Solo un owner puede invitar usuarios con rol owner." },
+      { status: 403 }
+    );
+  }
+
+  const admin = createInsForgeAdminClient();
+  const normalizedEmail = parsed.data.email.trim().toLowerCase();
+  const { data: existingUserId } = await admin.database.rpc("resolve_user_id_by_email", {
+    p_email: normalizedEmail,
+  });
+
+  if (existingUserId) {
+    const { data: existingMember } = await admin.database
+      .from("store_members")
+      .select("id")
+      .eq("store_id", storeId)
+      .eq("user_id", String(existingUserId))
+      .maybeSingle();
+
+    if (existingMember) {
+      return NextResponse.json(
+        { error: "Este usuario ya pertenece a esta tienda. Edita su rol en la lista." },
+        { status: 409 }
+      );
+    }
+  }
+
   const invite = await createStoreInvitationRecord({
     storeId,
-    email: parsed.data.email,
+    email: normalizedEmail,
     role: parsed.data.role,
     invitedBy: auth.userId,
     appOrigin: getTrustedAppOrigin(request),
@@ -125,7 +186,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   }
 
   const { id: storeId } = await context.params;
-  const auth = await requireStoreRole(storeId, ["owner"]);
+  const auth = await requireStoreRole(storeId, ["owner", "admin"]);
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
@@ -136,15 +197,29 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: "Parámetros inválidos." }, { status: 400 });
   }
 
+  if (!canAssignStoreRole(auth.role, parsed.data.role)) {
+    return NextResponse.json(
+      { error: "Solo un owner puede asignar el rol owner." },
+      { status: 403 }
+    );
+  }
+
+  const targetCheck = await authorizeTargetMemberMutation({
+    storeId,
+    memberId: parsed.data.member_id,
+    actorUserId: auth.userId,
+    actorRole: auth.role,
+  });
+  if (!targetCheck.ok) {
+    return NextResponse.json({ error: targetCheck.error }, { status: targetCheck.status });
+  }
+
   const admin = createInsForgeAdminClient();
-  // DB trigger trg_store_members_protect_last_owner enforces atomic >=1 owner invariant
-  const { data: updatedMember, error } = await admin.database
+  const { error } = await admin.database
     .from("store_members")
     .update({ role: parsed.data.role })
-    .eq("id", parsed.data.member_id)
-    .eq("store_id", storeId)
-    .select("user_id")
-    .maybeSingle();
+    .eq("id", targetCheck.target.id)
+    .eq("store_id", storeId);
 
   if (error) {
     const isLastOwner = error.message.toLowerCase().includes("last owner");
@@ -158,9 +233,8 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       { status: isLastOwner ? 400 : 500 }
     );
   }
-  if (updatedMember?.user_id) {
-    invalidateSessionCache(String(updatedMember.user_id));
-  }
+
+  invalidateSessionCache(targetCheck.target.user_id);
   return NextResponse.json({ ok: true });
 }
 
@@ -171,7 +245,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
   }
 
   const { id: storeId } = await context.params;
-  const auth = await requireStoreRole(storeId, ["owner"]);
+  const auth = await requireStoreRole(storeId, ["owner", "admin"]);
   if (!auth.ok) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
@@ -179,6 +253,20 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
   const admin = createInsForgeAdminClient();
   const invitationId = request.nextUrl.searchParams.get("invitation_id");
   if (invitationId && z.string().uuid().safeParse(invitationId).success) {
+    const { data: inv } = await admin.database
+      .from("store_invitations")
+      .select("role")
+      .eq("id", invitationId)
+      .eq("store_id", storeId)
+      .maybeSingle();
+
+    if (inv && !canRevokeStoreInvitation(auth.role, inv.role as StoreRole)) {
+      return NextResponse.json(
+        { error: "No puedes revocar una invitación de propietario." },
+        { status: 403 }
+      );
+    }
+
     await admin.database
       .from("store_invitations")
       .delete()
@@ -192,13 +280,21 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: "Valid member_id required." }, { status: 400 });
   }
 
-  const { data: deletedMember, error } = await admin.database
+  const targetCheck = await authorizeTargetMemberMutation({
+    storeId,
+    memberId,
+    actorUserId: auth.userId,
+    actorRole: auth.role,
+  });
+  if (!targetCheck.ok) {
+    return NextResponse.json({ error: targetCheck.error }, { status: targetCheck.status });
+  }
+
+  const { error } = await admin.database
     .from("store_members")
     .delete()
-    .eq("id", memberId)
-    .eq("store_id", storeId)
-    .select("user_id")
-    .maybeSingle();
+    .eq("id", targetCheck.target.id)
+    .eq("store_id", storeId);
 
   if (error) {
     const isLastOwner = error.message.toLowerCase().includes("last owner");
@@ -212,8 +308,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
       { status: isLastOwner ? 400 : 500 }
     );
   }
-  if (deletedMember?.user_id) {
-    invalidateSessionCache(String(deletedMember.user_id));
-  }
+
+  invalidateSessionCache(targetCheck.target.user_id);
   return NextResponse.json({ ok: true });
 }

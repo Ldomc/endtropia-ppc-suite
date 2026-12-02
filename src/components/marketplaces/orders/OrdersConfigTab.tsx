@@ -15,6 +15,7 @@ import type { ChannelOrderReadiness } from "./types";
 
 interface OrdersConfigTabProps {
   storeSlug: string;
+  isSuperAdmin?: boolean;
   settings: OrderAutoAcceptSettings;
   channelReadiness: ChannelOrderReadiness[];
   wooConnected: boolean;
@@ -27,6 +28,7 @@ interface OrdersConfigTabProps {
 
 export function OrdersConfigTab({
   storeSlug,
+  isSuperAdmin = false,
   settings,
   channelReadiness,
   wooConnected,
@@ -83,9 +85,11 @@ export function OrdersConfigTab({
               <Link href={`/marketplaces?store=${encodeURIComponent(storeSlug)}`} className="font-semibold text-primary hover:underline">
                 Ver canales en Marketplaces →
               </Link>
-              <Link href="/admin" className="font-semibold text-primary hover:underline">
-                Activar módulos en /admin →
-              </Link>
+              {isSuperAdmin ? (
+                <Link href="/admin" className="font-semibold text-primary hover:underline">
+                  Activar módulos en /admin →
+                </Link>
+              ) : null}
             </div>
           </div>
         ) : (

@@ -110,6 +110,31 @@ export function SuperAdminConsole({ adminEmail }: { adminEmail: string }) {
     }
   }
 
+  async function resetUserTotp(user: AdminUserRow) {
+    setBusyUserId(user.id);
+    setFeedback(null);
+    setResetBanner(null);
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: user.id }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setFeedback({ text: json.error ?? "No se pudo resetear el 2FA.", error: true });
+        return;
+      }
+      setFeedback({ text: `2FA desactivado y sesiones revocadas para ${user.email}.` });
+      await loadOverview(query);
+      router.refresh();
+    } catch {
+      setFeedback({ text: "Error de red al resetear el 2FA.", error: true });
+    } finally {
+      setBusyUserId(null);
+    }
+  }
+
   async function deleteGlobalUser(user: AdminUserRow) {
     setBusyUserId(user.id);
     setFeedback(null);
@@ -190,6 +215,7 @@ export function SuperAdminConsole({ adminEmail }: { adminEmail: string }) {
         onAssignSelfOwner={assignSelfOwner}
         onRevokeMembership={revokeMembership}
         onGenerateResetLink={generateResetLink}
+        onResetUserTotp={resetUserTotp}
         onDeleteGlobalUser={deleteGlobalUser}
       />
     </div>

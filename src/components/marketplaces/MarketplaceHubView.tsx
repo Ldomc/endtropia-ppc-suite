@@ -16,6 +16,7 @@ import type { ChannelRequestRecord, MarketplaceChannelSnapshot } from "./types";
 
 interface MarketplaceHubViewProps {
   storeSlug: string;
+  isSuperAdmin?: boolean;
   insufficientStockOrdersCount: number;
   snapshots: Record<string, MarketplaceChannelSnapshot>;
   requests: Record<string, ChannelRequestRecord>;
@@ -27,6 +28,7 @@ interface MarketplaceHubViewProps {
 
 export function MarketplaceHubView({
   storeSlug,
+  isSuperAdmin = false,
   insufficientStockOrdersCount,
   snapshots,
   requests,
@@ -114,7 +116,8 @@ export function MarketplaceHubView({
             {myChannels.map((channel) => {
               const { pillLabel, pillCls, alertText, metrics } = buildHubCardPresentation(
                 channel,
-                snapshots[channel.key]
+                snapshots[channel.key],
+                isSuperAdmin
               );
 
               return (

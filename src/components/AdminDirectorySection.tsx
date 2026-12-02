@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Crown, KeyRound, Search, Store, Trash2, UserX } from "lucide-react";
+import { Crown, KeyRound, Search, ShieldCheck, ShieldOff, Store, Trash2, UserX } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,6 +28,7 @@ export interface AdminUserRow {
   email: string;
   email_verified: boolean;
   is_super_admin: boolean;
+  totp_enabled?: boolean;
   memberships: Array<{
     member_id: string;
     store_id: string;
@@ -46,6 +47,7 @@ interface AdminDirectorySectionProps {
   onAssignSelfOwner: (storeId: string) => void;
   onRevokeMembership: (memberId: string) => void;
   onGenerateResetLink: (user: AdminUserRow) => void;
+  onResetUserTotp: (user: AdminUserRow) => Promise<void>;
   onDeleteGlobalUser: (user: AdminUserRow) => Promise<void>;
 }
 
@@ -58,19 +60,27 @@ export function AdminDirectorySection({
   onAssignSelfOwner,
   onRevokeMembership,
   onGenerateResetLink,
+  onResetUserTotp,
   onDeleteGlobalUser,
 }: AdminDirectorySectionProps) {
-  const [confirmUser, setConfirmUser] = useState<AdminUserRow | null>(null);
-  const [deleting, setDeleting] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<{
+    type: "delete" | "reset_2fa";
+    user: AdminUserRow;
+  } | null>(null);
+  const [confirming, setConfirming] = useState(false);
 
-  async function handleConfirmDelete() {
-    if (!confirmUser) return;
-    setDeleting(true);
+  async function handleConfirmAction() {
+    if (!confirmAction) return;
+    setConfirming(true);
     try {
-      await onDeleteGlobalUser(confirmUser);
-      setConfirmUser(null);
+      if (confirmAction.type === "delete") {
+        await onDeleteGlobalUser(confirmAction.user);
+      } else {
+        await onResetUserTotp(confirmAction.user);
+      }
+      setConfirmAction(null);
     } finally {
-      setDeleting(false);
+      setConfirming(false);
     }
   }
 
@@ -151,6 +161,12 @@ export function AdminDirectorySection({
                           SUPER ADMIN
                         </Badge>
                       ) : null}
+                      {u.totp_enabled ? (
+                        <Badge variant="outline" className="px-1.5 py-0 text-[9px] uppercase font-mono text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
+                          <ShieldCheck className="h-2.5 w-2.5 mr-0.5" />
+                          2FA
+                        </Badge>
+                      ) : null}
                       {!u.email_verified ? (
                         <Badge variant="secondary" className="px-1.5 py-0 text-[9px] uppercase font-mono">
                           SIN VERIFICAR
@@ -170,13 +186,27 @@ export function AdminDirectorySection({
                         <KeyRound className="h-3 w-3" />
                         <span>Reset clave</span>
                       </Button>
+                      {u.totp_enabled ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={isBusy}
+                          onClick={() => setConfirmAction({ type: "reset_2fa", user: u })}
+                          className="h-7 gap-1 px-2 text-[11px]"
+                          title={`Resetear 2FA de ${u.email}`}
+                        >
+                          <ShieldOff className="h-3 w-3" />
+                          <span>Reset 2FA</span>
+                        </Button>
+                      ) : null}
                       {!u.is_super_admin ? (
                         <Button
                           type="button"
                           variant="ghost"
                           size="sm"
                           disabled={isBusy}
-                          onClick={() => setConfirmUser(u)}
+                          onClick={() => setConfirmAction({ type: "delete", user: u })}
                           aria-label={`Eliminar cuenta global de ${u.email}`}
                           className="h-7 px-2 text-[11px] text-muted-foreground hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400"
                         >
@@ -213,35 +243,55 @@ export function AdminDirectorySection({
         </section>
       </div>
 
-      <Dialog open={Boolean(confirmUser)} onOpenChange={(open) => !open && setConfirmUser(null)}>
+      <Dialog open={Boolean(confirmAction)} onOpenChange={(open) => !open && setConfirmAction(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Eliminar cuenta de usuario</DialogTitle>
+            <DialogTitle>
+              {confirmAction?.type === "reset_2fa"
+                ? "Resetear autenticación 2FA"
+                : "Eliminar cuenta de usuario"}
+            </DialogTitle>
             <DialogDescription>
-              Vas a eliminar permanentemente la cuenta global{" "}
-              <code className="font-mono font-semibold text-foreground">
-                {confirmUser?.email}
-              </code>{" "}
-              de <code className="font-mono">auth.users</code>, sus sesiones activas y todos sus
-              accesos a tiendas. Esta acción no se puede deshacer.
+              {confirmAction?.type === "reset_2fa" ? (
+                <>
+                  Vas a desactivar el 2FA y revocar las sesiones activas de{" "}
+                  <code className="font-mono font-semibold text-foreground">
+                    {confirmAction.user.email}
+                  </code>
+                  . El usuario podrá iniciar sesión solo con su contraseña y volver a configurar 2FA.
+                </>
+              ) : (
+                <>
+                  Vas a eliminar permanentemente la cuenta global{" "}
+                  <code className="font-mono font-semibold text-foreground">
+                    {confirmAction?.user.email}
+                  </code>{" "}
+                  de <code className="font-mono">auth.users</code>, sus sesiones activas y todos sus
+                  accesos a tiendas. Esta acción no se puede deshacer.
+                </>
+              )}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button
               type="button"
               variant="outline"
-              disabled={deleting}
-              onClick={() => setConfirmUser(null)}
+              disabled={confirming}
+              onClick={() => setConfirmAction(null)}
             >
               Cancelar
             </Button>
             <Button
               type="button"
               variant="destructive"
-              disabled={deleting}
-              onClick={handleConfirmDelete}
+              disabled={confirming}
+              onClick={handleConfirmAction}
             >
-              {deleting ? "Eliminando..." : "Eliminar cuenta permanentemente"}
+              {confirming
+                ? "Procesando..."
+                : confirmAction?.type === "reset_2fa"
+                ? "Resetear 2FA"
+                : "Eliminar cuenta permanentemente"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -13,6 +13,7 @@ interface MemberItem {
   user_id: string;
   email: string;
   role: StoreRole;
+  can_manage?: boolean;
   created_at: string;
 }
 
@@ -25,20 +26,28 @@ interface PendingInvite {
 
 interface StoreMembersSectionProps {
   storeId: string;
-  isOwner: boolean;
+  callerRole: StoreRole;
 }
 
-export function StoreMembersSection({
-  storeId,
-  isOwner,
-}: StoreMembersSectionProps) {
+const ROLE_LABELS: Record<StoreRole, string> = {
+  viewer: "viewer (solo lectura)",
+  admin: "admin (gestión y equipo)",
+  owner: "owner (control total)",
+};
+
+export function StoreMembersSection({ storeId, callerRole }: StoreMembersSectionProps) {
   const [members, setMembers] = useState<MemberItem[]>([]);
   const [invites, setInvites] = useState<PendingInvite[]>([]);
+  const [assignableRoles, setAssignableRoles] = useState<StoreRole[]>(
+    callerRole === "owner" ? ["viewer", "admin", "owner"] : callerRole === "admin" ? ["viewer", "admin"] : []
+  );
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<StoreRole>("viewer");
   const [lastInviteUrl, setLastInviteUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  const canManage = callerRole === "owner" || callerRole === "admin";
 
   const loadMembers = useCallback(async () => {
     const res = await fetch(`/api/stores/${storeId}/members`);
@@ -46,9 +55,13 @@ export function StoreMembersSection({
     const json = (await res.json()) as {
       members: MemberItem[];
       pendingInvitations?: PendingInvite[];
+      assignableRoles?: StoreRole[];
     };
     setMembers(json.members ?? []);
     setInvites(json.pendingInvitations ?? []);
+    if (Array.isArray(json.assignableRoles)) {
+      setAssignableRoles(json.assignableRoles);
+    }
   }, [storeId]);
 
   useEffect(() => {
@@ -66,10 +79,7 @@ export function StoreMembersSection({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, role }),
       });
-      const json = (await res.json()) as {
-        inviteUrl?: string;
-        error?: string;
-      };
+      const json = (await res.json()) as { inviteUrl?: string; error?: string };
       if (!res.ok) {
         setFeedback(json.error ?? "No se pudo generar la invitación.");
         return;
@@ -77,9 +87,7 @@ export function StoreMembersSection({
       setEmail("");
       if (json.inviteUrl) {
         setLastInviteUrl(json.inviteUrl);
-        setFeedback(
-          "Invitación generada (válida 7 días). Copia y envía el enlace al usuario."
-        );
+        setFeedback("Invitación generada (válida 7 días). Copia y envía el enlace al usuario.");
       }
       await loadMembers();
     } catch {
@@ -119,12 +127,16 @@ export function StoreMembersSection({
   }
 
   async function handleRevokeInvite(invitationId: string) {
-    await fetch(
-      `/api/stores/${storeId}/members?invitation_id=${encodeURIComponent(
-        invitationId
-      )}`,
+    setFeedback(null);
+    const res = await fetch(
+      `/api/stores/${storeId}/members?invitation_id=${encodeURIComponent(invitationId)}`,
       { method: "DELETE" }
     );
+    if (!res.ok) {
+      const json = (await res.json()) as { error?: string };
+      setFeedback(json.error ?? "No se pudo revocar la invitación.");
+      return;
+    }
     await loadMembers();
   }
 
@@ -137,21 +149,21 @@ export function StoreMembersSection({
           </span>
           <div>
             <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <span>Usuarios y Roles con Acceso RLS</span>
+              <span>Usuarios y Roles</span>
               <Badge variant="secondary" className="font-mono text-[10px]">
                 {members.length}
               </Badge>
             </h2>
             <p className="text-xs text-muted-foreground">
-              {isOwner
-                ? "Gestión de permisos multi-tenant por enlace de invitación seguro (7 días)"
-                : "Solo lectura de miembros asignados"}
+              {canManage
+                ? "Gestión de equipo por enlace de invitación seguro (7 días)"
+                : "Solo lectura de tu acceso asignado"}
             </p>
           </div>
         </div>
       </header>
 
-      {isOwner ? (
+      {canManage ? (
         <form onSubmit={handleInvite} className="flex flex-col gap-2 sm:flex-row">
           <Input
             type="email"
@@ -168,16 +180,13 @@ export function StoreMembersSection({
             onChange={(e) => setRole(e.target.value as StoreRole)}
             className="h-9 rounded-lg border border-input bg-background px-3 py-1 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
           >
-            <option value="viewer">viewer (solo lectura)</option>
-            <option value="admin">admin (gestión y CRM)</option>
-            <option value="owner">owner (control total)</option>
+            {assignableRoles.map((r) => (
+              <option key={r} value={r}>
+                {ROLE_LABELS[r]}
+              </option>
+            ))}
           </select>
-          <Button
-            type="submit"
-            disabled={busy}
-            size="sm"
-            className="gap-1.5 text-xs whitespace-nowrap"
-          >
+          <Button type="submit" disabled={busy} size="sm" className="gap-1.5 text-xs whitespace-nowrap">
             <UserPlus className="h-3.5 w-3.5" />
             <span>Generar invitación</span>
           </Button>
@@ -224,23 +233,21 @@ export function StoreMembersSection({
             key={m.id}
             className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 text-xs transition-colors hover:bg-muted/40"
           >
-            <span className="font-mono text-foreground font-medium">
-              {m.email || m.user_id}
-            </span>
+            <span className="font-mono text-foreground font-medium">{m.email || m.user_id}</span>
             <div className="flex items-center gap-2">
-              {isOwner ? (
+              {m.can_manage ? (
                 <>
                   <select
                     aria-label={`Rol de ${m.email}`}
                     value={m.role}
-                    onChange={(e) =>
-                      handleRoleChange(m.id, e.target.value as StoreRole)
-                    }
+                    onChange={(e) => handleRoleChange(m.id, e.target.value as StoreRole)}
                     className="h-7 rounded border border-input bg-background px-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-indigo-500"
                   >
-                    <option value="viewer">viewer</option>
-                    <option value="admin">admin</option>
-                    <option value="owner">owner</option>
+                    {assignableRoles.map((r) => (
+                      <option key={r} value={r}>
+                        {r}
+                      </option>
+                    ))}
                   </select>
                   <button
                     type="button"
@@ -261,7 +268,7 @@ export function StoreMembersSection({
         ))}
       </ul>
 
-      {isOwner && invites.length > 0 ? (
+      {canManage && invites.length > 0 ? (
         <div className="space-y-1.5 pt-2">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Invitaciones pendientes ({invites.length})

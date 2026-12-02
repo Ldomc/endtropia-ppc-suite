@@ -39,6 +39,7 @@ export default async function ReconciliationPage({ searchParams }: Reconciliatio
         storeSlug={activeStore.slug}
         storeName={activeStore.name}
         canEdit={canEdit}
+        isSuperAdmin={Boolean(user.isSuperAdmin)}
       />
     </AppShell>
   );

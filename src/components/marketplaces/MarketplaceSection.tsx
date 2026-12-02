@@ -128,6 +128,7 @@ export function MarketplaceSection({
               storeSlug={storeSlug}
               channel={activeChannel}
               activeTab={activeTab}
+              isSuperAdmin={isSuperAdmin}
               onTabChange={handleTabChange}
               onBackToHub={handleBackToHub}
               onSwitchChannel={handleOpenChannel}
@@ -139,6 +140,7 @@ export function MarketplaceSection({
               storeSlug={storeSlug}
               channel={activeChannel}
               activeTab={activeTab}
+              isSuperAdmin={isSuperAdmin}
               onTabChange={handleTabChange}
               onBackToHub={handleBackToHub}
               onSwitchChannel={handleOpenChannel}
@@ -172,6 +174,7 @@ export function MarketplaceSection({
               storeId={storeId}
               channel={activeChannel}
               activeTab={activeTab}
+              isSuperAdmin={isSuperAdmin}
               onTabChange={handleTabChange}
               onBackToHub={handleBackToHub}
               onSwitchChannel={handleOpenChannel}
@@ -199,6 +202,7 @@ export function MarketplaceSection({
       ) : (
         <MarketplaceHubView
           storeSlug={storeSlug}
+          isSuperAdmin={isSuperAdmin}
           insufficientStockOrdersCount={insufficientStockOrdersCount}
           snapshots={snapshots}
           requests={requests}

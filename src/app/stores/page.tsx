@@ -104,7 +104,7 @@ export default async function StoresPage({ searchParams }: StoresPageProps) {
               initialCommissions={activeStore.custom_commissions ?? {}}
             />
 
-            <StoreMembersSection storeId={activeStore.id} isOwner={isOwner} />
+            <StoreMembersSection storeId={activeStore.id} callerRole={activeStore.role} />
           </div>
         ) : (
           <section className="rounded-2xl border border-border bg-card/50 p-8 text-center">

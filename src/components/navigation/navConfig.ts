@@ -6,6 +6,7 @@ import {
   PackageCheck,
   Scale,
   Settings2,
+  ShieldCheck,
   ShoppingBag,
   Zap,
   type LucideIcon,
@@ -91,6 +92,12 @@ export function buildNavGroups(
           href: `/stores${storeQuery}`,
           icon: Settings2,
           active: pathname === "/stores",
+        },
+        {
+          label: "Seguridad 2FA",
+          href: `/security${storeQuery}`,
+          icon: ShieldCheck,
+          active: pathname.startsWith("/security"),
         },
         ...(user.isSuperAdmin
           ? [

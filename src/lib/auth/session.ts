@@ -4,10 +4,11 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import type { ReadonlyRequestCookies } from "next/dist/server/web/spec-extension/adapters/request-cookies";
 import { cookies } from "next/headers";
-import { getPgPool } from "@/lib/db/pool";
 import { isHttpsRequest } from "@/lib/auth/cookieSecurity";
+import { getPgPool } from "@/lib/db/pool";
 
 export const SESSION_COOKIE_NAME = "et_session";
+export const MFA_COOKIE_NAME = "et_mfa";
 const SESSION_TTL_SECONDS = 14 * 24 * 60 * 60;
 
 export interface SessionUser {
@@ -16,14 +17,14 @@ export interface SessionUser {
   profile: { name: string | null };
 }
 
-function hashSessionToken(rawToken: string): string {
+export function hashOpaqueToken(rawToken: string): string {
   const pepper = process.env.AUTH_SESSION_SECRET?.trim() || "";
   return pepper
     ? createHmac("sha256", pepper).update(rawToken, "utf8").digest("hex")
     : createHash("sha256").update(rawToken, "utf8").digest("hex");
 }
 
-function buildCookieConfig(headersLike: Pick<Headers, "get">, maxAge: number) {
+export function buildAuthCookieConfig(headersLike: Pick<Headers, "get">, maxAge: number) {
   return {
     httpOnly: true,
     sameSite: "lax" as const,
@@ -39,7 +40,7 @@ export async function createSessionForUser(
   headersLike: Pick<Headers, "get">
 ): Promise<void> {
   const rawToken = randomBytes(32).toString("hex");
-  const tokenHash = hashSessionToken(rawToken);
+  const tokenHash = hashOpaqueToken(rawToken);
   const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000).toISOString();
 
   const pool = getPgPool();
@@ -51,7 +52,7 @@ export async function createSessionForUser(
   cookieStore.set(
     SESSION_COOKIE_NAME,
     rawToken,
-    buildCookieConfig(headersLike, SESSION_TTL_SECONDS)
+    buildAuthCookieConfig(headersLike, SESSION_TTL_SECONDS)
   );
 }
 
@@ -62,7 +63,7 @@ export async function getCurrentSessionUser(
   const rawToken = store.get(SESSION_COOKIE_NAME)?.value?.trim();
   if (!rawToken || rawToken.length < 32) return null;
 
-  const tokenHash = hashSessionToken(rawToken);
+  const tokenHash = hashOpaqueToken(rawToken);
   const pool = getPgPool();
 
   try {
@@ -95,10 +96,10 @@ export async function revokeCurrentSession(
   if (rawToken) {
     const pool = getPgPool();
     await pool
-      .query("DELETE FROM auth.sessions WHERE token_hash = $1", [hashSessionToken(rawToken)])
+      .query("DELETE FROM auth.sessions WHERE token_hash = $1", [hashOpaqueToken(rawToken)])
       .catch(() => {});
   }
-  cookieStore.set(SESSION_COOKIE_NAME, "", buildCookieConfig(headersLike, 0));
+  cookieStore.set(SESSION_COOKIE_NAME, "", buildAuthCookieConfig(headersLike, 0));
 }
 
 export async function refreshCurrentSession(
@@ -110,7 +111,7 @@ export async function refreshCurrentSession(
     return { ok: false, secure };
   }
 
-  const tokenHash = hashSessionToken(rawToken.trim());
+  const tokenHash = hashOpaqueToken(rawToken.trim());
   const nextExpiry = new Date(Date.now() + SESSION_TTL_SECONDS * 1000).toISOString();
   const pool = getPgPool();
 

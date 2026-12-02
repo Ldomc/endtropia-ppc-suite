@@ -4,8 +4,7 @@
 // Distributes Sync, Connection/Categories, Pricing/Commissions, and Conditions into clean tabs with unified save
 
 import { useMemo } from "react";
-import Link from "next/link";
-import { AlertCircle, AlertTriangle, ArrowRight } from "lucide-react";
+import { AlertCircle, ArrowRight } from "lucide-react";
 import { computeMiraklConfigDiff } from "@/lib/marketplaces/configDiff";
 import { findMiraklConditionMapping } from "@/lib/marketplaces/mirakl/offerHelpers";
 import { getMiraklChannel } from "@/lib/marketplaces/registry";
@@ -20,6 +19,7 @@ import { ConditionMapperCard } from "./ConditionMapperCard";
 import { MiraklPriceSimulatorCard } from "./MiraklPriceSimulatorCard";
 import { MiraklDiscoveryPanel } from "./MiraklDiscoveryPanel";
 import { MiraklBackofficeLinksCard } from "./MiraklBackofficeLinksCard";
+import { ModuleDisabledBanner } from "./ModuleDisabledBanner";
 import { useMiraklChannelState } from "./useMiraklChannelState";
 import type { ConditionOption, MarketplaceChannelSnapshot } from "./types";
 import type { DiscoveredMiraklField } from "@/lib/marketplaces/mirakl/platformDiscovery";
@@ -28,6 +28,7 @@ interface MiraklChannelWorkspaceProps {
   storeId: string;
   channel: ChannelCatalogEntry;
   activeTab: ChannelTabId;
+  isSuperAdmin?: boolean;
   onTabChange: (tab: ChannelTabId) => void;
   onBackToHub: () => void;
   onSwitchChannel: (channelKey: string) => void;
@@ -50,6 +51,7 @@ export function MiraklChannelWorkspace({
   storeId,
   channel,
   activeTab,
+  isSuperAdmin = false,
   onTabChange,
   onBackToHub,
   onSwitchChannel,
@@ -144,15 +146,11 @@ export function MiraklChannelWorkspace({
       banner={
         <>
           {moduleDisabled && (
-            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 shrink-0" />
-                <span>
-                  El módulo <strong>{channel.name}</strong> está desactivado en Gobernanza Global. Actívalo en Super Admin para sincronizar ofertas.
-                </span>
-              </div>
-              <Link href="/admin" className="font-semibold underline hover:opacity-80">Ir a /admin →</Link>
-            </div>
+            <ModuleDisabledBanner
+              moduleName={channel.name}
+              actionDescription="para sincronizar ofertas."
+              isSuperAdmin={isSuperAdmin}
+            />
           )}
           {state.errorMessage && (
             <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400 flex items-center gap-2">
