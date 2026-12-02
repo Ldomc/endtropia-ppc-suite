@@ -2,6 +2,21 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.14.4] — 2026-12-02 — Hardening Auth (Bloque A): Invitaciones Atómicas, Anti-Fuerza Bruta y Gestión de Usuarios `/admin`
+
+### Añadido y Corregido
+- **Migración PG16 (`migrations/20261202135000_auth-bruteforce-and-password-resets.sql`):**
+  - Nuevas tablas `auth.rate_limits` (`key`, `attempts`, `window_started_at`, `locked_until`) y `auth.password_resets` (`user_id`, `token_hash`, `created_by`, `expires_at`, `used_at`), revocadas de `PUBLIC`, `anon` y `authenticated`.
+- **Protección Anti-Fuerza Bruta (`src/lib/auth/rateLimitCore.ts`, `rateLimit.ts`, `rateLimitCore.test.ts`, `src/app/actions/auth.ts`):**
+  - `checkAuthRateLimit()` / `recordAuthFailure()` / `clearAuthFailures()` con backoff progresivo (5 min → 15 min → 45 min → 1h) evaluado **antes** de `scryptSync` en `signInAction`, `POST /api/invitations/accept` y `POST /api/auth/reset-password`.
+- **Flujo de Invitaciones Atómico (`src/app/api/invitations/accept/route.ts`, `src/app/invite/[token]/page.tsx`, `src/components/AcceptInviteForm.tsx`, `src/app/api/stores/[id]/members/route.ts`):**
+  - Transacción única (`BEGIN ... FOR UPDATE ... COMMIT`) que bloquea y reclama la invitación sin quemar el token si falla el alta o la asignación de tienda.
+  - Auto-login automático (`createSessionForUser`) para cuentas recién creadas, activación de `email_verified = true` al aceptar, e invalidación inmediata de caché (`invalidateSessionCache`) al aceptar invitaciones o cambiar/revocar miembros.
+  - Botón explícito `signOutToLoginAction` en `/invite/[token]` para cambiar de cuenta sin bucles cuando ya hay otra sesión abierta, contraste dual claro/oscuro, toggle mostrar contraseña y `copyTextSafe()` (`src/lib/clipboard.ts`) para portapapeles sin HTTPS.
+- **Gestión Global de Usuarios y Reset de Contraseña en `/admin` (`src/app/api/admin/users/route.ts`, `src/lib/auth/passwordReset.ts`, `src/app/reset-password/[token]/page.tsx`, `src/components/ResetPasswordForm.tsx`, `src/app/api/auth/reset-password/route.ts`, `AdminDirectorySection.tsx`, `SuperAdminConsole.tsx`):**
+  - Generación de enlaces de restablecimiento de un solo uso (SHA-256, 24h) que invalidan sesiones antiguas en `auth.sessions` y limpian bloqueos tras guardar la nueva clave.
+  - Eliminación global de cuentas en `auth.users` con diálogo de confirmación y protecciones estrictas (prohibido auto-eliminarse, eliminar Super Admins o borrar al último `owner` de cualquier tienda).
+
 ## [0.14.3] — 2026-12-01 — Auditoría oficial KuantoKusta KMS (`doc_kuantokusta/`) + Preview XML + Rechazo manual
 
 ### Añadido y Mejorado

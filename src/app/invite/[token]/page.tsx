@@ -33,6 +33,7 @@ export default async function InvitePage({ params }: InvitePageProps) {
   let storeName = "tu tienda";
   let existingAccount = false;
   let loggedInAsInvited = false;
+  let currentSessionEmail: string | null = null;
 
   if (isValid && invite) {
     const [storeRes, existingRes, serverClient] = await Promise.all([
@@ -42,10 +43,11 @@ export default async function InvitePage({ params }: InvitePageProps) {
     ]);
     if (storeRes.data?.name) storeName = storeRes.data.name;
     existingAccount = Boolean(existingRes.data);
-    if (existingAccount) {
-      const { data: sessionData } = await serverClient.auth.getCurrentUser();
+    const { data: sessionData } = await serverClient.auth.getCurrentUser();
+    currentSessionEmail = sessionData?.user?.email ?? null;
+    if (existingAccount && currentSessionEmail) {
       loggedInAsInvited =
-        sessionData?.user?.email?.trim().toLowerCase() === invite.email.trim().toLowerCase();
+        currentSessionEmail.trim().toLowerCase() === invite.email.trim().toLowerCase();
     }
   }
 
@@ -77,6 +79,7 @@ export default async function InvitePage({ params }: InvitePageProps) {
               role={invite.role}
               existingAccount={existingAccount}
               loggedInAsInvited={loggedInAsInvited}
+              currentSessionEmail={currentSessionEmail}
             />
           ) : (
             <div className="space-y-4 text-xs text-muted-foreground">

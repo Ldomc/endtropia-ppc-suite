@@ -6,6 +6,7 @@ import type { AdminStoreRow } from "@/components/AdminDirectorySection";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { copyTextSafe } from "@/lib/clipboard";
 import type { StoreRole } from "@/types/domain";
 
 interface QuickProvisionCardProps {
@@ -223,7 +224,14 @@ export function QuickProvisionCard({ stores, onProvisioned }: QuickProvisionCard
             type="button"
             variant="emerald"
             size="sm"
-            onClick={() => void navigator.clipboard.writeText(inviteUrl)}
+            onClick={async () => {
+              const copied = await copyTextSafe(inviteUrl);
+              setFeedback(
+                copied
+                  ? "Enlace copiado al portapapeles."
+                  : "Copia manualmente el enlace (portapapeles bloqueado sin HTTPS)."
+              );
+            }}
             className="h-7 gap-1 text-[11px]"
           >
             <Copy className="h-3 w-3" />

@@ -1,12 +1,20 @@
+import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { hashInvitationToken } from "@/lib/auth/invitations";
-import { assertSameOriginMutation } from "@/lib/auth/requestGuards";
-import { provisionOrResolveUser } from "@/lib/auth/userProvisioning";
+import { hashPassword } from "@/lib/auth/password";
 import {
-  createInsForgeAdminClient,
-  createInsForgeServerClient,
-} from "@/lib/insforge/server";
+  buildAuthLimitKeys,
+  checkAuthRateLimit,
+  extractClientIp,
+  formatRetryWaitEs,
+  recordAuthFailure,
+} from "@/lib/auth/rateLimit";
+import { assertSameOriginMutation } from "@/lib/auth/requestGuards";
+import { createSessionForUser } from "@/lib/auth/session";
+import { getPgPool } from "@/lib/db/pool";
+import { createInsForgeServerClient } from "@/lib/insforge/server";
+import { invalidateSessionCache } from "@/lib/stores/getAccessibleStores";
 import type { StoreRole } from "@/types/domain";
 
 const ROLE_RANK: Record<StoreRole, number> = { viewer: 1, admin: 2, owner: 3 };
@@ -16,18 +24,28 @@ const acceptSchema = z.object({
   password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres.").max(128).optional(),
 });
 
-interface ClaimedInvite {
+interface LockedInviteRow {
   id: string;
   store_id: string;
   email: string;
   role: StoreRole;
   expires_at: string;
+  accepted_at: string | null;
 }
 
 export async function POST(request: NextRequest) {
   const csrf = assertSameOriginMutation(request);
   if (!csrf.ok) {
     return NextResponse.json({ error: csrf.error }, { status: csrf.status });
+  }
+
+  const ipKeys = buildAuthLimitKeys("invite_accept", { ip: extractClientIp(request.headers) });
+  const rateCheck = await checkAuthRateLimit(ipKeys);
+  if (!rateCheck.allowed) {
+    return NextResponse.json(
+      { error: `Demasiados intentos. Espera ${formatRetryWaitEs(rateCheck.retryAfterSeconds)}.` },
+      { status: 429 }
+    );
   }
 
   const body = await request.json().catch(() => null);
@@ -39,102 +57,121 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const admin = createInsForgeAdminClient();
   const tokenHash = hashInvitationToken(parsed.data.token);
+  const pool = getPgPool();
+  const client = await pool.connect();
 
-  // Peek first to verify authentication requirement for already-registered users before consuming token
-  const { data: preview } = await admin.database
-    .from("store_invitations")
-    .select("id, email, expires_at, accepted_at")
-    .eq("token_hash", tokenHash)
-    .maybeSingle();
+  try {
+    await client.query("BEGIN");
 
-  if (!preview || preview.accepted_at || new Date(preview.expires_at).getTime() <= Date.now()) {
-    return NextResponse.json(
-      { error: "Esta invitación no existe, ya fue utilizada o ha caducado." },
-      { status: 410 }
+    const invRes = await client.query<LockedInviteRow>(
+      `
+        SELECT id, store_id, email, role, expires_at, accepted_at
+        FROM public.store_invitations
+        WHERE token_hash = $1
+        FOR UPDATE
+      `,
+      [tokenHash]
     );
-  }
 
-  const { data: existingUserId } = await admin.database.rpc("resolve_user_id_by_email", {
-    p_email: preview.email,
-  });
-
-  if (existingUserId) {
-    const insforge = await createInsForgeServerClient();
-    const { data: sessionData } = await insforge.auth.getCurrentUser();
-    const sessionEmail = sessionData?.user?.email?.trim().toLowerCase();
-    if (!sessionData?.user || sessionEmail !== preview.email.trim().toLowerCase()) {
+    const invite = invRes.rows[0];
+    if (!invite || invite.accepted_at || new Date(invite.expires_at).getTime() <= Date.now()) {
+      await client.query("ROLLBACK");
+      await recordAuthFailure(ipKeys, { maxAttempts: 10, windowSeconds: 900 });
       return NextResponse.json(
-        {
-          error:
-            "Este correo ya tiene cuenta. Inicia sesión primero con ese correo para aceptar la invitación.",
-        },
-        { status: 401 }
+        { error: "Esta invitación no existe, ya fue utilizada o ha caducado." },
+        { status: 410 }
       );
     }
-  } else if (!parsed.data.password) {
-    return NextResponse.json(
-      { error: "Introduce una contraseña de al menos 8 caracteres." },
-      { status: 400 }
+
+    const normalizedEmail = invite.email.trim().toLowerCase();
+    const existingRes = await client.query<{ id: string; email_verified: boolean }>(
+      "SELECT id, email_verified FROM auth.users WHERE lower(email) = $1 LIMIT 1",
+      [normalizedEmail]
     );
-  }
+    const existingUser = existingRes.rows[0];
+    let userId: string;
 
-  // Atomically claim the single-use invitation (eliminates TOCTOU race)
-  const { data: claimedRows, error: claimError } = await admin.database.rpc(
-    "claim_store_invitation",
-    { p_token_hash: tokenHash }
-  );
+    if (existingUser) {
+      const insforge = await createInsForgeServerClient();
+      const { data: sessionData } = await insforge.auth.getCurrentUser();
+      const sessionEmail = sessionData?.user?.email?.trim().toLowerCase();
+      if (!sessionData?.user || sessionEmail !== normalizedEmail) {
+        await client.query("ROLLBACK");
+        return NextResponse.json(
+          {
+            error:
+              "Este correo ya tiene cuenta. Inicia sesión primero con ese correo para aceptar la invitación.",
+          },
+          { status: 401 }
+        );
+      }
+      userId = existingUser.id;
+      if (!existingUser.email_verified) {
+        await client.query("UPDATE auth.users SET email_verified = true WHERE id = $1", [userId]);
+      }
+    } else {
+      if (!parsed.data.password) {
+        await client.query("ROLLBACK");
+        return NextResponse.json(
+          { error: "Introduce una contraseña de al menos 8 caracteres." },
+          { status: 400 }
+        );
+      }
+      const passwordHash = hashPassword(parsed.data.password);
+      const inserted = await client.query<{ id: string }>(
+        `
+          INSERT INTO auth.users (email, password_hash, email_verified)
+          VALUES ($1, $2, true)
+          RETURNING id
+        `,
+        [normalizedEmail, passwordHash]
+      );
+      const newId = inserted.rows[0]?.id;
+      if (!newId) {
+        await client.query("ROLLBACK");
+        return NextResponse.json({ error: "No se pudo registrar la cuenta." }, { status: 500 });
+      }
+      userId = newId;
+    }
 
-  const claimedList = Array.isArray(claimedRows)
-    ? (claimedRows as ClaimedInvite[])
-    : claimedRows
-      ? [claimedRows as ClaimedInvite]
-      : [];
-  const invite = claimedList[0];
+    await client.query("UPDATE public.store_invitations SET accepted_at = now() WHERE id = $1", [
+      invite.id,
+    ]);
 
-  if (claimError || !invite) {
-    return NextResponse.json(
-      { error: "Esta invitación ya fue utilizada o ha caducado." },
-      { status: 410 }
+    const currentMemberRes = await client.query<{ role: StoreRole }>(
+      "SELECT role FROM public.store_members WHERE store_id = $1 AND user_id = $2 LIMIT 1",
+      [invite.store_id, userId]
     );
-  }
+    const existingRole = currentMemberRes.rows[0]?.role;
+    const targetRole =
+      existingRole && ROLE_RANK[existingRole] > ROLE_RANK[invite.role]
+        ? existingRole
+        : invite.role;
 
-  const provisioned = await provisionOrResolveUser({
-    email: invite.email,
-    password: parsed.data.password,
-    autoVerifyEmail: true,
-  });
-
-  if (!provisioned.ok) {
-    return NextResponse.json({ error: provisioned.error }, { status: provisioned.status });
-  }
-
-  // Never downgrade an existing higher-privilege role (e.g., stale viewer invite vs owner)
-  const { data: currentMember } = await admin.database
-    .from("store_members")
-    .select("role")
-    .eq("store_id", invite.store_id)
-    .eq("user_id", provisioned.userId)
-    .maybeSingle();
-
-  const existingRole = currentMember?.role as StoreRole | undefined;
-  const targetRole =
-    existingRole && ROLE_RANK[existingRole] > ROLE_RANK[invite.role]
-      ? existingRole
-      : invite.role;
-
-  const { error: memberError } = await admin.database
-    .from("store_members")
-    .upsert(
-      [{ store_id: invite.store_id, user_id: provisioned.userId, role: targetRole }],
-      { onConflict: "store_id,user_id" }
+    await client.query(
+      `
+        INSERT INTO public.store_members (store_id, user_id, role)
+        VALUES ($1, $2, $3)
+        ON CONFLICT (store_id, user_id) DO UPDATE SET role = EXCLUDED.role
+      `,
+      [invite.store_id, userId, targetRole]
     );
 
-  if (memberError) {
-    console.error("[invitations/accept] member upsert error:", memberError.message);
-    return NextResponse.json({ error: "No se pudo asignar el acceso a la tienda." }, { status: 500 });
-  }
+    await client.query("COMMIT");
 
-  return NextResponse.json({ ok: true, email: invite.email });
+    invalidateSessionCache(userId);
+    if (!existingUser) {
+      const cookieStore = await cookies();
+      await createSessionForUser(userId, cookieStore, request.headers);
+    }
+
+    return NextResponse.json({ ok: true, email: normalizedEmail, autoSignedIn: !existingUser });
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    console.error("[invitations/accept] error:", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "No se pudo activar la invitación." }, { status: 500 });
+  } finally {
+    client.release();
+  }
 }

@@ -4,6 +4,14 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { verifyPassword } from "@/lib/auth/password";
+import {
+  buildAuthLimitKeys,
+  checkAuthRateLimit,
+  clearAuthFailures,
+  extractClientIp,
+  formatRetryWaitEs,
+  recordAuthFailure,
+} from "@/lib/auth/rateLimit";
 import { sanitizeNextPath } from "@/lib/auth/redirects";
 import {
   createSessionForUser,
@@ -38,6 +46,19 @@ export async function signInAction(
   }
 
   const normalizedEmail = parsed.data.email.trim().toLowerCase();
+  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
+  const clientIp = extractClientIp(reqHeaders);
+  const limitKeys = buildAuthLimitKeys("login", { email: normalizedEmail, ip: clientIp });
+
+  const limitCheck = await checkAuthRateLimit(limitKeys);
+  if (!limitCheck.allowed) {
+    return {
+      error: `Demasiados intentos fallidos. Espera ${formatRetryWaitEs(
+        limitCheck.retryAfterSeconds
+      )} antes de volver a intentarlo.`,
+    };
+  }
+
   const pool = getPgPool();
   const res = await pool.query<{ id: string; password_hash: string; email_verified: boolean }>(
     `
@@ -51,12 +72,20 @@ export async function signInAction(
 
   const user = res.rows[0];
   if (!user || !user.email_verified || !verifyPassword(parsed.data.password, user.password_hash)) {
+    const lockedFor = await recordAuthFailure(limitKeys, { maxAttempts: 5, windowSeconds: 900 });
+    if (lockedFor > 0) {
+      return {
+        error: `Demasiados intentos fallidos. Cuenta bloqueada temporalmente durante ${formatRetryWaitEs(
+          lockedFor
+        )}.`,
+      };
+    }
     return {
       error: "Correo o contraseña incorrectos, o cuenta pendiente de verificación.",
     };
   }
 
-  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
+  await clearAuthFailures([`login:email:${normalizedEmail}`]);
   await createSessionForUser(user.id, cookieStore, reqHeaders);
   invalidateSessionCache(user.id);
   redirect(sanitizeNextPath(parsed.data.next));
@@ -70,4 +99,16 @@ export async function signOutAction(): Promise<void> {
     invalidateSessionCache(currentUser.id);
   }
   redirect("/login");
+}
+
+export async function signOutToLoginAction(formData: FormData): Promise<void> {
+  const rawNext = typeof formData.get("next") === "string" ? String(formData.get("next")) : "/";
+  const safeNext = sanitizeNextPath(rawNext);
+  const [cookieStore, reqHeaders] = await Promise.all([cookies(), headers()]);
+  const currentUser = await getCurrentSessionUser(cookieStore);
+  await revokeCurrentSession(cookieStore, reqHeaders);
+  if (currentUser?.id) {
+    invalidateSessionCache(currentUser.id);
+  }
+  redirect(`/login?next=${encodeURIComponent(safeNext)}`);
 }

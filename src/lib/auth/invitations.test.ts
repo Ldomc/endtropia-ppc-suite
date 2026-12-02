@@ -3,6 +3,7 @@ import test from "node:test";
 import { isHttpsRequest } from "./cookieSecurity.ts";
 import {
   buildInviteUrl,
+  buildResetUrl,
   generateInvitationToken,
   hashInvitationToken,
   isPublicSignupEnabled,
@@ -24,10 +25,14 @@ test("isPublicSignupEnabled defaults to false unless explicitly true", () => {
   assert.equal(isPublicSignupEnabled(" TRUE "), true);
 });
 
-test("buildInviteUrl strips trailing slashes and encodes token", () => {
+test("buildInviteUrl and buildResetUrl strip trailing slashes and encode token", () => {
   assert.equal(
     buildInviteUrl("https://hub.drxo.es///", "abc_123-xyz"),
     "https://hub.drxo.es/invite/abc_123-xyz"
+  );
+  assert.equal(
+    buildResetUrl("https://hub.endtropia.com/", "rst_999"),
+    "https://hub.endtropia.com/reset-password/rst_999"
   );
 });
 

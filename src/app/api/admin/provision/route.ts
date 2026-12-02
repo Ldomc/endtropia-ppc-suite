@@ -11,6 +11,7 @@ import {
 } from "@/lib/auth/userProvisioning";
 import { createInsForgeAdminClient } from "@/lib/insforge/server";
 import { requireSuperAdmin } from "@/lib/stores/adminAuth";
+import { invalidateSessionCache } from "@/lib/stores/getAccessibleStores";
 import { slugifyStoreName } from "@/lib/stores/pluginGenerator";
 import { assertSafeExternalUrl } from "@/lib/stores/urlSafety";
 import type { Store } from "@/types/domain";
@@ -149,6 +150,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  invalidateSessionCache(provisioned.userId);
+
   return NextResponse.json(
     { ok: true, mode: provisioned.created ? "created" : "assigned", storeId: targetStoreId },
     { status: 201, headers: { "Cache-Control": "no-store" } }
@@ -172,10 +175,12 @@ export async function DELETE(request: NextRequest) {
   }
 
   const admin = createInsForgeAdminClient();
-  const { error } = await admin.database
+  const { data: deletedMember, error } = await admin.database
     .from("store_members")
     .delete()
-    .eq("id", memberId);
+    .eq("id", memberId)
+    .select("user_id")
+    .maybeSingle();
 
   if (error) {
     const isLastOwner = error.message.toLowerCase().includes("last owner");
@@ -188,6 +193,10 @@ export async function DELETE(request: NextRequest) {
       },
       { status: isLastOwner ? 400 : 500 }
     );
+  }
+
+  if (deletedMember?.user_id) {
+    invalidateSessionCache(String(deletedMember.user_id));
   }
 
   return NextResponse.json({ ok: true });

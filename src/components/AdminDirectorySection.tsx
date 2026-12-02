@@ -1,8 +1,17 @@
 "use client";
 
-import { Crown, Search, Store, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Crown, KeyRound, Search, Store, Trash2, UserX } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import type { StoreRole } from "@/types/domain";
 
 export interface AdminStoreRow {
@@ -33,8 +42,11 @@ interface AdminDirectorySectionProps {
   onQueryChange: (q: string) => void;
   stores: AdminStoreRow[];
   users: AdminUserRow[];
+  busyUserId: string | null;
   onAssignSelfOwner: (storeId: string) => void;
   onRevokeMembership: (memberId: string) => void;
+  onGenerateResetLink: (user: AdminUserRow) => void;
+  onDeleteGlobalUser: (user: AdminUserRow) => Promise<void>;
 }
 
 export function AdminDirectorySection({
@@ -42,9 +54,26 @@ export function AdminDirectorySection({
   onQueryChange,
   stores,
   users,
+  busyUserId,
   onAssignSelfOwner,
   onRevokeMembership,
+  onGenerateResetLink,
+  onDeleteGlobalUser,
 }: AdminDirectorySectionProps) {
+  const [confirmUser, setConfirmUser] = useState<AdminUserRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  async function handleConfirmDelete() {
+    if (!confirmUser) return;
+    setDeleting(true);
+    try {
+      await onDeleteGlobalUser(confirmUser);
+      setConfirmUser(null);
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div className="relative">
@@ -60,7 +89,6 @@ export function AdminDirectorySection({
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Stores list */}
         <section className="relative overflow-hidden rounded-2xl border border-border bg-card/60 p-5 shadow-sm dark:shadow-lg backdrop-blur-sm space-y-3">
           <header className="flex items-center justify-between border-b border-border/70 pb-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
@@ -73,7 +101,10 @@ export function AdminDirectorySection({
           </header>
           <ul className="divide-y divide-border/60 text-xs">
             {stores.map((s) => (
-              <li key={s.id} className="flex items-center justify-between gap-2 py-3 transition-colors hover:bg-muted/40 px-2 rounded-lg">
+              <li
+                key={s.id}
+                className="flex items-center justify-between gap-2 py-3 transition-colors hover:bg-muted/40 px-2 rounded-lg"
+              >
                 <div>
                   <p className="font-semibold text-foreground">{s.name}</p>
                   <p className="font-mono text-[11px] text-muted-foreground">
@@ -94,7 +125,6 @@ export function AdminDirectorySection({
           </ul>
         </section>
 
-        {/* Users list */}
         <section className="relative overflow-hidden rounded-2xl border border-border bg-card/60 p-5 shadow-sm dark:shadow-lg backdrop-blur-sm space-y-3">
           <header className="flex items-center justify-between border-b border-border/70 pb-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
@@ -106,42 +136,116 @@ export function AdminDirectorySection({
             </Badge>
           </header>
           <ul className="divide-y divide-border/60 text-xs">
-            {users.map((u) => (
-              <li key={u.id} className="space-y-2 py-3 px-2 rounded-lg hover:bg-muted/40 transition-colors">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-foreground font-medium">{u.email}</span>
-                  {u.is_super_admin ? (
-                    <Badge variant="warning" className="px-1.5 py-0 text-[9px] uppercase font-mono">
-                      SUPER ADMIN
-                    </Badge>
-                  ) : null}
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {(u.memberships ?? []).map((m) => (
-                    <span
-                      key={m.member_id}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-[11px] text-foreground"
-                    >
-                      <span>{m.store_name}</span>
-                      <Badge variant="outline" className="px-1 py-0 text-[9px] uppercase font-mono">
-                        {m.role}
-                      </Badge>
-                      <button
+            {users.map((u) => {
+              const isBusy = busyUserId === u.id;
+              return (
+                <li
+                  key={u.id}
+                  className="space-y-2 py-3 px-2 rounded-lg hover:bg-muted/40 transition-colors"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-foreground font-medium">{u.email}</span>
+                      {u.is_super_admin ? (
+                        <Badge variant="warning" className="px-1.5 py-0 text-[9px] uppercase font-mono">
+                          SUPER ADMIN
+                        </Badge>
+                      ) : null}
+                      {!u.email_verified ? (
+                        <Badge variant="secondary" className="px-1.5 py-0 text-[9px] uppercase font-mono">
+                          SIN VERIFICAR
+                        </Badge>
+                      ) : null}
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Button
                         type="button"
-                        onClick={() => onRevokeMembership(m.member_id)}
-                        aria-label={`Quitar ${m.store_name} a ${u.email}`}
-                        className="text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 ml-0.5 transition-colors"
+                        variant="outline"
+                        size="sm"
+                        disabled={isBusy}
+                        onClick={() => onGenerateResetLink(u)}
+                        className="h-7 gap-1 px-2 text-[11px]"
+                        title={`Generar enlace de restablecimiento para ${u.email}`}
                       >
-                        <Trash2 className="h-3 w-3" />
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              </li>
-            ))}
+                        <KeyRound className="h-3 w-3" />
+                        <span>Reset clave</span>
+                      </Button>
+                      {!u.is_super_admin ? (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          disabled={isBusy}
+                          onClick={() => setConfirmUser(u)}
+                          aria-label={`Eliminar cuenta global de ${u.email}`}
+                          className="h-7 px-2 text-[11px] text-muted-foreground hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400"
+                        >
+                          <UserX className="h-3.5 w-3.5" />
+                        </Button>
+                      ) : null}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(u.memberships ?? []).map((m) => (
+                      <span
+                        key={m.member_id}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1 text-[11px] text-foreground"
+                      >
+                        <span>{m.store_name}</span>
+                        <Badge variant="outline" className="px-1 py-0 text-[9px] uppercase font-mono">
+                          {m.role}
+                        </Badge>
+                        <button
+                          type="button"
+                          onClick={() => onRevokeMembership(m.member_id)}
+                          aria-label={`Quitar ${m.store_name} a ${u.email}`}
+                          className="text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 ml-0.5 transition-colors"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </section>
       </div>
+
+      <Dialog open={Boolean(confirmUser)} onOpenChange={(open) => !open && setConfirmUser(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Eliminar cuenta de usuario</DialogTitle>
+            <DialogDescription>
+              Vas a eliminar permanentemente la cuenta global{" "}
+              <code className="font-mono font-semibold text-foreground">
+                {confirmUser?.email}
+              </code>{" "}
+              de <code className="font-mono">auth.users</code>, sus sesiones activas y todos sus
+              accesos a tiendas. Esta acción no se puede deshacer.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={deleting}
+              onClick={() => setConfirmUser(null)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={deleting}
+              onClick={handleConfirmDelete}
+            >
+              {deleting ? "Eliminando..." : "Eliminar cuenta permanentemente"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

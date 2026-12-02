@@ -6,6 +6,7 @@ import {
 } from "@/lib/auth/requestGuards";
 import { createStoreInvitationRecord } from "@/lib/auth/userProvisioning";
 import { createInsForgeAdminClient } from "@/lib/insforge/server";
+import { invalidateSessionCache } from "@/lib/stores/getAccessibleStores";
 import { requireStoreRole } from "@/lib/stores/storeAuth";
 import type { StoreRole } from "@/types/domain";
 
@@ -137,11 +138,13 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
   const admin = createInsForgeAdminClient();
   // DB trigger trg_store_members_protect_last_owner enforces atomic >=1 owner invariant
-  const { error } = await admin.database
+  const { data: updatedMember, error } = await admin.database
     .from("store_members")
     .update({ role: parsed.data.role })
     .eq("id", parsed.data.member_id)
-    .eq("store_id", storeId);
+    .eq("store_id", storeId)
+    .select("user_id")
+    .maybeSingle();
 
   if (error) {
     const isLastOwner = error.message.toLowerCase().includes("last owner");
@@ -154,6 +157,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       },
       { status: isLastOwner ? 400 : 500 }
     );
+  }
+  if (updatedMember?.user_id) {
+    invalidateSessionCache(String(updatedMember.user_id));
   }
   return NextResponse.json({ ok: true });
 }
@@ -186,11 +192,13 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: "Valid member_id required." }, { status: 400 });
   }
 
-  const { error } = await admin.database
+  const { data: deletedMember, error } = await admin.database
     .from("store_members")
     .delete()
     .eq("id", memberId)
-    .eq("store_id", storeId);
+    .eq("store_id", storeId)
+    .select("user_id")
+    .maybeSingle();
 
   if (error) {
     const isLastOwner = error.message.toLowerCase().includes("last owner");
@@ -203,6 +211,9 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
       },
       { status: isLastOwner ? 400 : 500 }
     );
+  }
+  if (deletedMember?.user_id) {
+    invalidateSessionCache(String(deletedMember.user_id));
   }
   return NextResponse.json({ ok: true });
 }

@@ -13,7 +13,15 @@ export function isPublicSignupEnabled(envValue: string | undefined): boolean {
   return envValue?.trim().toLowerCase() === "true";
 }
 
-export function buildInviteUrl(origin: string, token: string): string {
+function buildTokenUrl(origin: string, pathPrefix: string, token: string): string {
   const cleanOrigin = origin.replace(/\/+$/, "");
-  return `${cleanOrigin}/invite/${encodeURIComponent(token)}`;
+  return `${cleanOrigin}${pathPrefix}/${encodeURIComponent(token)}`;
+}
+
+export function buildInviteUrl(origin: string, token: string): string {
+  return buildTokenUrl(origin, "/invite", token);
+}
+
+export function buildResetUrl(origin: string, token: string): string {
+  return buildTokenUrl(origin, "/reset-password", token);
 }

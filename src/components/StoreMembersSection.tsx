@@ -5,6 +5,7 @@ import { Copy, Link2, Trash2, UserPlus, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { copyTextSafe } from "@/lib/clipboard";
 import type { StoreRole } from "@/types/domain";
 
 interface MemberItem {
@@ -81,6 +82,8 @@ export function StoreMembersSection({
         );
       }
       await loadMembers();
+    } catch {
+      setFeedback("Error de red al generar la invitación.");
     } finally {
       setBusy(false);
     }
@@ -193,7 +196,14 @@ export function StoreMembersSection({
             type="button"
             variant="emerald"
             size="sm"
-            onClick={() => void navigator.clipboard.writeText(lastInviteUrl)}
+            onClick={async () => {
+              const copied = await copyTextSafe(lastInviteUrl);
+              setFeedback(
+                copied
+                  ? "Enlace copiado al portapapeles."
+                  : "Copia manualmente el enlace (portapapeles bloqueado sin HTTPS)."
+              );
+            }}
             className="h-7 gap-1 text-[11px]"
           >
             <Copy className="h-3 w-3" />
