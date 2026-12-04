@@ -88,4 +88,9 @@ test("endtropia-woo-connector template captures and propagates raw click_id toke
   assert.ok(php.includes("calculate_totals(true)"));
   assert.ok(php.includes("wc_maybe_reduce_stock_levels"));
   assert.ok(php.includes("updated_stocks"));
+
+  // 6. Supports whitelisted stock_status filter in catalog-feed
+  assert.ok(php.includes("get_param('stock_status')"));
+  assert.ok(php.includes("['instock', 'outofstock', 'onbackorder']"));
+  assert.ok(php.includes("lookup.stock_status IN"));
 });

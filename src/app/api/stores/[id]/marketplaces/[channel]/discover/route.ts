@@ -11,6 +11,7 @@ import {
   resolveMiraklEffectiveBaseUrl,
   validateCustomMiraklUrl,
 } from "@/lib/marketplaces/mirakl/platformDiscovery";
+import { pickMiraklCustomUrlForEnv } from "@/lib/marketplaces/mirakl/types";
 import { requireStoreRole } from "@/lib/stores/storeAuth";
 
 interface RouteContext {
@@ -68,17 +69,17 @@ export async function POST(request: NextRequest, context: RouteContext) {
   }
 
   const existingExtra = ((cfgRes.data?.extra_settings as Record<string, unknown>) || {});
+  const env = parsedBody.data.environment ?? (cfgRes.data?.environment as "test" | "prod") ?? "test";
   const rawCustomUrl =
     parsedBody.data.custom_api_url !== undefined
       ? parsedBody.data.custom_api_url
-      : existingExtra.custom_api_url;
+      : pickMiraklCustomUrlForEnv(existingExtra, env);
 
   const urlCheck = validateCustomMiraklUrl(rawCustomUrl);
   if (!urlCheck.ok) {
     return NextResponse.json({ error: urlCheck.error }, { status: 400 });
   }
 
-  const env = parsedBody.data.environment ?? (cfgRes.data?.environment as "test" | "prod") ?? "test";
   const shopId =
     parsedBody.data.shop_id !== undefined ? parsedBody.data.shop_id : cfgRes.data?.shop_id ?? null;
 
@@ -94,9 +95,10 @@ export async function POST(request: NextRequest, context: RouteContext) {
 
   try {
     const result = await discoverMiraklPlatformMetadata({ baseUrl, apiKey, shopId });
+    const envUrlKey = env === "prod" ? "prod_api_url" : "test_api_url";
     const nextExtra: Record<string, unknown> = {
       ...existingExtra,
-      ...(urlCheck.url ? { custom_api_url: urlCheck.url } : {}),
+      ...(parsedBody.data.custom_api_url !== undefined ? { [envUrlKey]: urlCheck.url } : {}),
       discovered_states: result.states,
       discovered_offer_fields: result.additionalFields,
       recommended_csv_profile: result.recommendedCsvProfile,

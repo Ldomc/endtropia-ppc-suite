@@ -2,7 +2,14 @@
 // Formats semicolon-delimited RFC 4180 CSV with inventory safety, category filtering and price rules
 
 import type { MiraklCsvProfile } from "../registry.ts";
-import type { CategoryMarginRule, MarketplaceConfigInput, SyncSummary } from "./types.ts";
+import {
+  resolveMiraklCanonConfig,
+  resolveMiraklCsvProfile,
+  resolveMiraklDefaultVatRate,
+  type CategoryMarginRule,
+  type MarketplaceConfigInput,
+  type SyncSummary,
+} from "./types.ts";
 import { resolveOfferEan } from "./eanWaterfall.ts";
 import { buildCategoryHierarchyIndex, type StoreCategoryNode } from "./categoryTree.ts";
 import { formatMiraklCsvRow, getMiraklCsvHeader } from "./csvProfiles.ts";
@@ -11,6 +18,7 @@ import {
   isProductInCategoryFilter,
   resolveCategoryMarkupPct,
   resolveConditionStateCode,
+  resolveMiraklCanon,
   resolveMiraklOfferPricing,
   resolveMiraklVatRate,
   type ConditionResolution,
@@ -21,6 +29,7 @@ export {
   isProductInCategoryFilter,
   resolveCategoryMarkupPct,
   resolveConditionStateCode,
+  resolveMiraklCanon,
   resolveMiraklOfferPricing,
   resolveMiraklVatRate,
   type ConditionResolution,
@@ -84,21 +93,22 @@ export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCs
     storeCategories = [],
     channelLabel = "PcComponentes",
     csvProfile = "standard",
-    defaultStrikePriceType = "recommended-retail-price",
+    defaultStrikePriceType = "lowest-prior-price-according-to-state-law",
   } = params;
 
   const hierarchyIndex =
     storeCategories.length > 0 ? buildCategoryHierarchyIndex(storeCategories) : undefined;
-  const isMediaMarkt = csvProfile === "mediamarkt";
+  const effectiveCsvProfile = resolveMiraklCsvProfile(csvProfile, config.extra_settings);
+  const isMediaMarkt = effectiveCsvProfile === "mediamarkt";
   const includeDiscountColumn = isMediaMarkt && config.price_strategy === "dual_strike";
-  const header = getMiraklCsvHeader(csvProfile, includeDiscountColumn);
+  const header = getMiraklCsvHeader(effectiveCsvProfile, includeDiscountColumn);
 
   const configuredStrikeType = String(
     config.extra_settings?.strike_price_type ?? defaultStrikePriceType
   ).trim();
   const strikePriceType = configuredStrikeType || defaultStrikePriceType;
-  // ponytail: canon fijo '0'; parametrizar por categoría si aplica canon digital distinto
-  const canon = "0";
+  const defaultVatRate = resolveMiraklDefaultVatRate(config.extra_settings);
+  const { defaultCanonEur, canonNewOnly } = resolveMiraklCanonConfig(config.extra_settings);
 
   const rows: string[] = [];
   const exportedProductIds: string[] = [];
@@ -202,12 +212,24 @@ export function buildMiraklOfferCsv(params: BuildMiraklCsvParams): BuildMiraklCs
     const quantity = isOff ? 0 : availableStock;
     const productId = eanResult.ean || String(product.woo_product_id);
     const leadtime = config.leadtime_to_ship || 1;
-    const tipoIva =
-      csvProfile === "standard" ? "21" : resolveMiraklVatRate(product.vat_type, product.attributes);
+    const isStandardProfile = effectiveCsvProfile === "standard";
+    const canon = isStandardProfile
+      ? "0"
+      : resolveMiraklCanon({
+          productAttrs: product.attributes,
+          stateCode: condRes.stateCode,
+          defaultCanonEur,
+          canonNewOnly,
+          categoryMargins,
+          hierarchyIndex,
+        });
+    const tipoIva = isStandardProfile
+      ? "21"
+      : resolveMiraklVatRate(product.vat_type, product.attributes, defaultVatRate);
 
     rows.push(
       formatMiraklCsvRow({
-        csvProfile,
+        csvProfile: effectiveCsvProfile,
         includeDiscountColumn,
         offerSku,
         productId,

@@ -8,12 +8,9 @@ import type { StoreCategoryNode } from "./categoryTree";
 import { MiraklMmpClient } from "./client";
 import { resolveMiraklEffectiveBaseUrl } from "./platformDiscovery";
 import {
-  buildMiraklOfferCsv,
-  type ChannelOverrideItem,
-  type ProductCatalogItem,
-  type ProductCsvError,
+  buildMiraklOfferCsv, type ChannelOverrideItem, type ProductCatalogItem, type ProductCsvError,
 } from "./csvBuilder";
-import { marketplaceConfigSchema, type SyncStatus, type SyncSummary } from "./types";
+import { marketplaceConfigSchema, resolveMiraklCsvProfile, type SyncStatus, type SyncSummary } from "./types";
 
 type AdminClient = ReturnType<typeof createInsForgeAdminClient>;
 
@@ -111,8 +108,7 @@ export async function refreshMiraklImportStatus(params: {
   }
 
   try {
-    const customUrl = (config.extra_settings as Record<string, unknown> | null)?.custom_api_url;
-    const baseUrlOverride = resolveMiraklEffectiveBaseUrl(channelKey, config.environment ?? "test", customUrl);
+    const baseUrlOverride = resolveMiraklEffectiveBaseUrl(channelKey, config.environment ?? "test", config.extra_settings);
     const client = new MiraklMmpClient({
       apiKey: cred.api_key.trim(),
       channelKey,
@@ -195,7 +191,7 @@ export async function executeMiraklChannelSync(params: {
   });
   let baseUrlOverride: string;
   try {
-    baseUrlOverride = resolveMiraklEffectiveBaseUrl(channelKey, config.environment, config.extra_settings?.custom_api_url);
+    baseUrlOverride = resolveMiraklEffectiveBaseUrl(channelKey, config.environment, config.extra_settings);
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "URL base Mirakl inválida.", statusCode: 400 };
   }
@@ -204,17 +200,8 @@ export async function executeMiraklChannelSync(params: {
 
   const [products, overridesRes, reservationsRes, categoriesRes] = await Promise.all([
     fetchAllStoreProducts(admin, storeId),
-    admin.database
-      .from("product_channel_overrides")
-      .select("product_id, custom_price, safety_stock, publish_status")
-      .eq("store_id", storeId)
-      .eq("channel_key", channelKey),
-    admin.database
-      .from("stock_reservations")
-      .select("product_id, quantity")
-      .eq("store_id", storeId)
-      .eq("status", "reserved")
-      .gt("expires_at", nowIso),
+    admin.database.from("product_channel_overrides").select("product_id, custom_price, safety_stock, publish_status").eq("store_id", storeId).eq("channel_key", channelKey),
+    admin.database.from("stock_reservations").select("product_id, quantity").eq("store_id", storeId).eq("status", "reserved").gt("expires_at", nowIso),
     admin.database.rpc("get_store_categories", { p_store_id: storeId }),
   ]);
 
@@ -240,7 +227,7 @@ export async function executeMiraklChannelSync(params: {
     config,
     storeCategories,
     channelLabel: channelDef.label,
-    csvProfile: channelDef.csvProfile,
+    csvProfile: resolveMiraklCsvProfile(channelDef.csvProfile, config.extra_settings),
     defaultStrikePriceType: channelDef.defaultStrikePriceType,
   });
 

@@ -1,7 +1,7 @@
 // Endtropia Hub — Marketplaces UI Types
 
 import type { ChannelCatalogEntry } from "@/lib/marketplaces/channelCatalog";
-import type { MiraklStrikePriceOption } from "@/lib/marketplaces/registry";
+import type { MiraklCsvProfile, MiraklStrikePriceOption } from "@/lib/marketplaces/registry";
 import type { StoreMarketplaceConfigPublic, SyncSummary } from "@/lib/marketplaces/mirakl/types";
 
 export interface ConditionOption {
@@ -80,11 +80,17 @@ export interface PricingMarginCardProps {
   roundStrategy: "exact" | "95" | "99";
   minStockThreshold: number;
   leadtimeToShip: number;
+  defaultLeadtimeToShip?: number;
   requireValidEan: boolean;
   supportsStrikePrice?: boolean;
+  supportsFiscalFields?: boolean;
   strikePriceType?: string;
   strikePriceTypeOptions?: MiraklStrikePriceOption[];
+  defaultCanonEur?: number;
+  canonNewOnly?: boolean;
+  defaultVatRate?: string;
   onStrikePriceTypeChange?: (value: string) => void;
+  onExtraSettingsChange?: (patch: Record<string, unknown>) => void;
   onChange: (patch: Partial<StoreMarketplaceConfigPublic>) => void;
   changedFields?: Set<string>;
   disabled?: boolean;
@@ -110,15 +116,24 @@ export interface CategoryFilterCardProps {
   onToggle?: () => void;
 }
 
+export interface CategoryMarginEntry {
+  rate_new: number;
+  rate_refurbished?: number;
+  canon_eur?: number;
+}
+
 export interface CategoryCommissionsCardProps {
-  categoryMargins: Record<string, { rate_new: number; rate_refurbished?: number }>;
+  categoryMargins: Record<string, CategoryMarginEntry>;
   defaultMarkupPct: number;
+  supportsCanon?: boolean;
   storeId: string;
-  onChange: (margins: Record<string, { rate_new: number; rate_refurbished?: number }>) => void;
+  onChange: (margins: Record<string, CategoryMarginEntry>) => void;
   disabled?: boolean;
   isOpen?: boolean;
   onToggle?: () => void;
 }
+
+export type { MiraklCsvProfile };
 
 export interface SyncStatusCardProps {
   syncStatus: "idle" | "running" | "success" | "failed";

@@ -50,6 +50,28 @@ describe("buildMiraklBackofficeLinks", () => {
     assert.equal(res.links.length, 8);
   });
 
+  it("resolves per-environment prod_api_url and test_api_url from extraSettings", () => {
+    const prodRes = buildMiraklBackofficeLinks({
+      channelKey: "mediamarkt",
+      environment: "prod",
+      extraSettings: {
+        prod_api_url: "https://mediamarktsaturn.mirakl.net",
+        test_api_url: "https://mediamarkt-sandbox.mirakl.net",
+      },
+    });
+    assert.equal(prodRes.origin, "https://mediamarktsaturn.mirakl.net");
+
+    const testRes = buildMiraklBackofficeLinks({
+      channelKey: "mediamarkt",
+      environment: "test",
+      extraSettings: {
+        prod_api_url: "https://mediamarktsaturn.mirakl.net",
+        test_api_url: "https://mediamarkt-sandbox.mirakl.net/path",
+      },
+    });
+    assert.equal(testRes.origin, "https://mediamarkt-sandbox.mirakl.net");
+  });
+
   it("returns empty links for non-Mirakl channels", () => {
     const res = buildMiraklBackofficeLinks({ channelKey: "backmarket" });
     assert.equal(res.origin, null);

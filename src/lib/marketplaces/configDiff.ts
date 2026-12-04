@@ -1,115 +1,18 @@
 // Endtropia Hub — Pure Dirty-State Diff Helper for Marketplace Channel Configurations
 // Tracks unsaved changes per tab and field for sticky save bar & visual field highlights
 
-import type { ChannelTabId } from "./channelCatalog.ts";
-import { getMiraklChannel } from "./registry.ts";
 import type { IdealoConfigPublic } from "./idealo/types.ts";
 import type { KuantoKustaConfigPublic } from "./kuantokusta/types.ts";
 import type { CatalogFeedConfigPublic } from "./catalogFeeds/types.ts";
-import type { StoreMarketplaceConfigPublic } from "./mirakl/types.ts";
+import {
+  computeMiraklConfigDiff,
+  recordConfigChange as recordChange,
+  sameStringSet,
+  stableStringify,
+  type ChannelConfigDiff,
+} from "./mirakl/configDiff.ts";
 
-export interface ChannelConfigDiff {
-  totalChanges: number;
-  byTab: Partial<Record<ChannelTabId, number>>;
-  changedFields: Set<string>;
-}
-
-function stableStringify(value: unknown): string {
-  if (value === null || value === undefined) return "null";
-  if (Array.isArray(value)) {
-    return `[${value.map((v) => stableStringify(v)).join(",")}]`;
-  }
-  if (typeof value === "object") {
-    const entries = Object.entries(value as Record<string, unknown>).sort(([a], [b]) =>
-      a.localeCompare(b)
-    );
-    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableStringify(v)}`).join(",")}}`;
-  }
-  return JSON.stringify(value);
-}
-
-function sameStringSet(a: string[], b: string[]): boolean {
-  if (a.length !== b.length) return false;
-  const sa = [...a].sort();
-  const sb = [...b].sort();
-  return sa.every((val, idx) => val === sb[idx]);
-}
-
-function recordChange(
-  diff: ChannelConfigDiff,
-  field: string,
-  tab?: ChannelTabId
-): void {
-  diff.totalChanges += 1;
-  diff.changedFields.add(field);
-  if (tab) {
-    diff.byTab[tab] = (diff.byTab[tab] ?? 0) + 1;
-  }
-}
-
-export function computeMiraklConfigDiff(
-  saved: StoreMarketplaceConfigPublic | null,
-  draft: StoreMarketplaceConfigPublic | null,
-  pendingApiKey = ""
-): ChannelConfigDiff {
-  const diff: ChannelConfigDiff = { totalChanges: 0, byTab: {}, changedFields: new Set() };
-  if (!saved || !draft) return diff;
-
-  if (saved.enabled !== draft.enabled) recordChange(diff, "enabled");
-
-  // Publicación
-  if (saved.environment !== draft.environment) recordChange(diff, "environment", "publicacion");
-  if ((saved.shop_id ?? "") !== (draft.shop_id ?? "")) recordChange(diff, "shop_id", "publicacion");
-  if (String(saved.extra_settings?.custom_api_url ?? "") !== String(draft.extra_settings?.custom_api_url ?? "")) {
-    recordChange(diff, "custom_api_url", "publicacion");
-  }
-  if (pendingApiKey.trim().length > 0) recordChange(diff, "api_key", "publicacion");
-  if (saved.category_filter_mode !== draft.category_filter_mode) {
-    recordChange(diff, "category_filter_mode", "publicacion");
-  }
-  if (!sameStringSet(saved.selected_categories, draft.selected_categories)) {
-    recordChange(diff, "selected_categories", "publicacion");
-  }
-
-  // Reglas
-  if (Number(saved.price_markup_pct) !== Number(draft.price_markup_pct)) {
-    recordChange(diff, "price_markup_pct", "reglas");
-  }
-  if (saved.price_strategy !== draft.price_strategy) recordChange(diff, "price_strategy", "reglas");
-  if (saved.round_strategy !== draft.round_strategy) recordChange(diff, "round_strategy", "reglas");
-  if (Number(saved.min_stock_threshold) !== Number(draft.min_stock_threshold)) {
-    recordChange(diff, "min_stock_threshold", "reglas");
-  }
-  if (Number(saved.leadtime_to_ship) !== Number(draft.leadtime_to_ship)) {
-    recordChange(diff, "leadtime_to_ship", "reglas");
-  }
-  if (saved.require_valid_ean !== draft.require_valid_ean) {
-    recordChange(diff, "require_valid_ean", "reglas");
-  }
-  if (
-    stableStringify(saved.extra_settings?.category_margins ?? {}) !==
-    stableStringify(draft.extra_settings?.category_margins ?? {})
-  ) {
-    recordChange(diff, "category_margins", "reglas");
-  }
-  const defaultStrike = getMiraklChannel(draft.channel_key)?.defaultStrikePriceType ?? "";
-  if (
-    String(saved.extra_settings?.strike_price_type ?? defaultStrike) !==
-    String(draft.extra_settings?.strike_price_type ?? defaultStrike)
-  ) {
-    recordChange(diff, "strike_price_type", "reglas");
-  }
-
-  // Mapeo de estados
-  if (saved.condition_attribute !== draft.condition_attribute) {
-    recordChange(diff, "condition_attribute", "mapeo");
-  }
-  if (stableStringify(saved.condition_mappings) !== stableStringify(draft.condition_mappings)) {
-    recordChange(diff, "condition_mappings", "mapeo");
-  }
-
-  return diff;
-}
+export { computeMiraklConfigDiff, type ChannelConfigDiff };
 
 export function computeIdealoConfigDiff(
   saved: IdealoConfigPublic | null,

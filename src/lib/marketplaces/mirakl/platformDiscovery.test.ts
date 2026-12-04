@@ -2,6 +2,7 @@
 
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { MiraklMmpClient } from "./client.ts";
 import {
   parseAf01OfferFieldsResponse,
   parseOf61StatesResponse,
@@ -50,6 +51,50 @@ describe("resolveMiraklEffectiveBaseUrl", () => {
       resolveMiraklEffectiveBaseUrl("decathlon", "prod"),
       "https://marketplace-decathlon-eu.mirakl.net"
     );
+    assert.equal(
+      resolveMiraklEffectiveBaseUrl("mediamarkt", "prod", {
+        prod_api_url: "https://mediamarkt.de/api",
+        test_api_url: "https://mediamarkt-sandbox.de",
+      }),
+      "https://mediamarkt.de"
+    );
+    assert.equal(
+      resolveMiraklEffectiveBaseUrl("mediamarkt", "test", {
+        prod_api_url: "https://mediamarkt.de",
+        test_api_url: "https://mediamarkt-sandbox.de/extra",
+      }),
+      "https://mediamarkt-sandbox.de"
+    );
+  });
+});
+
+describe("Mirakl OF01 multipart import_mode", () => {
+  it("sends import_mode inside multipart FormData without ?mode= query param", async () => {
+    const originalFetch = globalThis.fetch;
+    let capturedUrl = "";
+    let capturedImportMode: FormDataEntryValue | null = null;
+
+    globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      capturedUrl = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      if (init?.body instanceof FormData) {
+        capturedImportMode = init.body.get("import_mode");
+      }
+      return new Response(JSON.stringify({ import_id: 98765 }), { status: 201 });
+    }) as typeof fetch;
+
+    try {
+      const client = new MiraklMmpClient({
+        apiKey: "test-key",
+        channelKey: "mediamarkt",
+        environment: "prod",
+      });
+      const res = await client.uploadOffersCsv("sku;price\r\nA;10.00\r\n", "NORMAL");
+      assert.equal(res.import_id, 98765);
+      assert.equal(capturedUrl, "https://mediamarktsaturn.mirakl.net/api/offers/imports");
+      assert.equal(capturedImportMode, "NORMAL");
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 });
 

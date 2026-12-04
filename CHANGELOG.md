@@ -2,6 +2,20 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.14.7] — 2026-12-04 — MediaMarkt & Motor Mirakl Configurable (`OF01 import_mode`, URLs por entorno, Formato CSV, Canon e IVA)
+
+### Añadido y Corregido
+- **Motor Mirakl & Perfiles (`src/lib/marketplaces/registry.ts`, `mirakl/{types,client,platformDiscovery,backofficeLinks,csvProfiles,csvBuilder,syncExecutor,configDiff}.ts`, `shared/{pricing,offerHelpers}.ts`, `configDiff.ts`, `orders/orderAdapters.ts`):**
+  - `MiraklMmpClient.uploadOffersCsv()` (`OF01`): corregido para enviar `import_mode` (`NORMAL`/`REPLACE`) dentro del cuerpo `multipart/form-data` en lugar de query string `?mode=`, alineado con `doc_mirakl/mirakl_mmp_seller_openapi3.json` (`schema_47`) y `flujos/feed global`.
+  - **URLs editables por entorno (`prod_api_url` / `test_api_url`):** `resolveMiraklEffectiveBaseUrl()`, `pickMiraklCustomUrlForEnv()` y `buildMiraklBackofficeLinks()` soportan override HTTPS anti-SSRF independiente para Producción y Sandbox con fallback retrocompatible a `custom_api_url`.
+  - **Formato CSV seleccionable (`csv_profile`) y fiscalidad configurable:** `resolveMiraklCsvProfile()`, `resolveMiraklCanon()` (precedencia atributo → categoría Padre/Hijo → `default_canon_eur`, con exención opcional `canon_new_only` en reacondicionados) y `resolveMiraklVatRate()` con `default_vat_rate` configurable (manteniendo REBU `"0"` automático).
+  - Limpiadas etiquetas oficiales de MediaMarkt (`11 — Nuevo`, `10 — Excelente`, `8 — Muy bueno`, `7 — Bueno`), PhoneHouse (`11/1/2/3`, `defaultLeadtimeToShip: 3`) y Carrefour (`11/10`), eliminado el default hardcodeado de PcComponentes en `marketplaceConfigSchema.condition_mappings`, y alineados los presets CSV verificados desde HTML real (`pccomponentes` → `es_fiscal`, `carrefour` & `phonehouse` → `standard`, `mediamarkt` → `defaultStrikePriceType: "lowest-prior-price-according-to-state-law"`).
+  - Extraído `mirakl/configDiff.ts` para mantener `configDiff.ts` y `syncExecutor.ts` estrictamente `<= 300` líneas.
+- **Rutas API & UI `/marketplaces` (`config/route.ts`, `discover/route.ts`, `error-report/route.ts`, `PcComponentesConfigCard.tsx`, `MiraklDiscoveryPanel.tsx`, `PricingMarginCard.tsx`, `CategoryCommissionsCard.tsx`, `CategoryMarginsTable.tsx`, `MiraklPriceSimulatorCard.tsx`, `SyncStatusCard.tsx`, `MiraklBackofficeLinksCard.tsx`, `MiraklChannelWorkspace.tsx`, `useMiraklChannelState.ts`):**
+  - En *Publicación*: URL editable por entorno activo, selector de formato CSV (`standard` / `es_fiscal` / `mediamarkt`), botón unificado de prueba/detección `OF61/AF01` con aplicación en 1 clic del formato detectado y corrección del falso estado sucio tras `OF61`.
+  - En *Reglas*: `leadtime` dinámico por canal, configuración de `canon` por defecto / exención reacondicionados / `Canon €` por categoría, `default_vat_rate`, simulador operativo también en `prefer_sale` con oferta opcional y resumen compacto en `SyncStatusCard`.
+- **Verificación:** Ampliadas `mediamarktCsv.test.ts`, `platformDiscovery.test.ts`, `backofficeLinks.test.ts` y `configDiff.test.ts`; `npm run check` en verde y todos los archivos modificados en `src/` `<= 300` líneas.
+
 ## [0.14.6] — 2026-12-02 — Gobernanza de Roles (`admin` vs `owner`) y Ocultación de `/admin` al Cliente
 
 ### Añadido y Corregido

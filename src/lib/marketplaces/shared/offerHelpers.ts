@@ -128,19 +128,74 @@ export function isProductInCategoryFilter(
   return mode === "include" ? hasMatch : !hasMatch;
 }
 
-/** Resolves Mirakl Spanish VAT type ("0" for REBU, "21" for standard regime). */
+/** Resolves Mirakl VAT type ("0" for REBU, or configured standard rate such as "21" / "23"). */
 export function resolveMiraklVatRate(
   vatType?: string | null,
-  productAttrs?: Record<string, unknown>
-): "0" | "21" {
+  productAttrs?: Record<string, unknown>,
+  defaultStandardVat = "21"
+): string {
   const rawVat = String(vatType ?? "").trim().toLowerCase();
   if (rawVat === "0" || rawVat === "rebu" || rawVat === "exempt") return "0";
-  if (rawVat === "21") return "21";
+  if (/^\d{1,2}(?:\.\d{1,2})?$/.test(rawVat) && Number(rawVat) <= 35) return rawVat;
 
   const regimen = String(productAttrs?.pa_regimen ?? productAttrs?.regimen ?? "")
     .trim()
     .toLowerCase();
-  return regimen === "rebu" ? "0" : "21";
+  if (regimen === "rebu") return "0";
+
+  const cleanDefault = String(defaultStandardVat ?? "21").trim();
+  return /^\d{1,2}(?:\.\d{1,2})?$/.test(cleanDefault) && Number(cleanDefault) <= 35
+    ? cleanDefault
+    : "21";
+}
+
+/** Resolves Spanish digital levy (canon) from product attr -> category hierarchy -> channel default. */
+export function resolveMiraklCanon(params: {
+  productAttrs: Record<string, unknown>;
+  stateCode: number;
+  defaultCanonEur?: number;
+  canonNewOnly?: boolean;
+  categoryMargins?: Record<string, CategoryMarginRule>;
+  hierarchyIndex?: CategoryHierarchyIndex;
+}): string {
+  const {
+    productAttrs,
+    stateCode,
+    defaultCanonEur = 0,
+    canonNewOnly = true,
+    categoryMargins,
+    hierarchyIndex,
+  } = params;
+
+  if (canonNewOnly && stateCode !== 11) return "0";
+
+  const attrRaw = productAttrs.canon ?? productAttrs.pa_canon;
+  if (attrRaw != null && String(attrRaw).trim() !== "") {
+    const attrNum = Number(String(attrRaw).replace(",", "."));
+    if (Number.isFinite(attrNum) && attrNum >= 0) {
+      return attrNum === 0 ? "0" : attrNum.toFixed(2);
+    }
+  }
+
+  if (categoryMargins && Object.keys(categoryMargins).length > 0) {
+    const layers = getProductCategoryLayers(productAttrs, hierarchyIndex);
+    for (const layerIdentifiers of layers) {
+      let matchedCanon: number | null = null;
+      for (const [key, rule] of Object.entries(categoryMargins)) {
+        if (!layerIdentifiers.has(key.trim().toLowerCase())) continue;
+        if (rule.canon_eur == null || !Number.isFinite(rule.canon_eur) || rule.canon_eur < 0) continue;
+        if (matchedCanon === null || rule.canon_eur > matchedCanon) {
+          matchedCanon = rule.canon_eur;
+        }
+      }
+      if (matchedCanon !== null) {
+        return matchedCanon === 0 ? "0" : matchedCanon.toFixed(2);
+      }
+    }
+  }
+
+  const safeDefault = Number.isFinite(defaultCanonEur) && defaultCanonEur >= 0 ? defaultCanonEur : 0;
+  return safeDefault === 0 ? "0" : safeDefault.toFixed(2);
 }
 
 /**

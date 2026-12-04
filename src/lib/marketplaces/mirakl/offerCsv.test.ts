@@ -12,7 +12,13 @@ import {
 import { marketplaceConfigSchema } from "./types.ts";
 
 describe("csvBuilder", () => {
-  const defaultConfig = marketplaceConfigSchema.parse({});
+  const defaultConfig = marketplaceConfigSchema.parse({
+    condition_mappings: { Nuevo: 11, "Como nuevo": 1, Excelente: 2, Bueno: 3 },
+  });
+
+  it("defaults generic schema condition_mappings to empty object without PcC codes", () => {
+    assert.deepEqual(marketplaceConfigSchema.parse({}).condition_mappings, {});
+  });
 
   it("escapes fields containing semicolons and quotes RFC 4180", () => {
     assert.equal(escapeCsvField("SKU-123"), "SKU-123");

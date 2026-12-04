@@ -2,6 +2,8 @@
 // Strict typing for configurations, credentials, and Mirakl Offer CSV generation
 
 import { z } from "zod";
+import type { MiraklCsvProfile } from "../registry.ts";
+import { resolveMiraklVatRate } from "../shared/offerHelpers.ts";
 
 export const miraklEnvironmentSchema = z.enum(["test", "prod"]);
 export type MiraklEnvironment = z.infer<typeof miraklEnvironmentSchema>;
@@ -18,6 +20,7 @@ export type SyncStatus = z.infer<typeof syncStatusSchema>;
 export const categoryMarginRuleSchema = z.object({
   rate_new: z.coerce.number().min(0).max(95),
   rate_refurbished: z.coerce.number().min(0).max(95).optional(),
+  canon_eur: z.coerce.number().min(0).max(500).optional(),
 });
 export type CategoryMarginRule = z.infer<typeof categoryMarginRuleSchema>;
 
@@ -45,12 +48,7 @@ export const marketplaceConfigSchema = z.object({
   environment: miraklEnvironmentSchema.default("test"),
   shop_id: z.string().nullable().optional(),
   condition_attribute: z.string().default("pa_estado"),
-  condition_mappings: z.record(z.string(), z.coerce.number()).default({
-    Nuevo: 11,
-    "Como nuevo": 1,
-    Excelente: 2,
-    Bueno: 3,
-  }),
+  condition_mappings: z.record(z.string(), z.coerce.number()).default({}),
   ean_priority: z.array(z.string()).default(["ean_pccomponentes", "ean", "global_unique_id"]),
   require_valid_ean: z.boolean().default(true),
   category_filter_mode: z.enum(["all", "include", "exclude"]).default("all"),
@@ -93,4 +91,47 @@ export interface MiraklOfferItem {
   stateCode: number;
   updateDelete: "update" | "delete";
   leadtimeToShip: number;
+}
+
+const VALID_CSV_PROFILES = new Set<MiraklCsvProfile>(["standard", "mediamarkt", "es_fiscal"]);
+
+/** Resolves effective CSV profile allowing per-store override in extra_settings.csv_profile. */
+export function resolveMiraklCsvProfile(
+  defaultProfile: MiraklCsvProfile,
+  extraSettings?: Record<string, unknown> | null
+): MiraklCsvProfile {
+  const raw = String(extraSettings?.csv_profile ?? "").trim() as MiraklCsvProfile;
+  return VALID_CSV_PROFILES.has(raw) ? raw : defaultProfile;
+}
+
+/** Picks per-environment custom Mirakl URL override, falling back to legacy custom_api_url. */
+export function pickMiraklCustomUrlForEnv(
+  extraSettings: Record<string, unknown> | null | undefined,
+  environment: MiraklEnvironment
+): string {
+  if (!extraSettings) return "";
+  const envUrl =
+    environment === "prod" ? extraSettings.prod_api_url : extraSettings.test_api_url;
+  const trimmedEnv = typeof envUrl === "string" ? envUrl.trim() : "";
+  if (trimmedEnv) return trimmedEnv;
+  return typeof extraSettings.custom_api_url === "string"
+    ? extraSettings.custom_api_url.trim()
+    : "";
+}
+
+/** Resolves configurable standard VAT rate string from extra_settings.default_vat_rate. */
+export function resolveMiraklDefaultVatRate(extraSettings?: Record<string, unknown> | null): string {
+  const raw = String(extraSettings?.default_vat_rate ?? "21").trim();
+  return resolveMiraklVatRate(raw || "21", undefined, "21");
+}
+
+/** Resolves configurable digital levy (canon) settings from extra_settings. */
+export function resolveMiraklCanonConfig(extraSettings?: Record<string, unknown> | null): {
+  defaultCanonEur: number;
+  canonNewOnly: boolean;
+} {
+  const num = Number(extraSettings?.default_canon_eur ?? 0);
+  const defaultCanonEur = Number.isFinite(num) && num >= 0 && num <= 500 ? num : 0;
+  const canonNewOnly = extraSettings?.canon_new_only !== false;
+  return { defaultCanonEur, canonNewOnly };
 }

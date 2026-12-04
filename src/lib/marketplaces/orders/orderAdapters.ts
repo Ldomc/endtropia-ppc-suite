@@ -42,7 +42,7 @@ export function buildStoreOrderAdapters(params: {
         const baseUrlOverride = resolveMiraklEffectiveBaseUrl(
           def.key,
           cfg.environment ?? "test",
-          cfg.extra_settings?.custom_api_url
+          cfg.extra_settings
         );
         adapters.push(
           new MiraklOrderAdapter({

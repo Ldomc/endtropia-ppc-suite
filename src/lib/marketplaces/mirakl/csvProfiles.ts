@@ -15,7 +15,7 @@ export interface FormatMiraklCsvRowParams {
   stateCode: number;
   leadtime: number;
   canon: string;
-  tipoIva: "0" | "21";
+  tipoIva: string;
   strikePriceType: string;
 }
 

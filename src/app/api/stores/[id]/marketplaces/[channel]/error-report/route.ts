@@ -53,8 +53,11 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   }
 
   try {
-    const customUrl = (config?.extra_settings as Record<string, unknown> | null)?.custom_api_url;
-    const baseUrlOverride = resolveMiraklEffectiveBaseUrl(channelDef.key, config?.environment ?? "test", customUrl);
+    const baseUrlOverride = resolveMiraklEffectiveBaseUrl(
+      channelDef.key,
+      config?.environment ?? "test",
+      config?.extra_settings
+    );
     const client = new MiraklMmpClient({
       apiKey: cred.api_key.trim(),
       channelKey: channelDef.key,

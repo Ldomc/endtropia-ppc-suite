@@ -7,6 +7,7 @@ export type RoundStrategy = "exact" | "95" | "99";
 export interface CategoryMarginRule {
   rate_new: number;
   rate_refurbished?: number;
+  canon_eur?: number;
 }
 
 export interface CalculatePriceParams {

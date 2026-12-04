@@ -2,7 +2,7 @@
 // Uses each channel's validated HTTPS origin (custom_api_url or verified prod/test host) without node:net
 
 import { getMiraklChannel } from "../registry.ts";
-import type { MiraklEnvironment } from "./types.ts";
+import { pickMiraklCustomUrlForEnv, type MiraklEnvironment } from "./types.ts";
 
 export interface MiraklQuickLink {
   id: string;
@@ -52,12 +52,16 @@ export function resolveMiraklBackofficeOrigin(params: {
   channelKey: string;
   environment?: MiraklEnvironment;
   customApiUrl?: unknown;
+  extraSettings?: Record<string, unknown> | null;
 }): string | null {
-  const { channelKey, environment = "prod", customApiUrl } = params;
+  const { channelKey, environment = "prod", customApiUrl, extraSettings } = params;
   const def = getMiraklChannel(channelKey);
   if (!def) return null;
 
-  const customOrigin = isSafeHttpsOrigin(customApiUrl);
+  const resolvedCustom = extraSettings
+    ? pickMiraklCustomUrlForEnv(extraSettings, environment)
+    : customApiUrl;
+  const customOrigin = isSafeHttpsOrigin(resolvedCustom);
   if (customOrigin) return customOrigin;
 
   if (environment === "test" && def.urls.test) {
@@ -70,6 +74,7 @@ export function buildMiraklBackofficeLinks(params: {
   channelKey: string;
   environment?: MiraklEnvironment;
   customApiUrl?: unknown;
+  extraSettings?: Record<string, unknown> | null;
 }): { origin: string | null; links: MiraklQuickLink[] } {
   const origin = resolveMiraklBackofficeOrigin(params);
   if (!origin) return { origin: null, links: [] };

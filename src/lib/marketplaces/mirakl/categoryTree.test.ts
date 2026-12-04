@@ -8,7 +8,9 @@ import { buildMiraklOfferCsv, resolveCategoryMarkupPct } from "./csvBuilder.ts";
 import { marketplaceConfigSchema } from "./types.ts";
 
 describe("categoryTree & hierarchical inheritance", () => {
-  const defaultConfig = marketplaceConfigSchema.parse({});
+  const defaultConfig = marketplaceConfigSchema.parse({
+    condition_mappings: { Nuevo: 11, "Como nuevo": 1, Excelente: 2, Bueno: 3 },
+  });
 
   it("applies category-specific margin differentiating new vs refurbished and picks max across multi-categories", () => {
     const categoryMargins = {

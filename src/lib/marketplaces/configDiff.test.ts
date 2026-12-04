@@ -99,7 +99,7 @@ describe("computeMiraklConfigDiff", () => {
       channel_key: "mediamarkt",
       extra_settings: {
         ...baseMirakl.extra_settings,
-        strike_price_type: "lowest-prior-price-according-to-state-law",
+        strike_price_type: "recommended-retail-price",
       },
     };
     const diff = computeMiraklConfigDiff(baseMirakl, draft, "");
@@ -111,9 +111,37 @@ describe("computeMiraklConfigDiff", () => {
     const mmSaved: StoreMarketplaceConfigPublic = { ...baseMirakl, channel_key: "mediamarkt" };
     const mmRestored: StoreMarketplaceConfigPublic = {
       ...mmSaved,
-      extra_settings: { ...mmSaved.extra_settings, strike_price_type: "recommended-retail-price" },
+      extra_settings: { ...mmSaved.extra_settings, strike_price_type: "lowest-prior-price-according-to-state-law" },
     };
     assert.equal(computeMiraklConfigDiff(mmSaved, mmRestored, "").totalChanges, 0);
+  });
+
+  it("tracks per-env URLs, csv_profile, canon and default_vat_rate under expected tabs", () => {
+    const mmBase: StoreMarketplaceConfigPublic = {
+      ...baseMirakl,
+      channel_key: "mediamarkt",
+      extra_settings: { ...baseMirakl.extra_settings },
+    };
+    const mmEdited: StoreMarketplaceConfigPublic = {
+      ...mmBase,
+      extra_settings: {
+        ...mmBase.extra_settings,
+        prod_api_url: "https://mediamarkt-custom.mirakl.net",
+        csv_profile: "es_fiscal",
+        default_canon_eur: 1.1,
+        canon_new_only: false,
+        default_vat_rate: "23",
+      },
+    };
+    const diff = computeMiraklConfigDiff(mmBase, mmEdited, "");
+    assert.equal(diff.totalChanges, 5);
+    assert.equal(diff.byTab.publicacion, 2);
+    assert.equal(diff.byTab.reglas, 3);
+    assert.ok(diff.changedFields.has("prod_api_url"));
+    assert.ok(diff.changedFields.has("csv_profile"));
+    assert.ok(diff.changedFields.has("default_canon_eur"));
+    assert.ok(diff.changedFields.has("canon_new_only"));
+    assert.ok(diff.changedFields.has("default_vat_rate"));
   });
 });
 

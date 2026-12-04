@@ -233,4 +233,65 @@ describe("MediaMarkt Mirakl CSV profile", () => {
     assert.equal(res.summary.skipped_unmapped_condition, 1);
     assert.equal(res.productErrors.length, 0);
   });
+
+  it("exposes exact MediaMarkt officialStates labels (11/10/8/7)", () => {
+    assert.deepEqual(mmChannel.officialStates, [
+      { code: 11, label: "11 — Nuevo" },
+      { code: 10, label: "10 — Excelente" },
+      { code: 8, label: "8 — Muy bueno" },
+      { code: 7, label: "7 — Bueno" },
+    ]);
+  });
+
+  it("applies configurable canon (channel default, category hierarchy, new-only exemption) and default_vat_rate", () => {
+    const cfg = marketplaceConfigSchema.parse({
+      ...baseConfig,
+      extra_settings: {
+        strike_price_type: "recommended-retail-price",
+        default_canon_eur: 1.1,
+        canon_new_only: true,
+        default_vat_rate: "23",
+        category_margins: {
+          Tablets: { rate_new: 10, rate_refurbished: 10, canon_eur: 3.15 },
+        },
+      },
+    });
+
+    const tabletNew: ProductCatalogItem = {
+      ...sampleProducts[0]!,
+      id: "p-tab-new",
+      sku: "MM-TAB-NEW",
+      attributes: {
+        pa_estado: "Nuevo",
+        categories: [{ id: 20, name: "Tablets", slug: "tablets", parent: 0 }, { id: 21, name: "iPad", slug: "ipad", parent: 20 }],
+      },
+    };
+    const phoneRefurb: ProductCatalogItem = { ...sampleProducts[1]!, id: "p-refurb-std", sku: "MM-REFURB-STD", attributes: { pa_estado: "Excelente" } };
+    const res = buildMiraklOfferCsv({
+      products: [tabletNew, phoneRefurb],
+      config: cfg,
+      storeCategories: [{ id: 20, name: "Tablets", slug: "tablets", parent_id: 0 }, { id: 21, name: "iPad", slug: "ipad", parent_id: 20 }],
+      channelLabel: mmChannel.label,
+      csvProfile: mmChannel.csvProfile,
+    });
+    const lines = res.csv.trim().split("\r\n");
+    assert.equal(lines.length, 3);
+    assert.equal(lines[1], "MM-TAB-NEW;8430000000001;EAN;900.00;6;11;2;3.15;23;recommended-retail-price;update");
+    assert.equal(lines[2], "MM-REFURB-STD;8806094712345;EAN;500.00;4;8;2;0;23;recommended-retail-price;update");
+  });
+
+  it("allows overriding csv_profile via extra_settings without breaking standard defaults", () => {
+    const overrideCfg = marketplaceConfigSchema.parse({
+      channel_key: "pccomponentes",
+      condition_mappings: { Nuevo: 11 },
+      extra_settings: { csv_profile: "es_fiscal" },
+    });
+    const res = buildMiraklOfferCsv({
+      products: [sampleProducts[0]!],
+      config: overrideCfg,
+      channelLabel: "PcComponentes",
+      csvProfile: "standard",
+    });
+    assert.equal(res.csv.trim().split("\r\n")[0], "sku;product-id;product-id-type;price;quantity;state;leadtime-to-ship;canon;tipo-iva;update-delete");
+  });
 });

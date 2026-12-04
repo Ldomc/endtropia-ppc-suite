@@ -13,10 +13,13 @@ interface MiraklPriceSimulatorCardProps {
   defaultMarkupPct: number;
   priceStrategy: PriceStrategy;
   roundStrategy: RoundStrategy;
-  categoryMargins: Record<string, { rate_new: number; rate_refurbished?: number }>;
+  categoryMargins: Record<string, { rate_new: number; rate_refurbished?: number; canon_eur?: number }>;
   minStockThreshold: number;
   leadtimeToShip: number;
   supportsStrikePrice?: boolean;
+  supportsFiscalFields?: boolean;
+  defaultCanonEur?: number;
+  defaultVatRate?: string;
 }
 
 export function MiraklPriceSimulatorCard({
@@ -28,6 +31,9 @@ export function MiraklPriceSimulatorCard({
   minStockThreshold,
   leadtimeToShip,
   supportsStrikePrice = false,
+  supportsFiscalFields = false,
+  defaultCanonEur = 0,
+  defaultVatRate = "21",
 }: MiraklPriceSimulatorCardProps) {
   const [samplePvp, setSamplePvp] = useState<number>(100);
   const [sampleSalePvp, setSampleSalePvp] = useState<string>("85");
@@ -42,12 +48,12 @@ export function MiraklPriceSimulatorCard({
       : catRule.rate_new
     : defaultMarkupPct;
 
-  const isDualStrike = supportsStrikePrice && priceStrategy === "dual_strike";
+  const showSaleInput = priceStrategy !== "regular_only";
   const parsedSale = sampleSalePvp.trim() === "" ? null : Math.max(0, Number(sampleSalePvp) || 0);
 
   const { price: regularPublishedStr, discountPrice: discountPublishedStr } = resolveMiraklOfferPricing({
     regularPrice: samplePvp > 0 ? samplePvp : 0,
-    salePrice: isDualStrike ? parsedSale : null,
+    salePrice: showSaleInput ? parsedSale : null,
     priceStrategy,
     markupPct: activeCommissionPct,
     roundStrategy,
@@ -57,8 +63,12 @@ export function MiraklPriceSimulatorCard({
   const regularNum = Number(regularPublishedStr);
   const discountNum = discountPublishedStr ? Number(discountPublishedStr) : null;
   const effectivePublishedNum = discountNum ?? regularNum;
-  const effectiveBasePvp = discountNum != null && parsedSale ? parsedSale : samplePvp;
+  const effectiveBasePvp =
+    showSaleInput && parsedSale != null && parsedSale > 0 && (priceStrategy === "prefer_sale" || discountNum != null)
+      ? parsedSale
+      : samplePvp;
   const commissionEur = Math.max(0, effectivePublishedNum - effectiveBasePvp);
+  const previewCanon = catRule?.canon_eur ?? defaultCanonEur;
 
   const fmtEur = (n: number) =>
     new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(n);
@@ -71,15 +81,13 @@ export function MiraklPriceSimulatorCard({
           <h3 className="text-sm font-semibold text-foreground">Simulador de precio neto</h3>
         </div>
         <p className="text-xs text-muted-foreground mt-0.5">
-          Comprueba al instante cuánto se publicará en {channelLabel} con tus reglas actuales.
+          Comprueba cuánto se publicará en {channelLabel} con y sin precio rebajado en WooCommerce.
         </p>
       </div>
 
       <div className="space-y-3 text-xs">
         <label className="block space-y-1">
-          <span className="text-muted-foreground font-medium">
-            {isDualStrike ? "PVP regular en WooCommerce (€)" : "PVP en WooCommerce (€)"}
-          </span>
+          <span className="text-muted-foreground font-medium">PVP regular en WooCommerce (€)</span>
           <input
             type="number"
             min="1"
@@ -90,14 +98,14 @@ export function MiraklPriceSimulatorCard({
           />
         </label>
 
-        {isDualStrike && (
+        {showSaleInput && (
           <label className="block space-y-1">
-            <span className="text-muted-foreground font-medium">PVP oferta WooCommerce (€, opcional)</span>
+            <span className="text-muted-foreground font-medium">PVP rebajado WooCommerce (€, opcional)</span>
             <input
               type="number"
               min="0"
               step="1"
-              placeholder="Sin oferta"
+              placeholder="Vacío si no hay rebaja"
               value={sampleSalePvp}
               onChange={(e) => setSampleSalePvp(e.target.value)}
               className="w-full min-h-[38px] rounded-lg border border-border/80 bg-background px-3 text-xs font-mono text-foreground focus:border-primary focus:outline-none"
@@ -116,9 +124,7 @@ export function MiraklPriceSimulatorCard({
               >
                 <option value="__default__">General ({defaultMarkupPct}%)</option>
                 {catNames.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
+                  <option key={name} value={name}>{name}</option>
                 ))}
               </select>
             </label>
@@ -145,9 +151,7 @@ export function MiraklPriceSimulatorCard({
         {discountNum != null ? (
           <div className="flex items-baseline gap-2.5 flex-wrap">
             <span className="text-2xl font-bold font-mono text-primary">{fmtEur(discountNum)}</span>
-            <span className="text-sm font-mono text-muted-foreground line-through">
-              {fmtEur(regularNum)}
-            </span>
+            <span className="text-sm font-mono text-muted-foreground line-through">{fmtEur(regularNum)}</span>
           </div>
         ) : (
           <div className="text-2xl font-bold font-mono text-primary">{fmtEur(regularNum)}</div>
@@ -170,8 +174,14 @@ export function MiraklPriceSimulatorCard({
         </div>
         <div className="flex justify-between">
           <span>Preparación (leadtime)</span>
-          <strong className="text-foreground">{leadtimeToShip} d laborables</strong>
+          <strong className="text-foreground">{leadtimeToShip} d</strong>
         </div>
+        {supportsFiscalFields && (
+          <div className="flex justify-between">
+            <span>IVA estándar · Canon</span>
+            <strong className="text-foreground">{defaultVatRate}% (REBU 0%) · {previewCanon.toFixed(2)} €</strong>
+          </div>
+        )}
       </div>
     </aside>
   );

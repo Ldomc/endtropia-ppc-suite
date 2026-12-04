@@ -128,9 +128,9 @@ export function SyncStatusCard({
         </div>
 
         <div className="p-3 rounded-lg border border-border/70 bg-card">
-          <span className="text-[11px] text-muted-foreground font-medium">Omitidos (Padres Var.)</span>
+          <span className="text-[11px] text-muted-foreground font-medium">Omitidos (Filtro / Precio)</span>
           <div className="text-lg font-bold text-muted-foreground mt-0.5 font-mono">
-            {summary.skipped_variable_parents ?? 0}
+            {(summary.skipped_category_filter ?? 0) + (summary.skipped_invalid_price ?? 0)}
           </div>
         </div>
 
@@ -148,6 +148,12 @@ export function SyncStatusCard({
           </div>
         </div>
       </div>
+
+      {(summary.skipped_variable_parents ?? 0) > 0 && (
+        <p className="text-[11px] text-muted-foreground">
+          Nota técnica: {summary.skipped_variable_parents} productos padre variables de WooCommerce omitidos (se publican sus variaciones).
+        </p>
+      )}
 
       {/* Product-level validation sample (e.g. unmapped conditions / price <= 0) */}
       {summary.error_sample && summary.error_sample.length > 0 && (

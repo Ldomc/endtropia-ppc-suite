@@ -10,7 +10,8 @@ interface MiraklBackofficeLinksCardProps {
   channelKey: string;
   channelLabel: string;
   environment: MiraklEnvironment;
-  customApiUrl?: string;
+  customApiUrl?: unknown;
+  extraSettings?: Record<string, unknown> | null;
 }
 
 export function MiraklBackofficeLinksCard({
@@ -18,8 +19,14 @@ export function MiraklBackofficeLinksCard({
   channelLabel,
   environment,
   customApiUrl,
+  extraSettings,
 }: MiraklBackofficeLinksCardProps) {
-  const { origin, links } = buildMiraklBackofficeLinks({ channelKey, environment, customApiUrl });
+  const { origin, links } = buildMiraklBackofficeLinks({
+    channelKey,
+    environment,
+    customApiUrl,
+    extraSettings,
+  });
   if (!origin || links.length === 0) return null;
 
   const operativa = links.filter((l) => l.group === "operativa");

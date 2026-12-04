@@ -119,15 +119,24 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   }
 
   const { api_key, ...configFields } = parsed.data;
-  if (configFields.extra_settings && "custom_api_url" in configFields.extra_settings) {
-    const urlCheck = validateCustomMiraklUrl(configFields.extra_settings.custom_api_url);
-    if (!urlCheck.ok) {
-      return NextResponse.json({ error: urlCheck.error }, { status: 400 });
+  if (configFields.extra_settings) {
+    const nextExtra = { ...configFields.extra_settings };
+    for (const urlKey of ["custom_api_url", "prod_api_url", "test_api_url"] as const) {
+      if (urlKey in nextExtra) {
+        const urlCheck = validateCustomMiraklUrl(nextExtra[urlKey]);
+        if (!urlCheck.ok) {
+          return NextResponse.json({ error: urlCheck.error }, { status: 400 });
+        }
+        nextExtra[urlKey] = urlCheck.url;
+      }
     }
-    configFields.extra_settings = {
-      ...configFields.extra_settings,
-      custom_api_url: urlCheck.url,
-    };
+    if ("csv_profile" in nextExtra && nextExtra.csv_profile != null && nextExtra.csv_profile !== "") {
+      const p = String(nextExtra.csv_profile);
+      if (p !== "standard" && p !== "mediamarkt" && p !== "es_fiscal") {
+        return NextResponse.json({ error: "Perfil CSV Mirakl inválido." }, { status: 400 });
+      }
+    }
+    configFields.extra_settings = nextExtra;
   }
   const insforge = await createInsForgeServerClient();
   const { data: existingRow } = await insforge.database

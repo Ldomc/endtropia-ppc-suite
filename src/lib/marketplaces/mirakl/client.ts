@@ -98,24 +98,24 @@ export class MiraklMmpClient {
   }
 
   /**
-   * OF01: Import offer CSV file (mode: 'NORMAL' | 'REPLACE')
+   * OF01: Import offer CSV file (import_mode: 'NORMAL' | 'REPLACE')
    */
   async uploadOffersCsv(
     csvContent: string,
     mode: "NORMAL" | "REPLACE" = "NORMAL"
   ): Promise<MiraklUploadResponse> {
-    const url = new URL(this.buildUrl("/api/offers/imports"));
-    url.searchParams.set("mode", mode);
+    const url = this.buildUrl("/api/offers/imports");
 
     const formData = new FormData();
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8" });
     formData.append("file", blob, "offers.csv");
+    formData.append("import_mode", mode);
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), this.timeoutMs);
 
     try {
-      const res = await fetch(url.toString(), {
+      const res = await fetch(url, {
         method: "POST",
         headers: {
           Authorization: this.apiKey,

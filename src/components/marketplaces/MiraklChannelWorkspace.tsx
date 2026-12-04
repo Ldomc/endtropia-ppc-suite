@@ -1,12 +1,18 @@
 "use client";
 
-// Endtropia Hub — Nivel 2: Mirakl Channel Workspace (PcComponentes & future Mirakl channels)
+// Endtropia Hub — Nivel 2: Mirakl Channel Workspace (9 Mirakl channels)
 // Distributes Sync, Connection/Categories, Pricing/Commissions, and Conditions into clean tabs with unified save
 
 import { useMemo } from "react";
 import { AlertCircle, ArrowRight } from "lucide-react";
 import { computeMiraklConfigDiff } from "@/lib/marketplaces/configDiff";
 import { findMiraklConditionMapping } from "@/lib/marketplaces/mirakl/offerHelpers";
+import {
+  pickMiraklCustomUrlForEnv,
+  resolveMiraklCanonConfig,
+  resolveMiraklCsvProfile,
+  resolveMiraklDefaultVatRate,
+} from "@/lib/marketplaces/mirakl/types";
 import { getMiraklChannel } from "@/lib/marketplaces/registry";
 import type { ChannelCatalogEntry, ChannelTabId } from "@/lib/marketplaces/channelCatalog";
 import { ChannelWorkspaceShell } from "./ChannelWorkspaceShell";
@@ -21,7 +27,7 @@ import { MiraklDiscoveryPanel } from "./MiraklDiscoveryPanel";
 import { MiraklBackofficeLinksCard } from "./MiraklBackofficeLinksCard";
 import { ModuleDisabledBanner } from "./ModuleDisabledBanner";
 import { useMiraklChannelState } from "./useMiraklChannelState";
-import type { ConditionOption, MarketplaceChannelSnapshot } from "./types";
+import type { CategoryMarginEntry, ConditionOption, MarketplaceChannelSnapshot } from "./types";
 import type { DiscoveredMiraklField } from "@/lib/marketplaces/mirakl/platformDiscovery";
 
 interface MiraklChannelWorkspaceProps {
@@ -43,8 +49,7 @@ function formatLastSyncLabel(iso: string | null): string {
   if (mins < 1) return "Última sincronización: hace instantes";
   if (mins < 60) return `Última sincronización: hace ${mins} min`;
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `Última sincronización: hace ${hours} h`;
-  return `Última sincronización: hace ${Math.floor(hours / 24)} d`;
+  return hours < 24 ? `Última sincronización: hace ${hours} h` : `Última sincronización: hace ${Math.floor(hours / 24)} d`;
 }
 
 export function MiraklChannelWorkspace({
@@ -106,22 +111,20 @@ export function MiraklChannelWorkspace({
     : "Pausado";
 
   const channelDef = getMiraklChannel(channel.key);
-  const supportsStrikePrice = channelDef?.csvProfile === "mediamarkt";
-  const strikePriceType = String(
-    draft.extra_settings?.strike_price_type ??
-      channelDef?.defaultStrikePriceType ??
-      "recommended-retail-price"
-  );
-
-  const discoveredStates = Array.isArray(draft.extra_settings?.discovered_states)
-    ? (draft.extra_settings.discovered_states as ConditionOption[])
-    : [];
-  const discoveredFields = Array.isArray(draft.extra_settings?.discovered_offer_fields)
-    ? (draft.extra_settings.discovered_offer_fields as DiscoveredMiraklField[])
-    : [];
+  const extra = draft.extra_settings || {};
+  const effectiveCsvProfile = resolveMiraklCsvProfile(channelDef?.csvProfile ?? "standard", extra);
+  const supportsStrikePrice = effectiveCsvProfile === "mediamarkt";
+  const supportsFiscalFields = effectiveCsvProfile !== "standard";
+  const strikePriceType = String(extra.strike_price_type ?? channelDef?.defaultStrikePriceType ?? "lowest-prior-price-according-to-state-law");
+  const { defaultCanonEur, canonNewOnly } = resolveMiraklCanonConfig(extra);
+  const defaultVatRate = resolveMiraklDefaultVatRate(extra);
+  const effectiveCustomUrl = pickMiraklCustomUrlForEnv(extra, draft.environment);
+  const discoveredStates = Array.isArray(extra.discovered_states) ? (extra.discovered_states as ConditionOption[]) : [];
+  const discoveredFields = Array.isArray(extra.discovered_offer_fields) ? (extra.discovered_offer_fields as DiscoveredMiraklField[]) : [];
   const effectiveOfficialStates = discoveredStates.length > 0 ? discoveredStates : state.officialStates;
-  const customApiUrl = String(draft.extra_settings?.custom_api_url ?? "");
-  const categoryMargins = (draft.extra_settings?.category_margins as Record<string, { rate_new: number; rate_refurbished?: number }>) || {};
+  const categoryMargins = (extra.category_margins as Record<string, CategoryMarginEntry>) || {};
+  const patchExtra = (patch: Record<string, unknown>) =>
+    state.patchDraft({ extra_settings: { ...extra, ...patch } });
 
   return (
     <ChannelWorkspaceShell
@@ -146,11 +149,7 @@ export function MiraklChannelWorkspace({
       banner={
         <>
           {moduleDisabled && (
-            <ModuleDisabledBanner
-              moduleName={channel.name}
-              actionDescription="para sincronizar ofertas."
-              isSuperAdmin={isSuperAdmin}
-            />
+            <ModuleDisabledBanner moduleName={channel.name} actionDescription="para sincronizar ofertas." isSuperAdmin={isSuperAdmin} />
           )}
           {state.errorMessage && (
             <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400 flex items-center gap-2">
@@ -188,7 +187,7 @@ export function MiraklChannelWorkspace({
           />
           <MiraklBackofficeLinksCard
             channelKey={channel.key} channelLabel={channel.name}
-            environment={draft.environment} customApiUrl={customApiUrl}
+            environment={draft.environment} extraSettings={extra}
           />
         </div>
       )}
@@ -203,13 +202,12 @@ export function MiraklChannelWorkspace({
           <MiraklDiscoveryPanel
             storeId={storeId} channelKey={channel.key} channelLabel={channel.name}
             environment={draft.environment} shopId={draft.shop_id ?? null} hasApiKey={draft.has_api_key}
-            customApiUrl={customApiUrl} discoveredStates={discoveredStates} discoveredFields={discoveredFields}
-            recommendedProfile={draft.extra_settings?.recommended_csv_profile as "standard" | "mediamarkt" | "es_fiscal" | undefined}
-            discoveredAt={draft.extra_settings?.discovered_at as string | undefined}
-            disabled={state.isSaving} isChanged={diff.changedFields.has("custom_api_url")}
-            onCustomUrlChange={(url) =>
-              state.patchDraft({ extra_settings: { ...(draft.extra_settings || {}), custom_api_url: url } })
-            }
+            effectiveCustomUrl={effectiveCustomUrl} currentCsvProfile={effectiveCsvProfile}
+            discoveredStates={discoveredStates} discoveredFields={discoveredFields}
+            recommendedProfile={extra.recommended_csv_profile as "standard" | "mediamarkt" | "es_fiscal" | undefined}
+            discoveredAt={extra.discovered_at as string | undefined}
+            disabled={state.isSaving}
+            onApplyProfile={(profile) => patchExtra({ csv_profile: profile })}
             onDiscoveryComplete={state.applyDiscoveredMetadata}
           />
           <CategoryFilterCard
@@ -228,15 +226,17 @@ export function MiraklChannelWorkspace({
               roundStrategy={draft.round_strategy}
               minStockThreshold={draft.min_stock_threshold}
               leadtimeToShip={draft.leadtime_to_ship}
+              defaultLeadtimeToShip={channelDef?.defaultLeadtimeToShip ?? 1}
               requireValidEan={draft.require_valid_ean}
               supportsStrikePrice={supportsStrikePrice}
+              supportsFiscalFields={supportsFiscalFields}
               strikePriceType={strikePriceType}
               strikePriceTypeOptions={channelDef?.strikePriceTypeOptions}
-              onStrikePriceTypeChange={(val) =>
-                state.patchDraft({
-                  extra_settings: { ...(draft.extra_settings || {}), strike_price_type: val },
-                })
-              }
+              defaultCanonEur={defaultCanonEur}
+              canonNewOnly={canonNewOnly}
+              defaultVatRate={defaultVatRate}
+              onStrikePriceTypeChange={(val) => patchExtra({ strike_price_type: val })}
+              onExtraSettingsChange={patchExtra}
               onChange={(patch) => state.patchDraft(patch)}
               changedFields={diff.changedFields}
               disabled={state.isSaving}
@@ -245,12 +245,9 @@ export function MiraklChannelWorkspace({
             <CategoryCommissionsCard
               categoryMargins={categoryMargins}
               defaultMarkupPct={draft.price_markup_pct}
+              supportsCanon={supportsFiscalFields}
               storeId={storeId}
-              onChange={(nextMargins) =>
-                state.patchDraft({
-                  extra_settings: { ...(draft.extra_settings || {}), category_margins: nextMargins },
-                })
-              }
+              onChange={(nextMargins) => patchExtra({ category_margins: nextMargins })}
               disabled={state.isSaving}
               isOpen={true}
             />
@@ -265,6 +262,9 @@ export function MiraklChannelWorkspace({
             minStockThreshold={draft.min_stock_threshold}
             leadtimeToShip={draft.leadtime_to_ship}
             supportsStrikePrice={supportsStrikePrice}
+            supportsFiscalFields={supportsFiscalFields}
+            defaultCanonEur={defaultCanonEur}
+            defaultVatRate={defaultVatRate}
           />
         </div>
       )}

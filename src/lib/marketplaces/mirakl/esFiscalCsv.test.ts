@@ -61,14 +61,15 @@ describe("es_fiscal Mirakl CSV profile (Carrefour & PhoneHouse)", () => {
     },
   ];
 
-  it("emits exact 10-column es_fiscal CSV for Carrefour without strike-price-type or discount-price", () => {
+  it("emits exact 8-column standard CSV for Carrefour and 10-column es_fiscal CSV for PcComponentes", () => {
     const cf = MIRAKL_CHANNELS.carrefour;
+    assert.equal(cf.csvProfile, "standard");
     const cfg = marketplaceConfigSchema.parse({
       channel_key: "carrefour",
       ean_priority: cf.defaultEanPriority,
       leadtime_to_ship: cf.defaultLeadtimeToShip,
       price_markup_pct: 10,
-      price_strategy: "dual_strike", // es_fiscal ignores dual_strike and emits single price
+      price_strategy: "dual_strike", // standard ignores dual_strike and emits single price
       condition_mappings: { Nuevo: 11, Excelente: 10 },
     });
 
@@ -83,17 +84,19 @@ describe("es_fiscal Mirakl CSV profile (Carrefour & PhoneHouse)", () => {
     assert.equal(lines.length, 3);
     assert.equal(
       lines[0],
-      "sku;product-id;product-id-type;price;quantity;state;leadtime-to-ship;canon;tipo-iva;update-delete"
+      "sku;product-id;product-id-type;price;quantity;state-code;update-delete;leadtime-to-ship"
     );
-    assert.doesNotMatch(res.csv, /state-code|strike-price-type|discount-price/);
-    // 720 / 0.90 = 800.00; ean_carrefour wins; leadtime 2; canon 0; tipo-iva 21
-    assert.equal(lines[1], "CF-PIXEL-9;0840244709991;EAN;800.00;5;11;2;0;21;update");
-    // 450 / 0.90 = 500.00; state 10 (Reacondicionado Carrefour); REBU -> tipo-iva 0
-    assert.equal(lines[2], "PH-IP14-EXC;0194253411111;EAN;500.00;4;10;2;0;0;update");
+    assert.doesNotMatch(res.csv, /canon|tipo-iva|strike-price-type|discount-price/);
+    // 720 / 0.90 = 800.00; ean_carrefour wins; leadtime 2
+    assert.equal(lines[1], "CF-PIXEL-9;0840244709991;EAN;800.00;5;11;update;2");
+    // 450 / 0.90 = 500.00; state 10 (Renovado Carrefour)
+    assert.equal(lines[2], "PH-IP14-EXC;0194253411111;EAN;500.00;4;10;update;2");
   });
 
-  it("emits PhoneHouse es_fiscal CSV with ean_phonehouse priority, category inheritance, and stock reservations", () => {
+  it("emits PhoneHouse standard CSV with ean_phonehouse priority, leadtime 3, category inheritance, and stock reservations", () => {
     const ph = MIRAKL_CHANNELS.phonehouse;
+    assert.equal(ph.csvProfile, "standard");
+    assert.equal(ph.defaultLeadtimeToShip, 3);
     const cfg = marketplaceConfigSchema.parse({
       channel_key: "phonehouse",
       ean_priority: ph.defaultEanPriority,
@@ -121,10 +124,10 @@ describe("es_fiscal Mirakl CSV profile (Carrefour & PhoneHouse)", () => {
 
     const lines = res.csv.trim().split("\r\n");
     assert.equal(lines.length, 3);
-    // ean_phonehouse wins; inherits parent category 10% (720 / 0.90 = 800.00)
-    assert.equal(lines[1], "CF-PIXEL-9;0840244709992;EAN;800.00;5;11;2;0;21;update");
-    // stock 4 - reserved 2 = 2; state 2 (Excelente in PhoneHouse); REBU 0%
-    assert.equal(lines[2], "PH-IP14-EXC;0194253411111;EAN;500.00;2;2;2;0;0;update");
+    // ean_phonehouse wins; inherits parent category 10% (720 / 0.90 = 800.00); leadtime 3
+    assert.equal(lines[1], "CF-PIXEL-9;0840244709992;EAN;800.00;5;11;update;3");
+    // stock 4 - reserved 2 = 2; state 2 (Muy Bueno in PhoneHouse); leadtime 3
+    assert.equal(lines[2], "PH-IP14-EXC;0194253411111;EAN;500.00;2;2;update;3");
   });
 
   it("strictly omits unmapped pa_estado without falling back to 11 and attributes errors by channel", () => {
@@ -151,17 +154,24 @@ describe("es_fiscal Mirakl CSV profile (Carrefour & PhoneHouse)", () => {
     assert.doesNotMatch(res.productErrors[0]?.reason ?? "", /PcComponentes/);
   });
 
-  it("preserves PcComponentes 8-col standard and MediaMarkt 11-col profiles with zero regressions", () => {
+  it("emits PcComponentes 10-col es_fiscal and MediaMarkt 11-col profiles accurately", () => {
+    assert.equal(MIRAKL_CHANNELS.pccomponentes.csvProfile, "es_fiscal");
     const pccRes = buildMiraklOfferCsv({
-      products: [sampleProducts[0]!],
-      config: marketplaceConfigSchema.parse({ channel_key: "pccomponentes" }),
+      products: [sampleProducts[0]!, sampleProducts[1]!],
+      config: marketplaceConfigSchema.parse({
+        channel_key: "pccomponentes",
+        condition_mappings: { Nuevo: 11, Excelente: 2 },
+      }),
       channelLabel: "PcComponentes",
       csvProfile: MIRAKL_CHANNELS.pccomponentes.csvProfile,
     });
+    const pccLines = pccRes.csv.trim().split("\r\n");
     assert.equal(
-      pccRes.csv.trim().split("\r\n")[0],
-      "sku;product-id;product-id-type;price;quantity;state-code;update-delete;leadtime-to-ship"
+      pccLines[0],
+      "sku;product-id;product-id-type;price;quantity;state;leadtime-to-ship;canon;tipo-iva;update-delete"
     );
+    assert.equal(pccLines[1], "CF-PIXEL-9;8430000000101;EAN;800.00;5;11;1;0;21;update");
+    assert.equal(pccLines[2], "PH-IP14-EXC;0194253411111;EAN;500.00;4;2;1;0;0;update");
 
     const mmRes = buildMiraklOfferCsv({
       products: [sampleProducts[0]!],

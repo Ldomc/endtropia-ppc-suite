@@ -8,7 +8,7 @@ import {
   type MiraklCsvProfile,
   type MiraklStateOption,
 } from "../registry.ts";
-import type { MiraklEnvironment } from "./types.ts";
+import { pickMiraklCustomUrlForEnv, type MiraklEnvironment } from "./types.ts";
 
 export interface DiscoveredMiraklField {
   code: string;
@@ -91,9 +91,13 @@ export function validateCustomMiraklUrl(
 export function resolveMiraklEffectiveBaseUrl(
   channelKey: MiraklChannelKey,
   environment: MiraklEnvironment,
-  customApiUrl?: unknown
+  customUrlOrExtra?: unknown
 ): string {
-  const custom = validateCustomMiraklUrl(customApiUrl);
+  const rawCustom =
+    customUrlOrExtra != null && typeof customUrlOrExtra === "object"
+      ? pickMiraklCustomUrlForEnv(customUrlOrExtra as Record<string, unknown>, environment)
+      : customUrlOrExtra;
+  const custom = validateCustomMiraklUrl(rawCustom);
   if (!custom.ok) throw new Error(custom.error);
   if (custom.url) return custom.url;
 
@@ -102,7 +106,7 @@ export function resolveMiraklEffectiveBaseUrl(
   if (environment === "test") {
     if (!channel.urls.test) {
       throw new Error(
-        `El canal ${channel.label} no tiene URL Staging/Test verificada. Selecciona Producción antes de sincronizar.`
+        `El canal ${channel.label} no tiene URL Staging/Test verificada. Introduce una URL Sandbox o selecciona Producción.`
       );
     }
     return channel.urls.test.replace(/\/+$/, "");

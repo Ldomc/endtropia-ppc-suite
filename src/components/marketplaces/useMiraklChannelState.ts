@@ -160,6 +160,8 @@ export function useMiraklChannelState({
       fields: Array<{ code: string; label: string; type: string; required: boolean; entity: string }>;
       recommendedProfile: string;
       discoveredAt: string;
+      persistedUrlKey?: "prod_api_url" | "test_api_url";
+      persistedUrl?: string | null;
     }) => {
       const mergeExtra = (prev: StoreMarketplaceConfigPublic | null) =>
         prev
@@ -167,6 +169,7 @@ export function useMiraklChannelState({
               ...prev,
               extra_settings: {
                 ...(prev.extra_settings || {}),
+                ...(payload.persistedUrlKey ? { [payload.persistedUrlKey]: payload.persistedUrl ?? null } : {}),
                 discovered_states: payload.states,
                 discovered_offer_fields: payload.fields,
                 recommended_csv_profile: payload.recommendedProfile,
