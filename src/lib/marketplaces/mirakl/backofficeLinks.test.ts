@@ -3,14 +3,19 @@ import assert from "node:assert/strict";
 import { buildMiraklBackofficeLinks } from "./backofficeLinks.ts";
 
 describe("buildMiraklBackofficeLinks", () => {
-  it("builds all 8 operational and accounting deep-links from verified prod host", () => {
+  it("omits returns and links offers to /mmp/shop/offer on pccomponentes (7 links)", () => {
     const res = buildMiraklBackofficeLinks({
       channelKey: "pccomponentes",
       environment: "prod",
     });
 
     assert.equal(res.origin, "https://pccomponentes-prod.mirakl.net");
-    assert.equal(res.links.length, 8);
+    assert.equal(res.links.length, 7);
+    assert.equal(res.links.some((l) => l.id === "returns"), false);
+    assert.equal(
+      res.links.find((l) => l.id === "offers")?.href,
+      "https://pccomponentes-prod.mirakl.net/mmp/shop/offer"
+    );
     assert.equal(
       res.links.find((l) => l.id === "orders")?.href,
       "https://pccomponentes-prod.mirakl.net/mmp/shop/order/all"
@@ -25,7 +30,21 @@ describe("buildMiraklBackofficeLinks", () => {
     );
   });
 
-  it("uses SSRF-validated custom_api_url origin when provided and ignores path/query", () => {
+  it("includes returns and offers (/mmp/shop/offer) on mediamarkt & carrefour (8 links)", () => {
+    const mm = buildMiraklBackofficeLinks({
+      channelKey: "mediamarkt",
+      environment: "prod",
+    });
+    assert.equal(mm.links.length, 8);
+    assert.equal(
+      mm.links.find((l) => l.id === "returns")?.href,
+      "https://mediamarktsaturn.mirakl.net/mmp/shop/return/all"
+    );
+    assert.equal(
+      mm.links.find((l) => l.id === "offers")?.href,
+      "https://mediamarktsaturn.mirakl.net/mmp/shop/offer"
+    );
+
     const res = buildMiraklBackofficeLinks({
       channelKey: "carrefour",
       environment: "test",
@@ -33,13 +52,14 @@ describe("buildMiraklBackofficeLinks", () => {
     });
 
     assert.equal(res.origin, "https://carrefoures-prod.mirakl.net");
+    assert.equal(res.links.length, 8);
     assert.equal(
       res.links.find((l) => l.id === "incidents")?.href,
       "https://carrefoures-prod.mirakl.net/mmp/shop/incident"
     );
   });
 
-  it("falls back safely to prod portal when test has no sandbox or custom url is unsafe", () => {
+  it("falls back safely to prod portal and omits returns on phonehouse (7 links)", () => {
     const res = buildMiraklBackofficeLinks({
       channelKey: "phonehouse",
       environment: "test",
@@ -47,7 +67,12 @@ describe("buildMiraklBackofficeLinks", () => {
     });
 
     assert.equal(res.origin, "https://phonehousespain-prod.mirakl.net");
-    assert.equal(res.links.length, 8);
+    assert.equal(res.links.length, 7);
+    assert.equal(res.links.some((l) => l.id === "returns"), false);
+    assert.equal(
+      res.links.find((l) => l.id === "offers")?.href,
+      "https://phonehousespain-prod.mirakl.net/mmp/shop/offer"
+    );
   });
 
   it("resolves per-environment prod_api_url and test_api_url from extraSettings", () => {

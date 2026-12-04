@@ -184,6 +184,7 @@ export async function executeMiraklChannelSync(params: {
 
   const config = marketplaceConfigSchema.parse({
     channel_key: channelKey,
+    environment: channelDef.urls.test ? "test" : "prod",
     condition_mappings: channelDef.defaultConditionMappings,
     ean_priority: channelDef.defaultEanPriority,
     leadtime_to_ship: channelDef.defaultLeadtimeToShip,

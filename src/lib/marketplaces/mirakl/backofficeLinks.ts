@@ -21,7 +21,7 @@ const MIRAKL_BACKOFFICE_PATHS: Array<{
   { id: "returns", label: "Devoluciones", path: "/mmp/shop/return/all", group: "operativa" },
   { id: "incidents", label: "Incidencias", path: "/mmp/shop/incident", group: "operativa" },
   { id: "ratings", label: "Calificaciones", path: "/review/shop/ratings", group: "operativa" },
-  { id: "mcm", label: "Catálogo MCM", path: "/mcm/front/inventory/list", group: "operativa" },
+  { id: "offers", label: "Mis ofertas", path: "/mmp/shop/offer", group: "operativa" },
   { id: "billing", label: "Mis extractos", path: "/sellerpayment/shop/shop-billing-cycles", group: "contabilidad" },
   { id: "accounting", label: "Documentos contables", path: "/sellerpayment/shop/accounting-documents", group: "contabilidad" },
   { id: "transactions", label: "Transacciones", path: "/sellerpayment/shop/transaction", group: "contabilidad" },
@@ -79,9 +79,11 @@ export function buildMiraklBackofficeLinks(params: {
   const origin = resolveMiraklBackofficeOrigin(params);
   if (!origin) return { origin: null, links: [] };
 
+  const excluded = new Set(getMiraklChannel(params.channelKey)?.excludedBackofficeLinks ?? []);
+
   return {
     origin,
-    links: MIRAKL_BACKOFFICE_PATHS.map((item) => ({
+    links: MIRAKL_BACKOFFICE_PATHS.filter((item) => !excluded.has(item.id)).map((item) => ({
       id: item.id,
       label: item.label,
       href: `${origin}${item.path}`,

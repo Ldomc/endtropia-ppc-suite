@@ -68,7 +68,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     channel_key: channelDef.key,
     module_enabled: moduleEnabled,
     enabled: configData?.enabled ?? false,
-    environment: configData?.environment ?? "test",
+    environment: configData?.environment ?? (channelDef.urls.test ? "test" : "prod"),
     shop_id: configData?.shop_id ?? null,
     condition_attribute: configData?.condition_attribute ?? "pa_estado",
     condition_mappings: configData?.condition_mappings ?? channelDef.defaultConditionMappings,

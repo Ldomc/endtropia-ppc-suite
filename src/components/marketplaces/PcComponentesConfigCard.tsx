@@ -16,7 +16,7 @@ function formatMiraklHost(url: string): string {
 const CSV_PROFILE_OPTIONS: Array<{ value: MiraklCsvProfile; label: string }> = [
   { value: "standard", label: "Estándar Mirakl (8 cols: price, state-code)" },
   { value: "es_fiscal", label: "Fiscal España (10 cols: + canon, tipo-iva)" },
-  { value: "mediamarkt", label: "MediaMarkt / Dual-Strike (11-12 cols: + canon, tipo-iva, strike-price-type)" },
+  { value: "mediamarkt", label: "Extendido + Precio tachado (11-12 cols: + canon, tipo-iva, strike-price-type)" },
 ];
 
 export function PcComponentesConfigCard({
@@ -175,7 +175,7 @@ export function PcComponentesConfigCard({
           />
           <p id={envUrlHelpId} className="text-[11px] text-muted-foreground">
             {presetUrl
-              ? `Déjalo vacío para usar ${presetUrl} (editable si cambia el país o dominio).`
+              ? `URL activa por defecto: ${presetUrl} (déjalo vacío para usarla, o edítala si cambia el país/dominio).`
               : "Este canal no tiene URL Sandbox predefinida; introduce tu URL HTTPS de pruebas."}
           </p>
         </div>
@@ -194,12 +194,16 @@ export function PcComponentesConfigCard({
           >
             {CSV_PROFILE_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
-                {opt.label}
+                {opt.value === defaultProfile ? `${opt.label} (Recomendado)` : opt.label}
               </option>
             ))}
           </select>
           <p className="text-[11px] text-muted-foreground">
-            Recomendado para {channel?.name ?? "este canal"}: <code className="font-mono">{defaultProfile}</code>.
+            Recomendado para {channel?.name ?? "este canal"}:{" "}
+            <span className="font-medium text-foreground">
+              {CSV_PROFILE_OPTIONS.find((opt) => opt.value === defaultProfile)?.label ?? defaultProfile}
+            </span>
+            .
           </p>
         </div>
 

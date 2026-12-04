@@ -7,7 +7,7 @@ Motor genérico para 9 canales Mirakl (`pccomponentes`, `mediamarkt`, `carrefour
 - `types.ts` & `configDiff.ts`: esquemas Zod (`marketplaceConfigSchema`, `categoryMarginRuleSchema`), helpers (`csv_profile`, URL por entorno, `canon`, `default_vat_rate`) y diff sucio.
 - `csvProfiles.ts` & `csvBuilder.ts`: perfiles `standard` (8 cols), `mediamarkt` (11/12 cols `dual_strike`) y `es_fiscal` (10 cols `canon`/`tipo-iva`).
 - `platformDiscovery.ts`: `validateCustomMiraklUrl()` anti-SSRF, resolución por entorno y autodescubrimiento `OF61`/`AF01`.
-- `backofficeLinks.ts`: constructor SSRF-safe de los 8 deep-links al portal Mirakl (pedidos, devoluciones, incidencias, ratings, MCM y contabilidad).
+- `backofficeLinks.ts`: constructor SSRF-safe de los deep-links al portal Mirakl (pedidos, devoluciones según canal, incidencias, ratings, Mis ofertas `/mmp/shop/offer` y contabilidad).
 - `client.ts` & `syncExecutor.ts`: cliente HTTP Mirakl (`OF01` `import_mode` multipart, `OF02/03`, `OR11/21`) y orquestador fail-closed.
 - `pricing.ts`, `eanWaterfall.ts`, `categoryTree.ts`, `offerHelpers.ts`: re-exports limpios desde `../shared/`.
 

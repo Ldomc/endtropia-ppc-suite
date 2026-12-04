@@ -2,6 +2,17 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.14.8] — 2026-12-04 — Enlaces Directos Mirakl (`/mmp/shop/offer`), Etiquetas CSV Neutras y Default `prod` Sin Sandbox
+
+### Corregido y Mejorado
+- **Deep-links Seller Portal (`src/lib/marketplaces/registry.ts`, `src/lib/marketplaces/mirakl/backofficeLinks.ts`, `backofficeLinks.test.ts`):**
+  - Sustituido el enlace `"Catálogo MCM"` (`/mcm/front/inventory/list`) por **`"Mis ofertas"` (`/mmp/shop/offer`)** en toda la suite Mirakl.
+  - Añadido `excludedBackofficeLinks` en `MiraklChannelDefinition` y ocultado `"Devoluciones"` (`/mmp/shop/return/all`) en **PcComponentes** y **PhoneHouse** (7 enlaces en ambos; 8 enlaces en MediaMarkt y Carrefour).
+- **Entorno por defecto y UI de conexión (`src/app/api/stores/[id]/marketplaces/[channel]/config/route.ts`, `src/lib/marketplaces/mirakl/syncExecutor.ts`, `src/app/marketplaces/page.tsx`, `src/components/marketplaces/PcComponentesConfigCard.tsx`):**
+  - Los canales Mirakl sin URL Sandbox predefinida (`carrefour`, `phonehouse`, etc.) ahora arrancan por defecto en `environment: "prod"` cuando aún no existe fila en `store_marketplace_configs` (API GET, SSR hub y `syncExecutor`).
+  - Renombrada la opción `mediamarkt` del selector CSV (`OF01`) a `"Extendido + Precio tachado (11-12 cols: + canon, tipo-iva, strike-price-type)"` con marcado `(Recomendado)` contextual y aclaración de `URL activa por defecto`.
+- **Seguridad y verificación:** Confirmado cero API keys ni tokens UUID hardcodeados en `src/` ni `migrations/`. `npm run check` en verde (`229/229` tests en `32` suites, `next build` y `lint` con salida `0`).
+
 ## [0.14.7] — 2026-12-04 — MediaMarkt & Motor Mirakl Configurable (`OF01 import_mode`, URLs por entorno, Formato CSV, Canon e IVA)
 
 ### Añadido y Corregido

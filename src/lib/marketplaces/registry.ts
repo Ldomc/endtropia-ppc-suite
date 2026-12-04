@@ -42,6 +42,7 @@ export interface MiraklChannelDefinition {
   strikePriceTypeOptions?: MiraklStrikePriceOption[];
   officialStates: MiraklStateOption[];
   defaultConditionMappings: Record<string, number>;
+  excludedBackofficeLinks?: string[];
   errorPrefix: string;
 }
 
@@ -70,6 +71,7 @@ export const MIRAKL_CHANNELS: Record<MiraklChannelKey, MiraklChannelDefinition> 
       { code: 3, label: "3 — Reacondicionado: Funcional" },
     ],
     defaultConditionMappings: { Nuevo: 11, "Como nuevo": 1, Excelente: 2, Bueno: 3 },
+    excludedBackofficeLinks: ["returns"],
     errorPrefix: "[PcComponentes] ",
   },
   mediamarkt: {
@@ -130,6 +132,7 @@ export const MIRAKL_CHANNELS: Record<MiraklChannelKey, MiraklChannelDefinition> 
       { code: 3, label: "3 — Reacondicionado - Funcional" },
     ],
     defaultConditionMappings: {},
+    excludedBackofficeLinks: ["returns"],
     errorPrefix: "[PhoneHouse] ",
   },
   worten: {

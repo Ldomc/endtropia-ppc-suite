@@ -17,6 +17,7 @@ import {
 } from "@/lib/marketplaces/catalogFeeds/types";
 import { parseBackMarketExtraSettings } from "@/lib/marketplaces/backmarket/types";
 import type { SyncSummary } from "@/lib/marketplaces/mirakl/types";
+import { getMiraklChannel } from "@/lib/marketplaces/registry";
 import { getSessionContext } from "@/lib/stores/getAccessibleStores";
 
 interface MarketplacesPageProps {
@@ -161,11 +162,12 @@ export default async function MarketplacesPage({ searchParams }: MarketplacesPag
         mappedConditionsCount: Object.keys(extra.condition_mappings).length,
       };
     } else {
+      const miraklDef = getMiraklChannel(ch.key);
       initialSnapshots[ch.key] = {
         channelKey: ch.key,
         enabled: Boolean(cfg?.enabled),
         moduleEnabled,
-        environment: cfg?.environment ?? "test",
+        environment: cfg?.environment ?? (miraklDef?.urls.test ? "test" : "prod"),
         lastSyncAt: cfg?.last_sync_at ?? null,
         lastSyncStatus: cfg?.last_sync_status ?? "idle",
         lastSyncSummary: cfg?.last_sync_summary ?? {},
