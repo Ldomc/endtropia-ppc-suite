@@ -108,8 +108,8 @@ export function AppSidebar({
       <div className="flex flex-col items-center gap-1.5 border-t border-border/80 pt-3">
         <Link
           href={securityHref}
-          title="Seguridad 2FA"
-          aria-label="Seguridad 2FA"
+          title="2FA"
+          aria-label="2FA"
           aria-current={isSecurityActive ? "page" : undefined}
           className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
             isSecurityActive
@@ -230,7 +230,7 @@ export function AppSidebar({
             }`}
           >
             <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-            <span>Seguridad 2FA</span>
+            <span>2FA</span>
           </Link>
 
           <form action={signOutAction}>
