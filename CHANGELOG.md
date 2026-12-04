@@ -2,6 +2,20 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.14.9] — 2026-12-04 — Rediseño Visual Limpio, Pedidos Unificados (`/orders`), Antifraude (`/fraud`) y Estado CRM `fraud`
+
+### Añadido y Mejorado
+- **Sistema visual y navegación (`src/app/layout.tsx`, `tailwind.config.ts`, `src/app/globals.css`, `src/components/ui/card.tsx`, `src/components/AppShell.tsx`, `src/components/navigation/{navConfig,AppSidebar,SidebarPeriodSelector}.tsx`):**
+  - Tipografía nítida con `Plus Jakarta Sans` + `JetBrains Mono` (`next/font/google`), paleta dual claro/oscuro calibrada con `color-scheme` nativo (`viewport.colorScheme`, `accent-color` y `scrollbar-color`) y superficies planas con bordes precisos.
+  - Menú lateral limpiado: `Seguridad 2FA` trasladado al bloque de perfil de usuario (pie del sidebar) y selector de `Periodo` movido a la cabecera contextual de las vistas analíticas/operativas (`/`, `/orders`, `/fraud`) evitando ruido en pantallas sin filtro temporal.
+- **Unificación de Pedidos (`/orders`) y separación de Antifraude (`/fraud`):**
+  - Nueva vista `/orders` (`src/app/orders/page.tsx`, `src/components/orders/OrdersHubWorkspace.tsx`) con 3 pestañas ARIA: **Todos los pedidos** (WooCommerce), **Cola Marketplaces** (`MarketplaceOrdersWorkspace` embebido con aviso de cola en tiempo real) y **Rescate Comercial** (clientes web con ≥2 fallos sin compra cobrada).
+  - Nueva vista `/fraud` (`src/app/fraud/page.tsx`, `src/components/fraud/FraudWorkspace.tsx`) dedicada exclusivamente al Centinela Antifraude sobre checkout WooCommerce, abriendo `OrderForensicDialog` en la pestaña `Seguridad` por defecto.
+  - Redirecciones 100% compatibles en `/operations` → `/orders` y `/marketplace-orders` → `/orders?tab=marketplaces` preservando parámetros `store` y periodo.
+- **Estado CRM `fraud` y exclusión de marketplaces en Antifraude (`migrations/20261204193000_orders-lead-status-fraud.sql`, `src/types/domain.ts`, `src/app/api/orders/[id]/crm/route.ts`, `src/components/OrderCommercialTab.tsx`, `src/lib/fraud/fraudRadar.ts`, `src/lib/stores/getStoreMetricsData.ts`, `src/lib/fraud/fraudAuditor.test.ts`):**
+  - Ampliado `public.orders.lead_status` para admitir `'fraud'` (*Fraude / Sospechoso*).
+  - `analyzeStoreFraudRadar()` excluye pedidos originados en marketplaces (`isMarketplaceOriginOrder()`) y excluye leads marcados como `fraud`/`discarded` de la cola de Rescate Comercial.
+
 ## [0.14.8] — 2026-12-04 — Enlaces Directos Mirakl (`/mmp/shop/offer`), Etiquetas CSV Neutras y Default `prod` Sin Sandbox
 
 ### Corregido y Mejorado

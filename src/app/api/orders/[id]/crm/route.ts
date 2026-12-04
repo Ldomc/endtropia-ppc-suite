@@ -5,7 +5,7 @@ import { createInsForgeServerClient } from "@/lib/insforge/server";
 
 const crmUpdateSchema = z.object({
   store_id: z.string().uuid(),
-  lead_status: z.enum(["pending", "contacted", "recovered", "discarded"]),
+  lead_status: z.enum(["pending", "contacted", "recovered", "discarded", "fraud"]),
   crm_notes: z.string().trim().max(1000).nullable().optional(),
 });
 

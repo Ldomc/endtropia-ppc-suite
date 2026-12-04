@@ -21,6 +21,7 @@ interface OrderForensicDialogProps {
   storeId: string;
   storeName: string;
   canEdit: boolean;
+  initialTab?: TabId;
   onClose: () => void;
   onCrmUpdated: (
     orderId: number,
@@ -36,6 +37,7 @@ export function OrderForensicDialog({
   storeId,
   storeName,
   canEdit,
+  initialTab = "commercial",
   onClose,
   onCrmUpdated,
 }: OrderForensicDialogProps) {
@@ -92,7 +94,7 @@ export function OrderForensicDialog({
     }
 
     if (!dialog.open) dialog.showModal();
-    setActiveTab("commercial");
+    setActiveTab(initialTab);
     setData(null);
     setError(null);
     setLoading(true);
@@ -117,7 +119,7 @@ export function OrderForensicDialog({
       });
 
     return () => controller.abort();
-  }, [orderId, storeId]);
+  }, [orderId, storeId, initialTab]);
 
   function handleTabKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;

@@ -26,7 +26,7 @@ export function MarketplaceOpsBridgeBar({
     },
     {
       id: "orders" as const,
-      href: `/marketplace-orders${qs}`,
+      href: `/orders?tab=marketplaces&store=${encodeURIComponent(storeSlug)}`,
       label: "Pedidos Marketplaces",
       icon: Inbox,
       badge: insufficientStockOrdersCount,

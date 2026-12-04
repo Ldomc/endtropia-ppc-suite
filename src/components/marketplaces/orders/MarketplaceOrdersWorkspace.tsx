@@ -19,6 +19,7 @@ interface MarketplaceOrdersWorkspaceProps {
   storeSlug: string;
   storeName: string;
   isSuperAdmin?: boolean;
+  embedded?: boolean;
 }
 
 type OrdersTabId = "inbox" | "config";
@@ -28,6 +29,7 @@ export function MarketplaceOrdersWorkspace({
   storeSlug,
   storeName,
   isSuperAdmin = false,
+  embedded = false,
 }: MarketplaceOrdersWorkspaceProps) {
   const [data, setData] = useState<OrdersWorkspaceApiPayload | null>(null);
   const [activeTab, setActiveTab] = useState<OrdersTabId>("inbox");
@@ -153,69 +155,52 @@ export function MarketplaceOrdersWorkspace({
   ];
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-12">
-      {/* Header */}
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2.5">
+    <div className={embedded ? "space-y-5" : "max-w-6xl mx-auto space-y-6 pb-12"}>
+      {/* Header / Action Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {!embedded && (
             <h1 className="text-2xl font-bold tracking-tight text-foreground">Pedidos Marketplaces</h1>
-            <span
-              className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
-                data.module_enabled
-                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
-                  : "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30"
-              }`}
-            >
-              {data.module_enabled ? "Auto-aceptación activa" : "Módulo inactivo"}
-            </span>
-          </div>
-          <p className="text-xs text-muted-foreground">{storeName}</p>
+          )}
+          <span
+            className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
+              data.module_enabled
+                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
+                : "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30"
+            }`}
+          >
+            {data.module_enabled ? "Auto-aceptación activa" : "Módulo inactivo"}
+          </span>
+          {!embedded && <span className="text-xs text-muted-foreground">{storeName}</span>}
         </div>
 
         <div className="flex items-center gap-2">
-          {!data.module_enabled && isSuperAdmin && (
-            <Link
-              href="/admin"
-              className="min-h-[40px] px-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold inline-flex items-center"
-            >
-              Activar en /admin →
-            </Link>
-          )}
-          {!data.module_enabled && !isSuperAdmin && (
-            <span className="px-3 py-2 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-medium">
-              Módulo pendiente de activación por administración
-            </span>
+          {!data.module_enabled && (
+            isSuperAdmin ? (
+              <Link href="/admin" className="min-h-[36px] px-3 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold inline-flex items-center">
+                Activar en /admin →
+              </Link>
+            ) : (
+              <span className="px-3 py-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-medium">
+                Módulo pendiente de activación por administración
+              </span>
+            )
           )}
           {data.can_manage && (
-            <button
-              type="button"
-              disabled={running || !data.module_enabled}
-              onClick={handleRunNow}
-              className="min-h-[40px] px-4 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
-            >
+            <button type="button" disabled={running || !data.module_enabled} onClick={handleRunNow} className="min-h-[36px] px-3.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
               <RefreshCw className={`h-3.5 w-3.5 ${running ? "animate-spin" : ""}`} />
               <span>{running ? "Revisando..." : "Revisar pedidos ahora"}</span>
             </button>
           )}
         </div>
-      </header>
+      </div>
 
-      <MarketplaceOpsBridgeBar
-        current="orders"
-        storeSlug={storeSlug}
-        insufficientStockOrdersCount={data.insufficient_stock_count}
-      />
+      {!embedded && <MarketplaceOpsBridgeBar current="orders" storeSlug={storeSlug} insufficientStockOrdersCount={data.insufficient_stock_count} />}
 
-      {/* Out-of-stock alert banner */}
       {data.insufficient_stock_count > 0 && (
-        <div
-          role="alert"
-          className="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-900 dark:text-amber-200 flex items-center gap-2.5"
-        >
+        <div role="alert" className="rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-900 dark:text-amber-200 flex items-center gap-2.5">
           <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-          <span>
-            <strong>{data.insufficient_stock_count}</strong> pedido(s) sin stock suficiente esperando revisión manual (nunca se rechazan automáticamente).
-          </span>
+          <span><strong>{data.insufficient_stock_count}</strong> pedido(s) sin stock suficiente esperando revisión manual (nunca se rechazan automáticamente).</span>
         </div>
       )}
 

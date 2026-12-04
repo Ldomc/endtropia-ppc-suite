@@ -29,6 +29,37 @@ export interface FraudRadarSummary {
   recentAlerts: FraudIncident[];
 }
 
+const MARKETPLACE_ORIGIN_TOKENS = [
+  "pccomponentes",
+  "mediamarkt",
+  "kuantokusta",
+  "backmarket",
+  "carrefour",
+  "phonehouse",
+  "worten",
+  "fnac",
+  "elcorteingles",
+  "el corte ingles",
+  "conforama",
+  "decathlon",
+  "pixmania",
+  "mirakl",
+  "amazon",
+  "temu",
+  "aliexpress",
+  "shein",
+  "wallapop",
+] as const;
+
+export function isMarketplaceOriginOrder(order: FraudOrderInput): boolean {
+  const fields = [order.first_platform, order.last_platform, order.payment_method]
+    .filter((v): v is string => Boolean(v && v.trim()))
+    .map((v) => v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+  return fields.some((val) =>
+    MARKETPLACE_ORIGIN_TOKENS.some((token) => val.includes(token))
+  );
+}
+
 function isFailedOrCancelled(status: string): boolean {
   const s = status.toLowerCase();
   return s === "failed" || s === "cancelled";
@@ -59,8 +90,10 @@ function hasIdentityConflict(
 }
 
 export function analyzeStoreFraudRadar(
-  orders: readonly FraudOrderInput[]
+  rawOrders: readonly FraudOrderInput[]
 ): FraudRadarSummary {
+  // Antifraude & Rescate Comercial apply strictly to direct WooCommerce checkout orders
+  const orders = rawOrders.filter((o) => !isMarketplaceOriginOrder(o));
   const totalOrders = orders.length;
   let failedCount = 0;
   let cancelledCount = 0;
@@ -90,8 +123,11 @@ export function analyzeStoreFraudRadar(
     for (const item of cluster) seenRescue.add(item.woo_order_id);
 
     const hasPaid = cluster.some((c) => PAID_ORDER_STATUSES.has(c.status.toLowerCase()));
-    const failedAttempts = cluster.filter((c) => isFailedOrCancelled(c.status)).length;
-    if (!hasPaid && failedAttempts >= 2) {
+    const failedOrders = cluster.filter((c) => isFailedOrCancelled(c.status));
+    const allExcludedFromRescue =
+      failedOrders.length > 0 &&
+      failedOrders.every((c) => c.lead_status === "fraud" || c.lead_status === "discarded");
+    if (!hasPaid && failedOrders.length >= 2 && !allExcludedFromRescue) {
       rescueClusters.push(cluster);
     }
   }

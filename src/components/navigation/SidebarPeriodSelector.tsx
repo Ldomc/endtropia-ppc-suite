@@ -38,11 +38,14 @@ const PRIMARY_PRESETS: Array<{ key: PeriodKey; label: string }> = [
   { key: "30d", label: "30 días" },
 ];
 
+const PERIOD_AWARE_PATHS = new Set(["/", "/orders", "/fraud", "/operations"]);
+
 export function SidebarPeriodSelector({
   storeSlug,
   isCollapsed = false,
   isMobileTopBar = false,
-}: SidebarPeriodSelectorProps) {
+  variant = "header",
+}: SidebarPeriodSelectorProps & { variant?: "header" | "sidebar" }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -75,10 +78,11 @@ export function SidebarPeriodSelector({
   }, [activePeriod, customStart, customEnd]);
 
   function getTargetPath(): string {
-    return pathname === "/operations" ? "/operations" : "/";
+    return PERIOD_AWARE_PATHS.has(pathname) ? pathname : "/";
   }
 
   useEffect(() => {
+    if (!PERIOD_AWARE_PATHS.has(pathname)) return;
     const periodInUrl = searchParams.get("period");
     if (!periodInUrl) {
       const stored = loadPeriodPreference();
@@ -88,8 +92,7 @@ export function SidebarPeriodSelector({
         p.set("period", stored.period);
         if (stored.start) p.set("start", stored.start);
         if (stored.end) p.set("end", stored.end);
-        const target = pathname === "/operations" ? "/operations" : "/";
-        router.replace(`${target}?${p.toString()}`);
+        router.replace(`${pathname}?${p.toString()}`);
       }
     } else {
       savePeriodPreference({ period: activePeriod, start: customStart || undefined, end: customEnd || undefined });
@@ -216,34 +219,41 @@ export function SidebarPeriodSelector({
     </Dialog>
   );
 
-  if (isMobileTopBar) {
+  if (variant === "header" && !isCollapsed && !isMobileTopBar) {
     return (
       <>
-        <button
-          type="button"
-          onClick={openDialog}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-card px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted transition-colors shadow-2xs"
-          title={`Periodo: ${resolvedLabel} (${rangeSubtitle})`}
-        >
-          <CalendarIcon className="h-3.5 w-3.5 text-primary" />
-          <span className="truncate max-w-[90px]">{resolvedLabel}</span>
-        </button>
-        {dialogElement}
-      </>
-    );
-  }
+        <div className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-border/90 bg-card p-1 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-none">
+          <div className="hidden sm:flex items-center gap-0.5">
+            {PRIMARY_PRESETS.map((preset) => (
+              <Link
+                key={preset.key}
+                href={buildHref(preset.key)}
+                onClick={() => savePeriodPreference({ period: preset.key })}
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                  activePeriod === preset.key
+                    ? "bg-primary text-primary-foreground shadow-2xs"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                {preset.label}
+              </Link>
+            ))}
+          </div>
 
-  if (isCollapsed) {
-    return (
-      <>
-        <button
-          type="button"
-          onClick={openDialog}
-          title={`Periodo: ${resolvedLabel} (${rangeSubtitle})`}
-          className="flex h-9 w-9 mx-auto items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-        >
-          <CalendarIcon className="h-4 w-4" />
-        </button>
+          <button
+            type="button"
+            onClick={openDialog}
+            title={`Periodo activo: ${resolvedLabel} (${rangeSubtitle})`}
+            className={`inline-flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+              !PRIMARY_PRESETS.some((p) => p.key === activePeriod)
+                ? "bg-primary/10 text-primary"
+                : "text-foreground hover:bg-muted"
+            }`}
+          >
+            <CalendarIcon className="h-3.5 w-3.5 text-primary shrink-0" />
+            <span className="font-mono text-[11px]">{rangeSubtitle}</span>
+          </button>
+        </div>
         {dialogElement}
       </>
     );
@@ -251,43 +261,15 @@ export function SidebarPeriodSelector({
 
   return (
     <>
-      <div className="space-y-1.5 px-3 py-2 rounded-xl border border-border/80 bg-muted/30">
-        <div className="flex items-center justify-between">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-            <CalendarIcon className="h-3 w-3" /> Periodo
-          </span>
-          <button type="button" onClick={openDialog} className="text-[10px] text-primary hover:underline font-medium">Personalizar</button>
-        </div>
-
-        <button
-          type="button"
-          onClick={openDialog}
-          className="w-full flex items-center justify-between text-left rounded-lg bg-card border border-border/60 px-2.5 py-1.5 hover:border-primary/40 transition-colors shadow-2xs"
-        >
-          <div className="min-w-0 flex-1">
-            <span className="text-xs font-semibold text-foreground block truncate">{resolvedLabel}</span>
-            <span className="text-[10px] font-mono text-muted-foreground block truncate">{rangeSubtitle}</span>
-          </div>
-          <CalendarIcon className="h-3.5 w-3.5 text-muted-foreground shrink-0 ml-1.5" />
-        </button>
-
-        <div className="grid grid-cols-3 gap-1 pt-0.5">
-          {PRIMARY_PRESETS.map((preset) => (
-            <Link
-              key={preset.key}
-              href={buildHref(preset.key)}
-              onClick={() => savePeriodPreference({ period: preset.key })}
-              className={`rounded-md py-1 text-center text-[10px] font-medium transition-colors ${
-                activePeriod === preset.key
-                  ? "bg-primary text-primary-foreground font-semibold shadow-2xs"
-                  : "bg-card border border-border/60 text-muted-foreground hover:bg-muted hover:text-foreground"
-              }`}
-            >
-              {preset.label}
-            </Link>
-          ))}
-        </div>
-      </div>
+      <button
+        type="button"
+        onClick={openDialog}
+        className="inline-flex items-center gap-1.5 rounded-lg border border-border/80 bg-card px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors"
+        title={`Periodo: ${resolvedLabel} (${rangeSubtitle})`}
+      >
+        <CalendarIcon className="h-3.5 w-3.5 text-primary" />
+        <span className="truncate max-w-[110px]">{resolvedLabel}</span>
+      </button>
       {dialogElement}
     </>
   );

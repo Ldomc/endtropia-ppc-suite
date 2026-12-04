@@ -51,7 +51,7 @@ const EXPENSE_COLUMNS =
   "id,store_id,channel_slug,channel_name,period_year,period_month,cost_eur,invoice_number,notes";
 
 const RADAR_COLUMNS =
-  "id,woo_order_id,revenue,currency,status,customer_name,customer_email,customer_phone,customer_dni,customer_ip,ordered_at";
+  "id,woo_order_id,revenue,currency,status,first_platform,last_platform,payment_method,lead_status,customer_name,customer_email,customer_phone,customer_dni,customer_ip,ordered_at";
 
 export interface StoreDashboardData {
   kpi: OrdersKpiSummary;

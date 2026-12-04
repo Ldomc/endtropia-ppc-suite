@@ -18,6 +18,7 @@ const LEAD_OPTIONS: Array<{ value: LeadStatus; label: string }> = [
   { value: "contacted", label: "Contactado / En seguimiento" },
   { value: "recovered", label: "Venta recuperada" },
   { value: "discarded", label: "Descartado" },
+  { value: "fraud", label: "Fraude / Sospechoso" },
 ];
 
 export function OrderCommercialTab({

@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AdvancedInsightsSection } from "@/components/AdvancedInsightsSection";
 import { AppShell } from "@/components/AppShell";
 import { GatewayAnalyticsSection } from "@/components/GatewayAnalyticsSection";
 import { KpiSummaryCards } from "@/components/KpiSummaryCards";
 import { MultichannelPnLSection } from "@/components/MultichannelPnLSection";
+import { SidebarPeriodSelector } from "@/components/navigation/SidebarPeriodSelector";
 import { PlatformAttributionTable } from "@/components/PlatformAttributionTable";
 import { resolveSelectedStore } from "@/lib/auth/redirects";
 import { parsePeriodKey } from "@/lib/metrics/periods";
@@ -52,7 +54,21 @@ export default async function HomePage({ searchParams }: HomePageProps) {
 
   return (
     <AppShell user={user} stores={stores} activeStore={activeStore}>
-      <div className="space-y-5">
+      <div className="space-y-6">
+        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/70 pb-4">
+          <div className="space-y-0.5">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+              Rendimiento
+            </h1>
+            <p className="text-xs text-muted-foreground">
+              {activeStore.name} · KPIs cobrados, pasarelas, atribución y rentabilidad multicanal
+            </p>
+          </div>
+          <Suspense fallback={null}>
+            <SidebarPeriodSelector storeSlug={activeStore.slug} />
+          </Suspense>
+        </header>
+
         {/* 1. Top KPI Summary Cards (Facturación cobrada, Tasa de cierre real, AOV, Capital no cobrado con comparativa) */}
         <KpiSummaryCards
           kpi={data.kpi}

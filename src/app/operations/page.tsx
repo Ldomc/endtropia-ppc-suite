@@ -1,68 +1,18 @@
 import { redirect } from "next/navigation";
-import { AppShell } from "@/components/AppShell";
-import { FraudAndOrdersWorkspace } from "@/components/FraudAndOrdersWorkspace";
-import { resolveSelectedStore } from "@/lib/auth/redirects";
-import { parsePeriodKey } from "@/lib/metrics/periods";
-import { getSessionContext } from "@/lib/stores/getAccessibleStores";
-import { getStoreMetricsData } from "@/lib/stores/getStoreMetricsData";
 
-interface OperationsPageProps {
+interface OperationsRedirectProps {
   searchParams: Promise<{ store?: string; period?: string; start?: string; end?: string }>;
 }
 
 export default async function OperationsPage({
   searchParams,
-}: OperationsPageProps) {
-  const [{ user, stores }, params] = await Promise.all([
-    getSessionContext(),
-    searchParams,
-  ]);
-
-  if (!user) {
-    redirect("/login");
-  }
-
-  const activeStore = resolveSelectedStore(stores, params.store);
-  const activePeriod = parsePeriodKey(params.period);
-
-  if (!activeStore) {
-    return (
-      <AppShell user={user} stores={stores} activeStore={null}>
-        <section className="rounded-2xl border border-border bg-card/50 p-8 text-center">
-          <h1 className="text-lg font-semibold text-foreground">Sin tiendas asignadas</h1>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Tu cuenta ({user.email}) no tiene acceso asignado en{" "}
-            <code className="text-foreground">store_members</code>.
-          </p>
-        </section>
-      </AppShell>
-    );
-  }
-
-  const data = await getStoreMetricsData(
-    activeStore.id,
-    activePeriod,
-    params.start,
-    params.end,
-    { includeInsights: false }
-  );
-  const canEdit = activeStore.role === "owner" || activeStore.role === "admin";
-
-  return (
-    <AppShell user={user} stores={stores} activeStore={activeStore}>
-      <div className="space-y-5">
-        {/* Unified Operations Workspace: Centinela Antifraude + Rescate Comercial + Tabla de Pedidos */}
-        <FraudAndOrdersWorkspace
-          storeId={activeStore.id}
-          storeName={activeStore.name}
-          period={activePeriod}
-          canEdit={canEdit}
-          fraudRadar={data.fraudRadar}
-          initialOrders={data.initialOrders}
-          initialTotal={data.initialOrdersTotal}
-          platforms={data.distinctPlatforms}
-        />
-      </div>
-    </AppShell>
-  );
+}: OperationsRedirectProps) {
+  const params = await searchParams;
+  const qs = new URLSearchParams();
+  if (params.store) qs.set("store", params.store);
+  if (params.period) qs.set("period", params.period);
+  if (params.start) qs.set("start", params.start);
+  if (params.end) qs.set("end", params.end);
+  const query = qs.toString();
+  redirect(query ? `/orders?${query}` : "/orders");
 }

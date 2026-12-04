@@ -42,10 +42,10 @@
     "semantic_hash": ""
   },
   "src/app/layout.tsx": {
-    "mtime": 1795029418.0943897,
-    "seen": 1795038406.3282545,
-    "ast_hash": "d57f8738bfac69526c20ba4add716db9",
-    "semantic_hash": "d57f8738bfac69526c20ba4add716db9"
+    "mtime": 1796408621.0328312,
+    "seen": 1796409054.2676723,
+    "ast_hash": "1e7f9e8dc087b87cce112b4d5e7b5918",
+    "semantic_hash": ""
   },
   "src/app/login/page.tsx": {
     "mtime": 1795029418.3494048,
@@ -54,15 +54,15 @@
     "semantic_hash": "6288b3dafc223752d8d53d84a7abe369"
   },
   "src/app/page.tsx": {
-    "mtime": 1795282265.698868,
-    "seen": 1795282343.3769255,
-    "ast_hash": "86b064777dafc4a873751ebb020a0d10",
+    "mtime": 1796408701.0900514,
+    "seen": 1796409054.268694,
+    "ast_hash": "d53b4196e71fe4fa7f0f1bb5ee86decb",
     "semantic_hash": ""
   },
   "src/components/AppShell.tsx": {
-    "mtime": 1795531260.939867,
-    "seen": 1795550953.0982711,
-    "ast_hash": "c7781bcb0f551f684e62084bc99c5ec2",
+    "mtime": 1796408679.4835827,
+    "seen": 1796409054.2698483,
+    "ast_hash": "0dbac807aea08a984a6333c4347a3947",
     "semantic_hash": ""
   },
   "src/components/LoginForm.tsx": {
@@ -108,16 +108,16 @@
     "semantic_hash": ""
   },
   "src/types/domain.ts": {
-    "mtime": 1795084672.8239346,
-    "seen": 1795267776.0046554,
-    "ast_hash": "a65f53f074ae50bb2ab11da5b7ea9f2b",
-    "semantic_hash": "a65f53f074ae50bb2ab11da5b7ea9f2b"
+    "mtime": 1796408722.7968254,
+    "seen": 1796409054.3132849,
+    "ast_hash": "b40a8536818570e56144e91a97dd5ce8",
+    "semantic_hash": ""
   },
   "tailwind.config.ts": {
-    "mtime": 1795025685.5215926,
-    "seen": 1795038406.3315203,
-    "ast_hash": "4ecdbd05a6c2cbde25b04823f12c7362",
-    "semantic_hash": "4ecdbd05a6c2cbde25b04823f12c7362"
+    "mtime": 1796408621.046085,
+    "seen": 1796409054.3132875,
+    "ast_hash": "3ec35d5b68a863ab4d366883338f1f6d",
+    "semantic_hash": ""
   },
   "tsconfig.json": {
     "mtime": 1795007555.75413,
@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1796374988.587897,
-    "seen": 1796375040.0700781,
-    "ast_hash": "72c68e790d52671ad8ad7ab32ef4f483",
+    "mtime": 1796408956.4574735,
+    "seen": 1796409054.3138578,
+    "ast_hash": "3476b07f8e30af72be3503431b3cc935",
     "semantic_hash": ""
   },
   "DESARROLLO_POR_FASES.md": {
@@ -144,9 +144,9 @@
     "semantic_hash": ""
   },
   "MEMORY.md": {
-    "mtime": 1796373188.6941068,
-    "seen": 1796375040.0706632,
-    "ast_hash": "fce101d35e91b1a3978e3fe5954cbc74",
+    "mtime": 1796409028.937148,
+    "seen": 1796409054.31424,
+    "ast_hash": "11127a28690e95689e1fa4497ac64a26",
     "semantic_hash": ""
   },
   "README.md": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "src/lib/stores/getStoreMetricsData.ts": {
-    "mtime": 1795955073.0983198,
-    "seen": 1795955661.836473,
-    "ast_hash": "33ccf449ca3803ed5769e8688178798b",
+    "mtime": 1796408869.1135013,
+    "seen": 1796409054.311658,
+    "ast_hash": "f1138b52fb0449a4a0fbfc6a1a3b85c8",
     "semantic_hash": ""
   },
   "migrations/20261118141322_scalability-rpcs.sql": {
@@ -294,10 +294,10 @@
     "semantic_hash": "8af394d7cf2290766e319352cb6939d2"
   },
   "src/app/api/orders/[id]/crm/route.ts": {
-    "mtime": 1795020172.2328713,
-    "seen": 1795031653.6765954,
-    "ast_hash": "4b64d067c48adf6e7466188b5302ada4",
-    "semantic_hash": "4b64d067c48adf6e7466188b5302ada4"
+    "mtime": 1796408722.8140986,
+    "seen": 1796409054.2595384,
+    "ast_hash": "da80f4f4936576122b0de08ba5e5c4e4",
+    "semantic_hash": ""
   },
   "src/app/api/orders/[id]/forensics/route.ts": {
     "mtime": 1795174096.7827818,
@@ -318,16 +318,16 @@
     "semantic_hash": "5bd615ab01b062981a4a04db4990e932"
   },
   "src/components/OrderCommercialTab.tsx": {
-    "mtime": 1795029420.863365,
-    "seen": 1795038406.3282914,
-    "ast_hash": "15f533fbaf144b61b39b1689a945848a",
-    "semantic_hash": "15f533fbaf144b61b39b1689a945848a"
+    "mtime": 1796408722.8345215,
+    "seen": 1796409054.2721255,
+    "ast_hash": "175cb4a5abc662b64162d2691230aa86",
+    "semantic_hash": ""
   },
   "src/components/OrderForensicDialog.tsx": {
-    "mtime": 1795087262.1678793,
-    "seen": 1795267775.994427,
-    "ast_hash": "64cdbf1e767bafe7cf515d5dabb8da0a",
-    "semantic_hash": "64cdbf1e767bafe7cf515d5dabb8da0a"
+    "mtime": 1796408758.0085938,
+    "seen": 1796409054.2721274,
+    "ast_hash": "fc23c33daa80cee2b0c431ecdba2f363",
+    "semantic_hash": ""
   },
   "src/components/OrderSecurityTab.tsx": {
     "mtime": 1795087785.3512845,
@@ -336,10 +336,10 @@
     "semantic_hash": "de861dddff4a17736f54537e4dbbab1a"
   },
   "src/lib/fraud/fraudAuditor.test.ts": {
-    "mtime": 1795019892.9653323,
-    "seen": 1795020142.1171613,
-    "ast_hash": "5f4e3d3224431c64ae2462bd4f926a91",
-    "semantic_hash": "5f4e3d3224431c64ae2462bd4f926a91"
+    "mtime": 1796408738.3981695,
+    "seen": 1796409054.2936952,
+    "ast_hash": "c7e10d88cb1c657a5b261d305b1ec911",
+    "semantic_hash": ""
   },
   "src/lib/fraud/fraudAuditor.ts": {
     "mtime": 1795087262.5489192,
@@ -348,10 +348,10 @@
     "semantic_hash": "4aa9e961983a1041b2a76de629f2b4bf"
   },
   "src/lib/fraud/fraudRadar.ts": {
-    "mtime": 1795020186.1152804,
-    "seen": 1795031653.6767242,
-    "ast_hash": "a662b5f15ebe3e599b093e05d625d97e",
-    "semantic_hash": "a662b5f15ebe3e599b093e05d625d97e"
+    "mtime": 1796408722.914859,
+    "seen": 1796409054.293834,
+    "ast_hash": "8993d5b12d132fdfa9df48707255077e",
+    "semantic_hash": ""
   },
   "src/lib/fraud/identityMatching.ts": {
     "mtime": 1795020186.3378549,
@@ -588,9 +588,9 @@
     "semantic_hash": "ae887f98d3bdcbe64c59783f4e0d3832"
   },
   "src/app/operations/page.tsx": {
-    "mtime": 1795282265.2335553,
-    "seen": 1795282343.3769214,
-    "ast_hash": "d4f04c8ebfa2e755762426a7ec659004",
+    "mtime": 1796408814.1125674,
+    "seen": 1796409054.2686863,
+    "ast_hash": "d8ea379a5e77dfa010d5f706d3fbf9a4",
     "semantic_hash": ""
   },
   "src/components/CommissionEditDialog.tsx": {
@@ -648,10 +648,10 @@
     "semantic_hash": "0d4309c86e47467acd7f8ba3f7ae4690"
   },
   "src/components/ui/card.tsx": {
-    "mtime": 1795029423.1729305,
-    "seen": 1795038406.3283212,
-    "ast_hash": "3d8ace5ea6484fd99d7ecd66cc32865c",
-    "semantic_hash": "3d8ace5ea6484fd99d7ecd66cc32865c"
+    "mtime": 1796408621.0822303,
+    "seen": 1796409054.2877932,
+    "ast_hash": "70535a0cdac04a50161c566a7d2c16cd",
+    "semantic_hash": ""
   },
   "src/components/ui/dialog.tsx": {
     "mtime": 1795029423.2692604,
@@ -1194,15 +1194,15 @@
     "semantic_hash": ""
   },
   "src/components/navigation/AppSidebar.tsx": {
-    "mtime": 1795531261.8269932,
-    "seen": 1795550953.152818,
-    "ast_hash": "245ff9097a696d0f6bafe44e15f0554a",
+    "mtime": 1796408679.4687898,
+    "seen": 1796409054.2864902,
+    "ast_hash": "513ae59df9fbc540e11f3ca8d9432cd5",
     "semantic_hash": ""
   },
   "src/components/navigation/navConfig.ts": {
-    "mtime": 1796217965.9796298,
-    "seen": 1796218071.0525277,
-    "ast_hash": "024ecbb40ec7f68e9061296ebe4f703a",
+    "mtime": 1796408621.1016512,
+    "seen": 1796409054.2864943,
+    "ast_hash": "afbf05e1737f65b5177a2c2f564ce4c8",
     "semantic_hash": ""
   },
   "src/app/catalog/loading.tsx": {
@@ -1224,9 +1224,9 @@
     "semantic_hash": ""
   },
   "src/components/navigation/SidebarPeriodSelector.tsx": {
-    "mtime": 1795531262.2171397,
-    "seen": 1795550953.152826,
-    "ast_hash": "b301988ef227ed41539d3b3e9736543b",
+    "mtime": 1796408701.0739148,
+    "seen": 1796409054.2864926,
+    "ast_hash": "cd39ffa0c99d0f19cbc858272fb67d4c",
     "semantic_hash": ""
   },
   "migrations/20261121212027_phase5a-mirakl-pccomponentes.sql": {
@@ -1506,9 +1506,9 @@
     "semantic_hash": ""
   },
   "src/lib/fraud/README.md": {
-    "mtime": 1795553736.8188176,
-    "seen": 1795553770.4220266,
-    "ast_hash": "8fb558dff74e096b11a14368616136fe",
+    "mtime": 1796408956.499289,
+    "seen": 1796409054.3190002,
+    "ast_hash": "a3ccf1cd88f2cc4167e22e3ff839ba24",
     "semantic_hash": ""
   },
   "src/lib/ingest/README.md": {
@@ -1938,9 +1938,9 @@
     "semantic_hash": ""
   },
   "src/app/marketplace-orders/page.tsx": {
-    "mtime": 1796218896.0909286,
-    "seen": 1796218940.4558084,
-    "ast_hash": "ee9e3b8c0a57a77f3e54a74a42ee5c48",
+    "mtime": 1796408814.1417809,
+    "seen": 1796409054.2682655,
+    "ast_hash": "06f450c8b422d8d5879b72d1ffa5862c",
     "semantic_hash": ""
   },
   "src/components/marketplaces/orders/ActiveReservationsPanel.tsx": {
@@ -1950,9 +1950,9 @@
     "semantic_hash": ""
   },
   "src/components/marketplaces/orders/MarketplaceOrdersWorkspace.tsx": {
-    "mtime": 1796218994.0253987,
-    "seen": 1796372866.674672,
-    "ast_hash": "6ccedeac033863b835ad9fb2066c64a7",
+    "mtime": 1796408956.4397218,
+    "seen": 1796409054.2856286,
+    "ast_hash": "daca2f064dd9624d54240fd67e1ed9df",
     "semantic_hash": ""
   },
   "src/components/marketplaces/orders/OrdersConfigTab.tsx": {
@@ -2382,9 +2382,9 @@
     "semantic_hash": ""
   },
   "src/components/marketplaces/MarketplaceOpsBridgeBar.tsx": {
-    "mtime": 1795804030.1522872,
-    "seen": 1795814970.9729187,
-    "ast_hash": "8e73e672d9a7a8bd8b47890aad025d93",
+    "mtime": 1796408758.02708,
+    "seen": 1796409054.2837546,
+    "ast_hash": "910d52e63bf30d139874f5edf7c99fe6",
     "semantic_hash": ""
   },
   "src/components/marketplaces/UncontractedChannelCard.tsx": {
@@ -2514,8 +2514,8 @@
     "semantic_hash": ""
   },
   "src/lib/marketplaces/mirakl/README.md": {
-    "mtime": 1796377054.289889,
-    "seen": 1796377113.19435,
+    "mtime": 1796377128.3127458,
+    "seen": 1796409054.3201873,
     "ast_hash": "f6656bc8660b25630de56b3bc3a20808",
     "semantic_hash": ""
   },
@@ -3009,6 +3009,48 @@
     "mtime": 1796372565.4716673,
     "seen": 1796372866.7296112,
     "ast_hash": "e2cab4275e11219b00359cb45f0dfb04",
+    "semantic_hash": ""
+  },
+  "migrations/20261204193000_orders-lead-status-fraud.sql": {
+    "mtime": 1796408722.777667,
+    "seen": 1796409054.2555635,
+    "ast_hash": "a8adcd892a13e2ab218a2a94ebe02af3",
+    "semantic_hash": ""
+  },
+  "src/app/fraud/loading.tsx": {
+    "mtime": 1796408814.08276,
+    "seen": 1796409054.2673504,
+    "ast_hash": "2dab0198fc2aaf822b59129fa67fc6d8",
+    "semantic_hash": ""
+  },
+  "src/app/fraud/page.tsx": {
+    "mtime": 1796408814.0466638,
+    "seen": 1796409054.267353,
+    "ast_hash": "3baa8705b6e8d07d34479bb4a691dff3",
+    "semantic_hash": ""
+  },
+  "src/app/orders/loading.tsx": {
+    "mtime": 1796408794.6163502,
+    "seen": 1796409054.2686894,
+    "ast_hash": "31ee16ff635ccd6cf02a57304571d146",
+    "semantic_hash": ""
+  },
+  "src/app/orders/page.tsx": {
+    "mtime": 1796408794.5969155,
+    "seen": 1796409054.2686915,
+    "ast_hash": "6b01f770463e8eb68ae7f25fed57a56d",
+    "semantic_hash": ""
+  },
+  "src/components/fraud/FraudWorkspace.tsx": {
+    "mtime": 1796408814.0262249,
+    "seen": 1796409054.277401,
+    "ast_hash": "d60d7385d56c40e5c04bbe5a3b88efa7",
+    "semantic_hash": ""
+  },
+  "src/components/orders/OrdersHubWorkspace.tsx": {
+    "mtime": 1796408794.5754223,
+    "seen": 1796409054.2864964,
+    "ast_hash": "f561ea5c4c01c5c47fb0d03fb7b703e2",
     "semantic_hash": ""
   },
   "package-lock.json": {

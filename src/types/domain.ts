@@ -1,6 +1,6 @@
 export type StoreRole = "owner" | "admin" | "viewer";
 
-export type LeadStatus = "pending" | "contacted" | "recovered" | "discarded";
+export type LeadStatus = "pending" | "contacted" | "recovered" | "discarded" | "fraud";
 
 export type PeriodKey =
   | "7d"

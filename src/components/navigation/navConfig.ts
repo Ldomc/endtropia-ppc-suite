@@ -3,12 +3,11 @@ import {
   Crown,
   MessageSquareWarning,
   Package,
-  PackageCheck,
   Scale,
   Settings2,
-  ShieldCheck,
+  ShieldAlert,
   ShoppingBag,
-  Zap,
+  ShoppingCart,
   type LucideIcon,
 } from "lucide-react";
 import type { AuthUserSummary } from "@/types/domain";
@@ -28,7 +27,8 @@ export interface NavGroup {
 
 export function buildNavGroups(
   pathname: string,
-  storeQuery: string,
+  periodQuery: string,
+  storeOnlyQuery: string,
   user: AuthUserSummary
 ): NavGroup[] {
   return [
@@ -37,27 +37,30 @@ export function buildNavGroups(
       items: [
         {
           label: "Rendimiento",
-          href: `/${storeQuery}`,
+          href: `/${periodQuery}`,
           icon: BarChart3,
           active: pathname === "/",
         },
         {
-          label: "Operaciones",
-          href: `/operations${storeQuery}`,
-          icon: Zap,
-          active: pathname === "/operations",
-        },
-        {
-          label: "Pedidos Marketplaces",
-          href: `/marketplace-orders${storeQuery}`,
-          icon: PackageCheck,
-          active: pathname === "/marketplace-orders",
+          label: "Pedidos",
+          href: `/orders${periodQuery}`,
+          icon: ShoppingCart,
+          active:
+            pathname === "/orders" ||
+            pathname === "/operations" ||
+            pathname === "/marketplace-orders",
         },
         {
           label: "Incidencias & Mensajes",
-          href: `/incidents${storeQuery}`,
+          href: `/incidents${storeOnlyQuery}`,
           icon: MessageSquareWarning,
           active: pathname === "/incidents",
+        },
+        {
+          label: "Antifraude",
+          href: `/fraud${periodQuery}`,
+          icon: ShieldAlert,
+          active: pathname === "/fraud",
         },
       ],
     },
@@ -66,19 +69,19 @@ export function buildNavGroups(
       items: [
         {
           label: "Catálogo Maestro",
-          href: `/catalog${storeQuery}`,
+          href: `/catalog${storeOnlyQuery}`,
           icon: Package,
           active: pathname === "/catalog",
         },
         {
           label: "Marketplaces",
-          href: `/marketplaces${storeQuery}`,
+          href: `/marketplaces${storeOnlyQuery}`,
           icon: ShoppingBag,
           active: pathname === "/marketplaces",
         },
         {
           label: "Conciliación Stock",
-          href: `/reconciliation${storeQuery}`,
+          href: `/reconciliation${storeOnlyQuery}`,
           icon: Scale,
           active: pathname === "/reconciliation",
         },
@@ -89,21 +92,15 @@ export function buildNavGroups(
       items: [
         {
           label: "Ajustes de Tienda",
-          href: `/stores${storeQuery}`,
+          href: `/stores${storeOnlyQuery}`,
           icon: Settings2,
           active: pathname === "/stores",
-        },
-        {
-          label: "Seguridad 2FA",
-          href: `/security${storeQuery}`,
-          icon: ShieldCheck,
-          active: pathname.startsWith("/security"),
         },
         ...(user.isSuperAdmin
           ? [
               {
                 label: "Super Admin",
-                href: `/admin${storeQuery}`,
+                href: `/admin${storeOnlyQuery}`,
                 icon: Crown,
                 active: pathname.startsWith("/admin"),
               },

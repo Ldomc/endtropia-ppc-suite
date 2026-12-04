@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { auditIdentityCoherence } from "./fraudAuditor.ts";
-import { analyzeStoreFraudRadar } from "./fraudRadar.ts";
+import { analyzeStoreFraudRadar, isMarketplaceOriginOrder } from "./fraudRadar.ts";
 import {
   areNamesSubstantiallyDifferent,
   type FraudOrderInput,
@@ -145,4 +145,47 @@ test("auditIdentityCoherence flags multiple shipping addresses even when DNI mat
   const audit = auditIdentityCoherence(o1, [o2]);
   assert.equal(audit.riskLevel, "MEDIUM");
   assert.equal(audit.trustScore, 60);
+});
+
+test("analyzeStoreFraudRadar excludes marketplace orders and fraud-tagged leads from rescue", () => {
+  assert.equal(isMarketplaceOriginOrder(makeFraudOrder({ first_platform: "PcComponentes" })), true);
+  assert.equal(isMarketplaceOriginOrder(makeFraudOrder({ payment_method: "mirakl_mediamarkt" })), true);
+  assert.equal(isMarketplaceOriginOrder(makeFraudOrder({ first_platform: "Google Organic" })), false);
+
+  const orders: FraudOrderInput[] = [
+    makeFraudOrder({
+      id: 10,
+      woo_order_id: 901,
+      first_platform: "PcComponentes",
+      customer_ip: "91.50.60.99",
+      customer_email: "mkp@example.com",
+    }),
+    makeFraudOrder({
+      id: 11,
+      woo_order_id: 902,
+      first_platform: "PcComponentes",
+      customer_ip: "91.50.60.99",
+      customer_email: "mkp@example.com",
+    }),
+    makeFraudOrder({
+      id: 12,
+      woo_order_id: 903,
+      first_platform: "Directo",
+      customer_email: "fraudster@example.com",
+      customer_phone: "600999888",
+      lead_status: "fraud",
+    }),
+    makeFraudOrder({
+      id: 13,
+      woo_order_id: 904,
+      first_platform: "Directo",
+      customer_email: "fraudster@example.com",
+      customer_phone: "600999888",
+      lead_status: "fraud",
+    }),
+  ];
+
+  const radar = analyzeStoreFraudRadar(orders);
+  assert.equal(radar.totalOrders, 2);
+  assert.equal(radar.rescueCount, 0);
 });
