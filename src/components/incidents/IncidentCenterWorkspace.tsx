@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Plus, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ModuleDisabledBanner } from "@/components/marketplaces/ModuleDisabledBanner";
 import type {
   IncidentCenterSummary,
   MarketplaceMessageRow,
@@ -10,12 +11,14 @@ import type {
 } from "@/lib/incidents/types";
 import { IncidentThreadDetail } from "./IncidentThreadDetail";
 import { IncidentThreadList } from "./IncidentThreadList";
-import { NewIncidentDialog } from "./NewIncidentDialog";
+import { NewIncidentDialog, type CreateIncidentInput } from "./NewIncidentDialog";
 
 interface IncidentCenterWorkspaceProps {
   storeId: string;
   storeName: string;
   canEdit: boolean;
+  moduleEnabled: boolean;
+  isSuperAdmin: boolean;
 }
 
 const EMPTY_SUMMARY: IncidentCenterSummary = {
@@ -29,6 +32,8 @@ export function IncidentCenterWorkspace({
   storeId,
   storeName,
   canEdit,
+  moduleEnabled,
+  isSuperAdmin,
 }: IncidentCenterWorkspaceProps) {
   const [threads, setThreads] = useState<MarketplaceThreadRow[]>([]);
   const [summary, setSummary] = useState<IncidentCenterSummary>(EMPTY_SUMMARY);
@@ -36,18 +41,23 @@ export function IncidentCenterWorkspace({
   const [selectedThread, setSelectedThread] = useState<MarketplaceThreadRow | null>(null);
   const [messages, setMessages] = useState<MarketplaceMessageRow[]>([]);
   const [statusFilter, setStatusFilter] = useState("all");
+  const [channelFilter, setChannelFilter] = useState("all");
+  const [onlyIncidents, setOnlyIncidents] = useState(false);
   const [query, setQuery] = useState("");
-  const [loadingList, setLoadingList] = useState(true);
+  const [loadingList, setLoadingList] = useState(moduleEnabled);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const loadThreads = useCallback(async () => {
+    if (!moduleEnabled) return;
     setLoadingList(true);
     try {
       const params = new URLSearchParams();
       if (statusFilter !== "all") params.set("status", statusFilter);
+      if (channelFilter !== "all") params.set("channel", channelFilter);
+      if (onlyIncidents) params.set("onlyIncidents", "true");
       if (query.trim()) params.set("q", query.trim());
       const res = await fetch(`/api/stores/${storeId}/incidents?${params.toString()}`, {
         cache: "no-store",
@@ -65,10 +75,11 @@ export function IncidentCenterWorkspace({
     } finally {
       setLoadingList(false);
     }
-  }, [storeId, statusFilter, query]);
+  }, [storeId, moduleEnabled, statusFilter, channelFilter, onlyIncidents, query]);
 
   const loadDetail = useCallback(
     async (threadId: string) => {
+      if (!moduleEnabled) return;
       setLoadingDetail(true);
       try {
         const res = await fetch(`/api/stores/${storeId}/incidents/${threadId}`, {
@@ -86,7 +97,7 @@ export function IncidentCenterWorkspace({
         setLoadingDetail(false);
       }
     },
-    [storeId]
+    [storeId, moduleEnabled]
   );
 
   useEffect(() => {
@@ -114,15 +125,17 @@ export function IncidentCenterWorkspace({
       const json = (await res.json()) as {
         channelsChecked?: number;
         threadsSynced?: number;
+        miraklThreads?: number;
+        backmarketThreads?: number;
         errors?: Array<{ channel: string; error: string }>;
         error?: string;
       };
       if (!res.ok) throw new Error(json.error || "Fallo sincronizando.");
       const errCount = json.errors?.length ?? 0;
       setFeedback(
-        `Sincronización completada: ${json.threadsSynced ?? 0} hilos en ${json.channelsChecked ?? 0} canales${
-          errCount > 0 ? ` (${errCount} con aviso)` : ""
-        }.`
+        `Sincronización: ${json.threadsSynced ?? 0} hilos (Mirakl: ${json.miraklThreads ?? 0}, BackMarket: ${
+          json.backmarketThreads ?? 0
+        }) en ${json.channelsChecked ?? 0} canales${errCount > 0 ? ` · ${errCount} con aviso` : ""}.`
       );
       await loadThreads();
     } catch (err) {
@@ -172,21 +185,19 @@ export function IncidentCenterWorkspace({
     await Promise.all([loadThreads(), loadDetail(selectedId)]);
   }
 
-  async function handleCreateManual(payload: {
-    channel_key: string;
-    subject: string;
-    customer_name?: string;
-    external_order_id?: string;
-    is_incident: boolean;
-    body: string;
-  }) {
+  async function handleCreateManual(payload: CreateIncidentInput) {
     const res = await fetch(`/api/stores/${storeId}/incidents`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    const json = (await res.json()) as { threadId?: string; error?: string };
+    const json = (await res.json()) as { threadId?: string; createdRemotely?: boolean; error?: string };
     if (!res.ok) throw new Error(json.error || "Error creando ticket.");
+    setFeedback(
+      json.createdRemotely
+        ? "Hilo abierto en Mirakl (OR43) y registrado en la bandeja."
+        : "Ticket interno registrado en la bandeja."
+    );
     await loadThreads();
     if (json.threadId) setSelectedId(json.threadId);
   }
@@ -199,22 +210,15 @@ export function IncidentCenterWorkspace({
             Centro de Incidencias &amp; Mensajería
           </h1>
           <p className="text-sm text-muted-foreground">
-            Bandeja unificada multi-marketplace para {storeName} (Mirakl M11/M12/OR64 + tickets internos).
+            Bandeja unificada multi-marketplace para {storeName} (Mirakl + BackMarket SAV + tickets).
           </p>
         </div>
 
-        {canEdit && (
+        {moduleEnabled && canEdit && (
           <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={syncing}
-              onClick={handleSync}
-              className="gap-1.5"
-            >
+            <Button type="button" variant="outline" size="sm" disabled={syncing} onClick={handleSync} className="gap-1.5">
               <RefreshCw className={`h-4 w-4 ${syncing ? "animate-spin" : ""}`} />
-              {syncing ? "Sincronizando..." : "Sincronizar Mirakl"}
+              {syncing ? "Sincronizando..." : "Sincronizar canales"}
             </Button>
             <Button type="button" size="sm" onClick={() => setDialogOpen(true)} className="gap-1.5">
               <Plus className="h-4 w-4" />
@@ -224,58 +228,69 @@ export function IncidentCenterWorkspace({
         )}
       </div>
 
-      {feedback && (
-        <div className="rounded-lg border border-border/70 bg-muted/50 px-3.5 py-2 text-xs text-foreground">
-          {feedback}
-        </div>
+      {!moduleEnabled ? (
+        <ModuleDisabledBanner
+          moduleName="Centro de Incidencias & Mensajes"
+          actionDescription="para gestionar hilos y mensajería de marketplaces."
+          isSuperAdmin={isSuperAdmin}
+        />
+      ) : (
+        <>
+          {feedback && (
+            <div className="rounded-lg border border-border/70 bg-muted/50 px-3.5 py-2 text-xs text-foreground">
+              {feedback}
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              { label: "Hilos totales", value: summary.total, cls: "" },
+              { label: "Pendientes de respuesta", value: summary.awaitingShop, cls: "text-amber-600" },
+              { label: "Incidencias abiertas", value: summary.openIncidents, cls: "text-rose-600" },
+              { label: "Resueltos", value: summary.resolved, cls: "text-emerald-600" },
+            ].map((item) => (
+              <div key={item.label} className="rounded-xl border border-border/70 bg-card p-3.5">
+                <p className="text-xs text-muted-foreground">{item.label}</p>
+                <p className={`mt-1 text-2xl font-bold ${item.cls}`}>{item.value}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
+            <IncidentThreadList
+              threads={threads}
+              selectedId={selectedId}
+              loading={loadingList}
+              query={query}
+              statusFilter={statusFilter}
+              channelFilter={channelFilter}
+              onlyIncidents={onlyIncidents}
+              onQueryChange={setQuery}
+              onStatusChange={setStatusFilter}
+              onChannelChange={setChannelFilter}
+              onOnlyIncidentsChange={setOnlyIncidents}
+              onSelect={setSelectedId}
+            />
+
+            <IncidentThreadDetail
+              key={selectedThread?.id ?? "empty"}
+              storeId={storeId}
+              thread={selectedThread}
+              messages={messages}
+              loading={loadingDetail}
+              canEdit={canEdit}
+              onReply={handleReply}
+              onResolve={handleResolve}
+            />
+          </div>
+
+          <NewIncidentDialog
+            open={dialogOpen}
+            onClose={() => setDialogOpen(false)}
+            onCreate={handleCreateManual}
+          />
+        </>
       )}
-
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-border/70 bg-card p-3.5">
-          <p className="text-xs text-muted-foreground">Hilos totales</p>
-          <p className="mt-1 text-2xl font-bold">{summary.total}</p>
-        </div>
-        <div className="rounded-xl border border-border/70 bg-card p-3.5">
-          <p className="text-xs text-muted-foreground">Pendientes de respuesta</p>
-          <p className="mt-1 text-2xl font-bold text-amber-600">{summary.awaitingShop}</p>
-        </div>
-        <div className="rounded-xl border border-border/70 bg-card p-3.5">
-          <p className="text-xs text-muted-foreground">Incidencias abiertas</p>
-          <p className="mt-1 text-2xl font-bold text-rose-600">{summary.openIncidents}</p>
-        </div>
-        <div className="rounded-xl border border-border/70 bg-card p-3.5">
-          <p className="text-xs text-muted-foreground">Resueltos</p>
-          <p className="mt-1 text-2xl font-bold text-emerald-600">{summary.resolved}</p>
-        </div>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-[360px_1fr]">
-        <IncidentThreadList
-          threads={threads}
-          selectedId={selectedId}
-          loading={loadingList}
-          query={query}
-          statusFilter={statusFilter}
-          onQueryChange={setQuery}
-          onStatusChange={setStatusFilter}
-          onSelect={setSelectedId}
-        />
-
-        <IncidentThreadDetail
-          thread={selectedThread}
-          messages={messages}
-          loading={loadingDetail}
-          canEdit={canEdit}
-          onReply={handleReply}
-          onResolve={handleResolve}
-        />
-      </div>
-
-      <NewIncidentDialog
-        open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-        onCreate={handleCreateManual}
-      />
     </div>
   );
 }

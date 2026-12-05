@@ -42,28 +42,47 @@ export class MiraklInboxClient {
     return url.toString();
   }
 
-  /** M11: GET /api/inbox/threads?with_messages=true */
-  async listThreads(updatedSinceIso?: string): Promise<MiraklRawThread[]> {
-    const params: Record<string, string> = { with_messages: "true" };
-    if (updatedSinceIso) params.updated_since = updatedSinceIso;
+  /** M11: GET /api/inbox/threads?with_messages=true (seek pagination via next_page_token) */
+  async listThreads(updatedSinceIso?: string, maxPages = 10): Promise<MiraklRawThread[]> {
+    const all: MiraklRawThread[] = [];
+    let pageToken: string | undefined;
 
-    const res = await fetch(this.buildUrl("/api/inbox/threads", params), {
-      method: "GET",
-      headers: {
-        Authorization: this.apiKey,
-        Accept: "application/json",
-      },
-      signal: AbortSignal.timeout(this.timeoutMs),
-      cache: "no-store",
-    });
+    // ponytail: tope de 10 páginas (~500 hilos) por sincronización; pasar a cola incremental si supera ese volumen.
+    for (let page = 0; page < maxPages; page += 1) {
+      const params: Record<string, string> = { with_messages: "true" };
+      if (pageToken) {
+        params.page_token = pageToken;
+      } else if (updatedSinceIso) {
+        params.updated_since = updatedSinceIso;
+      }
 
-    if (!res.ok) {
-      const detail = await res.text().catch(() => "");
-      throw new Error(`Mirakl M11 error (${res.status}): ${detail.slice(0, 220)}`);
+      const res = await fetch(this.buildUrl("/api/inbox/threads", params), {
+        method: "GET",
+        headers: {
+          Authorization: this.apiKey,
+          Accept: "application/json",
+        },
+        signal: AbortSignal.timeout(this.timeoutMs),
+        cache: "no-store",
+      });
+
+      if (!res.ok) {
+        const detail = await res.text().catch(() => "");
+        throw new Error(`Mirakl M11 error (${res.status}): ${detail.slice(0, 220)}`);
+      }
+
+      const json = (await res.json()) as {
+        data?: MiraklRawThread[];
+        next_page_token?: string | null;
+      };
+      if (Array.isArray(json.data)) {
+        all.push(...json.data);
+      }
+      if (!json.next_page_token) break;
+      pageToken = json.next_page_token;
     }
 
-    const json = (await res.json()) as { data?: MiraklRawThread[] };
-    return Array.isArray(json.data) ? json.data : [];
+    return all;
   }
 
   /** M12: POST /api/inbox/threads/{thread_id}/message (multipart/form-data message_input) */
@@ -122,5 +141,72 @@ export class MiraklInboxClient {
       const detail = await res.text().catch(() => "");
       throw new Error(`Mirakl OR64 error (${res.status}): ${detail.slice(0, 220)}`);
     }
+  }
+
+  /** OR43: POST /api/orders/{order_id}/threads (multipart/form-data thread_input) */
+  async createOrderThread(params: {
+    orderId: string;
+    subject: string;
+    body: string;
+    to: Array<"CUSTOMER" | "OPERATOR">;
+  }): Promise<{ thread_id: string; message_id: string }> {
+    const form = new FormData();
+    const payload = JSON.stringify({
+      body: params.body,
+      to: params.to,
+      topic: { type: "FREE_TEXT", value: params.subject },
+    });
+    form.append("thread_input", new Blob([payload], { type: "application/json" }));
+
+    const res = await fetch(
+      this.buildUrl(`/api/orders/${encodeURIComponent(params.orderId)}/threads`),
+      {
+        method: "POST",
+        headers: {
+          Authorization: this.apiKey,
+          Accept: "application/json",
+        },
+        body: form,
+        signal: AbortSignal.timeout(this.timeoutMs),
+        cache: "no-store",
+      }
+    );
+
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      throw new Error(`Mirakl OR43 error (${res.status}): ${detail.slice(0, 220)}`);
+    }
+
+    return (await res.json()) as { thread_id: string; message_id: string };
+  }
+
+  /** M13: GET /api/inbox/threads/{attachment_id}/download */
+  async downloadAttachment(attachmentId: string): Promise<{
+    buffer: ArrayBuffer;
+    contentType: string;
+    contentDisposition: string | null;
+  }> {
+    const res = await fetch(
+      this.buildUrl(`/api/inbox/threads/${encodeURIComponent(attachmentId)}/download`),
+      {
+        method: "GET",
+        headers: {
+          Authorization: this.apiKey,
+        },
+        signal: AbortSignal.timeout(this.timeoutMs),
+        cache: "no-store",
+      }
+    );
+
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      throw new Error(`Mirakl M13 error (${res.status}): ${detail.slice(0, 220)}`);
+    }
+
+    return {
+      buffer: await res.arrayBuffer(),
+      contentType: res.headers.get("content-type") || "application/octet-stream",
+      contentDisposition: res.headers.get("content-disposition"),
+    };
   }
 }

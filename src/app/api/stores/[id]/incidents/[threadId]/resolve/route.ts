@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { resolveStoreThreadIncident } from "@/lib/incidents/incidentService";
+import { authorizeIncidentRequest } from "@/lib/incidents/routeGuard";
 import { resolveIncidentSchema } from "@/lib/incidents/types";
-import { requireStoreRole } from "@/lib/stores/storeAuth";
 
 interface RouteContext {
   params: Promise<{ id: string; threadId: string }>;
@@ -9,10 +9,8 @@ interface RouteContext {
 
 export async function POST(request: NextRequest, context: RouteContext) {
   const { id: storeId, threadId } = await context.params;
-  const auth = await requireStoreRole(storeId, ["owner", "admin"]);
-  if (!auth.ok) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status });
-  }
+  const auth = await authorizeIncidentRequest(request, storeId, ["owner", "admin"], true);
+  if (!auth.ok) return auth.response;
 
   const rawBody = (await request.json().catch(() => ({}))) ?? {};
   const parsed = resolveIncidentSchema.safeParse(rawBody);
@@ -29,7 +27,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
       threadId,
       orderLineId: parsed.data.order_line_id,
       note: parsed.data.note,
-      actorName: "Equipo Tienda",
+      actorName: auth.actorName,
     });
     return NextResponse.json({ ok: true, ...result });
   } catch (err) {

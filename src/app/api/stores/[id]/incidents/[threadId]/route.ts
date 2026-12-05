@@ -1,17 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getStoreThreadDetail } from "@/lib/incidents/incidentService";
-import { requireStoreRole } from "@/lib/stores/storeAuth";
+import { authorizeIncidentRequest } from "@/lib/incidents/routeGuard";
 
 interface RouteContext {
   params: Promise<{ id: string; threadId: string }>;
 }
 
-export async function GET(_request: NextRequest, context: RouteContext) {
+export async function GET(request: NextRequest, context: RouteContext) {
   const { id: storeId, threadId } = await context.params;
-  const auth = await requireStoreRole(storeId, ["owner", "admin", "viewer"]);
-  if (!auth.ok) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status });
-  }
+  const auth = await authorizeIncidentRequest(request, storeId, ["owner", "admin", "viewer"], false);
+  if (!auth.ok) return auth.response;
 
   try {
     const detail = await getStoreThreadDetail(storeId, threadId);

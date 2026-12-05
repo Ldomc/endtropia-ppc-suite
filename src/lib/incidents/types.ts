@@ -38,6 +38,12 @@ export interface MarketplaceThreadRow {
   updated_at: string;
 }
 
+export interface MessageAttachment {
+  id?: string;
+  name?: string;
+  url?: string;
+}
+
 export interface MarketplaceMessageRow {
   id: string;
   store_id: string;
@@ -47,7 +53,7 @@ export interface MarketplaceMessageRow {
   sender_name: string | null;
   body: string;
   sent_at: string;
-  attachments: Array<{ id?: string; name?: string }>;
+  attachments: MessageAttachment[];
   created_at: string;
 }
 
@@ -74,6 +80,7 @@ export const createManualIncidentSchema = z.object({
   customer_name: z.string().trim().max(120).optional(),
   external_order_id: z.string().trim().max(120).optional(),
   order_line_id: z.string().trim().max(120).optional(),
+  recipient_type: z.enum(["CUSTOMER", "OPERATOR"]).default("CUSTOMER"),
   is_incident: z.boolean().default(true),
   body: z.string().trim().min(1, "Describe la incidencia o mensaje inicial.").max(4000),
 });
@@ -112,6 +119,7 @@ export interface NormalizedThreadPayload {
   external_thread_id: string;
   entity_type: string;
   external_order_id: string | null;
+  order_line_id: string | null;
   subject: string;
   customer_name: string | null;
   status: ThreadStatus;
@@ -127,7 +135,7 @@ export interface NormalizedThreadPayload {
     sender_name: string | null;
     body: string;
     sent_at: string;
-    attachments: Array<{ id?: string; name?: string }>;
+    attachments: Array<{ id?: string; name?: string; url?: string }>;
   }>;
 }
 
@@ -147,6 +155,7 @@ function normalizeSenderType(raw?: string | null): SenderType {
 export function normalizeMiraklThread(raw: MiraklRawThread): NormalizedThreadPayload {
   const entities = raw.entities ?? [];
   const orderEntity = entities.find((e) => (e.type ?? "").toUpperCase() === "MMP_ORDER");
+  const orderLineEntity = entities.find((e) => (e.type ?? "").toUpperCase() === "MMP_ORDER_LINE");
   const primaryEntity = orderEntity ?? entities[0];
 
   const rawParticipants = [
@@ -198,6 +207,7 @@ export function normalizeMiraklThread(raw: MiraklRawThread): NormalizedThreadPay
     external_thread_id: raw.id,
     entity_type: primaryEntity?.type?.trim() || "MMP_ORDER",
     external_order_id: orderEntity?.id?.trim() || null,
+    order_line_id: orderLineEntity?.id?.trim() || null,
     subject: topicText.slice(0, 200),
     customer_name: customer?.display_name?.trim() || null,
     status,
@@ -249,4 +259,18 @@ export function computeIncidentSummary(
     }
   }
   return { total: threads.length, awaitingShop, openIncidents, resolved };
+}
+
+export function formatReplyWaitLabel(
+  replyNeededSince: string | null | undefined,
+  nowMs = Date.now()
+): { label: string; urgent: boolean } | null {
+  if (!replyNeededSince) return null;
+  const parsed = Date.parse(replyNeededSince);
+  if (!Number.isFinite(parsed)) return null;
+  const diffHours = Math.max(0, Math.floor((nowMs - parsed) / 3_600_000));
+  if (diffHours < 1) return { label: "< 1h", urgent: false };
+  if (diffHours < 24) return { label: `${diffHours}h`, urgent: diffHours >= 12 };
+  const days = Math.floor(diffHours / 24);
+  return { label: `${days}d`, urgent: true };
 }

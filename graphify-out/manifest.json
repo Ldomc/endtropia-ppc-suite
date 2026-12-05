@@ -132,21 +132,21 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1796408956.4574735,
-    "seen": 1796409054.3138578,
-    "ast_hash": "3476b07f8e30af72be3503431b3cc935",
+    "mtime": 1796462314.4279816,
+    "seen": 1796462322.1342788,
+    "ast_hash": "92984a4580348d2d44b77f29a5824ac4",
     "semantic_hash": ""
   },
   "DESARROLLO_POR_FASES.md": {
-    "mtime": 1796374988.6974177,
-    "seen": 1796375040.070085,
-    "ast_hash": "838f463ac95f7cb0945d446451964232",
+    "mtime": 1796462324.30446,
+    "seen": 1796494081.7017908,
+    "ast_hash": "177ed7b9e920aec1609b5e9fad2cbd5a",
     "semantic_hash": ""
   },
   "MEMORY.md": {
-    "mtime": 1796409028.937148,
-    "seen": 1796409054.31424,
-    "ast_hash": "11127a28690e95689e1fa4497ac64a26",
+    "mtime": 1796462324.4365628,
+    "seen": 1796494081.7020767,
+    "ast_hash": "05200456b0715ce0093331fbf71349ba",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1194,9 +1194,9 @@
     "semantic_hash": ""
   },
   "src/components/navigation/AppSidebar.tsx": {
-    "mtime": 1796408679.4687898,
-    "seen": 1796409054.2864902,
-    "ast_hash": "513ae59df9fbc540e11f3ca8d9432cd5",
+    "mtime": 1796410535.6295426,
+    "seen": 1796462322.0851426,
+    "ast_hash": "6579f7211c38b1718a93a57baf5b61b2",
     "semantic_hash": ""
   },
   "src/components/navigation/navConfig.ts": {
@@ -2658,93 +2658,93 @@
     "semantic_hash": ""
   },
   "src/app/api/stores/[id]/incidents/[threadId]/reply/route.ts": {
-    "mtime": 1795955628.580835,
-    "seen": 1795955661.7046561,
-    "ast_hash": "96af003b999cb8a7aa5b3a292517fe86",
+    "mtime": 1796462089.5414846,
+    "seen": 1796462322.0350533,
+    "ast_hash": "c4d45ae027f17d58aed31bf1cc7af8c5",
     "semantic_hash": ""
   },
   "src/app/api/stores/[id]/incidents/[threadId]/resolve/route.ts": {
-    "mtime": 1795955629.6773818,
-    "seen": 1795955661.7046597,
-    "ast_hash": "836803131608188e7f6eb8e95a4a307e",
+    "mtime": 1796462089.575101,
+    "seen": 1796462322.035056,
+    "ast_hash": "dca0b700ba677bc1d4903bac9e7b58e1",
     "semantic_hash": ""
   },
   "src/app/api/stores/[id]/incidents/[threadId]/route.ts": {
-    "mtime": 1795955447.478657,
-    "seen": 1795955661.7046626,
-    "ast_hash": "218de7639196ac9fee8e7c58ef8e11f1",
+    "mtime": 1796462089.510944,
+    "seen": 1796462322.0350592,
+    "ast_hash": "3e18978c5b4590c8be7ee1d5b9e39bad",
     "semantic_hash": ""
   },
   "src/app/api/stores/[id]/incidents/route.ts": {
-    "mtime": 1795955623.037642,
-    "seen": 1795955661.7046654,
-    "ast_hash": "70e9f1816a4e1914c816347e79513c3a",
+    "mtime": 1796493911.4044354,
+    "seen": 1796494081.5462432,
+    "ast_hash": "5124413c75daf09069e7e395f7b4cc21",
     "semantic_hash": ""
   },
   "src/app/incidents/page.tsx": {
-    "mtime": 1795955510.6040027,
-    "seen": 1795955661.7222118,
-    "ast_hash": "3e87e5df908e25d54d3ff5bae80fe05a",
+    "mtime": 1796462107.4362943,
+    "seen": 1796462322.0516138,
+    "ast_hash": "92512b41df031c7252a202731786a91d",
     "semantic_hash": ""
   },
   "src/components/incidents/IncidentCenterWorkspace.tsx": {
-    "mtime": 1795955580.335979,
-    "seen": 1795955661.7493083,
-    "ast_hash": "44a571ffb21ba947fe3624d47e977a5d",
+    "mtime": 1796493930.7895215,
+    "seen": 1796494081.6104436,
+    "ast_hash": "12c3f2af3ab4d5ef3d06fa88317b3b57",
     "semantic_hash": ""
   },
   "src/components/incidents/IncidentThreadDetail.tsx": {
-    "mtime": 1795955511.3611033,
-    "seen": 1795955661.7493148,
-    "ast_hash": "939855ae04f309307f290b228d7fec95",
+    "mtime": 1796493911.492952,
+    "seen": 1796494081.6104493,
+    "ast_hash": "fb9c65ace55a44f24261966f2ff1279a",
     "semantic_hash": ""
   },
   "src/components/incidents/IncidentThreadList.tsx": {
-    "mtime": 1795955579.2221582,
-    "seen": 1795955661.7493186,
-    "ast_hash": "4e72b253f1148669ffd26cb7acf4c8bc",
+    "mtime": 1796462143.1978261,
+    "seen": 1796462322.072655,
+    "ast_hash": "8506debb6c24d2e36736b2a35f2cbd4e",
     "semantic_hash": ""
   },
   "src/components/incidents/NewIncidentDialog.tsx": {
-    "mtime": 1795955512.3935175,
-    "seen": 1795955661.749322,
-    "ast_hash": "a73f7edab2e783f20729d9aee65c6892",
+    "mtime": 1796462143.1286864,
+    "seen": 1796462322.0726573,
+    "ast_hash": "90ca4b06891d4b61493166ea6cca7eb0",
     "semantic_hash": ""
   },
   "src/lib/incidents/incidentCore.test.ts": {
-    "mtime": 1795955387.7346015,
-    "seen": 1795955661.787292,
-    "ast_hash": "3c6e9037e385518b0550f4e891a8cf05",
+    "mtime": 1796493895.7620516,
+    "seen": 1796494081.649441,
+    "ast_hash": "5543b1a0d5a4fc095e97f82f27c721b9",
     "semantic_hash": ""
   },
   "src/lib/incidents/incidentService.ts": {
-    "mtime": 1795955578.1769686,
-    "seen": 1795955661.7872965,
-    "ast_hash": "391a1d13c3493950103e5c0b317d8f5a",
+    "mtime": 1796493876.461282,
+    "seen": 1796494081.6494453,
+    "ast_hash": "2843fcdc9a057eb5b48cfc19b8c47815",
     "semantic_hash": ""
   },
   "src/lib/incidents/incidentSync.ts": {
-    "mtime": 1795955577.129969,
-    "seen": 1795955661.7872984,
-    "ast_hash": "a854014eb2324d0126542ae6cb30a503",
+    "mtime": 1796493876.4348893,
+    "seen": 1796494081.6494489,
+    "ast_hash": "3a0c1ac09bd6a6bd1d1bd196b3a5aa73",
     "semantic_hash": ""
   },
   "src/lib/incidents/miraklInboxClient.ts": {
-    "mtime": 1795955386.6094944,
-    "seen": 1795955661.787301,
-    "ast_hash": "d83fbd15504f07124b3ebad27cb2d6d1",
+    "mtime": 1796462021.8320239,
+    "seen": 1796462322.1017954,
+    "ast_hash": "a30db4ff3a4e5caf09825145a7455ff8",
     "semantic_hash": ""
   },
   "src/lib/incidents/types.ts": {
-    "mtime": 1795955385.595693,
-    "seen": 1795955661.7873032,
-    "ast_hash": "8c446770aa0446b97a56c2969b80e1dc",
+    "mtime": 1796493831.0121632,
+    "seen": 1796494081.650085,
+    "ast_hash": "b434068083e8b4b09afa9e04e9b41ae2",
     "semantic_hash": ""
   },
   "src/lib/incidents/README.md": {
-    "mtime": 1795955614.3980277,
-    "seen": 1795955661.8692229,
-    "ast_hash": "57314067eacff4db4a79efd3ce23c5e5",
+    "mtime": 1796494063.2488244,
+    "seen": 1796494081.7171047,
+    "ast_hash": "f71b609ea356a777ccec1a6804eec651",
     "semantic_hash": ""
   },
   "src/app/api/stores/[id]/products/channel-states/route.ts": {
@@ -3051,6 +3051,138 @@
     "mtime": 1796408794.5754223,
     "seen": 1796409054.2864964,
     "ast_hash": "f561ea5c4c01c5c47fb0d03fb7b703e2",
+    "semantic_hash": ""
+  },
+  "src/app/api/cron/sync-incidents/route.ts": {
+    "mtime": 1796493911.318557,
+    "seen": 1796494081.538352,
+    "ast_hash": "00c254302efc0ba31bd41c591dab822e",
+    "semantic_hash": ""
+  },
+  "src/app/api/stores/[id]/incidents/[threadId]/attachments/[attachmentId]/route.ts": {
+    "mtime": 1796493911.3633218,
+    "seen": 1796494081.5443113,
+    "ast_hash": "c9e7d60855a3a24d0ca23573cfd2b0f9",
+    "semantic_hash": ""
+  },
+  "src/lib/incidents/routeGuard.ts": {
+    "mtime": 1796462075.388125,
+    "seen": 1796462322.101799,
+    "ast_hash": "135751d474e40954f9193808c8669d32",
+    "semantic_hash": ""
+  },
+  "doc_backmarket/bundled_openapi.yaml": {
+    "mtime": 1796467268.1415417,
+    "seen": 1796494081.5133784,
+    "ast_hash": "fd307db78902b67958b07d3ab98aac74",
+    "semantic_hash": ""
+  },
+  "doc_backmarket/openapi.json": {
+    "mtime": 1796467894.7109094,
+    "seen": 1796494081.513386,
+    "ast_hash": "82ef4011ae0d079cea0d7f45a5056002",
+    "semantic_hash": ""
+  },
+  "src/lib/incidents/backmarketSavClient.ts": {
+    "mtime": 1796493831.0380912,
+    "seen": 1796494081.6494224,
+    "ast_hash": "f647fad9f480e80d67eba4443e253ca7",
+    "semantic_hash": ""
+  },
+  "src/lib/incidents/backmarketSavNormalizer.ts": {
+    "mtime": 1796493895.7048826,
+    "seen": 1796494081.649428,
+    "ast_hash": "cf2505008944b4f19404550734a9c0df",
+    "semantic_hash": ""
+  },
+  "src/lib/incidents/backmarketSync.ts": {
+    "mtime": 1796493895.733603,
+    "seen": 1796494081.6494324,
+    "ast_hash": "80af8a7e3b764b020ac61649891ea7c1",
+    "semantic_hash": ""
+  },
+  "src/lib/incidents/incidentChannels.ts": {
+    "mtime": 1796493948.0519595,
+    "seen": 1796494081.6494353,
+    "ast_hash": "faa1cff9948ca6ad3bc5ccdbb017b6e9",
+    "semantic_hash": ""
+  },
+  "doc_backmarket/README.md": {
+    "mtime": 1796467894.6526854,
+    "seen": 1796494081.702375,
+    "ast_hash": "8c71fbeb357a9ea4e1baffe9678405d5",
+    "semantic_hash": ""
+  },
+  "doc_backmarket/backmarket-api-full.md": {
+    "mtime": 1796467894.7009013,
+    "seen": 1796494081.70238,
+    "ast_hash": "8e3f4b8f72a37244a650e7bd250dfff7",
+    "semantic_hash": ""
+  },
+  "doc_backmarket/docs/01-getting-started.md": {
+    "mtime": 1796467894.6806886,
+    "seen": 1796494081.702383,
+    "ast_hash": "7744401cb09acbb8bb7fa762d930d66e",
+    "semantic_hash": ""
+  },
+  "doc_backmarket/docs/02-taxonomy-and-categories.md": {
+    "mtime": 1796467894.6816957,
+    "seen": 1796494081.7023876,
+    "ast_hash": "1bed3c9d3eba894d27601f782e2c6fe4",
+    "semantic_hash": ""
+  },
+  "doc_backmarket/docs/03-products-and-listings.md": {
+    "mtime": 1796467894.6626852,
+    "seen": 1796494081.7023914,
+    "ast_hash": "25db5502cc189734e718637d556623d8",
+    "semantic_hash": ""
+  },
+  "doc_backmarket/docs/04-orders-and-orderlines.md": {
+    "mtime": 1796467894.6756864,
+    "seen": 1796494081.7023952,
+    "ast_hash": "b4fea5f56e891bbab8b36206f3e3959c",
+    "semantic_hash": ""
+  },
+  "doc_backmarket/docs/05-care-after-sales.md": {
+    "mtime": 1796467894.6796837,
+    "seen": 1796494081.7023993,
+    "ast_hash": "ca54f3c973deab446f3cbb9420cc3912",
+    "semantic_hash": ""
+  },
+  "doc_backmarket/docs/06-buyback-program.md": {
+    "mtime": 1796467894.6667006,
+    "seen": 1796494081.7024028,
+    "ast_hash": "d94c5587b8e545e50a9af9e2ce31c342",
+    "semantic_hash": ""
+  },
+  "doc_backmarket/docs/07-backship-shipping.md": {
+    "mtime": 1796467894.6776872,
+    "seen": 1796494081.702406,
+    "ast_hash": "0ba84b4be9c6ddaeb4e4f9bbe7aa7cfc",
+    "semantic_hash": ""
+  },
+  "doc_backmarket/docs/08-backbox-competitors.md": {
+    "mtime": 1796467894.6806886,
+    "seen": 1796494081.7024088,
+    "ast_hash": "b893da01eb04d3722b5d7dfac5662fe9",
+    "semantic_hash": ""
+  },
+  "doc_backmarket/docs/09-task-manager.md": {
+    "mtime": 1796467894.663685,
+    "seen": 1796494081.702412,
+    "ast_hash": "aeaba7467a7e079276ac943afd758b1e",
+    "semantic_hash": ""
+  },
+  "doc_backmarket/llms-full.txt": {
+    "mtime": 1796467894.701906,
+    "seen": 1796494081.7024148,
+    "ast_hash": "55eb0c9cefe90f9e4bd068b9953f5f1f",
+    "semantic_hash": ""
+  },
+  "doc_backmarket/llms.txt": {
+    "mtime": 1796467894.7009013,
+    "seen": 1796494081.7024183,
+    "ast_hash": "547a33c8121839ebcd1d85022740c49f",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { IncidentCenterWorkspace } from "@/components/incidents/IncidentCenterWorkspace";
 import { resolveSelectedStore } from "@/lib/auth/redirects";
+import { createInsForgeServerClient } from "@/lib/insforge/server";
 import { getSessionContext } from "@/lib/stores/getAccessibleStores";
 
 interface IncidentsPageProps {
@@ -30,6 +31,14 @@ export default async function IncidentsPage({ searchParams }: IncidentsPageProps
   }
 
   const canEdit = activeStore.role === "owner" || activeStore.role === "admin";
+  const insforge = await createInsForgeServerClient();
+  const modRes = await insforge.database
+    .from("store_modules")
+    .select("enabled")
+    .eq("store_id", activeStore.id)
+    .eq("module_key", "incident_center")
+    .maybeSingle();
+  const moduleEnabled = Boolean((modRes.data as { enabled?: boolean } | null)?.enabled);
 
   return (
     <AppShell user={user} stores={stores} activeStore={activeStore}>
@@ -38,6 +47,8 @@ export default async function IncidentsPage({ searchParams }: IncidentsPageProps
         storeId={activeStore.id}
         storeName={activeStore.name}
         canEdit={canEdit}
+        moduleEnabled={moduleEnabled}
+        isSuperAdmin={Boolean(user.isSuperAdmin)}
       />
     </AppShell>
   );

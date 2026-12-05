@@ -2,6 +2,35 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.14.11] — 2026-12-05 — Adaptador Aislado BackMarket SAV (`/ws/sav*`) en Centro de Incidencias (`M07`)
+
+### Añadido y Mejorado
+- **Adaptador BackMarket SAV aislado (`src/lib/incidents/{backmarketSavClient,backmarketSavNormalizer,backmarketSync}.ts`):**
+  - Cliente HTTP puro (`GET /ws/sav` paginado e incremental por `last_modification_date`, `GET /ws/sav/{careFolderId}`, `POST /ws/sav/{careFolderId}/msg` vía `multipart/form-data`, `POST /ws/sav/{careFolderId}/note` para `id >= 100_000_000` y descarga segura de adjuntos) con manejo de `HTTP 429` y `User-Agent` de tienda, **sin modificar `miraklInboxClient.ts` ni `src/lib/marketplaces/backmarket/`**.
+  - Normalización pura `normalizeBackMarketCareFolder()` (`BACKMARKET_SAV`, `state=0/9`, `initiator`, `orderline` y adjuntos) con `persistNormalizedThread()` compartido en `incidentSync.ts`.
+- **Enrutamiento Multi-Canal y UI (`src/lib/incidents/{incidentService,incidentChannels}.ts`, `src/app/api/stores/[id]/incidents/route.ts`, `src/app/api/cron/sync-incidents/route.ts`, `IncidentCenterWorkspace.tsx`, `IncidentThreadDetail.tsx`):**
+  - `syncStoreAllIncidentChannels()` y `syncAllActiveIncidentStores()` ejecutan Mirakl y BackMarket SAV de forma independiente con contadores y errores separados.
+  - `replyToStoreThread()`, `resolveStoreThreadIncident()` (con `/note` opcional en BackMarket en lugar de `OR64`) y `downloadIncidentAttachment()` (anti-SSRF vía `assertSafeExternalUrl()`).
+  - UI adaptada en hilos `backmarket`: oculta campo `ID línea (OR64)` y selector Cliente/Operador, y muestra aviso de reapertura automática si la carpeta SAV estaba cerrada.
+- **Verificación:** `incidentCore.test.ts` ampliado con tests BackMarket SAV; `npm run check` en verde (`232/232` tests en `32` suites, `tsc --noEmit`, `next lint`, `next build`) y todos los archivos tocados `<= 300` líneas.
+
+## [0.14.10] — 2026-12-05 — Endurecimiento y Completado de Centro de Incidencias & Mensajería (`M07`)
+
+### Añadido y Mejorado
+- **Cliente y Sincronización Mirakl (`src/lib/incidents/{types,miraklInboxClient,incidentSync,incidentService}.ts`):**
+  - Corregida la resolución de URL base Mirakl en `incidentSync.ts` usando `resolveMiraklEffectiveBaseUrl()` (`prod_api_url`/`test_api_url`/`custom_api_url` con fallback legacy `api_base_url` SSRF-safe).
+  - Paginación `M11` (`next_page_token` / `page_token`, tope 10 páginas) e incrementalidad con `updated_since` (solape de 5 min) en `syncStoreMiraklInbox()` + `syncAllActiveIncidentStores()`.
+  - Soporte **`OR43`** (`POST /api/orders/{order_id}/threads`) para abrir hilos reales sobre pedidos Mirakl al crear incidencias desde el Hub (con fallback explícito a ticket interno `manual-...`), **`M13`** (`GET /api/inbox/threads/{attachment_id}/download`) para descargar adjuntos de forma segura verificando pertenencia al hilo, y extracción de `MMP_ORDER_LINE` (`order_line_id`) en `normalizeMiraklThread()` sin sobrescribir ediciones manuales.
+  - Helper SLA puro `formatReplyWaitLabel()` en `types.ts`.
+- **Seguridad, Gating Modular y Cron (`src/lib/incidents/routeGuard.ts`, `src/app/api/stores/[id]/incidents/**`, `src/app/api/cron/sync-incidents/route.ts`, `src/app/incidents/page.tsx`):**
+  - Gating fail-closed por `store_modules.incident_center` en SSR (`/incidents` con `ModuleDisabledBanner`) y en todos los endpoints (`403` si está desactivado).
+  - Protección CSRF (`assertSameOriginMutation`) y trazabilidad del actor real (`auth.user.name || auth.user.email`) en mutaciones `POST`.
+  - Nuevo proxy `GET /api/stores/[id]/incidents/[threadId]/attachments/[attachmentId]` (`M13`, `X-Content-Type-Options: nosniff`) y cron `GET|POST /api/cron/sync-incidents` protegido con `verifyCronRequestSecret` (`CRON_SECRET`).
+- **UX de Bandeja (`src/components/incidents/{IncidentCenterWorkspace,IncidentThreadList,IncidentThreadDetail,NewIncidentDialog}.tsx`):**
+  - Filtro por canal, toggle «Solo incidencias» y badge SLA de espera en la lista de hilos.
+  - Reseteo limpio de borrador por hilo (`key`), enlaces clicables a adjuntos `M13`, enlace directo al pedido en `/orders`, panel inline para `order_line_id` + nota al resolver (`OR64`) y `NewIncidentDialog` migrado a `<dialog>` nativo (`showModal()`, `closedby="any"` + fallback pointer).
+- **Verificación:** Ampliado `incidentCore.test.ts`; `npm run check` en verde (`231/231` tests en `32` suites, `tsc --noEmit`, `next lint`, `next build`) y `<= 300` líneas en todos los archivos de `src/lib/incidents/`, `src/components/incidents/`, `/incidents` y `/api/.../incidents*`.
+
 ## [0.14.9] — 2026-12-04 — Rediseño Visual Limpio, Pedidos Unificados (`/orders`), Antifraude (`/fraud`) y Estado CRM `fraud`
 
 ### Añadido y Mejorado

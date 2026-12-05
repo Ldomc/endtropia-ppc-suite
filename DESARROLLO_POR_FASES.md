@@ -239,8 +239,8 @@ flowchart LR
   - [x] **Isla 6B — Radar de Conciliación Semántica de Stock y Títulos `[COMPLETADA — v0.12.0]`:**
     - Detección automática pasiva (`src/lib/reconciliation/semanticAudit.ts` + `reconciliationService.ts` + `semanticAudit.test.ts`): descuadres `stock_quantity`/`stock_status`, riesgo de sobreventa, reservas caducadas, contradicciones semánticas entre título/`custom_title` y ficha (`GB`/`TB` y condición `"nuevo"` vs `"como nuevo"`/`"reacondicionado"`), SKU/EAN faltante y errores de sincronización.
     - Ruta `/reconciliation` + `/api/stores/[id]/reconciliation{,/release}` para auditar bajo demanda y liberar `stock_reservations` caducadas en BD sin llamadas externas (`migración 20261127173500_phase6b-stock-reconciliation-module.sql`).
-* **Fase 7 — Centro Unificado de Incidencias y Mensajería `[COMPLETADA — v0.14.0]`:**
-  - [x] Inbox unificado `/incidents` con `marketplace_threads` y `marketplace_messages` (RLS estricto, `migrations/20261129140000_phase7-incident-center.sql`), sync Mirakl `M11`, respuesta `M12`, resolución `OR64` y tickets manuales (`src/lib/incidents/`).
+* **Fase 7 — Centro Unificado de Incidencias y Mensajería `[COMPLETADA — v0.14.0 · Reforzada v0.14.11]`:**
+  - [x] Inbox unificado `/incidents` con `marketplace_threads` y `marketplace_messages` (RLS estricto, `migrations/20261129140000_phase7-incident-center.sql`), gating fail-closed `incident_center`, CSRF + actor real, adaptadores aislados Mirakl (`M11`/`M12`/`M13`/`OR43`/`OR64`) + BackMarket SAV (`/ws/sav*`, `/msg`, `/note`), cron `/api/cron/sync-incidents` y tickets internos (`src/lib/incidents/`).
 * **Arquitectura de Escala SaaS 1.000+ Tiendas (Consolidación de Blueprint) `[COMPLETADA — v0.13.6]`:**
   - [x] **Bloque 1 (Worker Transaccional `system_jobs`, v0.13.4):** Encolador asíncrono con `claim_system_jobs()` (`FOR UPDATE SKIP LOCKED`), backoff exponencial y endpoint `/api/cron/process-jobs`.
   - [x] **Bloque 2 (Estado Aislado por Canal `product_channel_states`, v0.13.5):** Tabla `public.product_channel_states` que aísla precio, stock y errores de sincronización por canal sin sobrescribir `products`.

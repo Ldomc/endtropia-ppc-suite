@@ -1,21 +1,21 @@
 # Contrato local — `src/lib/incidents` (Fase 7)
 
 ## Propósito
-Centro unificado de incidencias y mensajería multi-marketplace: sincroniza hilos Mirakl (`M11`), responde desde el Hub (`M12`), resuelve incidencias de línea (`OR64`) y permite incidencias internas manuales.
+Centro unificado de incidencias y mensajería multi-marketplace con adaptadores aislados: Mirakl (`M11`/`M12`/`M13`/`OR43`/`OR64`) y BackMarket SAV (`/ws/sav*`), más tickets internos.
 
 ## Archivos clave
-- `types.ts`: tipos, validaciones Zod, `normalizeMiraklThread()`, `resolveReplyRecipients()`, `computeIncidentSummary()`.
-- `miraklInboxClient.ts`: cliente HTTP Mirakl `M11` / `M12` (`multipart/form-data` `message_input`) / `OR64`.
-- `incidentSync.ts`: resolución de credenciales Mirakl y sync fail-closed de hilos/mensajes.
-- `incidentService.ts`: listado, detalle, respuestas, resolución y tickets manuales.
+- `types.ts` & `routeGuard.ts`: tipos, Zod, SLA y guarda CSRF+RLS+módulo.
+- `miraklInboxClient.ts` & `incidentSync.ts`: cliente/sync Mirakl (`resolveMiraklEffectiveBaseUrl`, `persistNormalizedThread`).
+- `backmarketSavClient.ts`, `backmarketSavNormalizer.ts` & `backmarketSync.ts`: cliente/sync aislado BackMarket SAV (`GET /ws/sav*`, `POST /msg`, `POST /note`).
+- `incidentService.ts` & `incidentChannels.ts`: enrutamiento de respuestas/cierres/adjuntos y sync multi-canal.
 
 ## Tablas / RPCs / Endpoints
-- Tablas: `public.marketplace_threads`, `public.marketplace_messages` (RLS estricto `has_store_role()`).
-- Endpoints: `/api/stores/[id]/incidents`, `/api/stores/[id]/incidents/[threadId]{,/reply,/resolve}`.
+- Tablas: `public.marketplace_threads`, `public.marketplace_messages`, `public.store_modules` (`incident_center`).
+- Endpoints: `/api/stores/[id]/incidents*`, `/api/cron/sync-incidents`.
 
 ## Invariantes (NO romper)
-- Sync Mirakl es fail-closed: solo lee canales con `store_modules.enabled = true`, `store_marketplace_configs.enabled = true` y credenciales presentes.
-- Nunca exponer claves API ni `store_marketplace_credentials` fuera de servidor.
+- Aislamiento estricto: `miraklInboxClient.ts` y `backmarketSavClient.ts` nunca comparten lógica HTTP; un fallo de uno no bloquea al otro.
+- Gating fail-closed (`incident_center = true`), `assertSameOriginMutation()` y verificación previa del `attachmentId` en descarga.
 
 ## Comando `node --test`
 ```bash
