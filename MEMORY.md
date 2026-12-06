@@ -35,6 +35,7 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
 | **M12 BackMarket API** | `src/lib/marketplaces/backmarket/`, `/api/stores/[id]/marketplaces/backmarket/*` | `store_marketplace_configs`, `store_marketplace_credentials` (aislada `REVOKE ALL`), `store_modules` (`marketplace_backmarket`), `marketplace_orders` | Activa (`v0.13.1`) |
 | **M06B Conciliación Stock** | `src/lib/reconciliation/`, `src/components/reconciliation/`, `/reconciliation` | `products`, `product_channel_overrides`, `stock_reservations`, `store_modules` (`stock_reconciliation`) | Activa (`v0.12.0`) |
 | **M07 Incidencias & Mensajería** | `src/lib/incidents/`, `src/components/incidents/`, `/incidents`, `/api/stores/[id]/incidents*`, `/api/cron/sync-incidents` | `marketplace_threads`, `marketplace_messages`, Mirakl `M11`/`M12`/`M13`/`OR43`/`OR64` + BackMarket SAV (`/ws/sav*`), `store_modules` (`incident_center`) | Activa (`v0.14.11`) |
+| **M08 R2 BYOS Storage** | `src/lib/storage/`, `src/components/StoreStorageR2Card.tsx`, `/api/stores/[id]/storage` | `store_storage_configs` (aislada `REVOKE ALL`), S3v4 puro `node:crypto` | Activa (`v0.15.0`) |
 
 ---
 
@@ -56,7 +57,7 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
    - Auto-aceptación multi-pedido (Mirakl `OR11`/`OR21` + KuantoKusta KMS + BackMarket): reserva atómica previa vía `reserve_stock_for_marketplace_order()`, rollback ante error de API, **rechazo siempre manual** cuando falta stock (`insufficient_stock` + alerta en app + Telegram opcional por tienda) e inyección idempotente a WooCommerce con cierre `committed` de reservas.
 8. **Gobernanza SaaS `/admin` & Visibilidad `/marketplaces` (`v0.13.1`):**
    - `store_modules`: `18` implementados + `7` `Próximamente` bloqueados en UI y API (`Object.hasOwn` contra claves de prototipo, preservando `settings` JSONB si se omite en `PATCH`). En `/marketplaces`, «Tus canales» solo muestra canales con `implementedInHub && moduleEnabled === true` (freeze activo en `movilines`).
-9. **Propuestas congeladas / futuras:** Tracking remoto `s.js` congelado; Offload R2 BYOS planificado a futuro; metabox First/Last Touch en WP Admin diferido; en `orderEngineCore` (Isla 6A), inyección inmediata a WooCommerce (o re-consulta en caliente) justo tras `acceptOrder()` para eliminar la ventana hasta el siguiente cron.
+9. **Propuestas congeladas / futuras:** Tracking remoto `s.js` congelado; metabox First/Last Touch en WP Admin diferido; en `orderEngineCore` (Isla 6A), inyección inmediata a WooCommerce (o re-consulta en caliente) justo tras `acceptOrder()` para eliminar la ventana hasta el siguiente cron; **Isla B (`M07B`)** Soporte Web Email-First (Resend/SMTP + Inbound + enlace ligero R2) pendiente sobre `M08` R2 BYOS.
 
 ---
 
@@ -71,6 +72,7 @@ Cada isla principal en `src/lib/` dispone de su propio `README.md` con entradas,
   - **Isla 5C-3 APIs Propias (`M12+`):** **`5C-3a` BackMarket `[COMPLETADA — v0.13.0]`** (`src/lib/marketplaces/backmarket/`, CSV 20 cols multi-mercado UE, `POST /ws/listings` + `GET /ws/tasks/{id}` + pedidos `/ws/orders` en Isla 6A, `enabled = false` en `movilines`); pendientes: Wallapop (`5C-3b`), Amazon (SP-API), Temu, AliExpress, Shein.
 * **Fase 6 (Pedidos & Stock):** **`6A` Motor Unificado de Pedidos & Auto-Aceptación de Marketplaces `[COMPLETADA — v0.9.1]`** (`marketplace_orders` + `reserve_stock_for_marketplace_order()` + `commit_marketplace_order_reservations()` + Mirakl `OR11`/`OR21` + KuantoKusta KMS paginado + conector WP v3.6.1 `order-create` + Telegram opcional por tienda) · **`6B` Radar de Conciliación Semántica de Stock `[COMPLETADA — v0.12.0]`** (`src/lib/reconciliation/`, ruta `/reconciliation`, auditoría pasiva de descuadres/semántica + liberación limpia de `stock_reservations` caducadas).
 * **Fase 7 — Centro Unificado de Incidencias y Mensajería `[COMPLETADA — v0.14.0 · Reforzada v0.14.11]`:** Bandeja `/incidents` con `marketplace_threads`/`marketplace_messages` (RLS estricto), gating fail-closed por `store_modules.incident_center` + CSRF, adaptadores aislados Mirakl (`M11`/`M12`/`M13`/`OR43`/`OR64`) y BackMarket SAV (`/ws/sav*`), sync incremental + cron `/api/cron/sync-incidents` (`incident_center` en `defaultEnabled: false`).
+* **Fase 8 — Almacenamiento R2 BYOS & Soporte Web Email-First:** **`8A` Almacenamiento Cloudflare R2 BYOS (`M08`) `[COMPLETADA — v0.15.0]`** (`store_storage_configs`, firma S3v4 pura con `x-amz-checksum-sha256`, CORS + lifecycle `tmp/` 24h en `/stores`) · **`8B` Soporte Web Email-First (`M07B`) `[PENDIENTE]`** (Resend/SMTP con tracking + Inbound Webhook + enlace ligero para adjuntos a R2).
 
 ---
 

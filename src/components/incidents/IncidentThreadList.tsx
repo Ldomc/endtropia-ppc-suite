@@ -22,6 +22,7 @@ interface IncidentThreadListProps {
 const STATUS_TABS = [
   { key: "all", label: "Todos" },
   { key: "awaiting_shop", label: "Pendientes" },
+  { key: "awaiting_customer", label: "Esperando cliente" },
   { key: "open", label: "Abiertos" },
   { key: "resolved", label: "Resueltos" },
 ];

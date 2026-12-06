@@ -21,20 +21,9 @@ interface IncidentCenterWorkspaceProps {
   isSuperAdmin: boolean;
 }
 
-const EMPTY_SUMMARY: IncidentCenterSummary = {
-  total: 0,
-  awaitingShop: 0,
-  openIncidents: 0,
-  resolved: 0,
-};
+const EMPTY_SUMMARY: IncidentCenterSummary = { total: 0, awaitingShop: 0, openIncidents: 0, resolved: 0 };
 
-export function IncidentCenterWorkspace({
-  storeId,
-  storeName,
-  canEdit,
-  moduleEnabled,
-  isSuperAdmin,
-}: IncidentCenterWorkspaceProps) {
+export function IncidentCenterWorkspace({ storeId, storeName, canEdit, moduleEnabled, isSuperAdmin }: IncidentCenterWorkspaceProps) {
   const [threads, setThreads] = useState<MarketplaceThreadRow[]>([]);
   const [summary, setSummary] = useState<IncidentCenterSummary>(EMPTY_SUMMARY);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -145,12 +134,18 @@ export function IncidentCenterWorkspace({
     }
   }
 
-  async function handleReply(body: string, recipientType?: "CUSTOMER" | "OPERATOR") {
+  async function handleReply(body: string, recipientType?: "CUSTOMER" | "OPERATOR", files?: File[]) {
     if (!selectedId) return;
+    const hasFiles = Boolean(files && files.length > 0);
+    const form = hasFiles ? new FormData() : null;
+    if (form) {
+      form.append("body", body);
+      if (recipientType) form.append("recipient_type", recipientType);
+      for (const f of files ?? []) form.append("files", f);
+    }
     const res = await fetch(`/api/stores/${storeId}/incidents/${selectedId}/reply`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ body, recipient_type: recipientType }),
+      ...(form ? { body: form } : { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body, recipient_type: recipientType }) }),
     });
     const json = (await res.json()) as { deliveredRemotely?: boolean; error?: string };
     if (!res.ok) {
@@ -159,7 +154,7 @@ export function IncidentCenterWorkspace({
     }
     setFeedback(
       json.deliveredRemotely
-        ? "Respuesta enviada al marketplace (Mirakl M12) y guardada."
+        ? "Respuesta enviada al marketplace y guardada."
         : "Respuesta guardada en el historial local."
     );
     await Promise.all([loadThreads(), loadDetail(selectedId)]);

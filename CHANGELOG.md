@@ -2,6 +2,28 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.1.0/).
 
+## [0.15.1] — 2026-12-06 — Mejoras UX & Adjuntos Salientes en Centro de Incidencias (`M07`)
+
+### Añadido y Mejorado
+- **Pestaña «Esperando cliente» y compatibilidad `moduleKeys`:** añadido filtro `awaiting_customer` en `IncidentThreadList.tsx` y soporte de `meta.moduleKeys` (incluyendo alias legacy `channel_*`) en `incidentSync.ts`.
+- **Envío de adjuntos 📎 desde el Hub (`replyFiles.ts`, `miraklInboxClient.ts`, `backmarketSavClient.ts`, `reply/route.ts`, `IncidentReplyComposer.tsx`):**
+  - Permite adjuntar hasta `3` archivos (`image/jpeg`, `image/png`, `image/webp`, `application/pdf`, máx. `3 MB` cada uno) enviándolos por `multipart/form-data` en Mirakl `M12` (`files`) y BackMarket `/ws/sav/{id}/msg` (`attachment`).
+- **Flujo n8n (`flujos/Hub - Cron Incidencias y Mensajes.json`):** plantilla importable para sincronizar `/api/cron/sync-incidents` sin disparar ofertas.
+- **Verificación:** ampliado `incidentCore.test.ts` (`validateReplyFileMeta`); `npm run check` en verde y todos los archivos `<= 300` líneas.
+
+## [0.15.0] — 2026-12-06 — Isla A (`M08`): Almacenamiento Privado Cloudflare R2 BYOS
+
+### Añadido
+- **Migración PG16 (`migrations/20261206100000_phase8a-store-storage-r2.sql`):**
+  - Nueva tabla `public.store_storage_configs` (`account_id` 32 hex, `bucket_name`, `access_key_id`, `secret_access_key`, `cors_configured`, `lifecycle_configured`, `last_verified_at`, trigger `prevent_store_id_change()`) con RLS habilitada y `REVOKE ALL FROM PUBLIC, anon, authenticated` (acceso exclusivo servidor).
+- **Motor S3v4 & Servicio (`src/lib/storage/{types,r2Signer,r2Service}.ts`, `r2Signer.test.ts`, `README.md`):**
+  - Firma AWS Signature V4 pura con `node:crypto` (cero SDK de AWS): `signR2Request()`, `signR2PresignedPutUrl()` (con `x-amz-checksum-sha256` obligatorio y caducidad 60–900s) y `signR2PresignedGetUrl()` (`response-content-disposition: attachment`).
+  - Allowlist estricta de MIME (`image/jpeg`, `image/png`, `image/webp`, `application/pdf` ≤ 10 MB; `video/mp4`, `video/quicktime`, `video/webm` ≤ 80 MB; prohibición explícita de SVG/HTML) y construcción anti-SSRF del endpoint (`https://<accountId>.r2.cloudflarestorage.com`).
+  - `verifyAndConfigureR2Bucket()`: prueba E2E (`PUT`/`HEAD`/`GET`/`DELETE` en `tmp/`), configuración automática `PutBucketCors` y `PutBucketLifecycleConfiguration` (expiración `tmp/` a 24h) con fallback visual.
+- **API & UI `/stores` (`src/app/api/stores/[id]/storage/route.ts`, `src/components/StoreStorageR2Card.tsx`, `src/app/stores/page.tsx`):**
+  - Endpoints `GET|PUT|POST` protegidos con `requireStoreRole(storeId, ["owner"])` + `assertSameOriginMutation()` y tarjeta en `/stores` con indicadores de estado (`Verificado`, `CORS`, `tmp/ 24h`) y JSON CORS copiable.
+- **Verificación:** `npm run db:migrate` aplicado (`20261206100000_phase8a-store-storage-r2.sql`), `npm run check` en verde (`tsc --noEmit`, `next lint`, `node --test` incluyendo `r2Signer.test.ts`, `next build`) y `<= 300` líneas en todos los archivos tocados.
+
 ## [0.14.11] — 2026-12-05 — Adaptador Aislado BackMarket SAV (`/ws/sav*`) en Centro de Incidencias (`M07`)
 
 ### Añadido y Mejorado

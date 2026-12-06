@@ -135,10 +135,14 @@ export class BackMarketSavClient {
   /** POST /ws/sav/{careFolderId}/msg (multipart/form-data; reabre la carpeta si estaba cerrada) */
   async replyToCareFolder(
     careFolderId: string | number,
-    message: string
+    message: string,
+    files?: Array<{ name: string; type: string; buffer: ArrayBuffer }>
   ): Promise<{ id?: number | string }> {
     const form = new FormData();
     form.append("message", message);
+    for (const file of files ?? []) {
+      form.append("attachment", new Blob([file.buffer], { type: file.type }), file.name);
+    }
     return this.requestJson<{ id?: number | string }>(
       `${this.baseUrl}/ws/sav/${encodeURIComponent(String(careFolderId))}/msg`,
       {

@@ -4,6 +4,7 @@ import {
   formatBackMarketSavDate,
   normalizeBackMarketCareFolder,
 } from "./backmarketSavNormalizer.ts";
+import { validateReplyFileMeta } from "./replyFiles.ts";
 import {
   computeIncidentSummary,
   createManualIncidentSchema,
@@ -162,4 +163,28 @@ test("normalizeBackMarketCareFolder y formatBackMarketSavDate normalizan SAV cor
   });
   assert.equal(closedFolder.status, "resolved");
   assert.equal(closedFolder.unread_count, 0);
+});
+
+test("validateReplyFileMeta restringe MIME, 3 MB y máx. 3 archivos", () => {
+  assert.equal(
+    validateReplyFileMeta([{ name: "factura.pdf", type: "application/pdf", size: 512_000 }]).ok,
+    true
+  );
+  assert.equal(
+    validateReplyFileMeta([{ name: "evil.svg", type: "image/svg+xml", size: 120 }]).ok,
+    false
+  );
+  assert.equal(
+    validateReplyFileMeta([{ name: "grande.png", type: "image/png", size: 4 * 1024 * 1024 }]).ok,
+    false
+  );
+  assert.equal(
+    validateReplyFileMeta([
+      { name: "1.jpg", type: "image/jpeg", size: 100 },
+      { name: "2.jpg", type: "image/jpeg", size: 100 },
+      { name: "3.jpg", type: "image/jpeg", size: 100 },
+      { name: "4.jpg", type: "image/jpeg", size: 100 },
+    ]).ok,
+    false
+  );
 });

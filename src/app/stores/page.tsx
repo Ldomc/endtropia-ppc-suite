@@ -5,6 +5,7 @@ import { NewStoreDialog } from "@/components/NewStoreDialog";
 import { StoreGatewayCommissionsCard } from "@/components/StoreGatewayCommissionsCard";
 import { StoreIntegrationCard } from "@/components/StoreIntegrationCard";
 import { StoreMembersSection } from "@/components/StoreMembersSection";
+import { StoreStorageR2Card } from "@/components/StoreStorageR2Card";
 import { SyncOrdersButton } from "@/components/SyncOrdersButton";
 import { WebhookHealthBadge } from "@/components/WebhookHealthBadge";
 import { isPublicSignupEnabled } from "@/lib/auth/invitations";
@@ -97,6 +98,8 @@ export default async function StoresPage({ searchParams }: StoresPageProps) {
               storeSlug={activeStore.slug}
               canEdit={isOwner}
             />
+
+            <StoreStorageR2Card storeId={activeStore.id} canEdit={isOwner} />
 
             <StoreGatewayCommissionsCard
               storeId={activeStore.id}

@@ -5,6 +5,7 @@ import { getMiraklBaseUrl } from "@/lib/marketplaces/mirakl/client";
 import type { MiraklEnvironment } from "@/lib/marketplaces/mirakl/types";
 import type { MiraklChannelKey } from "@/lib/marketplaces/registry";
 import type { MiraklRawThread } from "./types";
+import type { ReplyAttachmentFile } from "./replyFiles";
 
 export interface MiraklInboxClientOptions {
   apiKey: string;
@@ -85,11 +86,12 @@ export class MiraklInboxClient {
     return all;
   }
 
-  /** M12: POST /api/inbox/threads/{thread_id}/message (multipart/form-data message_input) */
+  /** M12: POST /api/inbox/threads/{thread_id}/message (multipart/form-data message_input + files) */
   async replyToThread(params: {
     threadId: string;
     body: string;
     to: Array<{ id?: string; type: "CUSTOMER" | "OPERATOR" }>;
+    files?: ReplyAttachmentFile[];
   }): Promise<{ message_id: string; thread_id: string }> {
     const form = new FormData();
     const payload = JSON.stringify({
@@ -97,6 +99,9 @@ export class MiraklInboxClient {
       to: params.to,
     });
     form.append("message_input", new Blob([payload], { type: "application/json" }));
+    for (const file of params.files ?? []) {
+      form.append("files", new Blob([file.buffer], { type: file.type }), file.name);
+    }
 
     const res = await fetch(
       this.buildUrl(`/api/inbox/threads/${encodeURIComponent(params.threadId)}/message`),

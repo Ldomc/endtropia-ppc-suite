@@ -4,10 +4,10 @@
 Centro unificado de incidencias y mensajería multi-marketplace con adaptadores aislados: Mirakl (`M11`/`M12`/`M13`/`OR43`/`OR64`) y BackMarket SAV (`/ws/sav*`), más tickets internos.
 
 ## Archivos clave
-- `types.ts` & `routeGuard.ts`: tipos, Zod, SLA y guarda CSRF+RLS+módulo.
+- `types.ts`, `replyFiles.ts` & `routeGuard.ts`: tipos, Zod, SLA, validación de adjuntos (≤ 3 MB) y guarda CSRF+RLS+módulo.
 - `miraklInboxClient.ts` & `incidentSync.ts`: cliente/sync Mirakl (`resolveMiraklEffectiveBaseUrl`, `persistNormalizedThread`).
 - `backmarketSavClient.ts`, `backmarketSavNormalizer.ts` & `backmarketSync.ts`: cliente/sync aislado BackMarket SAV (`GET /ws/sav*`, `POST /msg`, `POST /note`).
-- `incidentService.ts` & `incidentChannels.ts`: enrutamiento de respuestas/cierres/adjuntos y sync multi-canal.
+- `incidentService.ts` & `incidentChannels.ts`: enrutamiento de respuestas (con adjuntos), cierres, descargas y sync multi-canal.
 
 ## Tablas / RPCs / Endpoints
 - Tablas: `public.marketplace_threads`, `public.marketplace_messages`, `public.store_modules` (`incident_center`).

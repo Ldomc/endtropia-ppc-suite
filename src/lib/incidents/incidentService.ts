@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { createInsForgeAdminClient } from "@/lib/insforge/server";
 import { buildBackMarketSavClient } from "./backmarketSync";
 import { buildMiraklClientForChannel } from "./incidentSync";
+import type { ReplyAttachmentFile } from "./replyFiles";
 import {
   computeIncidentSummary,
   resolveReplyRecipients,
@@ -77,6 +78,7 @@ export async function replyToStoreThread(params: {
   body: string;
   senderName: string;
   recipientType?: "CUSTOMER" | "OPERATOR";
+  files?: ReplyAttachmentFile[];
 }): Promise<{ deliveredRemotely: boolean; messageId: string }> {
   const detail = await getStoreThreadDetail(params.storeId, params.threadId);
   if (!detail) throw new Error("Hilo no encontrado.");
@@ -89,7 +91,11 @@ export async function replyToStoreThread(params: {
     if (thread.channel_key === "backmarket") {
       const bmClient = await buildBackMarketSavClient(params.storeId);
       if (bmClient) {
-        const res = await bmClient.replyToCareFolder(thread.external_thread_id, params.body);
+        const res = await bmClient.replyToCareFolder(
+          thread.external_thread_id,
+          params.body,
+          params.files
+        );
         if (res.id !== undefined && res.id !== null) externalMsgId = String(res.id);
         deliveredRemotely = true;
       }
@@ -101,6 +107,7 @@ export async function replyToStoreThread(params: {
           threadId: thread.external_thread_id,
           body: params.body,
           to,
+          files: params.files,
         });
         externalMsgId = remoteRes.message_id || externalMsgId;
         deliveredRemotely = true;
@@ -120,7 +127,7 @@ export async function replyToStoreThread(params: {
       sender_name: params.senderName,
       body: params.body,
       sent_at: nowIso,
-      attachments: [],
+      attachments: (params.files ?? []).map((f) => ({ name: f.name })),
     })
     .select("id")
     .single();

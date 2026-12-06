@@ -18,9 +18,9 @@
     "semantic_hash": "45481d6c3a309a35b27bcc0b644ef238"
   },
   "package.json": {
-    "mtime": 1796218992.465672,
-    "seen": 1796372866.5857303,
-    "ast_hash": "ca865a0652af6191b3fc15690c1238f9",
+    "mtime": 1796546163.605106,
+    "seen": 1796546195.818076,
+    "ast_hash": "ecf5b2cbdb4c36981af915ea75f6ba3a",
     "semantic_hash": ""
   },
   "postcss.config.mjs": {
@@ -132,21 +132,21 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1796462314.4279816,
-    "seen": 1796462322.1342788,
-    "ast_hash": "92984a4580348d2d44b77f29a5824ac4",
+    "mtime": 1796550951.3442655,
+    "seen": 1796550978.088066,
+    "ast_hash": "3971d54b630967da89cc99ef863139c7",
     "semantic_hash": ""
   },
   "DESARROLLO_POR_FASES.md": {
-    "mtime": 1796462324.30446,
-    "seen": 1796494081.7017908,
-    "ast_hash": "177ed7b9e920aec1609b5e9fad2cbd5a",
+    "mtime": 1796546187.7336519,
+    "seen": 1796546195.878316,
+    "ast_hash": "b70e77f208395a98b4453511ce43d144",
     "semantic_hash": ""
   },
   "MEMORY.md": {
-    "mtime": 1796462324.4365628,
-    "seen": 1796494081.7020767,
-    "ast_hash": "05200456b0715ce0093331fbf71349ba",
+    "mtime": 1796546230.730464,
+    "seen": 1796550978.0884242,
+    "ast_hash": "01a283182195c03530476435f03a8918",
     "semantic_hash": ""
   },
   "README.md": {
@@ -402,9 +402,9 @@
     "semantic_hash": "111547e3ad614358f107067cc9f55106"
   },
   "src/app/stores/page.tsx": {
-    "mtime": 1796218844.7896922,
-    "seen": 1796218940.4568028,
-    "ast_hash": "d78a84f65bb56a6bb0261a7c13cf2d4d",
+    "mtime": 1796546079.363873,
+    "seen": 1796546195.832434,
+    "ast_hash": "85e25e6dae0ab6236358563164e0f80e",
     "semantic_hash": ""
   },
   "src/components/NewStoreDialog.tsx": {
@@ -2658,9 +2658,9 @@
     "semantic_hash": ""
   },
   "src/app/api/stores/[id]/incidents/[threadId]/reply/route.ts": {
-    "mtime": 1796462089.5414846,
-    "seen": 1796462322.0350533,
-    "ast_hash": "c4d45ae027f17d58aed31bf1cc7af8c5",
+    "mtime": 1796550846.654623,
+    "seen": 1796550978.0157876,
+    "ast_hash": "6f23a160da482fee4fd2d824838d3ec0",
     "semantic_hash": ""
   },
   "src/app/api/stores/[id]/incidents/[threadId]/resolve/route.ts": {
@@ -2688,21 +2688,21 @@
     "semantic_hash": ""
   },
   "src/components/incidents/IncidentCenterWorkspace.tsx": {
-    "mtime": 1796493930.7895215,
-    "seen": 1796494081.6104436,
-    "ast_hash": "12c3f2af3ab4d5ef3d06fa88317b3b57",
+    "mtime": 1796550951.2912726,
+    "seen": 1796550978.0416093,
+    "ast_hash": "4036eba82868bde04b37b122adf596b1",
     "semantic_hash": ""
   },
   "src/components/incidents/IncidentThreadDetail.tsx": {
-    "mtime": 1796493911.492952,
-    "seen": 1796494081.6104493,
-    "ast_hash": "fb9c65ace55a44f24261966f2ff1279a",
+    "mtime": 1796550867.9260602,
+    "seen": 1796550978.0416167,
+    "ast_hash": "440a124cc29d8748912672d3609c0ddd",
     "semantic_hash": ""
   },
   "src/components/incidents/IncidentThreadList.tsx": {
-    "mtime": 1796462143.1978261,
-    "seen": 1796462322.072655,
-    "ast_hash": "8506debb6c24d2e36736b2a35f2cbd4e",
+    "mtime": 1796550780.16056,
+    "seen": 1796550978.0416193,
+    "ast_hash": "1003e070aad3a8b47d7d20639fb24bae",
     "semantic_hash": ""
   },
   "src/components/incidents/NewIncidentDialog.tsx": {
@@ -2712,39 +2712,39 @@
     "semantic_hash": ""
   },
   "src/lib/incidents/incidentCore.test.ts": {
-    "mtime": 1796493895.7620516,
-    "seen": 1796494081.649441,
-    "ast_hash": "5543b1a0d5a4fc095e97f82f27c721b9",
+    "mtime": 1796550846.692309,
+    "seen": 1796550978.0632403,
+    "ast_hash": "a535e35615800ff0ec643f9d7d47d10d",
     "semantic_hash": ""
   },
   "src/lib/incidents/incidentService.ts": {
-    "mtime": 1796493876.461282,
-    "seen": 1796494081.6494453,
-    "ast_hash": "2843fcdc9a057eb5b48cfc19b8c47815",
+    "mtime": 1796550846.6227515,
+    "seen": 1796550978.063243,
+    "ast_hash": "fa9d4c4ca6b79d6b3f9fcaacb0e55e61",
     "semantic_hash": ""
   },
   "src/lib/incidents/incidentSync.ts": {
-    "mtime": 1796493876.4348893,
-    "seen": 1796494081.6494489,
-    "ast_hash": "3a0c1ac09bd6a6bd1d1bd196b3a5aa73",
+    "mtime": 1796550780.1939678,
+    "seen": 1796550978.0632448,
+    "ast_hash": "fad7279305d258b18e761cd138b0c9dc",
     "semantic_hash": ""
   },
   "src/lib/incidents/miraklInboxClient.ts": {
-    "mtime": 1796462021.8320239,
-    "seen": 1796462322.1017954,
-    "ast_hash": "a30db4ff3a4e5caf09825145a7455ff8",
+    "mtime": 1796550846.5902908,
+    "seen": 1796550978.0632465,
+    "ast_hash": "ed15329235696046acd02a2744d30492",
     "semantic_hash": ""
   },
   "src/lib/incidents/types.ts": {
-    "mtime": 1796493831.0121632,
-    "seen": 1796494081.650085,
+    "mtime": 1796550846.5562854,
+    "seen": 1796550978.0632565,
     "ast_hash": "b434068083e8b4b09afa9e04e9b41ae2",
     "semantic_hash": ""
   },
   "src/lib/incidents/README.md": {
-    "mtime": 1796494063.2488244,
-    "seen": 1796494081.7171047,
-    "ast_hash": "f71b609ea356a777ccec1a6804eec651",
+    "mtime": 1796550951.382599,
+    "seen": 1796550978.096188,
+    "ast_hash": "ba0829a98eb0c9cf3bfc5f1e7f67784a",
     "semantic_hash": ""
   },
   "src/app/api/stores/[id]/products/channel-states/route.ts": {
@@ -3066,9 +3066,9 @@
     "semantic_hash": ""
   },
   "src/lib/incidents/routeGuard.ts": {
-    "mtime": 1796462075.388125,
-    "seen": 1796462322.101799,
-    "ast_hash": "135751d474e40954f9193808c8669d32",
+    "mtime": 1796550780.234429,
+    "seen": 1796550978.0632544,
+    "ast_hash": "4af3f394711ee7aa6c0d303f988d5364",
     "semantic_hash": ""
   },
   "doc_backmarket/bundled_openapi.yaml": {
@@ -3084,9 +3084,9 @@
     "semantic_hash": ""
   },
   "src/lib/incidents/backmarketSavClient.ts": {
-    "mtime": 1796493831.0380912,
-    "seen": 1796494081.6494224,
-    "ast_hash": "f647fad9f480e80d67eba4443e253ca7",
+    "mtime": 1796550799.2119527,
+    "seen": 1796550978.0627346,
+    "ast_hash": "548b9a010f9f225285257cee3eb34241",
     "semantic_hash": ""
   },
   "src/lib/incidents/backmarketSavNormalizer.ts": {
@@ -3183,6 +3183,66 @@
     "mtime": 1796467894.7009013,
     "seen": 1796494081.7024183,
     "ast_hash": "547a33c8121839ebcd1d85022740c49f",
+    "semantic_hash": ""
+  },
+  "migrations/20261206100000_phase8a-store-storage-r2.sql": {
+    "mtime": 1796546019.7522416,
+    "seen": 1796546195.8179412,
+    "ast_hash": "9c558c6b67679c17e0e4df06ba13ac61",
+    "semantic_hash": ""
+  },
+  "src/app/api/stores/[id]/storage/route.ts": {
+    "mtime": 1796546054.7705884,
+    "seen": 1796546195.828764,
+    "ast_hash": "70c84c1aaa429358a4440553a04aa886",
+    "semantic_hash": ""
+  },
+  "src/components/StoreStorageR2Card.tsx": {
+    "mtime": 1796546079.3180647,
+    "seen": 1796546195.8392415,
+    "ast_hash": "95db18770cf3d48f6acdcaa7f90188d4",
+    "semantic_hash": ""
+  },
+  "src/lib/storage/r2Service.ts": {
+    "mtime": 1796546054.3714566,
+    "seen": 1796546195.876031,
+    "ast_hash": "8fce7149400a965111f68c9f88de8c6b",
+    "semantic_hash": ""
+  },
+  "src/lib/storage/r2Signer.test.ts": {
+    "mtime": 1796546054.523878,
+    "seen": 1796546195.8760333,
+    "ast_hash": "c328cf849aa94707a3d0ec157960edb6",
+    "semantic_hash": ""
+  },
+  "src/lib/storage/r2Signer.ts": {
+    "mtime": 1796546054.2633858,
+    "seen": 1796546195.876035,
+    "ast_hash": "f0d7e4e8d9aba74e0872c83972c3923b",
+    "semantic_hash": ""
+  },
+  "src/lib/storage/types.ts": {
+    "mtime": 1796546019.87457,
+    "seen": 1796546195.8760366,
+    "ast_hash": "59e5dcc7c9ed9a2343be70555cc3d2df",
+    "semantic_hash": ""
+  },
+  "src/lib/storage/README.md": {
+    "mtime": 1796546079.4073472,
+    "seen": 1796546195.8861887,
+    "ast_hash": "0980d697a4f4913dca6aa1822565f81f",
+    "semantic_hash": ""
+  },
+  "src/components/incidents/IncidentReplyComposer.tsx": {
+    "mtime": 1796550867.8883967,
+    "seen": 1796550978.0416133,
+    "ast_hash": "7e98b06ca40494f18908c4a206be9adc",
+    "semantic_hash": ""
+  },
+  "src/lib/incidents/replyFiles.ts": {
+    "mtime": 1796550846.5246937,
+    "seen": 1796550978.063251,
+    "ast_hash": "b286060489c6f7e73de4c85e51feb311",
     "semantic_hash": ""
   },
   "package-lock.json": {

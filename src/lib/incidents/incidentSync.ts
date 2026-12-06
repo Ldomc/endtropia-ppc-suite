@@ -181,7 +181,7 @@ export async function syncStoreMiraklInbox(
     .filter((key) => {
       if (!isMiraklChannelKey(key)) return false;
       const meta = getMiraklChannel(key);
-      return Boolean(meta && enabledModules.has(meta.moduleKey));
+      return Boolean(meta && meta.moduleKeys.some((k) => enabledModules.has(k)));
     });
 
   let threadsSynced = 0;

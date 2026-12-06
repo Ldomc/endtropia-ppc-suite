@@ -13,10 +13,11 @@ export async function authorizeIncidentRequest(
   request: NextRequest,
   storeId: string,
   allowedRoles: readonly StoreRole[],
-  isMutation: boolean
+  isMutation: boolean,
+  requireJson = true
 ): Promise<IncidentRouteAuth> {
   if (isMutation) {
-    const sameOrigin = assertSameOriginMutation(request);
+    const sameOrigin = assertSameOriginMutation(request, requireJson);
     if (!sameOrigin.ok) {
       return {
         ok: false,
